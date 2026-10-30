@@ -1,0 +1,5 @@
+familia,nombre,apellidos,email_de_quien_paga,nacimiento_menores,espacio,fecha_alta,cuota_actual,categoria_actual,importe,forma_pago,pagado_desde,pagado_hasta,debe,abono_polideportivo,sigue,notas
+EJEMPLO 1,Pau,Ferrer Gil,pau@ejemplo.com,,badalona,2026-11-02,anual,adulto,290,efectivo,2026-11-01,2027-10-31,0,no,sí,
+EJEMPLO 2,Laia,Roca Puig,laia@ejemplo.com,,badalona,2019-09-15,mensual,familia adultos,55,remesa,2026-12-01,2026-12-31,0,no,sí,paga por los dos
+EJEMPLO 2,Marc,Roca Puig,,,badalona,2021-01-10,mensual,familia adultos,,remesa,,,,no,sí,
+EJEMPLO 3,Nil,Vidal Serra,rosa@ejemplo.com,2015-04,sant-adria,2024-10-01,trimestral,infantil,60,transferencia,2026-11-01,2027-01-31,0,sí,no sé,abono de Marina-Besòs
