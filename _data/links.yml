@@ -5,12 +5,13 @@
 #
 # The links. The eighteen dojos, three organisations, three venues and two shops
 # that the home page used to carry, plus Aikikai Sansuikai Spain (October 2026),
-# which is an organisation of dojos but sits with the dojos by the dojo's choice. They live
+# which is an organisation of dojos but sits with the dojos by the dojo's choice, and
+# Marcq Aïkido (October 2026). They live
 # here now because Ura carries them, and _includes/links.html — which wrote each
 # one out with a 1.5 KB inline SVG icon — is gone.
 #
-# The dojos are ordered by name, not by country: eighteen dojos across eight
-# countries would need eight columns of one or two entries each, so the place
+# The dojos are ordered by name, not by country: twenty-one dojos across nine
+# countries would need nine columns of one or two entries each, so the place
 # rides on the row instead.
 
 headings:
@@ -28,6 +29,7 @@ places:
   de:   { es: "Alemania", ca: "Alemanya", en: "Germany", ja: "ドイツ" }
   ro:   { es: "Rumanía", ca: "Romania", en: "Romania", ja: "ルーマニア" }
   ca_:  { es: "Canadá", ca: "Canadà", en: "Canada", ja: "カナダ" }
+  fr:   { es: "Francia", ca: "França", en: "France", ja: "フランス" }
   es_:  { es: "España", ca: "Espanya", en: "Spain", ja: "スペイン" }
   bcn:  { es: "Barcelona", ca: "Barcelona", en: "Barcelona", ja: "バルセロナ" }
   tgn:  { es: "Tarragona", ca: "Tarragona", en: "Tarragona", ja: "タラゴナ" }
@@ -56,6 +58,7 @@ dojos:
   - { name: "Dojo Feilen Meishūkan", name_ja: "道場 フェイレン 明修館", host: "aikifeilen.org", url: "https://www.aikifeilen.org/", place: bcn }
   - { name: "Hakken Dojo", name_ja: "発見 道場", host: "aikido-aikikai.ro", url: "https://www.aikido-aikikai.ro/", place: ro }
   - { name: "Kokoro Aikido", name_ja: "心 合気道", host: "kokoro-aikido.de", url: "https://www.kokoro-aikido.de/", place: de }
+  - { name: "Marcq Aïkido", name_ja: "マルク 合気道", host: "marcqaikido.com", url: "https://marcqaikido.com/", place: fr }
   - { name: "Montérégie Aikikai", name_ja: "モンテレジー 合気会", host: "monteregieaikikai.com", url: "https://www.monteregieaikikai.com/", place: ca_ }
   - { name: "Sandokai Aikido Kyoto", name_ja: "参同会 合気道京都", host: "aikidokyoto.com", url: "https://www.aikidokyoto.com/", place: jp }
   - { name: "Scottish and Borders Birankai", name_ja: "スコティッシュ・ボーダーズ 毘嵐会", host: "scottishandbordersbirankai.com", url: "http://www.scottishandbordersbirankai.com/", place: sco }
