@@ -351,25 +351,53 @@ entries:
       ja: "渡辺幸治による特別稽古（19:30〜21:00）のため。"
     location: musubi
 
-  # Iaijutsu gives Monday 16 November to the Manolo García masterclass and
-  # takes Friday 20 November instead, 17:30 to 19:00, ahead of the 19:00
-  # aikido class. Two entries because they are two facts on two days: the
-  # Monday class is off, and the Friday one is an extra.
+  # The Manolo García masterclass takes Monday 16 November, and Friday
+  # 20 November carries the week instead: judo 18:00-19:00, iaijutsu
+  # 19:00-20:30, and karate half an hour later than usual, 20:30-22:00. A move
+  # is two entries because it is two facts on two days: the Monday class is
+  # off, and the Friday one is an extra.
+  - date: "2026-11-16"
+    type: cancellation
+    affects: { category: judo, start: "18:30" }
+    note:
+      es: "Masterclass con Manolo García Shihan de 19:30 a 21:00. La clase pasa al viernes 20 de noviembre, de 18:00 a 19:00."
+      ca: "Masterclass amb Manolo García Shihan de 19:30 a 21:00. La classe passa al divendres 20 de novembre, de 18:00 a 19:00."
+      en: "Masterclass with Manolo García Shihan, 19:30–21:00. The class moves to Friday 20 November, 18:00–19:00."
+      ja: "マノロ・ガルシア師範によるマスタークラス（19:30〜21:00）のため。稽古は１１月２０日（金）18:00〜19:00に移ります。"
+    location: musubi
+
   - date: "2026-11-16"
     type: cancellation
     affects: { category: iaijutsu, start: "20:00" }
     note:
-      es: "Masterclass con Manolo García Shihan de 19:30 a 21:00. La clase pasa al viernes 20 de noviembre, de 17:30 a 19:00."
-      ca: "Masterclass amb Manolo García Shihan de 19:30 a 21:00. La classe passa al divendres 20 de novembre, de 17:30 a 19:00."
-      en: "Masterclass with Manolo García Shihan, 19:30–21:00. The class moves to Friday 20 November, 17:30–19:00."
-      ja: "マノロ・ガルシア師範によるマスタークラス（19:30〜21:00）のため。稽古は１１月２０日（金）17:30〜19:00に移ります。"
+      es: "Masterclass con Manolo García Shihan de 19:30 a 21:00. La clase pasa al viernes 20 de noviembre, de 19:00 a 20:30."
+      ca: "Masterclass amb Manolo García Shihan de 19:30 a 21:00. La classe passa al divendres 20 de novembre, de 19:00 a 20:30."
+      en: "Masterclass with Manolo García Shihan, 19:30–21:00. The class moves to Friday 20 November, 19:00–20:30."
+      ja: "マノロ・ガルシア師範によるマスタークラス（19:30〜21:00）のため。稽古は１１月２０日（金）19:00〜20:30に移ります。"
     location: musubi
 
   - date: "2026-11-20"
     type: extra
     location: musubi
-    start: "17:30"
+    start: "18:00"
     end:   "19:00"
+    instructors: [molina]
+    title:
+      es: "Judo con A. Molina"
+      ca: "Judo amb A. Molina"
+      en: "Judo with A. Molina"
+      ja: "柔道"
+    note:
+      es: "La clase del lunes 16 de noviembre, que pasa a este viernes por la masterclass de Manolo García Shihan."
+      ca: "La classe del dilluns 16 de novembre, que passa a aquest divendres per la masterclass de Manolo García Shihan."
+      en: "The Monday 16 November class, moved to this Friday because of the Manolo García Shihan masterclass."
+      ja: "マノロ・ガルシア師範のマスタークラスのため、１１月１６日（月）の稽古をこの日に行います。"
+
+  - date: "2026-11-20"
+    type: extra
+    location: musubi
+    start: "19:00"
+    end:   "20:30"
     instructors: [zafra]
     title:
       es: "Iaijutsu con J. L. Zafra"
@@ -381,6 +409,24 @@ entries:
       ca: "La classe del dilluns 16 de novembre, que passa a aquest divendres per la masterclass de Manolo García Shihan."
       en: "The Monday 16 November class, moved to this Friday because of the Manolo García Shihan masterclass."
       ja: "マノロ・ガルシア師範のマスタークラスのため、１１月１６日（月）の稽古をこの日に行います。"
+
+  - date: "2026-11-20"
+    type: change
+    location: musubi
+    affects: { category: karate, start: "20:00" }
+    start: "20:30"
+    end:   "22:00"
+    instructors: [llorens]
+    title:
+      es: "Karate"
+      ca: "Karate"
+      en: "Karate"
+      ja: "空手"
+    note:
+      es: "De 20:30 a 22:00, media hora más tarde de lo habitual, por los cambios de esta semana tras la masterclass de Manolo García Shihan."
+      ca: "De 20:30 a 22:00, mitja hora més tard de l'habitual, pels canvis d'aquesta setmana arran de la masterclass de Manolo García Shihan."
+      en: "20:30 to 22:00, half an hour later than usual, because of this week's changes around the Manolo García Shihan masterclass."
+      ja: "マノロ・ガルシア師範のマスタークラスに伴う今週の変更のため、通常より30分遅い20:30〜22:00に行います。"
 
   # Friday session of the Emilio Cardia seminar.
   - date: "2026-04-24"
