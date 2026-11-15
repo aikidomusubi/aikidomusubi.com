@@ -353,7 +353,8 @@ entries:
 
   # The Manolo García masterclass takes Monday 16 November, and Friday
   # 20 November carries the week instead: judo 18:00-19:00, iaijutsu
-  # 19:00-20:30, and karate half an hour later than usual, 20:30-22:00. A move
+  # 19:00-20:30, and karate half an hour later than usual, 20:30-22:00. The
+  # Friday aikido class, 19:00-20:00, is suspended to make room. A move
   # is two entries because it is two facts on two days: the Monday class is
   # off, and the Friday one is an extra.
   - date: "2026-11-16"
@@ -409,6 +410,16 @@ entries:
       ca: "La classe del dilluns 16 de novembre, que passa a aquest divendres per la masterclass de Manolo García Shihan."
       en: "The Monday 16 November class, moved to this Friday because of the Manolo García Shihan masterclass."
       ja: "マノロ・ガルシア師範のマスタークラスのため、１１月１６日（月）の稽古をこの日に行います。"
+
+  - date: "2026-11-20"
+    type: cancellation
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "El tatami es para el judo y el iaijutsu del lunes 16, que pasan a este viernes por la masterclass de Manolo García Shihan."
+      ca: "El tatami és per al judo i l'iaijutsu del dilluns 16, que passen a aquest divendres per la masterclass de Manolo García Shihan."
+      en: "The mat goes to the judo and iaijutsu classes from Monday 16, moved to this Friday because of the Manolo García Shihan masterclass."
+      ja: "マノロ・ガルシア師範のマスタークラスに伴い、１６日（月）の柔道と居合術の稽古をこの日に行うため。"
+    location: musubi
 
   - date: "2026-11-20"
     type: change
