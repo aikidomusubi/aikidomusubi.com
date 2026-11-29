@@ -281,6 +281,14 @@
                 says `despite_closure: true`. Without this the grid showed the
                 grading preparation class and the Assumption side by side on 15
                 August, which reads as though both were happening.
+
+                IT CLOSES THE DOJO, NOT THE CITY. An event held in somebody
+                else's building — anything from _elsewhere/, or an _events/
+                entry with a `place_id` or a `place_*` — is not ours to close.
+                Without this the last day of Manga Barcelona (Fira de
+                Barcelona, 5-8 December 2026) vanished under the Immaculate
+                Conception, which shuts the dojo and not the Fira. The same
+                test Ura's day strip uses to tell ours from theirs.
               {%- endcomment -%}
               {%- assign day_key = '|' | append: iso | append: '|' -%}
               {%- assign is_shut = false -%}
@@ -290,7 +298,13 @@
                 <p class="cal-daynum"><time datetime="{{ iso }}">{{ dom }}</time></p>
 
                 {%- for e in day_events -%}
-                  {%- if is_shut and e.despite_closure != true -%}{%- continue -%}{%- endif -%}
+                  {%- if is_shut and e.despite_closure != true -%}
+                    {%- assign elsewhere_held = false -%}
+                    {%- if e.path contains '_elsewhere' -%}{%- assign elsewhere_held = true -%}{%- endif -%}
+                    {%- if e.place_id and e.place_id != '' -%}{%- assign elsewhere_held = true -%}{%- endif -%}
+                    {%- if e.place_es or e.place_ca or e.place_en or e.place_ja -%}{%- assign elsewhere_held = true -%}{%- endif -%}
+                    {%- unless elsewhere_held -%}{%- continue -%}{%- endunless -%}
+                  {%- endif -%}
                   {%- if e.days -%}
                     {%- unless e.days contains cell_dow -%}{%- continue -%}{%- endunless -%}
                   {%- endif -%}
@@ -448,7 +462,14 @@
       {%- assign listed = coll | concat: away -%}
       {%- for e in listed -%}
         {%- assign e_day = '|' | append: e.date_from | append: '|' -%}
-        {%- if shut contains e_day and e.despite_closure != true -%}{%- continue -%}{%- endif -%}
+        {%- if shut contains e_day and e.despite_closure != true -%}
+          {%- comment -%} The same exception as the grid: a closure shuts the dojo only. {%- endcomment -%}
+          {%- assign elsewhere_held = false -%}
+          {%- if e.path contains '_elsewhere' -%}{%- assign elsewhere_held = true -%}{%- endif -%}
+          {%- if e.place_id and e.place_id != '' -%}{%- assign elsewhere_held = true -%}{%- endif -%}
+          {%- if e.place_es or e.place_ca or e.place_en or e.place_ja -%}{%- assign elsewhere_held = true -%}{%- endif -%}
+          {%- unless elsewhere_held -%}{%- continue -%}{%- endunless -%}
+        {%- endif -%}
         {%- assign cat = site.data.events.categories | where: "id", e.category | first -%}
         {%- assign slug = e.path | split: '/' | last | remove: '.md' -%}
         {%- if L == 'ca' %}{% assign t = e.title_ca %}{% elsif L == 'en' %}{% assign t = e.title_en %}{% elsif L == 'ja' %}{% assign t = e.title_ja %}{% else %}{% assign t = e.title_es %}{% endif -%}
