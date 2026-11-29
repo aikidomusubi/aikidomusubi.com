@@ -28,7 +28,7 @@
 @ft-quiet: mix(@White, @Black, 56%);
 @ft-rule:  mix(@White, @Black, 12%);
 @ft-strip-h: 30px;
-@ft-strip-h-narrow: 52px;   // two rows; must match the --footer-height override below
+@ft-strip-h-narrow: 52px;   // two rows, below 768px, where the strip is not pinned
 @ft-strip-h-narrower: 77px; // three rows: the links wrap once, below 460px
 
 // The bottom padding is the room the pinned strip sits in. It used to be on
@@ -324,7 +324,17 @@ html[lang="ja"] .ft-band-h { text-transform: none; letter-spacing: .04em; }
   // Two rows: links first, then the copyright. The association's name comes out
   // of the line rather than wrapping it — it is the first line of the identity
   // block a few centimetres above.
-  :root { --footer-height: @ft-strip-h-narrow; }
+  //
+  // NOT PINNED HERE. On a phone the strip was 52-77px of a 667px screen on
+  // every page, permanently, and Juanma asked for it gone (2026-11-29). It
+  // stays the last thing in the footer, so the legal links are still on every
+  // page, one scroll from anywhere — that is what Art. 10 LSSI-CE asks for;
+  // pinning was a desktop nicety, not the requirement. With nothing fixed at
+  // the bottom there is nothing to reserve room for, so --footer-height is 0
+  // and the cookie banner drops to the corner.
+  :root { --footer-height: 0px; }
+
+  .ft-strip { position: static; }
 
   .ft-strip-in {
     display: block;
@@ -344,11 +354,10 @@ html[lang="ja"] .ft-band-h { text-transform: none; letter-spacing: .04em; }
 }
 
 // Below 460px the five links no longer fit one row of the content column, so
-// they wrap onto a second (flex-wrap above) and the strip, and the room kept
-// for it, grow by one row. Wrapping beats shrinking: at a size that fitted
-// them all on one line they would be under the 24px target size.
+// they wrap onto a second (flex-wrap above) and the strip grows by one row.
+// Wrapping beats shrinking: at a size that fitted them all on one line they
+// would be under the 24px target size.
 @media (max-width: 459.98px) {
-  :root { --footer-height: @ft-strip-h-narrower; }
   .ft-strip-in { height: @ft-strip-h-narrower; }
 }
 

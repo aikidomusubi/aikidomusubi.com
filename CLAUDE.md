@@ -848,12 +848,17 @@ the association's details, three columns of internal links. `.ft-strip` is a
 links reachable from anywhere, and it carries the copyright, the CIF and those
 links and nothing else.
 
-`--footer-height` is **the strip's height, not the footer's**. It is 30px; 52px
-below 768px, where the strip is two rows (links, then copyright); and 77px below
-460px, where the five links themselves wrap onto a second row. Each is redefined
-in `footer.less` beside `@ft-strip-h`, `@ft-strip-h-narrow` and
-`@ft-strip-h-narrower`, and must stay in step with them. Between 768 and 991 the
-association's name drops out of the copyright so the one row fits.
+**Below 768px the strip is not pinned** (since 2026-11-29, at Juanma's
+request): on a phone it took 52-77px of the screen on every page. It stays the
+last row of the footer, so the legal links are still on every page, which is
+what the law asks; the pinning was never the requirement.
+
+`--footer-height` is **the room reserved for the pinned strip, not the
+footer's height**. It is 30px from 768px up, and **0 below**, where nothing is
+pinned. There the strip is two rows (52px, links then copyright) and three
+below 460px (77px, the links wrap), set by `@ft-strip-h-narrow` and
+`@ft-strip-h-narrower`. Between 768 and 991 the association's name drops out
+of the copyright so the one row fits.
 
 **The strip cannot take another link on a phone.** Until 2026-10-15 it was two
 rows from 576px down and one row above, and the links overflowed at both: 372px

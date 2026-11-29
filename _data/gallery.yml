@@ -7170,3 +7170,57 @@ entries:
     tags: []
     show: false
     seen: true
+  - type: reel
+    date_iso: "2026-10-20"
+    name: "Laura woke up grumpy for Suzuki Sensei class, but a espresso and some "
+    url: "https://www.instagram.com/reel/Deuuwrbslmx/"
+    thumb: "gallery-2026-10-20-laura-woke-up-grumpy-for-suzuki-sensei-c-337733"
+    ref: "17950577313337733"
+    tags: [travel, seminar]
+    show: true
+    seen: true
+  - type: reel
+    date_iso: "2026-10-21"
+    name: "No idea what the song says, but we're 90% sure it's about the people y"
+    url: "https://www.instagram.com/reel/DewxghAM2Ji/"
+    thumb: "gallery-2026-10-21-no-idea-what-the-song-says-but-were-90-s-552180"
+    ref: "18098424494552180"
+    tags: [travel, seminar]
+    show: true
+    seen: true
+  - type: post
+    date_iso: "2026-10-24"
+    name: "📣 Aikido a Barcelona, dilluns i dimecres de 20:00 a 21:00 al CxEM Espr"
+    url: "https://www.instagram.com/p/De4k1FkDHZo/"
+    thumb: ""
+    ref: "18098061383417127"
+    tags: []
+    show: false
+    seen: true
+  - type: reel
+    date_iso: "2026-11-05"
+    name: "A special class with Jiro Kimura Shihan, 8th dan Aikikai, in Osaka 🥋🇯🇵"
+    url: "https://www.instagram.com/reel/DfWgQS-s6QX/"
+    thumb: "gallery-2026-11-05-a-special-class-with-jiro-kimura-shihan-965499"
+    ref: "17970816959965499"
+    tags: [travel, japan]
+    show: true
+    seen: true
+  - type: post
+    date_iso: "2026-11-20"
+    name: "Seminar with T. Miyamoto Shihan (8th Dan Aikikai) for the 20th anniver"
+    url: "https://www.instagram.com/p/Df95wsYjKZW/"
+    thumb: "gallery-2026-11-20-seminar-with-t-miyamoto-shihan-8th-dan-a-582661"
+    ref: "18152108071582661"
+    tags: [seminar]
+    show: true
+    seen: true
+  - type: post
+    date_iso: "2026-11-20"
+    name: "Seminar with T. Miyamoto Shihan (8th Dan Aikikai) for the 20th anniver"
+    url: "https://www.instagram.com/p/Df93maSDCnV/"
+    thumb: "gallery-2026-11-20-seminar-with-t-miyamoto-shihan-8th-dan-a-765628"
+    ref: "18077956406765628"
+    tags: [seminar]
+    show: true
+    seen: true

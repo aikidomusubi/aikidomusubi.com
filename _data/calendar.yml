@@ -255,6 +255,13 @@ entries:
   # first time. From that Monday both run every Monday and Wednesday, which is
   # exactly what _data/schedule.yml already says, so schedule.yml is untouched.
   #
+  # MARINA-BESÒS CHANGED AFTER THIS WAS WRITTEN. On 6 October it became the
+  # Monday/Wednesday 18:30 class for young people (commit 0682d3f1), so the
+  # 20:00 class this entry's `affects` names is no longer in schedule.yml and
+  # the note's hours are the ones that were true on 21 September. Both are left
+  # as they were on purpose: this is a record of that day, not of today, and a
+  # past entry with an unmatched `affects` changes nothing anywhere.
+  #
   # THE FORTNIGHT BEFORE IT IS NOT A CANCELLATION, and writing it as one was
   # wrong twice over. It struck the class through on /calendario/ — which says
   # "this was going to happen and is off", when nothing was ever going to

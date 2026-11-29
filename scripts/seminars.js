@@ -26,6 +26,47 @@
   if (!root || !list) return;
 
   var cards = Array.prototype.slice.call(list.querySelectorAll('.seminar'));
+
+  /* THE BUILD'S "UPCOMING" GOES STALE, SO IT IS CHECKED AGAINST TODAY.
+   *
+   * `data-state` is decided when Jekyll runs, and GitHub Pages runs Jekyll on
+   * a push, not on a date. A seminar that ends between two pushes stays
+   * "Próximamente" until somebody happens to commit: Manolo García (16 Nov)
+   * and Francesc Castellanos (21 Nov) both did, for two weeks, on a site last
+   * built on the 15th. The calendar and Ura already correct themselves this
+   * way; this page did not.
+   *
+   * Only one direction is possible — time moves forward — so the fix only ever
+   * turns upcoming into ended: the state, the tag's word (carried on the tag,
+   * so there is no dictionary here) and the sign-up link, which becomes the
+   * same inert control a past card is built with.
+   */
+  (function settleStates() {
+    var d = new Date();
+    var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) +
+                '-' + ('0' + d.getDate()).slice(-2);
+    cards.forEach(function (card) {
+      var end = card.dataset.end;
+      if (card.dataset.state !== 'upcoming' || !end || end >= today) return;
+      card.dataset.state = 'ended';
+      var tag = card.querySelector('.seminar-tag-state');
+      if (tag) {
+        tag.dataset.state = 'ended';
+        if (tag.dataset.endedLabel) tag.textContent = tag.dataset.endedLabel;
+      }
+      var btn = card.querySelector('a.seminar-btn-primary');
+      if (btn) {
+        var span = document.createElement('span');
+        span.className = 'seminar-btn seminar-btn-disabled';
+        span.setAttribute('aria-disabled', 'true');
+        span.innerHTML = btn.innerHTML;
+        var sr = span.querySelector('.seminar-sr');
+        if (sr) sr.parentNode.removeChild(sr);
+        btn.parentNode.replaceChild(span, btn);
+      }
+    });
+  })();
+
   var catInputs = Array.prototype.slice.call(root.querySelectorAll('.seminar-chip input[type="checkbox"]'));
   var whenInputs = Array.prototype.slice.call(root.querySelectorAll('input[name="when"]'));
   var count = root.querySelector('.seminar-count');

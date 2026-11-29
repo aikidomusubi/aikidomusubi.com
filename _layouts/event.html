@@ -23,7 +23,7 @@
 
   {%- assign L = page.lang -%}
   {%- assign cats = site.data.events.categories -%}
-  {%- capture now %}{{ 'now' | date: '%s' | plus: 0 }}{% endcapture -%}
+  {%- assign today = site.time | date: '%Y-%m-%d' -%}
 
 
   {%- comment -%}
@@ -98,17 +98,23 @@
   <div class="seminars">
 
     {%- for event in site.events reversed -%}
-      {%- capture start %}{{ event.date_from | date: '%s' | plus: 0 }}{% endcapture -%}
+      {%- assign end_day = event.date_from | date: '%Y-%m-%d' -%}
       {%- if event.date_to and event.date_to != "blank" -%}
-        {%- capture finish %}{{ event.date_to | date: '%s' | plus: 0 }}{% endcapture -%}
-      {%- else -%}
-        {%- assign finish = start -%}
+        {%- assign end_day = event.date_to | date: '%Y-%m-%d' -%}
       {%- endif -%}
       {%- comment -%}
         A three-day seminar is still upcoming on its second morning, so the end
-        date decides, not the start.
+        date decides, not the start. ISO days compared as strings: the old
+        timestamp test put an event's own day at midnight UTC, so a build made
+        that morning already called it ended.
+
+        THIS IS ONLY THE BUILD'S ANSWER. GitHub Pages builds on a push, not on
+        a calendar, so a seminar that ends between two pushes keeps saying
+        "Próximamente" until the next one — Manolo García and Francesc
+        Castellanos did, for two weeks. `data-end` lets scripts/seminars.js
+        correct it against the reader's own date.
       {%- endcomment -%}
-      {%- if finish >= now -%}{%- assign state = 'upcoming' -%}
+      {%- if end_day >= today -%}{%- assign state = 'upcoming' -%}
       {%- else -%}{%- assign state = 'ended' -%}{%- endif -%}
 
       {%- assign slug = event.path | split: '/' | last | remove: '.md' -%}
@@ -123,6 +129,7 @@
                data-category="{{ event.category }}"
                data-state="{{ state }}"
                data-date="{{ event.date_from }}"
+               data-end="{{ end_day }}"
                style="--seminar-colour: {{ cat.color }}">
 
         {%- comment -%}
@@ -226,7 +233,8 @@
               <span class="seminar-tag-dot" aria-hidden="true"></span>{{ cat.name[L] }}
             </span>
             {%- endif %}
-            <span class="seminar-tag seminar-tag-state" data-state="{{ state }}">
+            <span class="seminar-tag seminar-tag-state" data-state="{{ state }}"
+                  data-ended-label="{%- if L == 'ca' -%}Finalitzat{%- elsif L == 'en' -%}Ended{%- elsif L == 'ja' -%}終了{%- else -%}Finalizado{%- endif -%}">
               {%- if state == 'upcoming' -%}
                 {%- if L == 'ca' -%}Properament{%- elsif L == 'en' -%}Upcoming{%- elsif L == 'ja' -%}今後の講習会{%- else -%}Próximamente{%- endif -%}
               {%- else -%}
