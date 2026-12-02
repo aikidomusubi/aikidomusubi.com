@@ -1114,6 +1114,16 @@ entries:
       en: "The yearly photograph of the whole association, on the day of the general assembly. It is the one day of the year everybody is in the room, so come."
       ja: "総会と同じ日に、会員全員で撮る毎年恒例の集合写真です。全員がそろう年に一度の日ですので、ぜひご参加ください。"
 
+  - date: "2026-12-10"
+    type: cancellation
+    affects: { category: aikido, start: "20:30" }
+    note:
+      es: "Por la Asamblea General y la foto de grupo."
+      ca: "Per l'Assemblea General i la foto de grup."
+      en: "Because of the general assembly and the group photograph."
+      ja: "総会と集合写真のため。"
+    location: musubi
+
   # -------------------------------------------------------------------------
   # 12 December: the grading day
   #
