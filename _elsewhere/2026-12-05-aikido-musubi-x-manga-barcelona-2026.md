@@ -5,6 +5,9 @@ layout: elsewhere
 category: collaboration
 date_from: "2026-12-05"
 date_to: "2026-12-08"
+# Only /calendario/ reads this: it draws the fair from the 6th, the day we are
+# there. The page and its dates keep the 5th.
+calendar_from: "2026-12-06"
 
 title_ca: "Manga Barcelona 2026"
 title_en: "Manga Barcelona 2026"

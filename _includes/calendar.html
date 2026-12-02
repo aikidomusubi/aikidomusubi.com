@@ -298,6 +298,13 @@
                 <p class="cal-daynum"><time datetime="{{ iso }}">{{ dom }}</time></p>
 
                 {%- for e in day_events -%}
+                  {%- comment -%}
+                    `calendar_from` trims the front of an event on this page and
+                    nowhere else: the event keeps its own dates on /seminarios/,
+                    but the calendar starts drawing it from the day we are
+                    actually there.
+                  {%- endcomment -%}
+                  {%- if e.calendar_from and iso < e.calendar_from -%}{%- continue -%}{%- endif -%}
                   {%- if is_shut and e.despite_closure != true -%}
                     {%- assign elsewhere_held = false -%}
                     {%- if e.path contains '_elsewhere' -%}{%- assign elsewhere_held = true -%}{%- endif -%}
@@ -461,7 +468,8 @@
     <ol class="cal-list-source">
       {%- assign listed = coll | concat: away -%}
       {%- for e in listed -%}
-        {%- assign e_day = '|' | append: e.date_from | append: '|' -%}
+        {%- assign e_from = e.calendar_from | default: e.date_from -%}
+        {%- assign e_day = '|' | append: e_from | append: '|' -%}
         {%- if shut contains e_day and e.despite_closure != true -%}
           {%- comment -%} The same exception as the grid: a closure shuts the dojo only. {%- endcomment -%}
           {%- assign elsewhere_held = false -%}
@@ -473,10 +481,10 @@
         {%- assign cat = site.data.events.categories | where: "id", e.category | first -%}
         {%- assign slug = e.path | split: '/' | last | remove: '.md' -%}
         {%- if L == 'ca' %}{% assign t = e.title_ca %}{% elsif L == 'en' %}{% assign t = e.title_en %}{% elsif L == 'ja' %}{% assign t = e.title_ja %}{% else %}{% assign t = e.title_es %}{% endif -%}
-        {%- assign mi = e.date_from | date: '%-m' | minus: 1 -%}
+        {%- assign mi = e_from | date: '%-m' | minus: 1 -%}
         {%- assign m_from = C.months[L][mi] -%}
         {%- assign until = nil -%}{%- assign m_to = nil -%}
-        {%- if e.date_to and e.date_to != 'blank' and e.date_to != e.date_from -%}
+        {%- if e.date_to and e.date_to != 'blank' and e.date_to != e_from -%}
           {%- assign until = e.date_to -%}
           {%- assign mj = e.date_to | date: '%-m' | minus: 1 -%}
           {%- assign m_to = C.months[L][mj] -%}
@@ -500,7 +508,7 @@
         {%- elsif L == 'en' and e.place_en -%}{%- assign place = e.place_en -%}
         {%- elsif L == 'ja' and e.place_ja -%}{%- assign place = e.place_ja -%}
         {%- elsif e.place_es -%}{%- assign place = e.place_es -%}{%- endif -%}
-        {%- include calendar-item.html date=e.date_from until=until type=e.category
+        {%- include calendar-item.html date=e_from until=until type=e.category
               title=t colour=cat.color label=cat_label start=e.time_from end=e.time_to
               place=place link=ev_link month_from=m_from month_to=m_to -%}
       {%- endfor -%}
