@@ -39,24 +39,27 @@
     shows the second and hides the first with :target and :has(), so it works
     without JavaScript: the address alone says which signup this was. The two
     steps both share (the paper form, the keikogi) are repeated in the second.
+    A current member, through an invite, arrives at #socio or #efectivo-socio:
+    the same pages without those two steps, because the form is on file and
+    the keikogi is a first-enrolment gift.
   {%- endcomment %}
   <h1 class="mb-ok">{{ MT.title[L] }}</h1>
-  <div class="mb-stripe">
+  <div class="mb-stripe"><span class="mb-at" id="socio"></span>
   <p class="mb-lede">{{ MT.lede[L] }}</p>
   <ol class="mb-howto">
     {%- for s in MT.steps %}
-    <li><span>{{ s[L] | replace: PH_RESOURCES, MS.urls.resources[L] }}</span></li>
+    <li{% if s.tag %} class="mb-{{ s.tag }}"{% endif %}><span>{{ s[L] | replace: PH_RESOURCES, MS.urls.resources[L] }}</span></li>
     {%- endfor %}
   </ol>
   </div>
-  <div class="mb-cash" id="efectivo">
+  <div class="mb-cash" id="efectivo"><span class="mb-at" id="efectivo-socio"></span>
   <p class="mb-lede">{{ MT.cash_lede[L] }}</p>
   <ol class="mb-howto">
     {%- for s in MT.cash_steps %}
     <li><span>{{ s[L] }}</span></li>
     {%- endfor %}
-    <li><span>{{ MT.steps[1][L] | replace: PH_RESOURCES, MS.urls.resources[L] }}</span></li>
-    <li><span>{{ MT.steps[3][L] }}</span></li>
+    <li class="mb-paper"><span>{{ MT.steps[1][L] | replace: PH_RESOURCES, MS.urls.resources[L] }}</span></li>
+    <li class="mb-kk"><span>{{ MT.steps[3][L] }}</span></li>
   </ol>
   </div>
   <div class="mb-two">

@@ -341,9 +341,10 @@ The same steps, with these differences:
 
 ## Before launch
 
-- [ ] The legal advisor has read: the membership terms (4 languages), the privacy and
-      cookie changes, the accessibility statement, the confirmation and renewal emails.
-      Then remove `review_pending: true` from the four terms pages.
+- [x] The membership terms have been read and approved by Juanma (there is no outside
+      advisor), and `review_pending: true` is gone from the four terms pages
+      (2026-11-29). The privacy and cookie changes, the accessibility statement and the
+      confirmation and renewal emails are worth one more read before launch.
 - [ ] The tax advisor has given the VAT exemption sentence for the invoice footer, and
       answered the Verifactu question (spec 16, point 10).
 - [ ] The records of processing list "online signup and fee collection" (spec 10.3).

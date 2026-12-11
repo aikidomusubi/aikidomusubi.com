@@ -9,6 +9,8 @@
 //   the 20th    the digest: who turns 17 before their next charge, sports-
 //               centre cards still unchecked after 30 days, paper forms still
 //               missing after 14, payments overdue
+//   every day   the transition (src/transition.ts): the personal emails,
+//               links and reminders, from the start date on
 //   every day   cash: a reminder to each family whose last day to pay has
 //               gone (once per invoice); on the 1st, the families moving to
 //               cash; on the 5th, those moving to card (src/cash.ts)
@@ -26,6 +28,7 @@ import type { InviteRecord } from './invite.ts';
 import { isCash, isLate, openInvoices, payByMs, switchToCard, switchToCash } from './cash.ts';
 import { ctxFor } from './context.ts';
 import * as member from './email/member.ts';
+import { run as transition } from './transition.ts';
 
 export async function daily(env: Env, now = Date.now()) {
   const st = stripe(env);
@@ -35,6 +38,8 @@ export async function daily(env: Env, now = Date.now()) {
   await cash(env, st, now, day);
   if (day === 1 && flag(env.MIGRATION_REMITTANCE_LIST)) await remittance(env, st, now);
   if (day === 20) await digest(env, st, now);
+  // Current members moving to the 2027 system: nothing until the start date.
+  await transition(env, now);
 }
 
 async function allOurs(st: Stripe, status: Stripe.SubscriptionListParams.Status | 'all' = 'all') {

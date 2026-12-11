@@ -15,10 +15,10 @@
 common:
   hello:      { es: "Hola, {name}:", ca: "Hola, {name}:", en: "Hello {name},", ja: "{name}様" }
   footer:
-    es: "Te escribimos porque tienes una cuota con nosotros. Para responder, contesta a este correo: llega a info@aikidomusubi.com."
-    ca: "T'escrivim perquè tens una quota amb nosaltres. Per respondre, contesta aquest correu: arriba a info@aikidomusubi.com."
-    en: "You are receiving this because you hold a membership with us. To answer, reply to this email: it reaches info@aikidomusubi.com."
-    ja: "会費のご登録があるため、このメールをお送りしています。このメールに返信すると info@aikidomusubi.com に届きます。"
+    es: "Te escribimos porque tienes una cuota con nosotros. Para responder, contesta a este correo: llega a {reply}."
+    ca: "T'escrivim perquè tens una quota amb nosaltres. Per respondre, contesta aquest correu: arriba a {reply}."
+    en: "You are receiving this because you hold a membership with us. To answer, reply to this email: it reaches {reply}."
+    ja: "会費のご登録があるため、このメールをお送りしています。このメールに返信すると {reply} に届きます。"
   link_members:    { es: "Área de miembros", ca: "Àrea de membres", en: "Members area", ja: "会員ページ" }
   link_terms:      { es: "Condiciones de la cuota", ca: "Condicions de la quota", en: "Membership terms", ja: "会費規約" }
   link_privacy:    { es: "Privacidad", ca: "Privadesa", en: "Privacy", ja: "プライバシー" }
@@ -435,3 +435,125 @@ cash:
     ca: "Com ens vas demanar, la teva quota ha acabat avui i no hi haurà més cobraments. Et corresponen <b>{amount}</b>: els {paid} que vas pagar per aquest període, menys {started} × {monthly} dels mesos ja començats, al preu mensual."
     en: "As you asked, your membership ended today and there will be no further charges. You are owed <b>{amount}</b>: the {paid} you paid for this period, less {started} × {monthly} for the months already started, at the monthly price."
     ja: "ご依頼のとおり、会費は本日終了し、今後の請求はありません。この期間にお支払いいただいた{paid}から、すでに始まった月の分（月額{monthly} × {started}か月）を差し引いた<b>{amount}</b>を返金します。"
+
+# ---------------------------------------------------------------------------
+# The transition: current members moving to the 2027 system
+# (docs/mockups/transicion.html, approved 30 October 2026). Sent by
+# src/email/transition.ts, signed by Juanma (since 11 December 2026, which
+# replaced decision 5), replies to
+# admin@. `situation_link` and `situation_later` go out once, in December;
+# `turn` on the 10th of a household's last paid month; `reminder` at most
+# twice. {month} is a month's name, lowercase; {date} a day.
+# ---------------------------------------------------------------------------
+transition:
+  sign_name: "Juanma"
+  kind_situation: { es: "Tu situación", ca: "La teva situació", en: "Your situation", ja: "現在の状況" }
+  kind_turn:      { es: "Te toca", ca: "Et toca", en: "Your turn", ja: "移行のご案内" }
+  kind_reminder:  { es: "Recordatorio", ca: "Recordatori", en: "Reminder", ja: "リマインダー" }
+  now_label:   { es: "Ahora", ca: "Ara", en: "Now", ja: "現在" }
+  until_label: { es: "Pagado hasta", ca: "Pagat fins", en: "Paid until", ja: "お支払い済みの期間" }
+  plan:
+    monthly:   { es: "al mes", ca: "al mes", en: "a month", ja: "／月" }
+    quarterly: { es: "al trimestre", ca: "al trimestre", en: "a quarter", ja: "／3か月" }
+    halfyear:  { es: "al semestre", ca: "al semestre", en: "a half-year", ja: "／6か月" }
+    annual:    { es: "al año", ca: "l'any", en: "a year", ja: "／年" }
+  method:
+    remittance: { es: "por domiciliación bancaria", ca: "per domiciliació bancària", en: "by bank debit", ja: "銀行引き落とし" }
+    cash:       { es: "en efectivo", ca: "en efectiu", en: "in cash", ja: "現金" }
+    transfer:   { es: "por transferencia", ca: "per transferència", en: "by bank transfer", ja: "振込" }
+  row_monthly:   { es: "Mes a mes", ca: "Mes a mes", en: "Month by month", ja: "月払い" }
+  row_quarterly: { es: "Por trimestre", ca: "Per trimestre", en: "By the quarter", ja: "3か月払い" }
+  row_annual:    { es: "Por año", ca: "Per any", en: "By the year", ja: "年払い" }
+  prices_or:
+    es: "{monthly} al mes, {quarterly} al trimestre o {annual} al año"
+    ca: "{monthly} al mes, {quarterly} al trimestre o {annual} l'any"
+    en: "{monthly} a month, {quarterly} a quarter or {annual} a year"
+    ja: "月{monthly}、3か月{quarterly}、または年{annual}"
+  family:   { es: "El descuento familiar ya está aplicado: no hace falta pedirlo.", ca: "El descompte familiar ja hi és aplicat: no cal demanar-lo.", en: "The family discount is already applied: there is no need to ask for it.", ja: "家族割はすでに適用されています。お申し出は不要です。" }
+  halfyear: { es: "El semestre ya no existe: puedes elegir mes, trimestre o año.", ca: "El semestre ja no existeix: pots triar mes, trimestre o any.", en: "The half-year plan no longer exists: you can choose month, quarter or year.", ja: "6か月払いは廃止されました。月払い・3か月払い・年払いからお選びください。" }
+  keikogi:  { es: "Si eliges trimestre o año, el keikogi lo pone el dojo.", ca: "Si tries trimestre o any, el keikogi el posa el dojo.", en: "If you choose a quarter or a year, the dojo provides the keikogi.", ja: "3か月払いまたは年払いを選ぶと、道場から稽古着をお渡しします。" }
+  sc:
+    es: "Con el abono del polideportivo hay una cuota reducida para las clases de ese espacio: enséñalo en el dojo al darte de alta."
+    ca: "Amb l'abonament del poliesportiu hi ha una quota reduïda per a les classes d'aquell espai: ensenya'l al dojo quan et donis d'alta."
+    en: "With the sports-centre card there is a reduced fee for the classes at that space: show it at the dojo when you sign up."
+    ja: "スポーツセンターの会員証をお持ちの方は、その施設での稽古に会員料金が適用されます。お申し込みの際に道場でご提示ください。"
+  btn: { es: "Darme de alta · 3 minutos", ca: "Donar-me d'alta · 3 minuts", en: "Sign up · 3 minutes", ja: "手続きする（3分）" }
+  before:
+    es: "Mejor antes del {date}. El enlace es solo para este correo y sirve hasta el {end}."
+    ca: "Millor abans del {date}. L'enllaç és només per a aquest correu i serveix fins al {end}."
+    en: "Best before {date}. The link is for this email address only and works until {end}."
+    ja: "{date}までのお手続きをおすすめします。このリンクはこのメールアドレス専用で、{end}まで有効です。"
+  # After the switch month's 5th the link still works, and that month is
+  # charged whole on the day of signup (src/invite.ts, decided 2026-12-11).
+  late:
+    es: "Si te das de alta después del 5 de {month}, ese día se cobra {month} entero."
+    ca: "Si et dones d'alta després del 5 de {month}, aquell dia es cobra {month} sencer."
+    en: "If you sign up after {month} 5, the whole of {month} is charged that day."
+    ja: "{month}5日を過ぎてからお手続きされた場合は、手続き当日に{month}分の会費を全額お支払いいただきます。"
+  remittance:
+    es: "El recibo del banco de {month} es el último. No tienes que hacer nada en tu banco."
+    ca: "El rebut del banc de {month} és l'últim. No has de fer res al teu banc."
+    en: "The bank debit for {month} is the last one. There is nothing to do at your bank."
+    ja: "{month}分の銀行引き落としが最後です。銀行でのお手続きは不要です。"
+  transfer:
+    es: "Si tienes una transferencia periódica, anúlala después de la de {month}."
+    ca: "Si tens una transferència periòdica, anul·la-la després de la de {month}."
+    en: "If you have a standing transfer, cancel it after the one for {month}."
+    ja: "定期振込を設定している場合は、{month}分のあとで停止してください。"
+  first:
+    es: "{date}: primer cobro con tarjeta o domiciliación, o del 1 al 5 en efectivo en el dojo."
+    ca: "{date}: primer cobrament amb targeta o domiciliació, o de l'1 al 5 en efectiu al dojo."
+    en: "{date}: first charge by card or direct debit, or from the 1st to the 5th in cash at the dojo."
+    ja: "{date}：カードまたは口座振替での初回のお支払い（現金の場合は1日～5日に道場で）。"
+  in_person:
+    es: "¿Prefieres hacerlo en persona? Dínoslo en el dojo y lo hacemos juntos. ¿No vas a seguir? No hace falta que hagas nada, pero nos ayuda que nos lo digas."
+    ca: "Prefereixes fer-ho en persona? Digues-nos-ho al dojo i ho fem junts. No continuaràs? No cal que facis res, però ens ajuda que ens ho diguis."
+    en: "Would you rather do it in person? Tell us at the dojo and we will do it together. Not continuing? There is nothing you need to do, but it helps us if you tell us."
+    ja: "対面でのお手続きをご希望の場合は、道場でお声がけください。一緒に手続きします。継続されない場合は手続き不要ですが、ご一報いただけると助かります。"
+  situation_link:
+    subject: { es: "Tu enlace para las cuotas 2027", ca: "El teu enllaç per a les quotes 2027", en: "Your link for the 2027 fees", ja: "2027年会費のお手続きリンク" }
+    heading: { es: "Te toca en {month}: aquí tienes tu enlace", ca: "Et toca al {month}: aquí tens el teu enllaç", en: "Your turn is in {month}: here is your link", ja: "{month}から新しい会費です。お手続きのリンクをお送りします" }
+    # The presentation (asked for 11 December 2026): what this email is, before
+    # the facts. Sent after the notice of the 13th, but not only then, so it
+    # names no date.
+    lead:
+      es: "Desde enero estrenamos una forma más cómoda de pagar la cuota: te das de alta una sola vez en la web y se cobra sola el día 5, con tarjeta o domiciliación, o la pagas en efectivo en el dojo, del 1 al 5. Este enlace es personal y ya trae tus datos: solo tienes que revisarlos y elegir cómo pagas."
+      ca: "Des del gener estrenem una manera més còmoda de pagar la quota: et dones d'alta un sol cop al web i es cobra sola el dia 5, amb targeta o domiciliació, o la pagues en efectiu al dojo, de l'1 al 5. Aquest enllaç és personal i ja porta les teves dades: només has de revisar-les i triar com pagues."
+      en: "From January there is an easier way to pay your fee: you sign up once on the website and it is collected automatically on the 5th, by card or direct debit, or you pay cash at the dojo from the 1st to the 5th. This link is just for you and already has your details in it: you only need to check them and choose how to pay."
+      ja: "1月から、会費のお支払いがより簡単になります。ウェブサイトで一度登録するだけで、毎月5日にカードまたは口座振替で自動的にお支払いいただけます。毎月1日から5日に道場で現金でお支払いいただくこともできます。このリンクはあなた専用で、登録内容はすでに入力されています。内容をご確認のうえ、お支払い方法をお選びください。"
+    intro:
+      es: "Esto es lo que tenemos apuntado. Si algo no cuadra, responde a este correo y lo miramos."
+      ca: "Això és el que tenim apuntat. Si alguna cosa no quadra, respon aquest correu i ho mirem."
+      en: "This is what we have on record. If anything is wrong, reply to this email and we will look at it."
+      ja: "現在の登録内容は以下のとおりです。違っている点があれば、このメールにご返信ください。"
+    from_h: { es: "Desde {month}", ca: "A partir de {month}", en: "From {month}", ja: "{month}から" }
+  situation_later:
+    subject: { es: "Tu cuota está pagada hasta {until}", ca: "La teva quota està pagada fins a {until}", en: "Your fee is paid until {until}", ja: "会費は{until}までお支払い済みです" }
+    heading: { es: "No tienes que hacer nada ahora", ca: "No has de fer res ara", en: "There is nothing to do now", ja: "現時点でのお手続きは不要です" }
+    intro:
+      es: "En enero cambian las cuotas, pero lo que ya has pagado se respeta hasta el último día."
+      ca: "Al gener canvien les quotes, però el que ja has pagat es respecta fins a l'últim dia."
+      en: "Fees change in January, but what you have already paid is honoured to its last day."
+      ja: "1月から会費が変わりますが、お支払い済みの期間は最終日まで有効です。"
+    covers: { es: "Te cubre hasta el {date}.", ca: "Et cobreix fins al {date}.", en: "It covers you until {date}.", ja: "{date}まで有効です。" }
+    check:
+      es: "Si esto no coincide con lo que pagaste, responde a este correo y lo corregimos ahora, no más adelante."
+      ca: "Si això no coincideix amb el que vas pagar, respon aquest correu i ho corregim ara, no més endavant."
+      en: "If this does not match what you paid, reply to this email and we will correct it now rather than later."
+      ja: "お支払い内容と異なる場合は、このメールにご返信ください。今のうちに訂正します。"
+    what_h: { es: "Qué pasará", ca: "Què passarà", en: "What happens next", ja: "今後の流れ" }
+    link_on: { es: "{date}: te enviamos tu enlace personal.", ca: "{date}: t'enviem el teu enllaç personal.", en: "{date}: we send you your personal link.", ja: "{date}：専用リンクをお送りします。" }
+    from: { es: "Desde el {date}: {prices}, a tu elección.", ca: "A partir de l'{date}: {prices}, com prefereixis.", en: "From {date}: {prices}, as you choose.", ja: "{date}から：{prices}からお選びいただけます。" }
+    meanwhile: { es: "Hasta entonces, sigue entrenando como siempre.", ca: "Fins aleshores, continua entrenant com sempre.", en: "Until then, keep training as always.", ja: "それまでは、これまでどおり稽古をお続けください。" }
+  turn:
+    subject: { es: "Tu periodo pagado acaba el {date}: tu enlace", ca: "El teu període pagat acaba el {date}: el teu enllaç", en: "Your paid period ends on {date}: your link", ja: "お支払い済みの期間は{date}までです：お手続きリンク" }
+    heading: { es: "Tu periodo pagado acaba este mes", ca: "El teu període pagat acaba aquest mes", en: "Your paid period ends this month", ja: "お支払い済みの期間は今月で終了します" }
+    body:
+      es: "Como te dijimos en diciembre, tu cuota actual te cubre hasta el {date}. Para seguir desde {month}:"
+      ca: "Com et vam dir al desembre, la teva quota actual et cobreix fins al {date}. Per continuar a partir de {month}:"
+      en: "As we told you in December, your current fee covers you until {date}. To carry on from {month}:"
+      ja: "12月にお知らせしたとおり、現在の会費は{date}まで有効です。{month}以降も続ける場合は、こちらからお手続きください。"
+  reminder:
+    subject: { es: "Tu enlace sigue esperándote", ca: "El teu enllaç encara t'espera", en: "Your link is still waiting", ja: "お手続きリンクのご案内（再送）" }
+    body: { es: "Aún no tenemos tu alta para {month}. Es un momento:", ca: "Encara no tenim la teva alta per al {month}. És un moment:", en: "We do not have your sign-up for {month} yet. It takes a moment:", ja: "{month}からのお手続きがまだ完了していません。数分で終わります。" }
+    ignore: { es: "Si ya lo hiciste en el dojo o no vas a seguir, ignora este correo.", ca: "Si ja ho vas fer al dojo o no continuaràs, ignora aquest correu.", en: "If you have already done it at the dojo, or are not continuing, ignore this email.", ja: "道場ですでにお手続き済みの方、継続されない方は、このメールは破棄してください。" }

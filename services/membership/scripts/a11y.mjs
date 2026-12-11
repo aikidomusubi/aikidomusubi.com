@@ -145,7 +145,7 @@ async function panel(page, width) {
   if (!/^\d{6}$/.test(code)) throw new Error('no code was emailed');
   await page.type('#code', code);
   await submit(page, 'form button[type=submit]');
-  await expectText(page, 'h1', 'Alberto', 'the code form');
+  await expectText(page, 'h1', 'Buen', 'the code form');
   await stop(page, 'pendiente', width);
   await submit(page, '.task form button[type=submit]');
   await expectText(page, '.toast', 'recibida', 'pressing Recibida');

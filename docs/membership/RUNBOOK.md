@@ -191,6 +191,67 @@ Change `sc=pending` to `sc=verified` to mark a card checked; remove `mN` from
 `keikogi_due` when one is handed over, or from `paper_due` when a form arrives. The
 panel does all three; this is for when it cannot be reached.
 
+## The transition: current members moving over (December 2026 to November 2027)
+
+Design: `docs/mockups/transicion.html`. Code: `src/roster.ts`, `src/transition.ts`,
+`src/email/transition.ts`, the panel's **Transición** tab. Public page for members:
+`/cambio-de-cuotas/` (on master; ca `/ca/canvi-de-quotes/`, en and ja `/fee-change/`), linked from a band on `/cuotas/`.
+
+**1. The sheet.** Alberto fills `docs/membership/transicion-plantilla.csv`, one row per
+person, and saves it in `Temp/documents/` (gitignored, never in git). Then, from
+`services/membership/`:
+
+```bash
+npm run roster -- check   --csv ../../Temp/documents/socios.csv
+```
+
+Repeat until it says *Sin errores*. Warnings are fine: they say who owes money, who has
+no email, who was given the under-16 fee.
+
+**2. The dry run.** Every household's December email, as they will see it:
+
+```bash
+npm run roster -- preview --csv ../../Temp/documents/socios.csv --out ../../Temp/documents/preview
+```
+
+Open `Temp/documents/preview/index.html` and read every one. If a fact is wrong, fix the
+sheet and preview again. Nothing has been stored or sent.
+
+**3. Load it** (live mode once live is set up; `--mode test` first to try the panel):
+
+```bash
+npm run roster -- import --csv ../../Temp/documents/socios.csv --mode live
+```
+
+Re-importing a corrected sheet later is safe: it corrects the facts and keeps what has
+been sent.
+
+**4. Start.** Nothing goes out until this date. From that morning at 09:00 the daily job
+sends each household what is due, once:
+
+```bash
+npm run roster -- start --at 2026-12-16 --mode live
+npm run roster -- start --clear --mode live      # stops it again
+npm run roster -- status --mode live
+```
+
+What the system sends by itself: in December, the "tu situación" email (with the link for
+those switching in January); on the 10th of each later household's last paid month, its
+link; a reminder 10 days after a link if it is unused, and another 3 days before the
+switch month. Never a third. Signing up with the link marks the household as done.
+
+**What the treasurer does, in the Transición tab:** *Saldado* once an old debt is paid
+(their emails then start); *No sigue* (no more emails); *Alta asistida* when somebody
+asks for help at the dojo, which opens that household's signup already filled in on the device at hand (for
+somebody with no email, type theirs first); *Corregir fecha* when a paid-until day is
+wrong; *Reenviar enlace* when somebody has lost theirs (the old link stops working).
+
+**When it is over** (the last household has switched, November 2027 at the latest):
+delete the sheet and the previews from `Temp/documents/`, set
+`MIGRATION_REMITTANCE_LIST = "false"`, and delete `/cambio-de-cuotas/` (four pages) and
+`current_until` from `_data/fees.yml`. The roster in KV expires by itself a year after
+each household's switch month.
+
 ## Invites
 
 ```bash

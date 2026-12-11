@@ -16,6 +16,7 @@ import { actionPage } from './actions.ts';
 import { daily } from './cron.ts';
 import { panel } from './panel/index.ts';
 import { cardPage } from './cardlink.ts';
+import { inviteView } from './invite.ts';
 import { cors, json, log } from './http.ts';
 
 export default {
@@ -35,6 +36,13 @@ export default {
       if (pathname === '/admin/a' && (req.method === 'GET' || req.method === 'POST')) return await actionPage(req, env);
       if (pathname === '/panel' || pathname.startsWith('/panel/')) return await panel(req, env);
       if (pathname === '/pago/tarjeta' && req.method === 'GET') return await cardPage(req, env);
+      // Who an invite is for, so the signup page can greet them and fill in
+      // their household (src/invite.ts, inviteView). The token is the key.
+      if (pathname === '/invitacion' && req.method === 'GET') {
+        const tok = new URL(req.url).searchParams.get('t') ?? '';
+        const v = tok.length < 2000 ? await inviteView(env, tok, Date.now()) : null;
+        return v ? json(env, req, v) : json(env, req, { ok: false }, 404);
+      }
       if (pathname === '/health') return json(env, req, { ok: true, env: env.ENVIRONMENT });
       return new Response('not found', { status: 404, headers: { 'x-content-type-options': 'nosniff' } });
     } catch (e) {

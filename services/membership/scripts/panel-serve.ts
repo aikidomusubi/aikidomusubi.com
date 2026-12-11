@@ -27,7 +27,7 @@ const env = {
   ADMIN_EMAIL: 'admin@aikidomusubi.com', FROM_EMAIL: 'no-reply@aikidomusubi.com', REPLY_TO: 'info@aikidomusubi.com',
   PUBLIC_PRORATION: 'create_prorations', RENEWAL_NOTICE_MONTHLY: 'true', AUTO_AGE_UPGRADE: 'false',
   MEMBER_FAILED_EMAIL_SEPA: 'true', MIGRATION_REMITTANCE_LIST: 'true',
-  PANEL_USERS: 'admin@aikidomusubi.com:Alberto,info@aikidomusubi.com',
+  PANEL_USERS: 'admin@aikidomusubi.com,info@aikidomusubi.com',
   STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '', BREVO_API_KEY: '',
   INVITE_SIGNING_KEY: 'panel-serve-invite-key-not-a-secret-0000', ADMIN_ACTION_KEY: 'panel-serve-action-key-not-a-secret-0000'
 } satisfies Env;

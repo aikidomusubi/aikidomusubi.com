@@ -103,10 +103,14 @@ describe('signing in', () => {
 });
 
 describe('sessions', () => {
-  it('greets admin@ by name and info@ without one', async () => {
+  it('greets without a name and shows the mailbox, unless PANEL_USERS names one', async () => {
     const env = testEnv();
     const a = await (await worker.fetch(get('/panel/', await signIn(env)), env)).text();
-    expect(a).toMatch(/Buen(os días|as tardes|as noches), Alberto<\/h1>/);
+    expect(a).toMatch(/<h1 class="hello">Buen(os días|as tardes|as noches)<\/h1>/);
+    expect(a).toContain('<span class="who">admin</span>');
+    const named = testEnv({ PANEL_USERS: 'admin@aikidomusubi.com:Pat,info@aikidomusubi.com' });
+    const n = await (await worker.fetch(get('/panel/', await signIn(named)), named)).text();
+    expect(n).toMatch(/Buen(os días|as tardes|as noches), Pat<\/h1>/);
     const b = await (await worker.fetch(get('/panel/', await signIn(env, 'info@aikidomusubi.com')), env)).text();
     expect(b).toMatch(/<h1 class="hello">Buen(os días|as tardes|as noches)<\/h1>/);
   });
@@ -285,6 +289,12 @@ describe('cash', () => {
     expect(new Date(anchor).toISOString()).toBe('2026-12-01T08:00:00.000Z');
     const p = cashParams({ customer: 'cus_x', items: [{ price: 'price_x', quantity: 1 }], anchorMs: anchor, proration: 'create_prorations', description: 'x', metadata: { method: 'cash' } });
     expect(p).toMatchObject({ collection_method: 'send_invoice', days_until_due: 6, billing_cycle_anchor: anchor / 1000 });
+    expect(p.add_invoice_items).toBeUndefined();
+  });
+  it('a late invite in cash puts the whole missed month on the first invoice', () => {
+    const p = cashParams({ customer: 'cus_x', items: [{ price: 'price_x', quantity: 1 }], anchorMs: Date.parse('2027-02-01T08:00:00Z'), proration: 'none', description: 'x', metadata: { method: 'cash' }, whole: { product: 'prod_x', amount: 3900 } });
+    expect(p.add_invoice_items).toEqual([{ price_data: { currency: 'eur', product: 'prod_x', unit_amount: 3900 }, quantity: 1 }]);
+    expect(p.proration_behavior).toBe('none');
   });
   it('the panel shows the cash group, and asks before Cobrado with the amount', async () => {
     const env = testEnv();

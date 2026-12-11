@@ -9,7 +9,6 @@ lang: en
 i18n-ref: membership-terms-Rb9vF6sJ
 last_modified: 2026-10-24
 no_analytics: true
-review_pending: true
 ---
 {%- assign MS = site.data.membership -%}
 {%- assign FT = site.data.footer.ui -%}

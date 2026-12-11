@@ -127,6 +127,15 @@ h1.hello{font:700 1.6rem/1.2 var(--display);margin:0 0 .25rem}
 .fam .meta{font-size:.85rem;color:var(--mute)}
 .fam .ppl{font-size:.88rem;color:var(--ink);margin:.15rem 0 0}
 .none{color:var(--mute);padding:1rem 0}
+.task .note{font-style:italic}
+.task .btns{display:flex;flex-wrap:wrap;gap:.4rem;align-items:flex-start}
+.task .btns form{margin:0;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.tin{min-height:40px;border:1.5px solid var(--line);border-radius:8px;padding:.35rem .55rem;font:inherit;font-size:.9rem;background:#fff;color:var(--black)}
+.fix{flex-basis:100%}
+.fix summary{cursor:pointer;font-size:.85rem;font-weight:700;min-height:32px;display:flex;align-items:center}
+.fix form{margin:.3rem 0 0}
+.fix label{font-size:.85rem;color:var(--ink)}
+.done-list{margin:0;padding:.9rem 1.1rem;font-size:.9rem;color:var(--ink)}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:sticky;top:1rem}
 .back{display:inline-flex;align-items:center;gap:.3rem;margin:0 0 .8rem;font-weight:700;min-height:40px}

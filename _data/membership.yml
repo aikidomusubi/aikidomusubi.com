@@ -42,6 +42,12 @@ stripe:
     es: "Al confirmar te comprometes a pagar una cuota periódica: hoy, la parte proporcional hasta el {first}; desde el {first}, {amount} {unit}, hasta que te des de baja. Puedes desistir hasta el {withdraw}."
     en: "By confirming you agree to pay a recurring fee: today, the share up to {first}; from {first}, {amount} {unit}, until you cancel. You can withdraw until {withdraw}."
     ja: "確定すると、定期的な会費のお支払いに同意したことになります。本日は{first}までの日割り分、{first}以降は退会まで{amount}{unit}をお支払いいただきます。{withdraw}までクーリングオフが可能です。"
+  # A late invite: the switch month's 5th has gone by, so that month is paid
+  # whole today and the chosen plan starts on the next 5th (src/invite.ts).
+  submit_late:
+    es: "Al confirmar te comprometes a pagar una cuota periódica: hoy, {today} por {month} entero; desde el {first}, {amount} {unit}, hasta que te des de baja. Puedes desistir hasta el {withdraw}."
+    en: "By confirming you agree to pay a recurring fee: today, {today} for the whole of {month}; from {first}, {amount} {unit}, until you cancel. You can withdraw until {withdraw}."
+    ja: "確定すると、定期的な会費のお支払いに同意したことになります。本日は{month}分の会費{today}、{first}以降は退会まで{amount}{unit}をお支払いいただきます。{withdraw}までクーリングオフが可能です。"
   submit_none:
     es: "Al confirmar te comprometes a pagar una cuota periódica: hoy no se cobra nada; desde el {first}, {amount} {unit}, hasta que te des de baja. Puedes desistir hasta el {withdraw}."
     en: "By confirming you agree to pay a recurring fee: nothing today; from {first}, {amount} {unit}, until you cancel. You can withdraw until {withdraw}."
@@ -335,6 +341,16 @@ ui:
     ca: "Avui no es cobra res: el primer cobrament serà el dia 5 que t'indiquem a la invitació."
     en: "Nothing is charged today: the first charge is on the 5th given in your invitation."
     ja: "本日のお支払いはありません。初回のお支払いは、招待メールに記載の5日です。"
+  # An invite made for a current member (src/roster.ts): the signup page asks
+  # the Worker who it is for and says so (docs/mockups/transicion.html, 4).
+  invite_named_h: { es: "Hola, {name}. Ya eres de la casa.", ca: "Hola, {name}. Ja ets de casa.", en: "Hello, {name}. You are one of us already.", ja: "{name}さん、こんにちは。いつもありがとうございます。" }
+  invite_named_b:
+    es: "Este es tu enlace personal. Lo que pagaste hasta el {until} ya está cubierto: tu primera cuota nueva es la de {month}, el día 5 si es con tarjeta o del 1 al 5 si es en efectivo. Sin hoja de inscripción en papel: ya la tenemos."
+    ca: "Aquest és el teu enllaç personal. El que vas pagar fins al {until} ja està cobert: la teva primera quota nova és la de {month}, el dia 5 si és amb targeta o de l'1 al 5 si és en efectiu. Sense full d'inscripció en paper: ja el tenim."
+    en: "This is your personal link. What you paid up to {until} is already covered: your first new fee is {month}'s, on the 5th by card or from the 1st to the 5th in cash. No paper enrolment form: we already have yours."
+    ja: "あなた専用のリンクです。{until}までのお支払い分はそのまま有効です。新しい会費は{month}分からで、カードの場合は5日、現金の場合は1日～5日のお支払いです。紙の入会届は提出済みのため不要です。"
+  invite_kk_no:  { es: "El keikogi no se suma, porque ya lo tienes.", ca: "El keikogi no s'hi suma, perquè ja el tens.", en: "No keikogi is added, as you already have one.", ja: "稽古着はお持ちのため、付きません。" }
+  invite_kk_yes: { es: "Si eliges trimestre o año, el keikogi lo pone el dojo.", ca: "Si tries trimestre o any, el keikogi el posa el dojo.", en: "If you choose a quarter or a year, the dojo provides the keikogi.", ja: "3か月払いまたは年払いを選ぶと、道場から稽古着をお渡しします。" }
   errors_h: { es: "Revisa esto antes de seguir:", ca: "Revisa això abans de continuar:", en: "Please check the following:", ja: "次の項目をご確認ください：" }
   no_js:
     es: "Sin JavaScript, los cuatro pasos están en esta misma página y el total lo verás en la página de pago."
@@ -402,7 +418,8 @@ thanks:
       ca: "<b>Mira el teu correu.</b> Et-n'arriben dos: el rebut de Stripe i la nostra confirmació, amb les condicions i les dates de cobrament. Si no els veus d'aquí a uns minuts, revisa el correu brossa."
       en: "<b>Check your email.</b> Two messages are on their way: Stripe's receipt and our confirmation, with the terms and the charge dates. If they have not arrived in a few minutes, look in your spam folder."
       ja: "<b>メールをご確認ください。</b>Stripeの領収書と、規約とお支払い日を記載した当会からの確認メールの2通が届きます。数分たっても届かない場合は、迷惑メールフォルダをご確認ください。"
-    - es: "<b>Trae al dojo la hoja de inscripción firmada</b>, una por persona, y la autorización de uso de imagen. Para menores de 14, también la autorización para menores. Están en <a href=\"{resources}\">Recursos</a>."
+    - tag: paper
+      es: "<b>Trae al dojo la hoja de inscripción firmada</b>, una por persona, y la autorización de uso de imagen. Para menores de 14, también la autorización para menores. Están en <a href=\"{resources}\">Recursos</a>."
       ca: "<b>Porta al dojo el full d'inscripció signat</b>, un per persona, i l'autorització d'ús d'imatge. Per a menors de 14, també l'autorització per a menors. Són a <a href=\"{resources}\">Recursos</a>."
       en: "<b>Bring the signed enrolment form to the dojo</b>, one per person, and the image release. For anyone under 14, the consent for minors too. They are on the <a href=\"{resources}\">Resources</a> page."
       ja: "<b>署名した入会申込書を道場にお持ちください。</b>お一人につき1枚、肖像使用の同意書も一緒に。14歳未満の方は保護者同意書も必要です。書類は<a href=\"{resources}\">資料</a>ページにあります。"
@@ -410,7 +427,8 @@ thanks:
       ca: "<b>Si has pagat amb domiciliació</b>, el càrrec triga uns dies a confirmar-se. No has de fer res: si el banc el rebutja, t'escrivim."
       en: "<b>If you paid by direct debit</b>, the charge takes a few days to confirm. You need do nothing: if the bank turns it down, we will write to you."
       ja: "<b>口座振替でお支払いの場合</b>、引き落としの確定には数日かかります。手続きは不要です。銀行で引き落としができなかった場合はご連絡します。"
-    - es: "<b>Si has elegido trimestre o año</b>, el keikogi te espera en el dojo cuando se cobre el primer periodo completo. Te avisamos por correo."
+    - tag: kk
+      es: "<b>Si has elegido trimestre o año</b>, el keikogi te espera en el dojo cuando se cobre el primer periodo completo. Te avisamos por correo."
       ca: "<b>Si has triat trimestre o any</b>, el keikogi t'espera al dojo quan es cobri el primer període complet. T'avisem per correu."
       en: "<b>If you chose a quarter or a year</b>, your keikogi will be waiting at the dojo once the first full period has been paid. We will email you."
       ja: "<b>3か月払い・年払いをお選びの場合</b>、最初の期間のお支払いが済んだら、稽古着を道場でお渡しします。メールでお知らせします。"

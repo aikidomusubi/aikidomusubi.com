@@ -114,6 +114,7 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
     await member.confirmation(ctx, {
       people, period, signupMs, anchorMs: anchor, todayAmount, method: method(sub), processing,
       under14, keikogi, scVenues, withdrawBy: Date.parse(meta.withdraw_by + 'T12:00:00Z'), termsVersion: meta.terms_version,
+      invited: !!meta.invite_id,
       ...(cash && inv ? { cashFirstBy: payByMs(inv) } : {})
     });
   }

@@ -630,6 +630,57 @@
     if (q.get('invitacion')) {
       form.elements.invite.value = q.get('invitacion');
       say('invite');
+      named(q.get('invitacion'));
+      // A current member: the newcomer's lede (the two trial classes first),
+      // the "already a member?" line and the "before you start" aside are not
+      // for them, and the notice above says what is.
+      var h1 = document.querySelector('main > h1');
+      var lede = h1 && h1.nextElementSibling;
+      if (lede && lede.tagName === 'P') lede.hidden = true;
+      $$('.su-member, .su-side', document).forEach(function (el) { el.hidden = true; });
+    }
+
+    // AN INVITE FOR A CURRENT MEMBER says who it is for. The Worker answers
+    // with the name, the paid-until day, the first new month and the household
+    // from the treasurer's list, so the page can greet them, say what is
+    // covered and fill the people in to be checked rather than typed. Nothing
+    // here is needed to sign up: if the request fails, the generic invite
+    // notice stays and the form is as it was.
+    function named(token) {
+      if (!window.fetch) return;
+      fetch(data.endpoint + '/invitacion?t=' + encodeURIComponent(token), { headers: { accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (v) {
+          if (!v || !v.email) return;
+          var h = $('.su-notice-h', notice), b = $('.su-notice-b', notice);
+          if (v.hello) h.textContent = fill(h.getAttribute('data-named'), { name: v.hello });
+          if (v.paidUntil && v.first) {
+            var until = Date.parse(v.paidUntil + 'T12:00:00Z');
+            var month = U.months[madrid(v.first).m - 1];
+            b.textContent = fill(b.getAttribute('data-named'), { until: F.date(until, true), month: month }) + ' ' +
+              b.getAttribute(v.keikogi ? 'data-kk-yes' : 'data-kk-no');
+          }
+          if (!form.elements.email.value) form.elements.email.value = v.email;
+          var empty = true;
+          for (var s = 1; s <= data.maxPeople; s++) if (visible(s) && hasData(s)) empty = false;
+          if (empty && v.people && v.people.length) {
+            v.people.slice(0, data.maxPeople).forEach(function (p, i) {
+              var slot = i + 1, pre = 'p' + slot + '_';
+              if (slot > 1) { var w = wrappers[slot - 2]; if (w) { w.hidden = false; w.open = true; } }
+              form.elements[pre + 'given'].value = p.given || '';
+              form.elements[pre + 'family'].value = p.family || '';
+              var r = $('input[name="' + pre + 'cat"][value="' + p.cat + '"]', form);
+              if (r) r.checked = true;
+              if (p.cat === 'youth' && p.by && p.bm) {
+                form.elements[pre + 'by'].value = String(p.by);
+                form.elements[pre + 'bm'].value = String(p.bm);
+              }
+            });
+            relabel();
+          }
+          changed();
+        })
+        .catch(function () {});
     }
     if (q.toString()) {
       // The address bar is shared and bookmarked; the preselection has done its

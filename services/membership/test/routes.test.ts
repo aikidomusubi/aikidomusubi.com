@@ -140,6 +140,22 @@ describe('emails', () => {
     expect(m.text).toContain('Formulario de desistimiento');
     expect(m.text).not.toMatch(/<(p|table|td|a) /);
   });
+  it('asks a new member for the paper form, and a current member (invite) for nothing', async () => {
+    const base = {
+      people: [{ slot: 1, name: 'Ana García', cat: 'adult' as const, rate: 'general' as const, kind: 'full' as const, venue: null, sc: null, bym: null, amount: 53 }],
+      period: 'monthly' as const, signupMs: Date.parse('2026-12-17T17:04:00Z'), anchorMs: Date.parse('2027-01-05T08:00:00Z'),
+      todayAmount: 0, method: { type: 'card' as const, last4: '4242' }, processing: false, under14: true, keikogi: 0,
+      scVenues: [], withdrawBy: Date.parse('2026-12-31T12:00:00Z'), termsVersion: '2027-01'
+    };
+    const ctx = { env, lang: 'es' as const, to: 'ana@example.com', toName: 'Ana', hello: 'Ana' };
+    outbox.length = 0;
+    await member.confirmation(ctx, base);
+    expect(outbox[0].html).toContain('hoja de inscripción firmada');
+    await member.confirmation(ctx, { ...base, invited: true });
+    expect(outbox[1].html).not.toContain('hoja de inscripción');
+    expect(outbox[1].html).not.toContain('autorización para menores');
+    expect(outbox[1].html).not.toContain('Lo que queda');
+  });
   it('renders in all four languages', async () => {
     for (const lang of ['es', 'ca', 'en', 'ja'] as const) {
       await member.renewal({ env, lang, to: 'x@example.com', toName: 'X', hello: 'X' }, {

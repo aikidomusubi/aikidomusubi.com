@@ -67,7 +67,10 @@ export const B = {
 
 // `admin` emails go to the dojo's own mailbox: no member footer, no links a
 // member would need, and a line saying what the email is.
-export function render(lang: Lang, kind: string, blocks: Block[], origin: string, admin = false): { html: string; text: string } {
+// `reply` is the address the footer says a reply reaches: the member emails'
+// reply-to, info@, unless an email is answered by somebody else (the
+// transition emails go to the treasurer at admin@).
+export function render(lang: Lang, kind: string, blocks: Block[], origin: string, admin = false, reply = 'info@aikidomusubi.com'): { html: string; text: string } {
   const c = E.common;
   const links = [
     [t(c.link_members, lang), url('members', lang, true, origin)],
@@ -93,7 +96,7 @@ export function render(lang: Lang, kind: string, blocks: Block[], origin: string
 ${blocks.map((b) => b.html).join('\n')}
 </td></tr>
 <tr><td style="border-top:1px solid ${C.hair};padding:16px 24px 20px;font-family:Arial,sans-serif;font-size:11px;line-height:1.55;color:${C.mute}">
-${admin ? ADMIN_FOOT : `${legal}<br>${esc(t(c.footer, lang))}<br>
+${admin ? ADMIN_FOOT : `${legal}<br>${esc(t(c.footer, lang, { reply }))}<br>
 ${links.map(([l, h]) => `<a href="${esc(h)}" style="color:${C.mute}">${esc(l)}</a>`).join(' · ')}`}
 </td></tr>
 </table></td></tr></table></body></html>`;
@@ -106,7 +109,7 @@ ${links.map(([l, h]) => `<a href="${esc(h)}" style="color:${C.mute}">${esc(l)}</
     '--',
     ...(admin ? [ADMIN_FOOT] : [
       `${org} · CIF ${SITE.cif} · ${SITE.address}`,
-      t(c.footer, lang),
+      t(c.footer, lang, { reply }),
       ...links.map(([l, h]) => `${l}: ${h}`)
     ])
   ].join('\n');

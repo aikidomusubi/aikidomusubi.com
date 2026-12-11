@@ -55,12 +55,16 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
   let proration: 'none' | 'create_prorations' = env.PUBLIC_PRORATION === 'none' ? 'none' : 'create_prorations';
   let anchor = Pricing.nextAnchor(now);
   let inviteId: string | null = null;
+  let inviteKeikogi: string[] = [];
+  let lateMonth: string | null = null;
   if (s.invite) {
     const inv = await checkInvite(env, s.invite, s.email, now);
     if (!inv.ok) return fail(env, req, s.lang, [{ field: 'email', code: inv.code }]);
     proration = inv.proration;
     if (inv.anchor) anchor = inv.anchor;
     inviteId = inv.id;
+    inviteKeikogi = inv.record.keikogi ?? [];
+    lateMonth = inv.lateMonth;
   }
 
   const sid = s.sid || randomId(12);
@@ -114,12 +118,17 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
           { idempotencyKey: `cust-${sid}-${(await sha256(JSON.stringify(customerParams))).slice(0, 16)}` });
 
     const ids = await priceIds(st, result.lineItems.map((l) => l.lookupKey));
-    const meta = metadata(s, result.perMember, sid, now, inviteId, hadKeikogi);
+    // A late invite (src/invite.ts): the month it missed, whole, charged today
+    // as a one-off line, at what the household pays a month. Same Product as
+    // its monthly fee, so the receipt reads as a fee and not as something else.
+    const whole = lateMonth ? await wholeMonth(st, s.members.map(toMember)) : null;
+    const meta = metadata(s, result.perMember, sid, now, inviteId, hadKeikogi, inviteKeikogi);
     const total = result.total;
     const unit = periodUnit(s.period, stripeLocale);
     const withdrawBy = Pricing.withdrawalDeadline(now);
     const vars = {
       first: date(anchor, stripeLocale), amount: money(total, stripeLocale), unit,
+      today: whole ? money(whole.amount / 100, stripeLocale) : '', month: lateMonth ? monthYearOf(lateMonth, stripeLocale) : '',
       withdraw: date(withdrawBy, stripeLocale), url: url('terms', lang, true, env.SITE_ORIGIN)
     };
 
@@ -133,7 +142,7 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
       const params = cashParams({
         customer: customer.id,
         items: result.lineItems.map((l) => ({ price: ids[l.lookupKey], quantity: l.quantity })),
-        anchorMs: cashAnchor, proration,
+        anchorMs: cashAnchor, proration, whole,
         description: t(M.stripe.description, stripeLocale, { period: periodName(s.period, stripeLocale), people: peopleWord(s.members.length, stripeLocale) }).slice(0, 500),
         metadata: meta
       });
@@ -144,7 +153,7 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
       // the family and the notice to the dojo. A failure here must not lose
       // the signup, which exists.
       await welcome(env, st, sub.id, false).catch((e) => log({ route: 'checkout', sid, outcome: 'welcome_error', error: (e as Error).message?.slice(0, 200) }));
-      const to = url('thanks', lang, true, env.SITE_ORIGIN) + '#efectivo';
+      const to = url('thanks', lang, true, env.SITE_ORIGIN) + (inviteId ? '#efectivo-socio' : '#efectivo');
       return wantsJson(req) ? json(env, req, { url: to }) : redirect(to);
     }
 
@@ -152,14 +161,17 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
       mode: 'subscription',
       customer: customer.id,
       client_reference_id: sid,
-      line_items: result.lineItems.map((l) => ({ price: ids[l.lookupKey], quantity: l.quantity })),
+      line_items: [
+        ...result.lineItems.map((l) => ({ price: ids[l.lookupKey], quantity: l.quantity })),
+        ...(whole ? [{ price_data: { currency: 'eur', product: whole.product, unit_amount: whole.amount }, quantity: 1 }] : [])
+      ],
       payment_method_configuration: await paymentConfig(st, env.KV, env.ENVIRONMENT),
       billing_address_collection: 'auto',
       customer_update: { address: 'auto' },
       locale: stripeLocale,
       consent_collection: { terms_of_service: 'required' },
       custom_text: {
-        submit: { message: t(proration === 'none' ? M.stripe.submit_none : M.stripe.submit, stripeLocale, vars).slice(0, 1200) },
+        submit: { message: t(whole ? M.stripe.submit_late : proration === 'none' ? M.stripe.submit_none : M.stripe.submit, stripeLocale, vars).slice(0, 1200) },
         terms_of_service_acceptance: { message: t(M.stripe.terms, stripeLocale, vars).slice(0, 1200) }
       },
       subscription_data: {
@@ -169,7 +181,8 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
         metadata: meta
       },
       allow_promotion_codes: false,
-      success_url: url('thanks', lang, true, env.SITE_ORIGIN),
+      // #socio: the thank-you page for a current member, without the paper form.
+      success_url: url('thanks', lang, true, env.SITE_ORIGIN) + (inviteId ? '#socio' : ''),
       cancel_url: url('signup', lang, true, env.SITE_ORIGIN) + '#volver',
       expires_at: Math.floor(now / 1000) + 30 * 60 + 60
     };
@@ -194,10 +207,14 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
 export function cashParams(o: {
   customer: string; items: { price: string; quantity: number }[]; anchorMs: number;
   proration: 'none' | 'create_prorations'; description: string; metadata: Meta;
+  whole?: { product: string; amount: number } | null;
 }): Stripe.SubscriptionCreateParams {
   return {
     customer: o.customer,
     items: o.items,
+    // A late invite's missed month, on the first invoice: paid at the dojo
+    // like any other cash invoice.
+    ...(o.whole ? { add_invoice_items: [{ price_data: { currency: 'eur', product: o.whole.product, unit_amount: o.whole.amount }, quantity: 1 }] } : {}),
     collection_method: 'send_invoice',
     // Stripe's own due date, a little after ours, so a payment made on the
     // 5th is never "overdue" in Stripe. The panel and the reminders use the
@@ -208,6 +225,24 @@ export function cashParams(o: {
     description: o.description,
     metadata: o.metadata
   };
+}
+
+// What a household pays for one month, for a late invite's missed month: the
+// monthly price of these same people, family discount included, whatever
+// period they chose from the next 5th on.
+async function wholeMonth(st: Stripe, members: ReturnType<typeof toMember>[]): Promise<{ product: string; amount: number }> {
+  const m = Pricing.price({ period: 'monthly', members }, CATALOG);
+  const mIds = await priceIds(st, [m.lineItems[0].lookupKey]);
+  const pr = await st.prices.retrieve(mIds[m.lineItems[0].lookupKey]);
+  return { product: typeof pr.product === 'string' ? pr.product : pr.product.id, amount: Math.round(m.total * 100) };
+}
+
+// "enero de 2027", "January 2027", "2027年1月": Stripe's three locales.
+function monthYearOf(ym: string, lang: 'es' | 'en' | 'ja'): string {
+  const y = ym.slice(0, 4), n = Number(ym.slice(5, 7));
+  if (lang === 'ja') return `${y}年${n}月`;
+  const name = (M.ui.months[lang]?.[n - 1] ?? M.ui.months.es[n - 1]) as string;
+  return lang === 'en' ? `${name} ${y}` : `${name} de ${y}`;
 }
 
 // An invite's first charge is a 5th; a cash membership renews on the 1st of
@@ -231,11 +266,15 @@ export function keikogiGiven(meta: Meta): string[] {
 }
 
 export function metadata(s: Signup, priced: { slot: number; kind: 'full' | 'family' | 'sc' }[], sid: string, now: number, inviteId: string | null,
-  hadKeikogi: Set<string> = new Set()): Meta {
+  hadKeikogi: Set<string> = new Set(), inviteKeikogi: string[] = []): Meta {
   const iso = new Date(now).toISOString();
   // The keikogi is a gift on a FIRST enrolment: an existing member moving over
-  // by invite has had theirs, so an invited signup carries none.
-  const quarterlyOrAnnual = s.period !== 'monthly' && !inviteId;
+  // by invite has had theirs, so an invited signup carries none, EXCEPT for
+  // the people the invite names: those who joined after the offer appeared on
+  // /cuotas/ on 1 October 2026 and may never have had one (decision 3 of the
+  // transition, 30 October 2026).
+  const quarterlyOrAnnual = s.period !== 'monthly' && (!inviteId || inviteKeikogi.length > 0);
+  const eligible = (name: string) => !inviteId || inviteKeikogi.includes(foldName(name));
   const meta: Meta = {
     catalog_version: CATALOG.version,
     period: s.period,
@@ -267,7 +306,7 @@ export function metadata(s: Signup, priced: { slot: number; kind: 'full' | 'fami
       sc: p.rate === 'sc' ? 'pending' : null,
       bym: p.birth ? `${p.birth.y}-${String(p.birth.m).padStart(2, '0')}` : null
     }));
-    if (quarterlyOrAnnual && !hadKeikogi.has(foldName(`${p.given} ${p.family}`))) keikogiSlots.push(`m${n}`);
+    if (quarterlyOrAnnual && eligible(`${p.given} ${p.family}`) && !hadKeikogi.has(foldName(`${p.given} ${p.family}`))) keikogiSlots.push(`m${n}`);
     if (s.holder.slot === p.slot) meta.holder = `m${n}`;
   });
   meta.keikogi_due = keikogiSlots.join(',');

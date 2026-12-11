@@ -10,6 +10,7 @@
 //   POST /panel/accion        do it, then back to where it was pressed
 //   GET/POST /panel/entrar    the email form; POST /panel/codigo the code
 //   POST /panel/salir         sign out
+//   GET/POST /panel/transicion  current members moving over (./transition.ts)
 //
 // Nothing is stored here but sessions, login codes and a short history of who
 // pressed what. The members are read from Stripe on every page.
@@ -30,6 +31,8 @@ import { leaveQuote } from '../leave.ts';
 import { invoicePeriod, openInvoices } from '../cash.ts';
 import { APP_JS, FILTERS, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
 import { demoSubscriptions } from './demo.ts';
+import { transitionAct, transitionPage } from './transition.ts';
+import { ids as rosterIds } from '../roster.ts';
 
 const HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -128,6 +131,17 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   // ---- doing something ----------------------------------------------------
   if (path === '/panel/accion' && req.method === 'POST') return act(req, env, user);
 
+  // ---- the transition: KV only, no Stripe ----------------------------------
+  const transition = (await rosterIds(env)).length > 0;
+  if (path === '/panel/transicion') {
+    if (req.method === 'POST') {
+      if (!sameOrigin(req)) return refused(test);
+      return go((await transitionAct(req, env, user)).to);
+    }
+    return html(shell({ title: 'Transición', tab: 't', user, test, transition,
+      body: await transitionPage(env, user, Date.now(), u.searchParams.get('r'), u.searchParams.get('h')) }));
+  }
+
   // ---- pages --------------------------------------------------------------
   let subs: Stripe.Subscription[];
   try {
@@ -144,7 +158,7 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   const list = tasks(fams);
   const counts = { pending: list.length, members: fams.length };
   const page = (title: string, tab: 'p' | 'm' | 'h' | null, body: string, script = false) =>
-    html(shell({ title, tab, user, test, counts, body, script }));
+    html(shell({ title, tab, user, test, counts, body, script, transition }));
 
   if (path === '/panel') return page('Pendiente', 'p', pendingPage(user, fams, list, Date.now(), flashFrom(u, all)));
   if (path === '/panel/ayuda') return page('Ayuda', 'h', helpPage());

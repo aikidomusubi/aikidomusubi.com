@@ -50,8 +50,10 @@ const m = (n: number) => money(n, 'es');
 // ---------------------------------------------------------------------------
 export interface Shell {
   title: string;
-  tab: 'p' | 'm' | 'h' | null;
+  tab: 'p' | 'm' | 'h' | 't' | null;
   user: Session | null;
+  // The Transición tab shows only while there is a transition roster.
+  transition?: boolean;
   test: boolean;
   counts?: { pending: number; members: number };
   body: string;
@@ -62,9 +64,10 @@ export function shell(s: Shell): string {
   const tabs = s.user && s.tab !== undefined ? `<nav class="nav" aria-label="Secciones">
 ${navLink('/panel/', 'Pendiente', 'list', s.tab === 'p', s.counts?.pending)}
 ${navLink('/panel/miembros', 'Miembros', 'people', s.tab === 'm', s.counts?.members)}
+${s.transition ? navLink('/panel/transicion', 'Transición', 'swap', s.tab === 't') : ''}
 ${navLink('/panel/ayuda', 'Ayuda', 'help', s.tab === 'h')}
 </nav>` : '';
-  const who = s.user ? `<span class="who">${esc(s.user.name || s.user.email)}</span>
+  const who = s.user ? `<span class="who">${esc(s.user.name || s.user.email.split('@')[0])}</span>
 <form method="post" action="/panel/salir"><input type="hidden" name="csrf" value="${esc(s.user.csrf)}"><button class="out" type="submit">Salir</button></form>` : '';
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -418,7 +421,7 @@ export function historyOf(d: Detail): Event[] {
     // A cash payment is already in the list, from its invoice, with the number.
     if (e.a === 'cash_paid') continue;
     const p = e.n ? f.people.find((x) => x.slot === e.n) : null;
-    const by = e.by === 'email' ? 'desde el correo' : e.by === 'automático' ? 'automático' : (d.names.get(e.by) || e.by.split('@')[0] + '@');
+    const by = e.by === 'email' ? 'desde el correo' : e.by === 'automático' ? 'automático' : (d.names.get(e.by) || e.by.split('@')[0]);
     const text = ACT_TEXT[e.a]?.(p?.first ?? 'una persona') ?? e.a;
     ev.push({ t: e.t, cls: e.a.endsWith('_undo') ? '' : 'g', html: `${esc(text)} <span class="sr">·</span><small> · ${esc(by)}</small>` });
   }

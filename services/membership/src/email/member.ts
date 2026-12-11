@@ -39,6 +39,8 @@ export async function confirmation(ctx: Ctx, o: {
   // A cash signup: the last day for the first payment. Its dates read "pay
   // by" rather than "charged on", and the method line says how cash works.
   cashFirstBy?: number;
+  // Came through an invite: a current member, whose paper form is on file.
+  invited?: boolean;
 }) {
   const L = ctx.lang;
   const c = E.confirmation;
@@ -46,6 +48,15 @@ export async function confirmation(ctx: Ctx, o: {
   const n = o.people.length;
   const amount = money(total(o.people), L);
   const months = CATALOG.periods[o.period].months;
+  // A current member coming in through an invite already has a signed
+  // enrolment form on file: asking for another one was the paper step the
+  // invite page itself says is not needed.
+  const todo: Block[] = [
+    ...(o.invited ? [] : [B.p(t(c.todo, L, { resources: esc(url('resources', L, true, ctx.env.SITE_ORIGIN)) }))]),
+    ...(o.under14 && !o.invited ? [B.p(esc(t(c.todo_minor, L)))] : []),
+    ...(o.keikogi ? [B.p(t(c.keikogi, L, { n: o.keikogi, date: date(o.anchorMs, L) }))] : []),
+    ...o.scVenues.map((v) => B.p(esc(t(c.sc_note, L, { venue: venueName(v, L) })))),
+  ];
   const blocks: Block[] = [
     hello(ctx),
     B.h(t(c.heading, L)),
@@ -71,11 +82,7 @@ export async function confirmation(ctx: Ctx, o: {
     ]),
     B.p(esc(cash ? t(E.cash.how, L) : t(c.method, L, { method: methodText(o.method, L) }))),
     ...(o.processing ? [B.p(esc(t(c.processing, L)))] : []),
-    B.h4(t(c.todo_h, L)),
-    B.p(t(c.todo, L, { resources: esc(url('resources', L, true, ctx.env.SITE_ORIGIN)) })),
-    ...(o.under14 ? [B.p(esc(t(c.todo_minor, L)))] : []),
-    ...(o.keikogi ? [B.p(t(c.keikogi, L, { n: o.keikogi, date: date(o.anchorMs, L) }))] : []),
-    ...o.scVenues.map((v) => B.p(esc(t(c.sc_note, L, { venue: venueName(v, L) })))),
+    ...(todo.length ? [B.h4(t(c.todo_h, L)), ...todo] : []),
     membersBtn(ctx),
     B.h4(t(c.terms_h, L)),
     B.p(t(c.terms, L, { version: esc(o.termsVersion), ...link(ctx, 'terms') })),

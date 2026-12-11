@@ -875,6 +875,13 @@ html:has(.su), html:has(.mb-form) {
   .mb-cash { display: none; }
   .mb-cash:target { display: block; }
   &.mb-thanks:has(.mb-cash:target) .mb-stripe { display: none; }
+  // A current member (#socio, #efectivo-socio): no paper form, no keikogi.
+  .mb-cash:has(#efectivo-socio:target) { display: block; }
+  &.mb-thanks:has(#efectivo-socio:target) .mb-stripe { display: none; }
+  &.mb-thanks:has(#socio:target) .mb-paper,
+  &.mb-thanks:has(#socio:target) .mb-kk,
+  &.mb-thanks:has(#efectivo-socio:target) .mb-paper,
+  &.mb-thanks:has(#efectivo-socio:target) .mb-kk { display: none; }
 
   .mb-card-ok {
     display: none;
