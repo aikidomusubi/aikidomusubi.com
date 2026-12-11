@@ -46,7 +46,6 @@ var AUTHORED_SCRIPTS = [
   'scripts/seminars.js',
   'scripts/nav.js',
   'scripts/ura.js',
-  'scripts/notfound.js',
   'scripts/glossary.js',
   'scripts/resources.js'
 ];

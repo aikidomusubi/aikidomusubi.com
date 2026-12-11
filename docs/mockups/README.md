@@ -31,6 +31,7 @@ Run it again after any `npx gulp build`, which wipes `_site`.
 | `about-dojo/aikido/asociacion/faq.html` | The expanded About pages. |
 | `404.html` | The 404 with the ma-ai minigame. **Chosen.** |
 | `404-a.html` / `404-b.html` / `404-b2.html` | The three earlier proposals. |
+| `404-d.html` | 2026-12-11 proposal: the minigame replaced by a page that only has to work on every width — what happened, the way home, the six likely destinations. No picture and no script (second pass, Juanma: plain and simple for now). |
 | `accesibilidad.html` | The accessibility statement. |
 | `mapa-a.html` / `mapa-b.html` | Site map, two versions. **A was chosen.** |
 | `variants.html` | Title, Ura wording, door layouts, panel openings. |

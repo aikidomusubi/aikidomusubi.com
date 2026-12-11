@@ -217,7 +217,6 @@
     {%- endcomment -%}
     {% if page.i18n-ref == '404-24EeTTuv' %}
       <link href="/styles/notfound.min.css?v={{ site.data.assets["notfound.min.css"] }}" rel="stylesheet">
-      <script src="/scripts/notfound.min.js?v={{ site.data.assets["notfound.min.js"] }}" defer></script>
     {% endif %}
     {%- comment -%}
       Ura's stylesheet and script are on every page, because the panel is: the
@@ -283,6 +282,10 @@
     {% if page.i18n-ref == 'fees-UjbuGtGz' %}
       <link href="/styles/fees.min.css?v={{ site.data.assets["fees.min.css"] }}" rel="stylesheet">
       <script src="/scripts/fees.min.js?v={{ site.data.assets["fees.min.js"] }}" defer></script>
+    {% endif %}
+    {%- comment -%} TEMPORARY: the visual guide on /cambio-de-cuotas/ is styled at the end of fees.less. {%- endcomment -%}
+    {% if page.i18n-ref == 'fee-change-Q7mVt3Lk' %}
+      <link href="/styles/fees.min.css?v={{ site.data.assets["fees.min.css"] }}" rel="stylesheet">
     {% endif %}
     {%- comment -%}
       The glossary ships whole and filters in the browser, so the script only

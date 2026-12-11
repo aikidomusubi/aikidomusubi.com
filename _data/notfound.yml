@@ -1,28 +1,37 @@
 # The 404 page.
 #
-# Godzilla has been on this page for years and stays. What is new is that he now
-# walks into a ma-ai circle and you throw him: a kote gaeshi, which is a real
-# technique, at a real distance, which is the one thing the page can teach while
-# it apologises. Every miss says whether you were early or late.
+# Plain on purpose (2026-12-11, Juanma: "plain and simple for now"). The ma-ai
+# minigame with Godzilla is gone with its script: on a phone the whole page was
+# one big button, the hint ran under the links and most of the screen was an
+# empty field. What is left says what happened, offers the way home, and lists
+# the six places a lost reader was most likely heading. Something playful can
+# come back later; this is the version that works on every width.
 #
-# The whole thing honours prefers-reduced-motion: with it on, nothing moves.
+# `go` names each destination by its Spanish URL in _data/nav.yml, which is
+# where the label and the per-language URL are read from, so a renamed page
+# renames itself here too. Only the one-line description is written here.
 
 ui:
-  kicker:   { es: "Error 404", ca: "Error 404", en: "Error 404", ja: "エラー 404" }
-  lede:     { es: "Godzilla tampoco encontró esta página. Lo que sí encontró fue un <em>kote gaeshi</em>.", ca: "Godzilla tampoc no va trobar aquesta pàgina. El que sí que va trobar va ser un <em>kote gaeshi</em>.", en: "Godzilla could not find this page either. What he did find was a <em>kote gaeshi</em>.", ja: "ゴジラもこのページを見つけられませんでした。見つけたのは<em>小手返し</em>でした。" }
-  # `hint` is no longer rendered — see _layouts/notfound.html. Kept here
-  # because it is the sentence to put back if the circle ever stops being
-  # self-explanatory.
-  hint:     { es: "Proyéctalo cuando entre en el círculo.", ca: "Projecta'l quan entri al cercle.", en: "Throw him when he enters the circle.", ja: "円の中に入ったら投げてください。" }
-  how:      { es: "Clic, toque o barra espaciadora", ca: "Clic, toc o barra espaiadora", en: "Click, tap or spacebar", ja: "クリック・タップ・スペースキー" }
-  maai:     { es: "¡Ma-ai!", ca: "Ma-ai!", en: "Ma-ai!", ja: "間合い！" }
-  ukemi:    { es: "Ukemi", ca: "Ukemi", en: "Ukemi", ja: "受身" }
-  early:    { es: "Muy pronto", ca: "Massa aviat", en: "Too early", ja: "早すぎ" }
-  late:     { es: "Muy tarde", ca: "Massa tard", en: "Too late", ja: "遅すぎ" }
-  gone:     { es: "Se fue", ca: "Se n'ha anat", en: "He got away", ja: "逃げられた" }
-  streak:   { es: "Seguidas", ca: "Seguides", en: "Streak", ja: "連続" }
-  best:     { es: "Mejor", ca: "Millor", en: "Best", ja: "最高" }
-  play:     { es: "Proyectar al kaijū cuando entre en la distancia correcta", ca: "Projectar el kaijū quan entri a la distància correcta", en: "Throw the kaijū when it enters the correct distance", ja: "正しい間合いに入った怪獣を投げる" }
-  home:     { es: "Volver a la portada", ca: "Tornar a la portada", en: "Back to the home page", ja: "トップページへ戻る" }
-  learn:    { es: "Aprender a caer", ca: "Aprendre a caure", en: "Learn to fall", ja: "受身を学ぶ" }
-  write:    { es: "Escribirnos", ca: "Escriu-nos", en: "Write to us", ja: "お問い合わせ" }
+  kicker: { es: "Error 404", ca: "Error 404", en: "Error 404", ja: "エラー 404" }
+  lede:
+    es: "Esta página no existe, o ya no está aquí. Puede que el enlace estuviera mal escrito o que la hayamos movido."
+    ca: "Aquesta pàgina no existeix, o ja no és aquí. Potser l'enllaç estava mal escrit o l'hem moguda."
+    en: "This page does not exist, or is no longer here. The link may have been mistyped, or we may have moved it."
+    ja: "このページは存在しないか、移動しました。リンクの入力違い、またはページの移動が考えられます。"
+  home:  { es: "Volver a la portada", ca: "Tornar a la portada", en: "Back to the home page", ja: "トップページへ" }
+  write: { es: "Escríbenos", ca: "Escriu-nos", en: "Write to us", ja: "お問い合わせ" }
+  go_h:  { es: "Quizá buscabas", ca: "Potser buscaves", en: "Perhaps you were looking for", ja: "お探しのページはこちらかもしれません" }
+
+go:
+  - url: /clases/
+    desc: { es: "Las cuatro disciplinas y sus programas", ca: "Les quatre disciplines i els seus programes", en: "The four disciplines and their programmes", ja: "4つの武道とその内容" }
+  - url: /horarios/
+    desc: { es: "La semana, clase a clase", ca: "La setmana, classe a classe", en: "The week, class by class", ja: "一週間の稽古時間" }
+  - url: /cuotas/
+    desc: { es: "Lo que cuesta y cómo se paga", ca: "El que costa i com es paga", en: "What it costs and how to pay", ja: "料金とお支払い方法" }
+  - url: /como-es-una-clase/
+    desc: { es: "Tu primer día, paso a paso", ca: "El teu primer dia, pas a pas", en: "Your first day, step by step", ja: "初めての日の流れ" }
+  - url: /calendario/
+    desc: { es: "Seminarios, exámenes y cierres", ca: "Seminaris, exàmens i tancaments", en: "Seminars, gradings and closures", ja: "講習会・審査・休館日" }
+  - url: /acceso/
+    desc: { es: "Dónde estamos y cómo llegar", ca: "On som i com arribar-hi", en: "Where we are and how to get there", ja: "所在地と行き方" }

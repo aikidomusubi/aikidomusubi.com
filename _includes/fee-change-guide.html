@@ -1,0 +1,32 @@
+{%- comment -%}
+  The dates and the four screens, on the temporary /cambio-de-cuotas/ pages.
+  Data: _data/fee_change.yml. Styles: the `.fc-` block in styles/fees.less.
+{%- endcomment -%}
+{%- assign L = page.lang | default: 'es' -%}
+{%- assign G = site.data.fee_change -%}
+{%- if G.shots contains L -%}{%- assign SL = L -%}{%- else -%}{%- assign SL = 'es' -%}{%- endif -%}
+<section class="fc-dates" aria-labelledby="fc-dates-h">
+  <h2 id="fc-dates-h">{{ G.dates_h[L] }}</h2>
+  <ol class="fc-dates-list">
+    {%- for d in G.dates %}
+    <li{% if d.key %} class="fc-key"{% endif %}><b>{{ d.day[L] }}</b><span>{{ d.what[L] }}</span></li>
+    {%- endfor %}
+  </ol>
+</section>
+
+<section class="fc-steps" aria-labelledby="fc-steps-h">
+  <h2 id="fc-steps-h">{{ G.steps_h[L] }}</h2>
+  <ol class="fc-steps-list">
+    {%- for s in G.steps -%}
+    {%- capture img %}fee-change-Q7mVt3Lk-0{{ forloop.index }}-{{ SL }}{% endcapture %}
+    <li>
+      <picture>
+        <source type="image/webp" srcset="/images/{{ img }}.webp">
+        <img src="/images/{{ img }}.jpg" alt="{{ s.alt[L] }}" width="600" height="938" loading="lazy">
+      </picture>
+      <div class="fc-step-txt"><b>{{ s.title[L] }}</b><span>{{ s.text[L] }}</span></div>
+    </li>
+    {%- endfor %}
+  </ol>
+  <p class="fc-note">{{ G.steps_note[L] }}</p>
+</section>

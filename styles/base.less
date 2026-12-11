@@ -222,6 +222,14 @@
 @gut-md:   4rem;   // >= 768
 @gut-lg:   6rem;   // >= 992
 
+// The space above the first thing in <main>, at every width. A band that
+// starts the page flush under the nav cancels THIS, with `.flush-top()`, and
+// never a gutter: the 404 band used `-@gut-md`/`-@gut-sm`, which is 4rem and
+// 2rem against a 3rem padding, so it sat 16px under the nav on a phone and
+// slid 16px behind it on a desktop.
+@main-top: 3rem;
+.flush-top() { margin-top: -@main-top; }
+
 // The reading measure. Long-form blocks are held to this and centred inside
 // the column; headings and components use the full column.
 //

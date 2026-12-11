@@ -1094,14 +1094,11 @@ main .ur a {
 // left a white band between Ura and the pinned strip.
 .page:not(.page-bare) main .ur {
   .full-bleed();
-  margin-top: -@gut-md;
+  .flush-top();
 }
 
 .page-bare main { padding: 0; }
 
-@media (max-width: @bp-md - .02px) {
-  .page:not(.page-bare) main .ur { margin-top: -@gut-sm; }
-}
 
 
 // ---------------------------------------------------------------------------
