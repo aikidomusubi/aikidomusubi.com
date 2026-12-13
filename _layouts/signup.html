@@ -26,6 +26,7 @@
 {%- assign ME = MS.errors -%}
 {%- assign FEES = site.data.fees -%}
 {%- assign endpoint = site.membership_endpoint | default: MS.endpoint -%}
+{%- if site.membership_endpoint -%}{%- assign fallback = site.membership_endpoint_fallback | default: "" -%}{%- else -%}{%- assign fallback = MS.endpoint_fallback | default: "" -%}{%- endif -%}
 {%- assign r_members = MS.urls.members[L] -%}
 {%- assign r_terms = MS.urls.terms[L] -%}
 {%- assign r_privacy = MS.urls.privacy[L] -%}
@@ -272,6 +273,7 @@
   {
     "lang": {{ L | jsonify }},
     "endpoint": {{ endpoint | jsonify }},
+    "fallback": {{ fallback | jsonify }},
     "maxPeople": {{ MS.max_people | jsonify }},
     "urls": { "contact": {{ MS.urls.contact[L] | jsonify }}, "thanks": {{ MS.urls.thanks[L] | jsonify }} },
     "fees": {

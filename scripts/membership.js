@@ -38,6 +38,34 @@
     return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
   }
 
+  // ---- which address of the Worker to talk to ------------------------------
+  // The Worker answers on two addresses: api.aikidomusubi.com and its
+  // workers.dev name. During LaLiga matches Spanish ISPs block whole Cloudflare
+  // IPs, and the two sit on different ones, so the page asks both for /health
+  // as soon as it loads and uses the first that answers, the custom domain
+  // preferred. A blocked IP drops the connection silently rather than refusing
+  // it, which is why each probe gives up after four seconds instead of waiting
+  // for the browser's own timeout. If neither answers, the custom domain is
+  // used anyway and the request fails with the usual network message.
+  // Only the CHOICE is made here: no form is ever sent twice.
+  var reached = null;
+  function reach(primary, fallback) {
+    if (!fallback || fallback === primary || !window.fetch) return Promise.resolve(primary);
+    if (reached) return reached;
+    function probe(base) {
+      return new Promise(function (done) {
+        var timer = setTimeout(function () { done(false); }, 4000);
+        fetch(base + '/health', { cache: 'no-store', headers: { accept: 'application/json' } })
+          .then(function (r) { clearTimeout(timer); done(r.ok); }, function () { clearTimeout(timer); done(false); });
+      });
+    }
+    var first = probe(primary), second = probe(fallback);
+    reached = first.then(function (up) {
+      return up ? primary : second.then(function (up2) { return up2 ? fallback : primary; });
+    });
+    return reached;
+  }
+
   function madrid(ms) {
     var parts = {};
     new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
@@ -116,6 +144,7 @@
   // ===========================================================================
   function initSignup(root) {
     var data = JSON.parse($('#su-data').textContent);
+    reach(data.endpoint, data.fallback);   // start probing now, so paying never waits for it
     var P = window.MusubiPricing;
     var CAT = P.catalog(data.fees);
     var U = data.ui;
@@ -648,7 +677,8 @@
     // notice stays and the form is as it was.
     function named(token) {
       if (!window.fetch) return;
-      fetch(data.endpoint + '/invitacion?t=' + encodeURIComponent(token), { headers: { accept: 'application/json' } })
+      reach(data.endpoint, data.fallback)
+        .then(function (base) { return fetch(base + '/invitacion?t=' + encodeURIComponent(token), { headers: { accept: 'application/json' } }); })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (v) {
           if (!v || !v.email) return;
@@ -712,10 +742,12 @@
       btn.textContent = btn.getAttribute('data-sending');
       var body = serialize();
       body.website = form.elements.website.value;
-      fetch(data.endpoint + '/checkout', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify(body)
+      reach(data.endpoint, data.fallback).then(function (base) {
+        return fetch(base + '/checkout', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify(body)
+        });
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, j: j }; });
       }).then(function (r) {
@@ -742,6 +774,8 @@
   // ===========================================================================
   function initWithdrawal(form) {
     var box = $('#wd-errors');
+    var ep = form.getAttribute('data-endpoint'), fb = form.getAttribute('data-fallback');
+    reach(ep, fb);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       clearErrors(box, form);
@@ -751,10 +785,12 @@
       btn.textContent = btn.getAttribute('data-sending');
       var body = {};
       $$('input, textarea', form).forEach(function (el) { if (el.name) body[el.name] = el.value; });
-      fetch(form.action, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify(body)
+      reach(ep, fb).then(function (base) {
+        return fetch(base + '/withdrawal', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify(body)
+        });
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, j: j }; });
       }).then(function (r) {

@@ -23,6 +23,17 @@ max_people: 6
 # `membership_endpoint` in _config.dev.yml.
 endpoint: "https://api.aikidomusubi.com"
 
+# The same Worker on its workers.dev address, tried when `endpoint` cannot be
+# reached. During LaLiga matches Spanish ISPs block whole Cloudflare IPs, and
+# on 2026-12-13 the two this zone's custom domain would use (188.114.96.5/97.5)
+# were blocked all evening while the workers.dev pair (104.21.42.141,
+# 172.67.162.128) answered. Two different address sets, so one block cannot
+# stop a signup. The page probes /health on both and uses whichever answers
+# first in order; members never see this address, only aikidomusubi.com.
+# Empty to switch the fallback off. A dev session sets its own with
+# `membership_endpoint_fallback` in _config.dev.yml (or none).
+endpoint_fallback: "https://membership.aikidomusubi.workers.dev"
+
 # Stripe's no-code customer portal login link, per Stripe mode. Stripe shows it
 # under Settings > Billing > Customer portal once the portal is switched on.
 # The site's own build uses `live`; the Worker uses whichever matches its mode.

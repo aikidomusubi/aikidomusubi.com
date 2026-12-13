@@ -27,6 +27,7 @@
 {%- assign MM = MS.members -%}
 {%- assign MW = MS.withdrawal -%}
 {%- assign endpoint = site.membership_endpoint | default: MS.endpoint -%}
+{%- if site.membership_endpoint -%}{%- assign fallback = site.membership_endpoint_fallback | default: "" -%}{%- else -%}{%- assign fallback = MS.endpoint_fallback | default: "" -%}{%- endif -%}
 {%- assign portal = MS.portal_url[site.membership_mode] | default: MS.portal_url.live -%}
 
 <main id="main" tabindex="-1" class="mb-main mb-{{ page.kind }}">
@@ -120,6 +121,7 @@
     <ul></ul>
   </div>
   <form class="mb-form" id="wd-form" method="post" action="{{ endpoint }}/withdrawal" novalidate accept-charset="utf-8"
+        data-endpoint="{{ endpoint }}" data-fallback="{{ fallback }}"
         data-ok="{{ MS.urls.withdrawal_ok[L] }}" data-generic="{{ MS.errors.generic[L] | escape }}" data-network="{{ MS.errors.network[L] | escape }}">
     <input type="hidden" name="lang" value="{{ L }}">
     <div class="su-hp" aria-hidden="true">

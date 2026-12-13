@@ -293,6 +293,21 @@ Add `--env live` for live.
 
 ## When something goes wrong
 
+### "The form won't send" on a match night
+
+Spanish ISPs block whole Cloudflare IPs during LaLiga matches. The Worker
+answers on two addresses with different IPs, `api.aikidomusubi.com` and
+`membership.aikidomusubi.workers.dev`, and the signup and withdrawal pages
+check both when they load and use whichever answers (`endpoint_fallback` in
+`_data/membership.yml`). **Keep `workers_dev = true` under `[env.live]` in
+`wrangler.toml`**, or the second address disappears on the next deploy.
+
+What the fallback cannot cover: links in emails point at `api.aikidomusubi.com`
+(the card-update link, the panel buttons). If one of them doesn't open on a
+match night, it will an hour after the match; hayahora.futbol shows whether a
+block is on. Stripe's own pages, its notifications to the Worker and the daily
+cron are never affected.
+
 - **What the Worker is doing:** `npx wrangler tail` (`--env live`) shows each request:
   route, outcome and ids, never names or emails.
 - **A webhook that failed:** Dashboard → Developers → Webhooks → the endpoint → the event →

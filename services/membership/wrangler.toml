@@ -69,6 +69,12 @@ simple = { limit = 10, period = 60 }
 [env.live]
 name = "membership"
 routes = [{ pattern = "api.aikidomusubi.com", custom_domain = true }]
+# ALSO on https://membership.aikidomusubi.workers.dev, on purpose. With a
+# custom domain set, Wrangler turns workers.dev off unless told otherwise, and
+# the signup page falls back to that address when LaLiga's match-time blocks
+# take out the custom domain's Cloudflare IPs (see endpoint_fallback in
+# _data/membership.yml).
+workers_dev = true
 [env.live.vars]
 ENVIRONMENT = "live"
 SITE_ORIGIN = "https://aikidomusubi.com"

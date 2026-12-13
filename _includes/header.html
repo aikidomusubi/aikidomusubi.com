@@ -288,7 +288,8 @@
     {%- endcomment %}
     {% if page.layout == 'signup' or page.layout == 'membership' %}
       {%- assign su_ep = site.membership_endpoint | default: site.data.membership.endpoint %}
-      <meta http-equiv="Content-Security-Policy" content="form-action 'self' {{ su_ep }}; connect-src 'self' {{ su_ep }}">
+      {%- if site.membership_endpoint -%}{%- assign su_fb = site.membership_endpoint_fallback | default: "" -%}{%- else -%}{%- assign su_fb = site.data.membership.endpoint_fallback | default: "" -%}{%- endif %}
+      <meta http-equiv="Content-Security-Policy" content="form-action 'self' {{ su_ep }}; connect-src 'self' {{ su_ep }}{% if su_fb != "" %} {{ su_fb }}{% endif %}">
       <link href="/styles/membership.min.css?v={{ site.data.assets["membership.min.css"] }}" rel="stylesheet">
       {%- if page.layout == 'signup' %}
       <script src="/scripts/pricing.min.js?v={{ site.data.assets["pricing.min.js"] }}" defer></script>
