@@ -99,8 +99,9 @@
       deleted. The seven turned out to be PDFs — /files/courses-hFZ2XXIp-*.pdf,
       the names those files had before the `_courses/` to `_events/` rename,
       crawled between May and July 2026 while both sets were still reachable.
-      They are covered by a Cloudflare redirect rule now, and there is nothing
-      in this repository to fix. The 404 pages still deserve the noindex on
+      A Cloudflare redirect rule covered them until 2026-12-13, when the proxy
+      was turned off (see "Hosting" in CLAUDE.md); they answer 404 now, which
+      is an acceptable end state, and there is nothing in this repository to fix. The 404 pages still deserve the noindex on
       their own merits.
 
       `follow` and not `none`: the 404 page carries the nav, and a crawler that
