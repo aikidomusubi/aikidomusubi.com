@@ -458,21 +458,111 @@ entries:
     location: musubi
 
   # -------------------------------------------------------------------------
+  # Christmas and New Year: the morning aikido class moves to Wednesday
+  #
+  # C. Nova, 14 December 2026: on the weeks of 22 and 29 December there is no
+  # Tuesday or Thursday morning class; he teaches Wednesday 23 and Wednesday 30
+  # instead, 10:00 to 11:30. The cancellations are `routine` so that each week
+  # reaches Ura's "what is coming" as one line, the Wednesday class.
+  # 5 and 7 January are not decided yet.
+  # -------------------------------------------------------------------------
+  - date: "2026-12-22"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "10:00" }
+    note:
+      es: "Esta semana la clase de la mañana pasa al miércoles, de 10:00 a 11:30."
+      ca: "Aquesta setmana la classe del matí passa al dimecres, de 10:00 a 11:30."
+      en: "This week the morning class moves to Wednesday, 10:00 to 11:30."
+      ja: "今週の午前の稽古は水曜日10:00〜11:30に移ります。"
+    location: musubi
+
+  - date: "2026-12-23"
+    type: extra
+    start: "10:00"
+    end: "11:30"
+    location: musubi
+    instructors: [nova]
+    title:
+      es: "Aikido por la mañana"
+      ca: "Aikido al matí"
+      en: "Morning aikido"
+      ja: "午前の合気道"
+    note:
+      es: "En lugar de las clases de la mañana del martes y el jueves de esta semana."
+      ca: "En lloc de les classes del matí de dimarts i dijous d'aquesta setmana."
+      en: "Instead of this week's Tuesday and Thursday morning classes."
+      ja: "今週の火曜日・木曜日の午前の稽古の代わりです。"
+
+  - date: "2026-12-24"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "10:00" }
+    note:
+      es: "Esta semana la clase de la mañana pasa al miércoles, de 10:00 a 11:30."
+      ca: "Aquesta setmana la classe del matí passa al dimecres, de 10:00 a 11:30."
+      en: "This week the morning class moves to Wednesday, 10:00 to 11:30."
+      ja: "今週の午前の稽古は水曜日10:00〜11:30に移ります。"
+    location: musubi
+
+  - date: "2026-12-29"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "10:00" }
+    note:
+      es: "Esta semana la clase de la mañana pasa al miércoles, de 10:00 a 11:30."
+      ca: "Aquesta setmana la classe del matí passa al dimecres, de 10:00 a 11:30."
+      en: "This week the morning class moves to Wednesday, 10:00 to 11:30."
+      ja: "今週の午前の稽古は水曜日10:00〜11:30に移ります。"
+    location: musubi
+
+  - date: "2026-12-30"
+    type: extra
+    start: "10:00"
+    end: "11:30"
+    location: musubi
+    instructors: [nova]
+    title:
+      es: "Aikido por la mañana"
+      ca: "Aikido al matí"
+      en: "Morning aikido"
+      ja: "午前の合気道"
+    note:
+      es: "En lugar de las clases de la mañana del martes y el jueves de esta semana."
+      ca: "En lloc de les classes del matí de dimarts i dijous d'aquesta setmana."
+      en: "Instead of this week's Tuesday and Thursday morning classes."
+      ja: "今週の火曜日・木曜日の午前の稽古の代わりです。"
+
+  - date: "2026-12-31"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "10:00" }
+    note:
+      es: "Esta semana la clase de la mañana pasa al miércoles, de 10:00 a 11:30."
+      ca: "Aquesta setmana la classe del matí passa al dimecres, de 10:00 a 11:30."
+      en: "This week the morning class moves to Wednesday, 10:00 to 11:30."
+      ja: "今週の午前の稽古は水曜日10:00〜11:30に移ります。"
+    location: musubi
+
+  # -------------------------------------------------------------------------
   # The three eves: 24 and 31 December, 5 January
   #
-  # No afternoon or evening classes; the 10:00 morning class runs. One
-  # cancellation per class rather than a closure, because a closure shuts the
-  # whole day and the morning class is on. Only the first of each day reaches
+  # No afternoon or evening classes. On the 24th and 31st the morning aikido
+  # class does not run either: C. Nova moves it to the Wednesday before (see
+  # the block below). Whether it runs on 5 January is not decided yet, so that
+  # note promises nothing about the morning. One cancellation per class rather
+  # than a closure, because a closure would also shut the morning judo class,
+  # which this file does not speak for. Only the first of each day reaches
   # Ura's "what is coming"; the rest are `routine` so one evening is one line.
   # -------------------------------------------------------------------------
   - date: "2026-12-24"
     type: cancellation
     affects: { category: aikido, start: "18:30" }
     note:
-      es: "Nochebuena: no hay clases por la tarde ni por la noche. La clase de la mañana, aikido de 10:00 a 11:00 con C. Nova, se mantiene."
-      ca: "Nit de Nadal: no hi ha classes a la tarda ni al vespre. La classe del matí, aikido de 10:00 a 11:00 amb C. Nova, es manté."
-      en: "Christmas Eve: no afternoon or evening classes. The morning class, aikido from 10:00 to 11:00 with C. Nova, goes ahead as usual."
-      ja: "クリスマス・イブのため、午後・夜の稽古はお休みです。午前の稽古（合気道 10:00〜11:00、カルロス　ノバ）は通常どおり行います。"
+      es: "Nochebuena: no hay clases por la tarde ni por la noche. La clase de aikido de la mañana pasa al miércoles 23, de 10:00 a 11:30."
+      ca: "Nit de Nadal: no hi ha classes a la tarda ni al vespre. La classe d'aikido del matí passa al dimecres 23, de 10:00 a 11:30."
+      en: "Christmas Eve: no afternoon or evening classes. The morning aikido class moves to Wednesday the 23rd, 10:00 to 11:30."
+      ja: "クリスマス・イブのため、午後・夜の稽古はお休みです。午前の合気道の稽古は23日（水）10:00〜11:30に移ります。"
     location: musubi
 
   - date: "2026-12-24"
@@ -480,10 +570,10 @@ entries:
     routine: true
     affects: { category: aikido, start: "19:30" }
     note:
-      es: "Nochebuena: no hay clases por la tarde ni por la noche. La clase de la mañana, aikido de 10:00 a 11:00 con C. Nova, se mantiene."
-      ca: "Nit de Nadal: no hi ha classes a la tarda ni al vespre. La classe del matí, aikido de 10:00 a 11:00 amb C. Nova, es manté."
-      en: "Christmas Eve: no afternoon or evening classes. The morning class, aikido from 10:00 to 11:00 with C. Nova, goes ahead as usual."
-      ja: "クリスマス・イブのため、午後・夜の稽古はお休みです。午前の稽古（合気道 10:00〜11:00、カルロス　ノバ）は通常どおり行います。"
+      es: "Nochebuena: no hay clases por la tarde ni por la noche. La clase de aikido de la mañana pasa al miércoles 23, de 10:00 a 11:30."
+      ca: "Nit de Nadal: no hi ha classes a la tarda ni al vespre. La classe d'aikido del matí passa al dimecres 23, de 10:00 a 11:30."
+      en: "Christmas Eve: no afternoon or evening classes. The morning aikido class moves to Wednesday the 23rd, 10:00 to 11:30."
+      ja: "クリスマス・イブのため、午後・夜の稽古はお休みです。午前の合気道の稽古は23日（水）10:00〜11:30に移ります。"
     location: musubi
 
   - date: "2026-12-24"
@@ -491,20 +581,20 @@ entries:
     routine: true
     affects: { category: aikido, start: "20:30" }
     note:
-      es: "Nochebuena: no hay clases por la tarde ni por la noche. La clase de la mañana, aikido de 10:00 a 11:00 con C. Nova, se mantiene."
-      ca: "Nit de Nadal: no hi ha classes a la tarda ni al vespre. La classe del matí, aikido de 10:00 a 11:00 amb C. Nova, es manté."
-      en: "Christmas Eve: no afternoon or evening classes. The morning class, aikido from 10:00 to 11:00 with C. Nova, goes ahead as usual."
-      ja: "クリスマス・イブのため、午後・夜の稽古はお休みです。午前の稽古（合気道 10:00〜11:00、カルロス　ノバ）は通常どおり行います。"
+      es: "Nochebuena: no hay clases por la tarde ni por la noche. La clase de aikido de la mañana pasa al miércoles 23, de 10:00 a 11:30."
+      ca: "Nit de Nadal: no hi ha classes a la tarda ni al vespre. La classe d'aikido del matí passa al dimecres 23, de 10:00 a 11:30."
+      en: "Christmas Eve: no afternoon or evening classes. The morning aikido class moves to Wednesday the 23rd, 10:00 to 11:30."
+      ja: "クリスマス・イブのため、午後・夜の稽古はお休みです。午前の合気道の稽古は23日（水）10:00〜11:30に移ります。"
     location: musubi
 
   - date: "2026-12-31"
     type: cancellation
     affects: { category: aikido, start: "18:30" }
     note:
-      es: "Nochevieja: no hay clases por la tarde ni por la noche. La clase de la mañana, aikido de 10:00 a 11:00 con C. Nova, se mantiene."
-      ca: "Nit de Cap d'Any: no hi ha classes a la tarda ni al vespre. La classe del matí, aikido de 10:00 a 11:00 amb C. Nova, es manté."
-      en: "New Year's Eve: no afternoon or evening classes. The morning class, aikido from 10:00 to 11:00 with C. Nova, goes ahead as usual."
-      ja: "大晦日のため、午後・夜の稽古はお休みです。午前の稽古（合気道 10:00〜11:00、カルロス　ノバ）は通常どおり行います。"
+      es: "Nochevieja: no hay clases por la tarde ni por la noche. La clase de aikido de la mañana pasa al miércoles 30, de 10:00 a 11:30."
+      ca: "Nit de Cap d'Any: no hi ha classes a la tarda ni al vespre. La classe d'aikido del matí passa al dimecres 30, de 10:00 a 11:30."
+      en: "New Year's Eve: no afternoon or evening classes. The morning aikido class moves to Wednesday the 30th, 10:00 to 11:30."
+      ja: "大晦日のため、午後・夜の稽古はお休みです。午前の合気道の稽古は30日（水）10:00〜11:30に移ります。"
     location: musubi
 
   - date: "2026-12-31"
@@ -512,10 +602,10 @@ entries:
     routine: true
     affects: { category: aikido, start: "19:30" }
     note:
-      es: "Nochevieja: no hay clases por la tarde ni por la noche. La clase de la mañana, aikido de 10:00 a 11:00 con C. Nova, se mantiene."
-      ca: "Nit de Cap d'Any: no hi ha classes a la tarda ni al vespre. La classe del matí, aikido de 10:00 a 11:00 amb C. Nova, es manté."
-      en: "New Year's Eve: no afternoon or evening classes. The morning class, aikido from 10:00 to 11:00 with C. Nova, goes ahead as usual."
-      ja: "大晦日のため、午後・夜の稽古はお休みです。午前の稽古（合気道 10:00〜11:00、カルロス　ノバ）は通常どおり行います。"
+      es: "Nochevieja: no hay clases por la tarde ni por la noche. La clase de aikido de la mañana pasa al miércoles 30, de 10:00 a 11:30."
+      ca: "Nit de Cap d'Any: no hi ha classes a la tarda ni al vespre. La classe d'aikido del matí passa al dimecres 30, de 10:00 a 11:30."
+      en: "New Year's Eve: no afternoon or evening classes. The morning aikido class moves to Wednesday the 30th, 10:00 to 11:30."
+      ja: "大晦日のため、午後・夜の稽古はお休みです。午前の合気道の稽古は30日（水）10:00〜11:30に移ります。"
     location: musubi
 
   - date: "2026-12-31"
@@ -523,20 +613,20 @@ entries:
     routine: true
     affects: { category: aikido, start: "20:30" }
     note:
-      es: "Nochevieja: no hay clases por la tarde ni por la noche. La clase de la mañana, aikido de 10:00 a 11:00 con C. Nova, se mantiene."
-      ca: "Nit de Cap d'Any: no hi ha classes a la tarda ni al vespre. La classe del matí, aikido de 10:00 a 11:00 amb C. Nova, es manté."
-      en: "New Year's Eve: no afternoon or evening classes. The morning class, aikido from 10:00 to 11:00 with C. Nova, goes ahead as usual."
-      ja: "大晦日のため、午後・夜の稽古はお休みです。午前の稽古（合気道 10:00〜11:00、カルロス　ノバ）は通常どおり行います。"
+      es: "Nochevieja: no hay clases por la tarde ni por la noche. La clase de aikido de la mañana pasa al miércoles 30, de 10:00 a 11:30."
+      ca: "Nit de Cap d'Any: no hi ha classes a la tarda ni al vespre. La classe d'aikido del matí passa al dimecres 30, de 10:00 a 11:30."
+      en: "New Year's Eve: no afternoon or evening classes. The morning aikido class moves to Wednesday the 30th, 10:00 to 11:30."
+      ja: "大晦日のため、午後・夜の稽古はお休みです。午前の合気道の稽古は30日（水）10:00〜11:30に移ります。"
     location: musubi
 
   - date: "2027-01-05"
     type: cancellation
     affects: { category: aikido, start: "18:30" }
     note:
-      es: "Víspera de Reyes: no hay clases por la tarde ni por la noche. La clase de la mañana, aikido de 10:00 a 11:00 con C. Nova, se mantiene."
-      ca: "Vigília de Reis: no hi ha classes a la tarda ni al vespre. La classe del matí, aikido de 10:00 a 11:00 amb C. Nova, es manté."
-      en: "the eve of Epiphany: no afternoon or evening classes. The morning class, aikido from 10:00 to 11:00 with C. Nova, goes ahead as usual."
-      ja: "公現祭（三賢王の日）の前夜のため、午後・夜の稽古はお休みです。午前の稽古（合気道 10:00〜11:00、カルロス　ノバ）は通常どおり行います。"
+      es: "Víspera de Reyes: no hay clases por la tarde ni por la noche."
+      ca: "Vigília de Reis: no hi ha classes a la tarda ni al vespre."
+      en: "Epiphany Eve: no afternoon or evening classes."
+      ja: "公現祭（三賢王の日）の前夜のため、午後・夜の稽古はお休みです。"
     location: musubi
 
   - date: "2027-01-05"
@@ -544,10 +634,10 @@ entries:
     routine: true
     affects: { category: aikido, start: "19:30" }
     note:
-      es: "Víspera de Reyes: no hay clases por la tarde ni por la noche. La clase de la mañana, aikido de 10:00 a 11:00 con C. Nova, se mantiene."
-      ca: "Vigília de Reis: no hi ha classes a la tarda ni al vespre. La classe del matí, aikido de 10:00 a 11:00 amb C. Nova, es manté."
-      en: "the eve of Epiphany: no afternoon or evening classes. The morning class, aikido from 10:00 to 11:00 with C. Nova, goes ahead as usual."
-      ja: "公現祭（三賢王の日）の前夜のため、午後・夜の稽古はお休みです。午前の稽古（合気道 10:00〜11:00、カルロス　ノバ）は通常どおり行います。"
+      es: "Víspera de Reyes: no hay clases por la tarde ni por la noche."
+      ca: "Vigília de Reis: no hi ha classes a la tarda ni al vespre."
+      en: "Epiphany Eve: no afternoon or evening classes."
+      ja: "公現祭（三賢王の日）の前夜のため、午後・夜の稽古はお休みです。"
     location: musubi
 
   - date: "2027-01-05"
@@ -555,10 +645,10 @@ entries:
     routine: true
     affects: { category: aikido, start: "20:30" }
     note:
-      es: "Víspera de Reyes: no hay clases por la tarde ni por la noche. La clase de la mañana, aikido de 10:00 a 11:00 con C. Nova, se mantiene."
-      ca: "Vigília de Reis: no hi ha classes a la tarda ni al vespre. La classe del matí, aikido de 10:00 a 11:00 amb C. Nova, es manté."
-      en: "the eve of Epiphany: no afternoon or evening classes. The morning class, aikido from 10:00 to 11:00 with C. Nova, goes ahead as usual."
-      ja: "公現祭（三賢王の日）の前夜のため、午後・夜の稽古はお休みです。午前の稽古（合気道 10:00〜11:00、カルロス　ノバ）は通常どおり行います。"
+      es: "Víspera de Reyes: no hay clases por la tarde ni por la noche."
+      ca: "Vigília de Reis: no hi ha classes a la tarda ni al vespre."
+      en: "Epiphany Eve: no afternoon or evening classes."
+      ja: "公現祭（三賢王の日）の前夜のため、午後・夜の稽古はお休みです。"
     location: musubi
 
   - date: "2027-01-05"
@@ -566,10 +656,10 @@ entries:
     routine: true
     affects: { category: karate, start: "21:30" }
     note:
-      es: "Víspera de Reyes: no hay clases por la tarde ni por la noche. La clase de la mañana, aikido de 10:00 a 11:00 con C. Nova, se mantiene."
-      ca: "Vigília de Reis: no hi ha classes a la tarda ni al vespre. La classe del matí, aikido de 10:00 a 11:00 amb C. Nova, es manté."
-      en: "the eve of Epiphany: no afternoon or evening classes. The morning class, aikido from 10:00 to 11:00 with C. Nova, goes ahead as usual."
-      ja: "公現祭（三賢王の日）の前夜のため、午後・夜の稽古はお休みです。午前の稽古（合気道 10:00〜11:00、カルロス　ノバ）は通常どおり行います。"
+      es: "Víspera de Reyes: no hay clases por la tarde ni por la noche."
+      ca: "Vigília de Reis: no hi ha classes a la tarda ni al vespre."
+      en: "Epiphany Eve: no afternoon or evening classes."
+      ja: "公現祭（三賢王の日）の前夜のため、午後・夜の稽古はお休みです。"
     location: musubi
 
   # -------------------------------------------------------------------------
