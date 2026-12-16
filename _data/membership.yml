@@ -313,15 +313,15 @@ ui:
     en: "I have read and accept the <a href=\"{url}\">membership terms</a>."
     ja: "<a href=\"{url}\">会費規約</a>を読み、同意します。"
   early_cb:
-    es: "Quiero empezar a entrenar ya, antes de que acaben los 14 días para desistir."
-    ca: "Vull començar a entrenar ja, abans que acabin els 14 dies per desistir."
-    en: "I want to start training now, before the 14 days to withdraw are over."
-    ja: "14日間のクーリングオフ期間の終了を待たずに、すぐに稽古を始めることを希望します。"
+    es: "Quiero entrenar desde hoy mismo."
+    ca: "Vull entrenar des d'avui mateix."
+    en: "I want to start training today."
+    ja: "今日から稽古を始めたいです。"
   early_sub:
-    es: "Si desisto en ese plazo, pagaré solo los días transcurridos hasta que lo comunique."
-    ca: "Si desisteixo en aquest termini, pagaré només els dies transcorreguts fins que ho comuniqui."
-    en: "If I withdraw within that period, I pay only for the days up to when I tell you."
-    ja: "期間内に解約する場合は、お申し出の日までの日数分のみをお支払いします。"
+    es: "Puedo arrepentirme durante 14 días: en ese caso, pago la parte proporcional de los días usados."
+    ca: "Puc fer-me enrere durant 14 dies: en aquest cas, pago la part proporcional dels dies utilitzats."
+    en: "I can change my mind within 14 days: if I do, I pay only for the days I have used."
+    ja: "14日以内なら解約できます。その場合は、利用した日数分のみをお支払いします。"
   privacy:
     es: "<b>Protección de datos.</b> Responsable: {org}. Finalidad: tu inscripción y el cobro de la cuota. Base: el contrato. Destinatarios: Stripe, que procesa el pago, con transferencia a EE. UU. bajo el Data Privacy Framework y cláusulas contractuales tipo. Derechos: info@aikidomusubi.com. <a href=\"{url}\">Más información</a>."
     ca: "<b>Protecció de dades.</b> Responsable: {org}. Finalitat: la teva inscripció i el cobrament de la quota. Base: el contracte. Destinataris: Stripe, que processa el pagament, amb transferència als EUA sota el Data Privacy Framework i clàusules contractuals tipus. Drets: info@aikidomusubi.com. <a href=\"{url}\">Més informació</a>."
