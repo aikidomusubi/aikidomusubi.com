@@ -240,6 +240,11 @@ those switching in January); on the 10th of each later household's last paid mon
 link; a reminder 10 days after a link if it is unused, and another 3 days before the
 switch month. Never a third. Signing up with the link marks the household as done.
 
+**The morning report.** Right after those emails, admin@ gets «Cambio de cuotas: …»:
+who moved over with their link since the day before, how many have so far, and who has
+a link and has not used it. Only on days with somebody new, and every Monday regardless,
+so a quiet week still shows the report is alive (`src/transition-report.ts`).
+
 **What the treasurer does, in the Transición tab:** *Saldado* once an old debt is paid
 (their emails then start); *No sigue* (no more emails); *Alta asistida* when somebody
 asks for help at the dojo, which opens that household's signup already filled in on the device at hand (for

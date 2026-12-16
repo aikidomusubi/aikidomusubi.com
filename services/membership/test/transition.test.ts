@@ -342,3 +342,56 @@ describe('the panel tab', () => {
     expect((await R.get(env, await id('6')))!.status).toBe('pending');
   });
 });
+
+describe('the morning report to admin@', () => {
+  beforeEach(() => { outbox.length = 0; });
+
+  it('names who switched since yesterday, stays quiet on days without news, and speaks every Monday', async () => {
+    const { report } = await import('../src/transition-report.ts');
+    const env = testEnv();
+    const { households } = R.fromSheet(SHEET, NOW);
+    await R.load(env, households, 'test', NOW);
+    await R.setStartAt(env, D('2026-12-07T00:00:00Z'));
+    await run(env, D('2026-12-07T08:00:00Z'));               // the December emails and links
+    outbox.length = 0;
+
+    // Wednesday 9 December: nobody has signed yet, and it is not a Monday.
+    await report(env, D('2026-12-09T08:00:00Z'));
+    expect(outbox).toHaveLength(0);
+
+    // Laia signs with her link on the Wednesday evening.
+    const roca = (await R.all(env)).find((h) => h.key === '2')!;
+    roca.status = 'signed';
+    roca.log.push({ at: D('2026-12-09T19:30:00Z'), by: 'sistema', what: 'Alta hecha con su enlace' });
+    await R.put(env, roca);
+
+    await report(env, D('2026-12-10T08:00:00Z'));
+    expect(outbox).toHaveLength(1);
+    const m = outbox[0];
+    expect(m.to).toBe('admin@aikidomusubi.com');
+    expect(m.subject).toMatch(/Laia Roca Puig ya está · 1 de \d+/);
+    expect(m.text).toMatch(/DESDE AYER/);
+    expect(m.text).toMatch(/Laia Roca Puig \(\+1\)/);
+    expect(m.text).toMatch(/TIENEN EL ENLACE Y NO LO HAN USADO/);
+    expect(m.text).toMatch(/Joan Serra Vila/);
+    expect(m.text).not.toMatch(/Joan Serra Vila \(\+/);
+
+    // Friday: nothing new, so nothing sent. Monday: the summary anyway.
+    outbox.length = 0;
+    await report(env, D('2026-12-11T08:00:00Z'));
+    expect(outbox).toHaveLength(0);
+    await report(env, D('2026-12-14T08:00:00Z'));
+    expect(outbox).toHaveLength(1);
+    expect(outbox[0].subject).toMatch(/resumen semanal · 1 de \d+/);
+    expect(outbox[0].text).not.toMatch(/DESDE AYER/);
+  });
+
+  it('says nothing before the start date', async () => {
+    const { report } = await import('../src/transition-report.ts');
+    const env = testEnv();
+    const { households } = R.fromSheet(SHEET, NOW);
+    await R.load(env, households, 'test', NOW);
+    await report(env, D('2026-12-14T08:00:00Z'));
+    expect(outbox).toHaveLength(0);
+  });
+});

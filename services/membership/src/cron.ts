@@ -10,7 +10,8 @@
 //               centre cards still unchecked after 30 days, paper forms still
 //               missing after 14, payments overdue
 //   every day   the transition (src/transition.ts): the personal emails,
-//               links and reminders, from the start date on
+//               links and reminders, from the start date on; then the report
+//               to admin@ on who has switched (on days with news, and Mondays)
 //   every day   cash: a reminder to each family whose last day to pay has
 //               gone (once per invoice); on the 1st, the families moving to
 //               cash; on the 5th, those moving to card (src/cash.ts)
@@ -24,6 +25,7 @@ import { Pricing } from './pricing.ts';
 import { customerOf, periodEnd, stripe } from './stripe.ts';
 import { actionUrl, apply, autoAge, notifyKeikogiReady } from './actions.ts';
 import { admin, todo, dashboard, B, type Todo } from './email/admin.ts';
+import { report as transitionReport } from './transition-report.ts';
 import type { InviteRecord } from './invite.ts';
 import { isCash, isLate, openInvoices, payByMs, switchToCard, switchToCash } from './cash.ts';
 import { ctxFor } from './context.ts';
@@ -40,6 +42,8 @@ export async function daily(env: Env, now = Date.now()) {
   if (day === 20) await digest(env, st, now);
   // Current members moving to the 2027 system: nothing until the start date.
   await transition(env, now);
+  // Then the morning report on who has moved over (src/transition-report.ts).
+  await transitionReport(env, now);
 }
 
 async function allOurs(st: Stripe, status: Stripe.SubscriptionListParams.Status | 'all' = 'all') {
