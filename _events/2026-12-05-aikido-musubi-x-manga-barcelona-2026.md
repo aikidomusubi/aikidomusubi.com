@@ -41,6 +41,10 @@ price: 0
 
 date_from: "2026-12-05"
 date_to: "2026-12-08"
+# The calendar draws it from the 6th: we are not at the fair on Saturday the
+# 5th. The event itself, its page and its dates are untouched; only
+# /calendario/ reads `calendar_from`.
+calendar_from: "2026-12-06"
 # The fair's own site is in our four languages, so each page links to its own.
 # `event_link_<lang>` overrides `event_link`, which stays as the fallback.
 event_link: "https://www.manga-barcelona.com/es/inicio.cfm"

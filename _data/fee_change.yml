@@ -1,0 +1,75 @@
+# The visual guide on the temporary /cambio-de-cuotas/ pages: the dates, and
+# the four screens a current member goes through. TEMPORARY with those pages:
+# delete this file, _includes/fee-change-guide.html, the `.fc-` block at the
+# end of styles/fees.less and the images/fee-change-Q7mVt3Lk-* files with them.
+#
+# The screenshots are of a made-up family (Laia and Pol Roca Puig) on the test
+# system, taken with the real email and the real signup page. `shots` lists the
+# languages that have their own set; any other language shows the Spanish one.
+shots: [es]
+
+dates_h: { es: "Las fechas", ca: "Les dates", en: "The dates", ja: "日程" }
+dates:
+  - day: { es: "13 dic", ca: "13 des", en: "13 Dec", ja: "12月13日" }
+    what: { es: "Aviso a todos, por correo y WhatsApp", ca: "Avís a tothom, per correu i WhatsApp", en: "A notice to everyone, by email and WhatsApp", ja: "全員にメールとWhatsAppでお知らせ" }
+  - day: { es: "16 dic", ca: "16 des", en: "16 Dec", ja: "12月16日" }
+    what: { es: "Te llega tu enlace personal", ca: "T'arriba el teu enllaç personal", en: "Your personal link arrives", ja: "個人用リンクが届きます" }
+  - day: { es: "31 dic", ca: "31 des", en: "31 Dec", ja: "12月31日" }
+    what: { es: "Último día para darte de alta", ca: "Últim dia per donar-te d'alta", en: "Last day to sign up", ja: "登録の締め切り" }
+    key: true
+  - day: { es: "5 ene", ca: "5 gen", en: "5 Jan", ja: "1月5日" }
+    what: { es: "Primer cobro de la cuota nueva", ca: "Primer cobrament de la quota nova", en: "First charge of the new fee", ja: "新しい会費の初回引き落とし" }
+  - day: { es: "7 ene", ca: "7 gen", en: "7 Jan", ja: "1月7日" }
+    what: { es: "Llega la app del dojo", ca: "Arriba l'app del dojo", en: "The dojo app arrives", ja: "道場アプリの開始" }
+
+steps_h: { es: "Así se hace", ca: "Com es fa", en: "How it works", ja: "登録の流れ" }
+steps_note:
+  es: "Capturas de ejemplo, con una familia inventada. En tu caso verás tus nombres y tus precios."
+  ca: "Captures d'exemple, amb una família inventada. En el teu cas hi veuràs els teus noms i els teus preus."
+  en: "Example screenshots, with a made-up family. Yours will show your own names and prices."
+  ja: "架空の家族を使った画面例です。実際にはご自身の名前と料金が表示されます。"
+steps:
+  - title: { es: "Abre el correo del 16", ca: "Obre el correu del 16", en: "Open the email of the 16th", ja: "16日のメールを開く" }
+    text:
+      es: "Llega de <span class='fc-nw'>no-reply@</span><wbr><span class='fc-nw'>aikidomusubi.com</span>, con lo que tienes pagado y tus precios desde enero. Pulsa «Darme de alta»."
+      ca: "Arriba de <span class='fc-nw'>no-reply@</span><wbr><span class='fc-nw'>aikidomusubi.com</span>, amb el que tens pagat i els teus preus des de gener. Prem «Donar-me d'alta»."
+      en: "It comes from <span class='fc-nw'>no-reply@</span><wbr><span class='fc-nw'>aikidomusubi.com</span>, with what you have paid and your prices from January. Tap “Sign me up”."
+      ja: "<span class='fc-nw'>no-reply@</span><wbr><span class='fc-nw'>aikidomusubi.com</span> から届きます。お支払い済みの期間と1月からの料金が書かれています。「登録する」を押してください。"
+    alt:
+      es: "El correo: tu situación, tus precios desde enero y el botón «Darme de alta»."
+      ca: "El correu: la teva situació, els teus preus des de gener i el botó «Donar-me d'alta»."
+      en: "The email: your situation, your prices from January and the sign-up button."
+      ja: "メールの画面：現在の状況、1月からの料金、登録ボタン。"
+  - title: { es: "Ya está todo rellenado", ca: "Ja està tot omplert", en: "It is already filled in", ja: "入力はすでに済んでいます" }
+    text:
+      es: "Tu nombre, el de tu familia, la edad y tu correo. Solo tienes que revisarlo."
+      ca: "El teu nom, el de la teva família, l'edat i el teu correu. Només has de revisar-ho."
+      en: "Your name, your family's, their ages and your email. You only check it."
+      ja: "お名前、ご家族のお名前、年齢、メールアドレスは入力済みです。確認するだけです。"
+    alt:
+      es: "La página de alta, con los nombres de la familia ya escritos."
+      ca: "La pàgina d'alta, amb els noms de la família ja escrits."
+      en: "The sign-up page, with the family's names already entered."
+      ja: "登録画面。家族の名前がすでに入力されています。"
+  - title: { es: "Elige mes, trimestre o año", ca: "Tria mes, trimestre o any", en: "Choose month, quarter or year", ja: "月・3か月・年を選ぶ" }
+    text:
+      es: "Y cómo pagas: tarjeta, domiciliación o efectivo en el dojo. El descuento familiar ya está aplicado."
+      ca: "I com pagues: targeta, domiciliació o efectiu al dojo. El descompte familiar ja està aplicat."
+      en: "And how you pay: card, direct debit or cash at the dojo. The family discount is already applied."
+      ja: "お支払い方法（カード、口座引き落とし、道場で現金）も選びます。家族割引は自動で適用されます。"
+    alt:
+      es: "Los tres periodos con sus precios: mensual, trimestral y anual."
+      ca: "Els tres períodes amb els seus preus: mensual, trimestral i anual."
+      en: "The three periods with their prices: monthly, quarterly and yearly."
+      ja: "3つの期間と料金：月払い、3か月払い、年払い。"
+  - title: { es: "Confirma en Stripe", ca: "Confirma a Stripe", en: "Confirm on Stripe", ja: "Stripeで確定する" }
+    text:
+      es: "Hoy no se cobra nada: el primer cobro es el 5 de enero. Te llega la confirmación por correo, y ya está."
+      ca: "Avui no es cobra res: el primer cobrament és el 5 de gener. T'arriba la confirmació per correu, i ja està."
+      en: "Nothing is charged today: the first charge is on 5 January. A confirmation arrives by email, and that's it."
+      ja: "今日は何も引き落とされません。初回は1月5日です。確認メールが届いたら完了です。"
+    alt:
+      es: "La página de pago de Stripe: hoy 0,00 €, y la cuota mensual desde el 5 de enero."
+      ca: "La pàgina de pagament de Stripe: avui 0,00 €, i la quota mensual des del 5 de gener."
+      en: "Stripe's payment page: 0.00 € today, and the monthly fee from 5 January."
+      ja: "Stripeの支払い画面：本日0.00ユーロ、1月5日から月額。"

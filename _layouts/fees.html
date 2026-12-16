@@ -38,6 +38,10 @@
     {%- if F.effective_from and build_day < F.effective_from %}
     <p class="fee-effective">{{ F.ui.effective[L] }}</p>
     {%- endif %}
+    {%- if F.current_until and build_day < F.current_until %}
+    <p class="fee-current"><b>{{ F.ui.current_h[L] }}</b> {{ F.ui.current[L] }}
+      <a href="{{ F.ui.current_url[L] }}">{{ F.ui.current_go[L] }}<span aria-hidden="true"> →</span></a></p>
+    {%- endif %}
 
     <fieldset class="fee-periods">
       <legend>{{ F.ui.period[L] }}</legend>

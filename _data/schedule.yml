@@ -303,8 +303,9 @@ instructors:
 
 classes:
   # ---- Aikido Musubi (the dojo) ----
-  # The morning class, the dojo's first on a weekday.
-  - { category: aikido,   location: musubi,     level: all,       days: [tue, thu], start: "10:00", end: "11:00", instructor: nova }
+  # The morning class, the dojo's first on a weekday. 90 minutes, as C. Nova
+  # has always taught it; the site said 10:00-11:00 until December 2026.
+  - { category: aikido,   location: musubi,     level: all,       days: [tue, thu], start: "10:00", end: "11:30", instructor: nova }
   - { category: aikido,   location: musubi,     level: all,       days: [tue, thu], start: "18:30", end: "19:30", instructor: sancho }
   - { category: aikido,   location: musubi,     level: beginners, days: [tue],      start: "19:30", end: "20:30", instructor: martin }
   - { category: aikido,   location: musubi,     level: all,       days: [thu],      start: "19:30", end: "20:30", instructor: martin }
@@ -337,6 +338,9 @@ classes:
   # says as much in `schedule_note` in _data/classes.yml.
 
   - { category: judo,     location: musubi,     level: all,       days: [mon, wed], start: "18:30", end: "20:00", instructor: molina }
+  # The morning judo class, straight after the morning aikido, from December
+  # 2026. No `instructor` until the dojo confirms who teaches it.
+  - { category: judo,     location: musubi,     level: all,       days: [tue, thu], start: "11:30", end: "12:30" }
 
   - { category: karate,   location: musubi,     level: all,       days: [tue],      start: "21:30", end: "22:30", instructor: llorens }
   - { category: karate,   location: musubi,     level: all,       days: [fri],      start: "20:00", end: "21:30", instructor: llorens }

@@ -3,6 +3,15 @@
 # like everywhere else: the Aikikai Barcelona rename must stay at three files.
 # Icons: tools/make-favicons.py. "any" is the rounded tile; "maskable" is full
 # bleed with the knot inside the 80% safe circle, for launchers that crop.
+#
+# "display" is "browser", NOT "standalone", and that is deliberate. With
+# standalone, Chrome and Samsung Internet on Android treated the public site as
+# an installable app and offered every visitor "Install app" / "Add to home
+# screen". Installing it only opened the website without an address bar, which
+# members reported as a popup that "goes nowhere". The members' app lives on its
+# own domain with its own manifest; the public site must not advertise one.
+# "browser" keeps the icons for bookmarks and manual home-screen shortcuts and
+# removes the install offer.
 layout: null
 sitemap: false
 ---
@@ -13,7 +22,7 @@ sitemap: false
   "lang": "es",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "browser",
   "theme_color": "#111314",
   "background_color": "#111314",
   "icons": [

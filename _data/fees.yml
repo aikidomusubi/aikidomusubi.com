@@ -30,6 +30,10 @@ effective_from: "2027-01-01"
 # old Stripe Prices are never edited, so a member's invoice can always be traced
 # to the list it came from. See services/membership/ and the spec, section 3.4.
 catalog_version: "2027"
+
+# The last day the current-members band shows on /cuotas/: the transition ends
+# with the last household paid into 2027 (November 2027 at the latest).
+current_until: "2027-12-01"
 symbol: "€"
 
 # ---------------------------------------------------------------------------
@@ -299,6 +303,17 @@ ui:
   period:    { es: "Periodo",           ca: "Període",          en: "Billing period",   ja: "支払い方法" }
   effective: { es: "Cuotas desde el 1 de enero de 2027", ca: "Quotes a partir de l'1 de gener de 2027",
                en: "Fees from 1 January 2027", ja: "2027年1月1日からの料金" }
+  # The band for current members, while the transition lasts (until
+  # `current_until` below): the new prices are not theirs yet, and this says so
+  # before they read the cards. Links to the temporary /cambio-de-cuotas/.
+  current_h:   { es: "Socios", ca: "Socis", en: "Members", ja: "現会員の方" }
+  current:
+    es: "¿Ya entrenas con nosotros? Lo que ya has pagado se respeta hasta el último día."
+    ca: "Ja entrenes amb nosaltres? El que ja has pagat es respecta fins a l'últim dia."
+    en: "Already training with us? What you have paid is honoured to its last day."
+    ja: "すでに稽古されている方：お支払い済みの期間は最終日まで有効です。"
+  current_go:  { es: "Qué cambia para ti y cuándo", ca: "Què canvia per a tu i quan", en: "What changes for you, and when", ja: "変更点と移行の時期" }
+  current_url: { es: "/cambio-de-cuotas/", ca: "/ca/canvi-de-quotes/", en: "/en/fee-change/", ja: "/ja/fee-change/" }
   save:      { es: "Ahorras",           ca: "Estalvies",        en: "You save",         ja: "割引" }
   instead:   { es: "en lugar de",       ca: "en lloc de",       en: "instead of",       ja: "通常" }
   signup:    { es: "Inscribirme",       ca: "Inscriure'm",      en: "Sign up",          ja: "申し込む" }

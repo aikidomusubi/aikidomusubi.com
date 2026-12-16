@@ -17,9 +17,10 @@
            room for nothing but the legal links, which cost every page a strip
            of screen and gave search engines no internal links at all.
 
-        2. `.ft-strip` keeps the legal links pinned, because Art. 10 LSSI-CE
-           wants them reachable from anywhere. At 30px it is a little over half
-           the height the whole footer used to occupy.
+        2. `.ft-strip` keeps the legal links pinned from 768px up, because
+           Art. 10 LSSI-CE wants them reachable from anywhere. At 30px it is a
+           little over half the height the whole footer used to occupy. Below
+           768px it is not pinned: it closes the footer like any other row.
 
         The first two columns are the nav's own groups, read out of
         _data/nav.yml by id, so the footer cannot drift out of step with the

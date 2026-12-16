@@ -937,12 +937,17 @@ the association's details, three columns of internal links. `.ft-strip` is a
 links reachable from anywhere, and it carries the copyright, the CIF and those
 links and nothing else.
 
-`--footer-height` is **the strip's height, not the footer's**. It is 30px; 52px
-below 768px, where the strip is two rows (links, then copyright); and 77px below
-460px, where the five links themselves wrap onto a second row. Each is redefined
-in `footer.less` beside `@ft-strip-h`, `@ft-strip-h-narrow` and
-`@ft-strip-h-narrower`, and must stay in step with them. Between 768 and 991 the
-association's name drops out of the copyright so the one row fits.
+**Below 768px the strip is not pinned** (since 2026-11-29, at Juanma's
+request): on a phone it took 52-77px of the screen on every page. It stays the
+last row of the footer, so the legal links are still on every page, which is
+what the law asks; the pinning was never the requirement.
+
+`--footer-height` is **the room reserved for the pinned strip, not the
+footer's height**. It is 30px from 768px up, and **0 below**, where nothing is
+pinned. There the strip is two rows (52px, links then copyright) and three
+below 460px (77px, the links wrap), set by `@ft-strip-h-narrow` and
+`@ft-strip-h-narrower`. Between 768 and 991 the association's name drops out
+of the copyright so the one row fits.
 
 **The strip cannot take another link on a phone.** Until 2026-10-15 it was two
 rows from 576px down and one row above, and the links overflowed at both: 372px
@@ -1039,11 +1044,12 @@ they are not project dependencies. The unsubset originals are the input and live
 in `tools/latin-font-sources/`.
 
 **NEITHER DO IMAGES, AND THAT IS THE BIGGER TRAP.** `<img src>` and every
-`srcset` candidate name a plain path. Cloudflare's browser cache TTL is a year,
-so **overwriting an image while keeping its filename leaves every visitor who
-already has it with the old picture for up to twelve months**, and purging
-Cloudflare clears the edge but not their browsers. **If the content of an image
-changes, rename it.** Re-cropping, re-rendering a map in a new palette or at a
+`srcset` candidate name a plain path. Until 2026-12-13 the site sat behind
+Cloudflare with a browser cache TTL of a year, so **a visitor who fetched an
+image before then may keep that copy until late 2027**, and nothing on our side
+can reach their browser. GitHub Pages now serves `max-age=600`, but the rule
+stands for those caches and for any CDN that comes later. **If the content of
+an image changes, rename it.** Re-cropping, re-rendering a map in a new palette or at a
 new zoom, swapping which photograph a venue uses — all of those are new names,
 not overwrites. Only a genuinely identical re-encode may keep its name.
 
@@ -1057,9 +1063,9 @@ so a newer base regenerates them. That check is the guard, not the memory.
 
 **FONT FILES CARRY NO `?v=` AND CANNOT BE CACHE-BUSTED.** `gulp stamp` hashes
 the bundles; the `url()`s in the compiled CSS and the preloads in
-`_includes/preload.html` name the fonts by plain path. With Cloudflare's browser
-cache TTL at a year, a returning visitor keeps whatever face they already have
-until it expires. That is harmless for a subset — the old file is a superset and
+`_includes/preload.html` name the fonts by plain path. A visitor whose copy was
+cached behind Cloudflare (a year's TTL, until 2026-12-13) keeps that face until
+it expires. That is harmless for a subset — the old file is a superset and
 renders identically, so nobody breaks and nobody gains until their cache turns
 over — but it would NOT be harmless for a face whose glyphs changed. If that
 ever happens, rename the file rather than trusting a purge.
@@ -1576,9 +1582,9 @@ browser rather than read off the grid.
 
 **The largest single number PageSpeed reports is not ours to fix.** "Use
 efficient cache lifetimes — 313 KiB" is a `Cache-TTL` of **10 minutes** on
-every asset, which is GitHub Pages' own `max-age=600` reaching the browser
-untouched. Cloudflare's Browser Cache TTL only overrides it when it is not set
-to "Respect Existing Headers". That is a dashboard setting, not a commit.
+every asset, which is GitHub Pages' own `max-age=600`. GitHub Pages sets no
+other value and the site is no longer behind Cloudflare's proxy (see "Hosting"
+below), so nothing can override it. It is the price of not being blocked.
 
 ## What Search Console found, and what robots.txt was doing
 
@@ -1660,8 +1666,45 @@ their translations are renamed pages with inbound links.
 covers `/cursos/`, `/fotos/`, `/videos/` and their translations, which is where
 the traffic is. The `_courses/` to `_events/` rename also renamed sixty PDFs,
 and `/files/courses-hFZ2XXIp-*.pdf` now 404s — twenty-one of them with
-impressions. Jekyll cannot redirect a static file, and GitHub Pages has no
-server config, so that one belongs in Cloudflare as a redirect rule.
+impressions. Jekyll cannot redirect a static file and GitHub Pages has no
+server config. A Cloudflare redirect rule covered them until 2026-12-13; with
+the proxy off it no longer runs and the 48 old names answer 404 again. A 404 is
+an acceptable end state: Google drops the URL, and the new names are already
+indexed.
+
+## Hosting: GitHub Pages directly, Cloudflare for DNS only
+
+**Since 2026-12-13 every web record is grey-clouded (DNS only).** The four apex
+`A` records point at GitHub (185.199.108–111.153), `www` is a CNAME to
+`aikidomusubi.github.io`, and GitHub Pages holds its own Let's Encrypt
+certificate with "Enforce HTTPS" on. **Do not turn the orange cloud back on.**
+
+The reason is LaLiga. During matches, Spanish ISPs block whole Cloudflare IP
+addresses that carry pirate streams, and every site sharing them disappears
+in Spain, this one included. On 2026-12-13 the zone's two addresses,
+188.114.96.5 and 188.114.97.5, were blocked for the whole evening. GitHub's
+addresses are not shared with streaming sites.
+
+What the proxy used to do and nobody does now, decided rather than forgotten:
+
+- **Cache TTL**: GitHub's `max-age=600` reaches the browser untouched.
+- **HSTS header**: GitHub sends none. The domain is not on the preload list.
+  HTTP to HTTPS is GitHub's 301.
+- **Redirect rules**: gone, so the old `courses-*.pdf` names 404.
+- **Crawler Hints / IndexNow**: Cloudflare no longer submits anything.
+
+**The certificate renews itself** (Let's Encrypt, about every 60 days) only
+while DNS points at GitHub and no `CAA` record excludes `letsencrypt.org`. Turning
+the cloud orange, or adding a CAA record without Let's Encrypt, stops the
+renewal and the site fails about 30 days later. If a cert ever has to be
+re-issued, remove and re-add the custom domain in Settings → Pages, which makes
+two commits on `master`.
+
+**The Workers are still on Cloudflare**, because that is where Workers run:
+the signup and payment service and the members' app. Stripe's webhooks and the
+daily cron run inside Cloudflare and Stripe and are never affected. A browser
+in Spain calling a Worker during a match can be. See
+`laliga-cloudflare-blocking` in the session memory for what was decided.
 
 ## Temp/ is the shared folder, and it is kept tidy
 
