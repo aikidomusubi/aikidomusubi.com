@@ -92,7 +92,7 @@ PANEL_USERS = "admin@aikidomusubi.com,info@aikidomusubi.com"
 enabled = true
 [[env.live.kv_namespaces]]
 binding = "KV"
-id = "REPLACE_WITH_LIVE_KV_ID"
+id = "0cf9ab0bca4240b4b1dd7ff703e1ae5b"
 [env.live.triggers]
 crons = ["0 8 * * *"]
 [[env.live.ratelimits]]

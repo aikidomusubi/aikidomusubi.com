@@ -39,7 +39,7 @@ endpoint_fallback: "https://membership.aikidomusubi.workers.dev"
 # The site's own build uses `live`; the Worker uses whichever matches its mode.
 portal_url:
   test: "https://billing.stripe.com/p/login/test_cNieVc4S8eNR9Bv9Rq7AI01"
-  live: ""
+  live: "https://billing.stripe.com/p/login/7sYcN40Djfal6I28X7ao801"
 
 # Stripe Checkout has no Catalan. Catalan pages pay in Spanish, and the page
 # says so in one line (ui.ca_note).
