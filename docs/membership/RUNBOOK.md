@@ -153,6 +153,12 @@ the form stamped on the membership. Settling it a week later gives the same figu
 **After the 14 days** it is a cancellation, not a withdrawal: the panel says so and
 offers **Dar de baja…** (end of the paid period, no refund) or **Quitar de la lista…**.
 
+**Sales pitches sent through the form are dropped.** Some bots post an advert to every
+form on a site. When the address matches no membership and the text has a web link in
+it (`http://`, `https://`, `www.`), nobody is emailed: not admin@, and not the
+address the bot gave. Only the Worker log records it (`outcome: spam`). A request
+from a member who typed another address still arrives, as long as it has no link in it.
+
 **A first SEPA payment still being confirmed** cannot be refunded yet; the panel says
 so and the request waits. Come back in a few days.
 

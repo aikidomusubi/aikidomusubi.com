@@ -173,3 +173,22 @@ describe('emails', () => {
     expect(outbox[1].text).toContain("4 d'agost de 2027");
   });
 });
+
+describe('POST /withdrawal', () => {
+  const REQ = { lang: 'es', name: 'Marta Vidal', email: 'marta.otra@example.com', statement: 'Quiero desistir. Me inscribí con marta@gmail.com.' };
+  it('a request that matches no membership still reaches the dojo, and the person gets the acknowledgement', async () => {
+    const res = await worker.fetch(post('/withdrawal', REQ), testEnv());
+    expect(res.status).toBe(200);
+    expect(outbox.map((m) => m.tag).sort()).toEqual(['admin_withdrawal', 'withdrawal']);
+  });
+  it('a sales pitch with a link, from no member, is answered like any other and sends nothing', async () => {
+    const pitch = { lang: 'es', name: 'Katherine', email: 'hello@leads.example', statement: 'Hey team, I wrote this using the contact form on your website. Go to https://leads.example and click the blue phone icon.' };
+    const res = await worker.fetch(post('/withdrawal', pitch), testEnv());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toHaveProperty('receivedAt');
+    expect(outbox).toHaveLength(0);
+    const www = await worker.fetch(post('/withdrawal', { ...pitch, statement: 'Visit www.leads.example' }, { json: false }), testEnv());
+    expect(www.status).toBe(303);
+    expect(outbox).toHaveLength(0);
+  });
+});

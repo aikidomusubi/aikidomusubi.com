@@ -22,6 +22,11 @@ import type Stripe from 'stripe';
 const EMAIL = /^[^\s@<>()",;]+@[^\s@<>()",;]+\.[^\s@<>()",;]{2,}$/;
 const KNOWN = new Set(['lang', 'name', 'email', 'statement', 'website']);
 
+// A link in the statement. Only a written-out address counts (http://, https://,
+// www.), never a bare domain: a member who signed up with another address may
+// well write "me inscribí con marta@gmail.com", and that request has to arrive.
+export const LINK = /\bhttps?:\/\/|\bwww\./i;
+
 export async function withdrawal(req: Request, env: Env, now = Date.now()): Promise<Response> {
   if (!fromSite(env, req)) return json(env, req, { error: 'origin' }, 403);
   if (await limited(env, req, 'withdrawal')) return json(env, req, { error: 'rate_limited' }, 429);
@@ -63,6 +68,19 @@ export async function withdrawal(req: Request, env: Env, now = Date.now()): Prom
     }
   } catch (e) {
     log({ route: 'withdrawal', outcome: 'lookup_error', error: (e as Error).message?.slice(0, 120) });
+  }
+
+  // SELLING, NOT WITHDRAWING. The honeypot stops bots that fill in every field;
+  // it cannot stop the ones that fill in only what a person sees, and those post
+  // their pitch to any form they find (17 December 2026: a lead-generation
+  // company, "I wrote this using the contact form on your website"). A request
+  // that matches no membership AND carries a link is that, never a member: it
+  // gets the same answer as a real one, so the bot learns nothing, and nothing
+  // is sent, to the dojo or to the address it gave. Only the log keeps it.
+  if (!sub && LINK.test(statement)) {
+    log({ route: 'withdrawal', outcome: 'spam' });
+    if (wantsJson(req)) return json(env, req, { receivedAt: now, date: date(now, lang), time: time(now) });
+    return redirect(url('withdrawal_ok', lang, true, env.SITE_ORIGIN));
   }
 
   const refundBy = now + 14 * 86400000;
