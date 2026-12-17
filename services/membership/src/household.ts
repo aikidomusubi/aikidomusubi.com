@@ -36,6 +36,15 @@ export function total(people: Priced[]) {
 
 // "Ana García López · 17 o más · cuota completa" — names escaped here, so the
 // rows can go straight into an email table.
+// What the family discount took off this person: their plan's full fee less
+// what they pay, so a membership on an older price list is labelled with its
+// own discount, not today's.
+export function offFor(p: Pick<Priced, 'cat' | 'kind' | 'amount'>, period: string): number | undefined {
+  if (p.kind !== 'family') return undefined;
+  const row = CATALOG.prices[period]?.[p.cat === 'adult' ? 'adults' : 'children'];
+  return row && Number.isFinite(p.amount) ? row.fee - p.amount : undefined;
+}
+
 export function personLabel(p: Pick<Priced, 'name' | 'cat' | 'kind' | 'venue'>, lang: Lang, familyOff?: number) {
   const age = t(p.cat === 'adult' ? M.ui.adult_short : M.ui.youth_short, lang);
   const kind = p.kind === 'full' ? t(M.ui.kind_full, lang)
@@ -45,8 +54,7 @@ export function personLabel(p: Pick<Priced, 'name' | 'cat' | 'kind' | 'venue'>, 
 }
 
 export function peopleRows(people: Priced[], period: PeriodId, lang: Lang, totalLabel: string): [string, string][] {
-  const months = CATALOG.periods[period]?.months ?? 1;
-  const rows: [string, string][] = people.map((p) => [personLabel(p, lang, CATALOG.family * months), money(p.amount, lang)]);
+  const rows: [string, string][] = people.map((p) => [personLabel(p, lang, offFor(p, period)), money(p.amount, lang)]);
   rows.push([esc(totalLabel), money(total(people), lang)]);
   return rows;
 }

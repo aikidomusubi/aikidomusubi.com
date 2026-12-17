@@ -18,8 +18,10 @@ describe('the four examples on /cuotas/', () => {
 
 describe('every category × period × full/family', () => {
   const table: [string, Member, number, number][] = [
-    ['monthly', A, 39, 24], ['quarterly', A, 99, 54], ['annual', A, 360, 180],
-    ['monthly', Y, 29, 14], ['quarterly', Y, 75, 30], ['annual', Y, 270, 90]
+    // Monthly: 15 € less. Quarterly and annual: 30 % less, rounded half up
+    // (75 × 0.7 = 52.5 → 53), since catalogue 2027b.
+    ['monthly', A, 39, 24], ['quarterly', A, 99, 69], ['annual', A, 360, 252],
+    ['monthly', Y, 29, 14], ['quarterly', Y, 75, 53], ['annual', Y, 270, 189]
   ];
   for (const [period, m, full, fam] of table) {
     it(`${m.cat} ${period}: ${full} full, ${fam} family`, () => {
@@ -27,6 +29,20 @@ describe('every category × period × full/family', () => {
       expect(r.perMember.map((p) => [p.kind, p.amount])).toEqual([['full', full], ['family', fam]]);
     });
   }
+});
+
+describe('the family discount on longer plans', () => {
+  it('is a percentage of that plan’s fee, so it never stacks into a near-free place', () => {
+    for (const p of ['quarterly', 'annual']) for (const c of ['adult', 'youth'] as const) {
+      const full = CATALOG.prices[p][c === 'adult' ? 'adults' : 'children'].fee;
+      expect(Pricing.familyFee(CATALOG, p, c)).toBe(Math.round(full * 0.7));
+      expect(Pricing.familyOff(CATALOG, p, c)).toBe(full - Math.round(full * 0.7));
+    }
+  });
+  it('leaves the monthly rule as it was', () => {
+    expect(Pricing.familyOff(CATALOG, 'monthly', 'adult')).toBe(15);
+    expect(Pricing.familyOff(CATALOG, 'monthly', 'youth')).toBe(15);
+  });
 });
 
 describe('who pays the full fee', () => {
@@ -45,11 +61,11 @@ describe('line items', () => {
   it('group by Stripe price with a quantity', () => {
     const r = Pricing.price({ period: 'quarterly', members: [A, A, A, Y] }, CATALOG);
     expect(r.lineItems).toEqual([
-      { lookupKey: 'general_adult_quarterly_full_2027', quantity: 1, unitAmount: 99 },
-      { lookupKey: 'general_adult_quarterly_family_2027', quantity: 2, unitAmount: 54 },
-      { lookupKey: 'general_youth_quarterly_family_2027', quantity: 1, unitAmount: 30 }
+      { lookupKey: 'general_adult_quarterly_full_2027b', quantity: 1, unitAmount: 99 },
+      { lookupKey: 'general_adult_quarterly_family_2027b', quantity: 2, unitAmount: 69 },
+      { lookupKey: 'general_youth_quarterly_family_2027b', quantity: 1, unitAmount: 53 }
     ]);
-    expect(r.total).toBe(99 + 54 + 54 + 30);
+    expect(r.total).toBe(99 + 69 + 69 + 53);
   });
 });
 
@@ -80,7 +96,7 @@ describe('the sports-centre rate', () => {
   });
   it('has its own lookup keys', () => {
     expect(Pricing.price({ period: 'monthly', members: [MAR_Y] }, CATALOG).lineItems[0].lookupKey)
-      .toBe('sc_sant_adria_youth_monthly_2027');
+      .toBe('sc_sant_adria_youth_monthly_2027b');
   });
 });
 
@@ -100,8 +116,8 @@ describe('compare: the step-2 cards', () => {
   it('gives the household total, base and saving per period', () => {
     const c = Pricing.compare([A, A, Y], CATALOG);
     expect(c.monthly).toMatchObject({ available: true, total: 77, saving: 0 });
-    expect(c.quarterly).toMatchObject({ available: true, total: 183, base: 231, saving: 48 });
-    expect(c.annual).toMatchObject({ available: true, total: 630, base: 924, saving: 294 });
+    expect(c.quarterly).toMatchObject({ available: true, total: 221, base: 231, saving: 10 });
+    expect(c.annual).toMatchObject({ available: true, total: 801, base: 924, saving: 123 });
   });
   it('marks quarterly and annual unavailable when someone is on a sports-centre rate', () => {
     const c = Pricing.compare([A, A, { cat: 'youth', rate: 'sc', venue: 'sant-adria' }], CATALOG);

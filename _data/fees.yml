@@ -29,7 +29,11 @@ effective_from: "2027-01-01"
 # and every subscription records it. A new set of prices is a new version: the
 # old Stripe Prices are never edited, so a member's invoice can always be traced
 # to the list it came from. See services/membership/ and the spec, section 3.4.
-catalog_version: "2027"
+#
+# "2027b" since 18 December 2026: the family discount on quarterly and annual
+# plans became a percentage (see `family`). Every other price is the same as in
+# "2027", whose Prices stay in Stripe for the memberships that use them.
+catalog_version: "2027b"
 
 # The last day the current-members band shows on /cuotas/: the transition ends
 # with the last household paid into 2027 (November 2027 at the latest).
@@ -96,27 +100,40 @@ included:
 # ---------------------------------------------------------------------------
 # FAMILIES: ONE RULE INSTEAD OF THREE CATEGORIES.
 #
-# Every member of the same household after the first pays `amount` less per
-# month, on whichever plan they are on: 45 € less a quarter, 180 € less a year.
-# A flat amount rather than a percentage, so it reads the same on every card
-# and nobody has to work out which member is "the second".
+# Every member of the same household after the first pays less:
+#
+#   monthly            `amount` euros less a month
+#   quarterly, annual  `percent` per cent less than that period's fee
+#
+# WHY TWO SHAPES (18 December 2026). Until then it was `amount` less a month on
+# every plan: 45 € off a quarter, 180 € off a year. Taken off a fee that is
+# already discounted for paying ahead, a flat amount ate most of what was left:
+# a second person up to 16 on the annual plan paid 90 € for the year, 7.50 € a
+# month, 74 % below the monthly fee. A percentage of the period's own fee is
+# taken after that discount, so the two can never add up to more than they
+# should. The monthly rule is unchanged.
+#
+# The percentage is rounded to the whole euro, half up: 75 € less 30 % is 53 €.
+# scripts/pricing.js does the arithmetic; everything else asks it.
 # ---------------------------------------------------------------------------
 family:
   amount: 15
+  percent: 30
   eyebrow: { es: "Familias", ca: "Famílies", en: "Families", ja: "家族割" }
-  title:   { es: "Desde la segunda persona de la familia, 15 € menos al mes",
-             ca: "Des de la segona persona de la família, 15 € menys al mes",
-             en: "From the second family member on, 15 € less a month",
-             ja: "2人目からは、ひとりにつき月15ユーロ引き" }
-  # WHO PAYS WHAT, said outright. "A partir de la segunda persona, cada una
-  # paga 15 € menos" read as if both of two paid less, and left a family of
-  # three to guess. The first pays the normal fee; every one after that pays
-  # 15 € less; and the three-person example shows it.
+  title:   { es: "Desde la segunda persona de la familia, cuota reducida",
+             ca: "Des de la segona persona de la família, quota reduïda",
+             en: "From the second family member on, a reduced fee",
+             ja: "2人目からは家族割" }
+  # WHO PAYS WHAT, said outright. The first pays the normal fee; every one after
+  # that pays less; and the three-person example shows it. The two numbers are
+  # filled in from `amount` and `percent` above: {amount} and {percent}.
   body:
-    es: "La primera persona del mismo núcleo familiar paga la cuota normal. La segunda, y cada una de las siguientes, paga 15 € menos al mes (45 € menos al trimestre, 180 € menos al año). En una familia de tres, por ejemplo, dos de las tres cuotas llevan el descuento. Vale para todas las edades y todos los espacios."
-    ca: "La primera persona del mateix nucli familiar paga la quota normal. La segona, i cadascuna de les següents, paga 15 € menys al mes (45 € menys al trimestre, 180 € menys a l'any). En una família de tres, per exemple, dues de les tres quotes porten el descompte. Val per a totes les edats i tots els espais."
-    en: "The first person in a household pays the normal fee. The second, and each one after that, pays 15 € less a month (45 € less a quarter, 180 € less a year). In a family of three, for example, two of the three fees carry the discount. It applies at every age and at every space."
-    ja: "同じ世帯の1人目は通常の月謝です。2人目以降は、ひとりにつき月15ユーロ引き（3か月なら45ユーロ引き、1年なら180ユーロ引き）になります。たとえば3人家族なら、3人のうち2人分が割引になります。年齢や稽古場所を問いません。"
+    es: "La primera persona del mismo núcleo familiar paga la cuota normal. La segunda, y cada una de las siguientes, paga {amount} € menos al mes en la cuota mensual, y un {percent} % menos en la trimestral y en la anual. En una familia de tres, por ejemplo, dos de las tres cuotas llevan el descuento. Vale para todas las edades y todos los espacios."
+    ca: "La primera persona del mateix nucli familiar paga la quota normal. La segona, i cadascuna de les següents, paga {amount} € menys al mes en la quota mensual, i un {percent} % menys en la trimestral i en l'anual. En una família de tres, per exemple, dues de les tres quotes porten el descompte. Val per a totes les edats i tots els espais."
+    en: "The first person in a household pays the normal fee. The second, and each one after that, pays {amount} € less a month on the monthly plan, and {percent} % less on the quarterly and annual plans. In a family of three, for example, two of the three fees carry the discount. It applies at every age and at every space."
+    ja: "同じ世帯の1人目は通常料金です。2人目以降は、ひとりにつき月払いなら月{amount}ユーロ引き、3か月払い・年払いなら{percent}％引きになります。たとえば3人家族なら、3人のうち2人分が割引になります。年齢や稽古場所を問いません。"
+  # The table under the examples: what each person after the first pays, per plan.
+  th_each: { es: "Cada persona más", ca: "Cada persona més", en: "Each extra person", ja: "2人目以降" }
   # Worked examples, monthly, computed on the page from the prices above.
   examples:
     - { label: { es: "Dos personas de 17 años o más", ca: "Dues persones de 17 anys o més", en: "Two people aged 17 or over", ja: "17歳以上が2人" }, people: [adults, adults] }

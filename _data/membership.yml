@@ -15,7 +15,7 @@
 
 # The membership terms in force. Every signup records it; a new version of the
 # terms page is a new value here AND a new page, with the old one kept.
-terms_version: "2027-01"
+terms_version: "2027-01.2"
 
 max_people: 6
 
@@ -170,7 +170,7 @@ ui:
   side:
     - { es: "Primero, las dos clases de prueba. Son gratis.", ca: "Primer, les dues classes de prova. Són gratis.", en: "First, the two trial classes. They are free.", ja: "まずは2回の体験稽古から。無料です。" }
     - { es: "Sin matrícula.", ca: "Sense matrícula.", en: "No registration fee.", ja: "入会金はありません。" }
-    - { es: "En una familia, la primera persona paga la cuota completa y cada una de las siguientes, 15 € menos al mes.", ca: "En una família, la primera persona paga la quota completa i cadascuna de les següents, 15 € menys al mes.", en: "In a household, the first person pays the full fee and each one after that 15 € less a month.", ja: "家族の場合、1人目は通常料金、2人目以降はひとりにつき月15ユーロ引きです。" }
+    - { es: "En una familia, la primera persona paga la cuota completa y cada una de las siguientes, 15 € menos al mes, o un 30 % menos por trimestre o por año.", ca: "En una família, la primera persona paga la quota completa i cadascuna de les següents, 15 € menys al mes, o un 30 % menys per trimestre o per any.", en: "In a household, the first person pays the full fee and each one after that 15 € less a month, or 30 % less by the quarter or the year.", ja: "家族の場合、1人目は通常料金、2人目以降はひとりにつき月払いなら月15ユーロ引き、3か月払い・年払いなら30％引きです。" }
     - { es: "Pagas en Stripe con tarjeta o domiciliación SEPA, o en efectivo en el dojo. Aquí no se escribe ningún dato bancario.", ca: "Pagues a Stripe amb targeta o domiciliació SEPA, o en efectiu al dojo. Aquí no s'escriu cap dada bancària.", en: "You pay on Stripe by card or SEPA direct debit, or in cash at the dojo. No bank details are typed on this page.", ja: "お支払いはStripeでカードまたはSEPA口座振替、または道場で現金。このページで銀行情報を入力することはありません。" }
     - { es: "Te das de baja cuando quieras, desde tu área de miembros.", ca: "Et dones de baixa quan vulguis, des de la teva àrea de membres.", en: "Cancel whenever you like, from your members area.", ja: "退会はいつでも会員ページからできます。" }
   side_contact:

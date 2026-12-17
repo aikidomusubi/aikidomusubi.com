@@ -57,7 +57,7 @@ const out = {
     periods: fees.periods.map((p) => ({ id: p.id, months: p.months, name: p.name, unit: p.unit })),
     categories: fees.categories.map((c) => ({ id: c.id, name: c.name })),
     prices: fees.prices,
-    family: { amount: fees.family.amount },
+    family: { amount: fees.family.amount, percent: fees.family.percent },
     members: { rows: fees.members.rows },
     keikogi_cost: fees.offer.cost
   },

@@ -7,19 +7,18 @@ description: "The terms of the training membership: what it covers, how and when
 permalink: /en/membership-terms/
 lang: en
 i18n-ref: membership-terms-Rb9vF6sJ
-last_modified: 2026-10-24
+last_modified: 2026-12-18
 no_analytics: true
 ---
 {%- assign MS = site.data.membership -%}
 {%- assign FT = site.data.footer.ui -%}
 {%- assign fam = site.data.fees.family.amount -%}
 {%- assign kc = site.data.fees.offer.cost -%}
-{%- assign fam_q = fam | times: 3 -%}
-{%- assign fam_y = fam | times: 12 -%}
+{%- assign pct = site.data.fees.family.percent -%}
 
 # Membership terms
 
-Version {{ MS.terms_version }}, in force from 1 January 2027. These are the terms you accept when you sign up online. We also email them to you when you sign up. The Spanish version prevails if the two ever differ.
+Version {{ MS.terms_version }}, in force from 1 January 2027. These are the terms you accept when you sign up online. We also email them to you when you sign up. The only change from version 2027-01 is the family discount on the quarterly and annual plans (section 3), which was 45 € less a quarter and 180 € less a year. The Spanish version prevails if the two ever differ.
 
 {% if page.review_pending %}<p class="mb-draft">Draft awaiting the legal advisor's review.</p>{% endif %}
 
@@ -41,7 +40,7 @@ The fee does not include the federation licence and insurance (section 13), dan 
 
 The amount of each fee, by age group and period, is the one published on [Fees]({{ MS.urls.fees.en }}) on the day you sign up, which forms part of these terms. There are two age groups: up to 16, and 17 and over.
 
-**Family discount.** One membership may include several people from the same household, with a single account holder who pays and one billing period for everyone. The first person pays the full fee and each one after that pays {{ fam }} € less a month ({{ fam_q }} € less a quarter, {{ fam_y }} € less a year).
+**Family discount.** One membership may include several people from the same household, with a single account holder who pays and one billing period for everyone. The first person pays the full fee. Each one after that pays {{ fam }} € less a month on the monthly plan, and {{ pct }} % less on the quarterly and annual plans, rounded to the euro.
 
 **Sports-centre rate.** If you hold a membership of the sports centre at one of our municipal spaces, you may pay that space's reduced fee, which covers its classes only, is paid monthly and does not combine with the family discount: a person on it neither receives nor gives rise to the discount. Show your membership card at the first class. If it is not valid, you move to the general fee from the next charge and we tell you by email.
 

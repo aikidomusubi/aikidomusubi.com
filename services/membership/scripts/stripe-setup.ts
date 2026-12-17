@@ -23,6 +23,7 @@ import { spawnSync } from 'node:child_process';
 import Stripe from 'stripe';
 import { CATALOG, M, SITE, t, url } from '../src/data.ts';
 import { PMC_NAME } from '../src/stripe.ts';
+import { Pricing } from '../src/pricing.ts';
 import { args, die, euros, mode, pkg, repo, stripeFor, vars } from './_cli.ts';
 
 const a = args();
@@ -52,9 +53,8 @@ function wanted() {
   for (const period of Object.keys(CATALOG.periods)) {
     for (const cat of ['adult', 'youth'] as const) {
       const full = CATALOG.prices[period][cat === 'adult' ? 'adults' : 'children'].fee;
-      const months = CATALOG.periods[period].months;
       for (const kind of ['full', 'family'] as const) {
-        const amount = kind === 'full' ? full : full - CATALOG.family * months;
+        const amount = kind === 'full' ? full : Pricing.familyFee(CATALOG, period, cat);
         out.push({ key: `general_${cat}_${period}_${kind}_${CATALOG.version}`, amount, product: 'general', ...iv(period),
           nick: `${word[cat]} ${period}${kind === 'family' ? ', family' : ''} ${CATALOG.version}` });
       }

@@ -7,19 +7,18 @@ description: "Las condiciones de la cuota de entrenamiento: qué cubre, cómo y 
 permalink: /condiciones-de-la-cuota/
 lang: es
 i18n-ref: membership-terms-Rb9vF6sJ
-last_modified: 2026-10-24
+last_modified: 2026-12-18
 no_analytics: true
 ---
 {%- assign MS = site.data.membership -%}
 {%- assign FT = site.data.footer.ui -%}
 {%- assign fam = site.data.fees.family.amount -%}
 {%- assign kc = site.data.fees.offer.cost -%}
-{%- assign fam_q = fam | times: 3 -%}
-{%- assign fam_y = fam | times: 12 -%}
+{%- assign pct = site.data.fees.family.percent -%}
 
 # Condiciones de la cuota
 
-Versión {{ MS.terms_version }}, en vigor desde el 1 de enero de 2027. Son las condiciones que aceptas al inscribirte en línea. Te las enviamos también por correo al inscribirte.
+Versión {{ MS.terms_version }}, en vigor desde el 1 de enero de 2027. Son las condiciones que aceptas al inscribirte en línea. Te las enviamos también por correo al inscribirte. Respecto a la versión 2027-01 solo cambia el descuento familiar de las cuotas trimestral y anual (apartado 3), que era de 45 € menos al trimestre y 180 € menos al año.
 
 {% if page.review_pending %}<p class="mb-draft">Borrador pendiente de la revisión del asesor legal.</p>{% endif %}
 
@@ -41,7 +40,7 @@ La cuota no incluye la licencia federativa y el seguro (apartado 13), los exáme
 
 Los importes de cada cuota, por edad y por periodo, son los publicados en [Cuotas]({{ MS.urls.fees.es }}) el día en que te inscribes, que forman parte de estas condiciones. Hay dos grupos de edad: hasta 16 años, y 17 años o más.
 
-**Descuento familiar.** Una cuota puede incluir a varias personas del mismo núcleo familiar, con una sola persona titular que paga y un mismo periodo para todas. La primera persona paga la cuota completa y cada una de las siguientes, {{ fam }} € menos al mes ({{ fam_q }} € menos al trimestre, {{ fam_y }} € menos al año).
+**Descuento familiar.** Una cuota puede incluir a varias personas del mismo núcleo familiar, con una sola persona titular que paga y un mismo periodo para todas. La primera persona paga la cuota completa. Cada una de las siguientes paga {{ fam }} € menos al mes en la cuota mensual, y un {{ pct }} % menos en la trimestral y en la anual, redondeado al euro.
 
 **Cuota con abono municipal.** Si tienes el abono del polideportivo de uno de nuestros espacios municipales, puedes pagar la cuota reducida de ese espacio, que cubre solo sus clases, se paga mes a mes y no se combina con el descuento familiar: quien la tiene ni recibe ni genera el descuento. Hay que enseñar el abono en la primera clase. Si no es válido, desde el siguiente cobro pasas a la cuota general y te avisamos por correo.
 

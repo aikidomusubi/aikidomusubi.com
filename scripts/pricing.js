@@ -15,10 +15,12 @@
  *
  *   household       one payer, one subscription, one billing period for all
  *   family          the first person pays the full fee; every other person on
- *                   the general rate pays `family.amount` less per month
- *                   (45 € a quarter, 180 € a year). The full fee goes to the
- *                   first person aged 17 or over, or to the first person up to
- *                   16 when nobody is older, so invoices are deterministic.
+ *                   the general rate pays less: `family.amount` euros less on
+ *                   the monthly plan, `family.percent` per cent less on the
+ *                   quarterly and annual ones, rounded to the euro (familyFee).
+ *                   The full fee goes to the first person aged 17 or over, or
+ *                   to the first person up to 16 when nobody is older, so
+ *                   invoices are deterministic.
  *   sports centre   per person, for holders of that centre's membership: the
  *                   price in `members.rows`, that space only, monthly only. It
  *                   neither receives nor triggers the family discount: the rest
@@ -74,6 +76,7 @@
       periods: periods,
       prices: fees.prices,
       family: Number(fees.family.amount),
+      familyPercent: Number(fees.family.percent || 0),
       sc: sc
     };
   }
@@ -82,6 +85,21 @@
     var row = cat.prices[period] && cat.prices[period][CAT[who]];
     if (!row) throw new PricingError('unknown_price', period + '/' + who);
     return Number(row.fee);
+  }
+
+  // What a person after the first pays. Monthly: a fixed amount off. Longer
+  // plans: a percentage of that plan's own fee, which already carries the
+  // discount for paying ahead, so the two never stack into a near-free place.
+  // Integer arithmetic, so 75 € less 30 % is exactly 52.5 and rounds to 53.
+  function familyFee(cat, period, who) {
+    var base = fullPrice(cat, period, who);
+    var months = cat.periods[period].months;
+    if (months === 1 || !cat.familyPercent) return base - cat.family * months;
+    return Math.round(base * (100 - cat.familyPercent) / 100);
+  }
+
+  function familyOff(cat, period, who) {
+    return fullPrice(cat, period, who) - familyFee(cat, period, who);
   }
 
   function keyPart(s) { return String(s).replace(/[^a-z0-9]+/gi, '_').toLowerCase(); }
@@ -140,7 +158,7 @@
       } else if (m.rate === 'general' || !m.rate) {
         var base = fullPrice(cat, period, m.cat);
         kind = i === full ? 'full' : 'family';
-        amount = kind === 'full' ? base : base - cat.family * months;
+        amount = kind === 'full' ? base : familyFee(cat, period, m.cat);
         if (amount <= 0) throw new PricingError('bad_family_amount');
       } else {
         throw new PricingError('bad_rate', m.rate);
@@ -298,6 +316,8 @@
     price: price,
     compare: compare,
     lookupKey: lookupKey,
+    familyFee: familyFee,
+    familyOff: familyOff,
     nextAnchor: nextAnchor,
     CASH: CASH,
     addMonths: addMonths,

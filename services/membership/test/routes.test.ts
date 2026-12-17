@@ -19,7 +19,7 @@ describe('POST /checkout', () => {
     expect(res.status).toBe(200);
     const body = await res.json() as { url: string; dev: { total: number } };
     expect(body.url).toBe('https://aikidomusubi.com/inscripcion/gracias/');
-    expect(body.dev.total).toBe(183);
+    expect(body.dev.total).toBe(221);   // 99 + 69 + 53
   });
   it('refuses another origin', async () => {
     const res = await worker.fetch(post('/checkout', FAMILY, { origin: 'https://evil.example' }), testEnv({ ENVIRONMENT: 'test' }));

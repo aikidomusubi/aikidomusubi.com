@@ -7,19 +7,18 @@ description: "Les condicions de la quota d'entrenament: què cobreix, com i quan
 permalink: /ca/condicions-de-la-quota/
 lang: ca
 i18n-ref: membership-terms-Rb9vF6sJ
-last_modified: 2026-10-24
+last_modified: 2026-12-18
 no_analytics: true
 ---
 {%- assign MS = site.data.membership -%}
 {%- assign FT = site.data.footer.ui -%}
 {%- assign fam = site.data.fees.family.amount -%}
 {%- assign kc = site.data.fees.offer.cost -%}
-{%- assign fam_q = fam | times: 3 -%}
-{%- assign fam_y = fam | times: 12 -%}
+{%- assign pct = site.data.fees.family.percent -%}
 
 # Condicions de la quota
 
-Versió {{ MS.terms_version }}, en vigor des de l'1 de gener de 2027. Són les condicions que acceptes en inscriure't en línia. També te les enviem per correu en inscriure't.
+Versió {{ MS.terms_version }}, en vigor des de l'1 de gener de 2027. Són les condicions que acceptes en inscriure't en línia. També te les enviem per correu en inscriure't. Respecte a la versió 2027-01 només canvia el descompte familiar de les quotes trimestral i anual (apartat 3), que era de 45 € menys al trimestre i 180 € menys l'any.
 
 {% if page.review_pending %}<p class="mb-draft">Esborrany pendent de la revisió de l'assessor legal.</p>{% endif %}
 
@@ -41,7 +40,7 @@ La quota no inclou la llicència federativa i l'assegurança (apartat 13), els e
 
 Els imports de cada quota, per edat i per període, són els publicats a [Quotes]({{ MS.urls.fees.ca }}) el dia que t'inscrius, que formen part d'aquestes condicions. Hi ha dos grups d'edat: fins a 16 anys, i 17 anys o més.
 
-**Descompte familiar.** Una quota pot incloure diverses persones del mateix nucli familiar, amb una sola persona titular que paga i un mateix període per a totes. La primera persona paga la quota completa i cadascuna de les següents, {{ fam }} € menys al mes ({{ fam_q }} € menys al trimestre, {{ fam_y }} € menys l'any).
+**Descompte familiar.** Una quota pot incloure diverses persones del mateix nucli familiar, amb una sola persona titular que paga i un mateix període per a totes. La primera persona paga la quota completa. Cadascuna de les següents paga {{ fam }} € menys al mes en la quota mensual, i un {{ pct }} % menys en la trimestral i en l'anual, arrodonit a l'euro.
 
 **Quota amb abonament municipal.** Si tens l'abonament del poliesportiu d'un dels nostres espais municipals, pots pagar la quota reduïda d'aquell espai, que cobreix només les seves classes, es paga mes a mes i no es combina amb el descompte familiar: qui la té ni rep ni genera el descompte. Cal ensenyar l'abonament a la primera classe. Si no és vàlid, des del cobrament següent passes a la quota general i t'avisem per correu.
 

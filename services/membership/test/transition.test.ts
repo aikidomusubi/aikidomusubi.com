@@ -194,7 +194,7 @@ describe('running it', () => {
     const roca = outbox.find((m) => m.to === 'laia@example.com')!;
     expect(roca.subject).toBe('Tu enlace para las cuotas 2027');
     expect(roca.text).toContain('63\u00a0€');            // 39 + 24, the family discount applied
-    expect(roca.text).toContain('540\u00a0€');
+    expect(roca.text).toContain('612\u00a0€');            // 360 + 252, 30 % off the second annual fee
     expect(roca.text).toContain('El recibo del banco de diciembre es el último');
     expect(roca.text).toContain('?invitacion=');
     expect(outbox.find((m) => m.to === 'ona@example.com')!.text).toContain('El semestre ya no existe');

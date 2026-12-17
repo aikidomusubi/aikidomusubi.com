@@ -274,7 +274,7 @@
     function kindLabel(pm, period) {
       if (pm.kind === 'full') return U.kind_full;
       if (pm.kind === 'sc') return fill(U.kind_sc, { venue: data.venues[pm.venue] || pm.venue });
-      return fill(U.kind_family, { amount: F.money(CAT.family * CAT.periods[period].months) });
+      return fill(U.kind_family, { amount: F.money(P.familyOff(CAT, period, pm.cat)) });
     }
     function renderPeriods() {
       var ms = members();

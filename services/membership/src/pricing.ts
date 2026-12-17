@@ -24,6 +24,7 @@ export interface Catalog {
   periods: Record<string, { months: number }>;
   prices: Record<string, Record<string, { fee: number; base: number }>>;
   family: number;
+  familyPercent: number;
   sc: Record<string, { adult?: number; youth?: number; minAge: number }>;
 }
 export interface Compare {
@@ -37,6 +38,8 @@ interface PricingApi {
   price(sel: { period: string; members: Member[] }, cat: Catalog): PriceResult;
   compare(members: Member[], cat: Catalog): Compare;
   lookupKey(cat: Catalog, member: Member & { cat: Cat }, period: string, kind: Kind): string;
+  familyFee(cat: Catalog, period: string, who: Cat): number;
+  familyOff(cat: Catalog, period: string, who: Cat): number;
   nextAnchor(nowMs: number, day?: number): number;
   CASH: { day: number; by: number; firstDays: number };
   addMonths(ms: number, n: number): number;

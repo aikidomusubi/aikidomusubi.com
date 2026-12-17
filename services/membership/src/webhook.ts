@@ -10,7 +10,7 @@ import { flag } from './env.ts';
 import { CATALOG, esc, isoDay, money, periodName, venueName, date } from './data.ts';
 import { log } from './http.ts';
 import { members as metaMembers, slots } from './meta.ts';
-import { itemAmounts, priced, total, personLabel } from './household.ts';
+import { itemAmounts, priced, total, personLabel, offFor } from './household.ts';
 import { Pricing, type PeriodId } from './pricing.ts';
 import { cryptoProvider, customerOf, method, periodEnd, stripe, subId, subscription } from './stripe.ts';
 import { markUsed } from './invite.ts';
@@ -140,7 +140,7 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
     items.push({ title: `Remesa del banco: no incluyas a ${customerOf(sub)?.name ?? 'esta familia'} desde ${date(anchor, 'es').replace(/^\d+ de /, '')}`,
       sub: `Su primer cobro por Stripe es el ${date(anchor, 'es')}. Si pasas la remesa de ese mes, pagaría dos veces.` });
   }
-  const rows: [string, string][] = people.map((p) => [personLabel(p, 'es', CATALOG.family * (CATALOG.periods[period]?.months ?? 1)), money(p.amount, 'es')]);
+  const rows: [string, string][] = people.map((p) => [personLabel(p, 'es', offFor(p, period)), money(p.amount, 'es')]);
   rows.push([`Total ${periodName(period, 'es')}`, money(total(people), 'es')]);
   await admin(env,
     `Nueva inscripción${cash ? ' en efectivo' : ''} · ${people.length} ${people.length === 1 ? 'persona' : 'personas'} · ${periodName(period, 'es')} · primer cobro ${date(anchor, 'es', false)}`,

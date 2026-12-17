@@ -53,6 +53,7 @@
   {%- assign fee = site.data.fees.prices.monthly.adults.fee -%}
   {%- assign kids = site.data.fees.prices.monthly.children.fee -%}
   {%- assign fam = site.data.fees.family.amount -%}
+  {%- assign pct = site.data.fees.family.percent -%}
   {%- assign accessPage = site.pages | where: 'i18n-ref', 'access-information-NdxqmVbV' | where: 'lang', L | first -%}
 
   {%- comment -%}
@@ -575,7 +576,7 @@
       {%- endfor %}
       {%- else -%}
       {%- for f in LO.faq_common %}
-      {%- if f.id and loc.faq[f.id] %}{% assign fa = loc.faq[f.id][L] %}{% else %}{% assign fa = f.a[L] %}{% endif %}{% assign fa = fa | replace: 'PRICE', fee | replace: 'KIDS', kids | replace: 'FAM', fam %}
+      {%- if f.id and loc.faq[f.id] %}{% assign fa = loc.faq[f.id][L] %}{% else %}{% assign fa = f.a[L] %}{% endif %}{% assign fa = fa | replace: 'PRICE', fee | replace: 'KIDS', kids | replace: 'FAM', fam | replace: 'PCT', pct %}
       <details name="{{ loc.ref }}-faq">
         <summary>{{ f.q[L] }}</summary>
         <div class="a"><p>{{ fa }}</p></div>
@@ -762,7 +763,7 @@
           {%- endfor %}
           {%- else -%}
           {%- for f in LO.faq_common %}
-          {%- if f.id and loc.faq[f.id] %}{% assign fa = loc.faq[f.id][L] %}{% else %}{% assign fa = f.a[L] %}{% endif %}{% assign fa = fa | replace: 'PRICE', fee | replace: 'KIDS', kids | replace: 'FAM', fam %}
+          {%- if f.id and loc.faq[f.id] %}{% assign fa = loc.faq[f.id][L] %}{% else %}{% assign fa = f.a[L] %}{% endif %}{% assign fa = fa | replace: 'PRICE', fee | replace: 'KIDS', kids | replace: 'FAM', fam | replace: 'PCT', pct %}
           {
             "@type": "Question",
             "name": {{ f.q[L] | jsonify }},
