@@ -204,6 +204,31 @@ describe('leaving and coming back', () => {
   });
 });
 
+describe('the members list', () => {
+  it('has a row per person, a family boxed together, and counts people', async () => {
+    const env = testEnv();
+    const cookie = await signIn(env);
+    const fams = demoSubscriptions(Date.now()).map((s) => family(s)).filter((f) => !f.ended);
+    const people = fams.reduce((n, f) => n + f.people.length, 0);
+    expect(people).toBeGreaterThan(fams.length);
+    const list = await (await worker.fetch(get('/panel/miembros', cookie), env)).text();
+    expect(list).toContain(`<p class="count" id="shown" aria-live="polite">${people} personas · ${fams.length} cuotas</p>`);
+    expect(list).toContain(`Miembros <span class="n">${people}<span class="sr"> personas</span>`);
+    const garcia = fams.find((f) => f.name === 'Familia García')!;
+    const box = list.slice(list.indexOf('Familia García · '), list.indexOf('</ul></li>', list.indexOf('Familia García · ')));
+    expect((box.match(/class="mem"/g) ?? []).length).toBe(garcia.people.length);
+    for (const p of garcia.people) expect(box).toContain(p.name);
+  });
+  it('puts whoever pays first, whatever order the form had', () => {
+    const sub = demoSubscriptions(Date.now()).find((s) => s.id === 'sub_demoGarcia01')!;
+    const last = Object.keys(sub.metadata).filter((k) => /^m\d+$/.test(k)).length;
+    const f = family({ ...sub, metadata: { ...sub.metadata, holder: `m${last}` } });
+    expect(f.holderSlot).toBe(last);
+    expect(f.people[0].slot).toBe(last);
+    expect(f.people.map((p) => p.slot).sort()).toEqual(family(sub).people.map((p) => p.slot).sort());
+  });
+});
+
 describe('leaving a quarterly or annual plan early', () => {
   it('keeps the monthly fee for every month started, and refunds the rest', () => {
     const start = Date.UTC(2027, 0, 5, 8);

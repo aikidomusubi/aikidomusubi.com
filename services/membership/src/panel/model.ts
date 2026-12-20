@@ -28,6 +28,7 @@ export interface Family {
   customerId: string;
   name: string;                       // "Familia García", or the one person's name
   holder: string;
+  holderSlot: number | null;          // the person who pays, when they train too; null when they do not
   email: string;
   phone: string;
   period: PeriodId;
@@ -107,6 +108,15 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
       keikogi, ageFrom
     };
   });
+  // Whoever pays comes first, as the family is read: "María José and Laura",
+  // not the order the form was filled in. Display only: the slots in Stripe's
+  // metadata stay as they are, since marks and the register's links use them.
+  // `holder` says it (m2); without it, the person who has the customer's name.
+  const hs = /^m(\d+)$/.exec(meta.holder ?? '');
+  const fold = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const holderSlot = hs && people.some((p) => p.slot === Number(hs[1])) ? Number(hs[1])
+    : meta.holder === 'other' ? null : people.find((p) => cust?.name && fold(p.name) === fold(cust.name))?.slot ?? null;
+  if (holderSlot != null) people.sort((a, b) => Number(b.slot === holderSlot) - Number(a.slot === holderSlot));
   const inv = sub.latest_invoice && typeof sub.latest_invoice !== 'string' ? sub.latest_invoice : null;
   const cash = isCash(sub);
   // A cash invoice waiting to be paid is not a failed payment: it is the
@@ -129,6 +139,7 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
     customerId: cust?.id ?? (typeof sub.customer === 'string' ? sub.customer : ''),
     name: familyName(metaMembers(meta), meta.hello ?? '', cust?.name ?? ''),
     holder: cust?.name ?? '',
+    holderSlot,
     email: cust?.email ?? '',
     phone: cust?.phone ?? '',
     period: (meta.period as PeriodId) || 'monthly',

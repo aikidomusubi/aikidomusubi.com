@@ -43,6 +43,7 @@ import { sha256 } from './crypto.ts';
 import { demoSubscriptions } from './panel/demo.ts';
 import { members as metaMembers, memberUpdate } from './meta.ts';
 import { activity } from './actions.ts';
+import { phoneFormat } from './phone.ts';
 
 const SNAP = 'reg:snap';      // the sheet as last sent
 const OUT = 'reg:out';        // approved sheet changes not yet made
@@ -545,7 +546,7 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
       if (toSheet != null) setCell(out, d.row!, 'email_de_quien_paga', toSheet.toLowerCase(), what);
       return true;
     case 'phone':
-      if (toPanel != null) await customer({ phone: toPanel });
+      if (toPanel != null) await customer({ phone: phoneFormat(toPanel) });
       if (toSheet != null) for (const r of d.rows ?? [d.row!]) setCell(out, r, d.col ?? 'telefono', toSheet, what);
       return true;
     case 'venue': {

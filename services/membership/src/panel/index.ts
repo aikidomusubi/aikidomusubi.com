@@ -30,7 +30,7 @@ import { pendingPayment, withdrawalAt } from '../withdraw.ts';
 import { demoLeave, demoRefund } from './demo.ts';
 import { leaveQuote } from '../leave.ts';
 import { invoicePeriod, openInvoices } from '../cash.ts';
-import { APP_JS, FILTERS, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
+import { APP_JS, FILTERS, peopleIn, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
 import { demoSubscriptions } from './demo.ts';
 import { transitionAct, transitionPage } from './transition.ts';
 import { ids as rosterIds } from '../roster.ts';
@@ -159,7 +159,7 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   linkReturning(fams, former);
   const all = [...fams, ...former];
   const list = tasks(fams);
-  const counts = { pending: list.length, members: fams.length };
+  const counts = { pending: list.length, members: peopleIn(fams) };
   const waiting = isSuper(user) ? await Reg.waiting(env) : 0;
   const page = (title: string, tab: 'p' | 'm' | 'h' | 'r' | null, body: string, script = false) =>
     html(shell({ title, tab, user, test, counts, review: waiting, body, script, transition, sheet }));

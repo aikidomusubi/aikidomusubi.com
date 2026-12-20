@@ -93,7 +93,7 @@ ${s.script ? '<script src="/panel/app.js" defer></script>' : ''}
 }
 
 function navLink(href: string, label: string, ic: string, on: boolean, n?: number) {
-  const badge = n ? ` <span class="n">${n}<span class="sr"> ${label === 'Pendiente' ? 'cosas' : label === 'Registro' ? 'por revisar' : 'cuotas'}</span></span>` : '';
+  const badge = n ? ` <span class="n">${n}<span class="sr"> ${label === 'Pendiente' ? 'cosas' : label === 'Registro' ? 'por revisar' : 'personas'}</span></span>` : '';
   return `<a href="${href}"${on ? ' aria-current="page"' : ''}>${icon(ic)}${label}${badge}</a>`;
 }
 
@@ -273,38 +273,53 @@ ${body}`;
 
 // ---------------------------------------------------------------------------
 export type Filter = 'todos' | 'pendiente' | 'cobros' | 'efectivo' | 'bajas' | 'abono' | 'antiguos';
-export const FILTERS: [Filter, string, (f: Family, t: Task[]) => boolean][] = [
+// Each filter is asked about one PERSON, in their family: the list shows
+// people, and a family shows only those of its people a filter keeps.
+export const FILTERS: [Filter, string, (f: Family, p: Person, t: Task[]) => boolean][] = [
   ['todos', 'Todos', () => true],
-  ['pendiente', 'Con algo pendiente', (f, t) => t.some((x) => x.fam.id === f.id)],
+  ['pendiente', 'Con algo pendiente', (f, p, t) => t.some((x) => x.fam.id === f.id && (!x.person || x.person.slot === p.slot))],
   ['cobros', 'Cobros pendientes', (f) => f.status === 'failed' || Boolean(f.cashDue?.late)],
   ['efectivo', 'Pagan en efectivo', (f) => f.cash],
   ['bajas', 'Bajas en curso', (f) => Boolean(f.endsAt)],
-  ['abono', 'Con abono municipal', (f) => f.people.some((p) => p.rate === 'sc')],
+  ['abono', 'Con abono municipal', (_f, p) => p.rate === 'sc'],
   // Read from the former memberships, not the current ones: see membersPage.
   ['antiguos', 'Antiguos miembros', () => true]
 ];
+export const peopleIn = (fams: Family[]) => fams.reduce((n, f) => n + f.people.length, 0);
 
 export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const searchText = (f: Family) => fold([f.name, f.holder, f.email, ...f.people.map((p) => p.name)].join(' '));
+// A family's name, payer or email finds the whole family; a person's name, that person.
+// Not the word "Familia" itself: searching "lia" would find every family.
+const famText = (f: Family) => fold([f.name.replace(/^Familia /, ''), f.holder, f.email].join(' '));
 
 const REASON: Record<string, string> = { withdrawal: 'desistimiento', baja: 'baja', impago: 'impago' };
 
-function famChips(f: Family): string {
-  if (f.status === 'ended') return `<ul class="chips">${statusChip(f, 'li')}</ul>`;
+// What is waiting for one person, for their row in the list.
+function personChips(p: Person): string[] {
+  const out: string[] = [];
+  if (p.paper === 'due') out.push('<li class="chip todo">Hoja por recoger</li>');
+  if (p.keikogi === 'ready') out.push('<li class="chip todo">Keikogi por entregar</li>');
+  if (p.sc === 'pending') out.push('<li class="chip todo">Abono por comprobar</li>');
+  if (p.ageFrom) out.push('<li class="chip todo">Cumple 17</li>');
+  return out;
+}
+
+// The chips about the membership as a whole: how it stands and how it is paid.
+function payChips(f: Family): string[] {
+  if (f.status === 'ended') return [statusChip(f, 'li')];
   const out: string[] = [statusChip(f, 'li')];
   if (f.withdrawalAt) out.unshift('<li class="chip bad">Desistimiento por resolver</li>');
   if (f.before.length) out.push('<li class="chip info">Vuelve</li>');
   if (f.cash) out.push(f.cashDue ? `<li class="chip ${f.cashDue.late ? 'bad' : 'todo'}">Efectivo: ${f.cashDue.late ? 'con retraso' : 'por cobrar'}</li>` : '<li class="chip info">Efectivo</li>');
-  const count = (pred: (p: Person) => boolean) => f.people.filter(pred).length;
-  const paper = count((p) => p.paper === 'due');
-  const kei = count((p) => p.keikogi === 'ready');
-  const sc = count((p) => p.sc === 'pending');
-  const age = count((p) => Boolean(p.ageFrom));
-  if (paper) out.push(`<li class="chip todo">${paper} ${paper === 1 ? 'hoja' : 'hojas'} por recoger</li>`);
-  if (kei) out.push(`<li class="chip todo">${kei} keikogi por entregar</li>`);
-  if (sc) out.push(`<li class="chip todo">Abono por comprobar</li>`);
-  if (age) out.push(`<li class="chip todo">Cumple 17</li>`);
-  return `<ul class="chips">${out.join('')}</ul>`;
+  return out;
+}
+
+// One person's line: their fee, and who pays when it is somebody else.
+function personMeta(f: Family, p: Person, inFamily: boolean): string {
+  const fee = `${feeLabel(p)}${Number.isFinite(p.amount) ? ` · ${m(p.amount)} ${UNIT[f.period]}` : ''}`;
+  if (inFamily) return f.holderSlot === p.slot ? `Paga la cuota · ${fee}` : fee;
+  const payer = f.holderSlot == null && f.holder && fold(f.holder) !== fold(p.name) ? ` · paga ${f.holder}` : '';
+  return `${famMeta(f)}${payer}`;
 }
 
 function statusChip(f: Family, tag = 'span') {
@@ -315,10 +330,10 @@ function statusChip(f: Family, tag = 'span') {
 }
 
 function famMeta(f: Family) {
-  const ppl = `${f.people.length} ${f.people.length === 1 ? 'persona' : 'personas'}`;
-  if (f.ended) return `${PERIOD[f.period]} · ${ppl} · de ${short(f.created)} a ${short(f.ended)}`;
+  const many = f.people.length > 1;
+  if (f.ended) return `${PERIOD[f.period]}${many ? ` · ${f.people.length} personas` : ''} · de ${short(f.created)} a ${short(f.ended)}`;
   const when = f.endsAt ? `termina el ${short(f.endsAt)}` : f.cash ? `próxima cuota del ${short(f.next)} al ${short(cashByMs(f.next))}` : `próximo cobro ${short(f.next)}`;
-  return `${PERIOD[f.period]} · ${m(f.total)} · ${ppl} · ${when}`;
+  return `${PERIOD[f.period]} · ${m(f.total)}${many ? ` entre las ${f.people.length}` : ''} · ${when}`;
 }
 
 export interface Detail { fam: Family; log: LogEntry[]; invoices: Stripe.Invoice[]; names: Map<string, string> }
@@ -328,28 +343,46 @@ export function membersPage(user: Session, fams: Family[], former: Family[], lis
   const test = FILTERS.find(([k]) => k === filter)?.[2] ?? (() => true);
   const qf = fold(q.trim());
   const pool = filter === 'antiguos' ? former : fams;
-  const shown = pool.filter((f) => test(f, list) && (!qf || searchText(f).includes(qf)))
-    .sort((a, b) => filter === 'antiguos' ? b.ended! - a.ended! : a.name.localeCompare(b.name, 'es'));
+  // One row per PERSON. A membership that covers more than one person is a
+  // family, drawn as one box with its people in it, the payer first: the
+  // count is of people, and nobody can read a family as one member.
+  const units = pool.map((f) => {
+    const hit = !qf || famText(f).includes(qf);
+    return { f, people: f.people.filter((p) => test(f, p, list) && (hit || fold(p.name).includes(qf))) };
+  }).filter((u) => u.people.length)
+    .sort((a, b) => filter === 'antiguos' ? b.f.ended! - a.f.ended! : a.f.people[0].name.localeCompare(b.f.people[0].name, 'es'));
+  const shown = units.reduce((n, u) => n + u.people.length, 0);
   const chips = FILTERS.map(([k, label, fn]) => {
-    const n = k === 'antiguos' ? former.length : fams.filter((f) => fn(f, list)).length;
+    const n = k === 'antiguos' ? peopleIn(former) : fams.reduce((t, f) => t + f.people.filter((p) => fn(f, p, list)).length, 0);
     const qs = new URLSearchParams({ ...(k !== 'todos' ? { f: k } : {}), ...(q ? { q } : {}) }).toString();
     return `<li><a href="/panel/miembros${qs ? '?' + esc(qs) : ''}"${k === filter ? ' aria-current="true"' : ''}>${esc(label)} · ${n}</a></li>`;
   }).join('');
-  const cards = shown.map((f) => {
-    const sel = detail?.fam.id === f.id;
-    const qs = new URLSearchParams({ id: f.id, ...(filter !== 'todos' ? { f: filter } : {}), ...(q ? { q } : {}) }).toString();
-    return `<li class="fam" data-search="${esc(searchText(f))}"${sel ? ' aria-current="true"' : ''}><a class="open" href="/panel/miembros?${esc(qs)}">
-<h3>${esc(f.name)}</h3><div class="meta">${esc(famMeta(f))}</div>
-<div class="ppl">${esc(f.people.map((p) => p.first).join(', '))}</div>${famChips(f)}</a></li>`;
+  const href = (f: Family) => `/panel/miembros?${esc(new URLSearchParams({ id: f.id, ...(filter !== 'todos' ? { f: filter } : {}), ...(q ? { q } : {}) }).toString())}`;
+  const cards = units.map(({ f, people }) => {
+    const sel = detail?.fam.id === f.id ? ' aria-current="true"' : '';
+    const ds = (p: Person) => ` data-search="${esc(fold(p.name) + ' ' + famText(f))}"`;
+    const ul = (xs: string[]) => (xs.length ? `<ul class="chips">${xs.join('')}</ul>` : '');
+    if (f.people.length === 1) {
+      const p = f.people[0];
+      return `<li class="fam"${ds(p)}${sel}><a class="open" href="${href(f)}">
+<h3>${esc(p.name)}</h3><div class="meta">${esc(personMeta(f, p, false))}</div>${ul([...payChips(f), ...personChips(p)])}</a></li>`;
+    }
+    const payer = f.holderSlot == null && f.holder ? ` · paga ${f.holder}` : '';
+    const rows = people.map((p) => `<li class="mem"${ds(p)}><a class="open" href="${href(f)}">
+<h3>${esc(p.name)}</h3><div class="meta">${esc(personMeta(f, p, true))}</div>${ul(personChips(p))}</a></li>`).join('');
+    return `<li class="fam group"${sel}><a class="fhead" href="${href(f)}"><span class="ftag">${icon('people')}${esc(f.name)} · ${f.people.length} personas</span>
+<span class="meta">${esc(famMeta(f) + payer)}</span>${ul(payChips(f))}</a>
+<ul class="mems" aria-label="${esc(f.name)}">${rows}</ul></li>`;
   }).join('');
+  const what = (n: number) => `${n} ${n === 1 ? 'persona' : 'personas'}`;
   const listHtml = `<div class="list"><h1 class="page">Miembros</h1>
 <form class="search" method="get" action="/panel/miembros" role="search">
 <label>${icon('search')}<span class="sr">Buscar</span><input id="q" type="search" name="q" value="${esc(q)}" placeholder="Busca por nombre, apellido o correo" autocomplete="off"></label>
 ${filter !== 'todos' ? `<input type="hidden" name="f" value="${filter}">` : ''}<button class="btn alt" type="submit">Buscar</button></form>
 <ul class="filters" aria-label="Filtros">${chips}</ul>
-<p class="sr" id="shown" aria-live="polite">${shown.length} ${shown.length === 1 ? 'cuota' : 'cuotas'}</p>
+<p class="count" id="shown" aria-live="polite">${what(shown)}${units.some((u) => u.f.people.length > 1) ? ` · ${units.length} ${units.length === 1 ? 'cuota' : 'cuotas'}` : ''}</p>
 <ul class="fams">${cards}</ul>
-<p class="none"${shown.length ? ' hidden' : ''}>${filter === 'antiguos' && !qf ? 'Todavía no ha terminado ninguna cuota.' : 'Ninguna cuota coincide.'}${q || filter !== 'todos' ? ' <a href="/panel/miembros">Ver todas</a>' : ''}</p></div>`;
+<p class="none"${shown ? ' hidden' : ''}>${filter === 'antiguos' && !qf ? 'Todavía no ha terminado ninguna cuota.' : 'Nadie coincide.'}${q || filter !== 'todos' ? ' <a href="/panel/miembros">Ver todos</a>' : ''}</p></div>`;
   return `${toast(flash, c)}<div class="split${detail ? ' detail' : ' solo'}">${listHtml}${detail ? detailPanel(detail, c, filter, q) : ''}</div>`;
 }
 
@@ -380,7 +413,7 @@ function personRow(f: Family, p: Person, c: Ctx): string {
     btns.push(askBtn(c, 'age', f.id, p.slot, 'Aplicar cuota de 17 o más…', 'alt', 'age', `a ${p.name}`));
   }
   return `<li class="person"><span class="av" aria-hidden="true">${esc(initials(p.name))}</span><b>${esc(p.name)}</b>
-<span class="fee">${esc(feeLabel(p))}${Number.isFinite(p.amount) ? ` · ${esc(m(p.amount))} ${UNIT[f.period]}` : ''}</span>
+<span class="fee">${f.people.length > 1 && f.holderSlot === p.slot ? 'Paga la cuota · ' : ''}${esc(feeLabel(p))}${Number.isFinite(p.amount) ? ` · ${esc(m(p.amount))} ${UNIT[f.period]}` : ''}</span>
 ${chips.length ? `<ul class="chips">${chips.join('')}</ul>` : ''}${btns.length ? `<div class="do">${btns.join('')}</div>` : ''}</li>`;
 }
 
@@ -687,12 +720,14 @@ export function helpPage(): string {
 
 export const APP_JS = `(function(){
 var q=document.getElementById('q');if(!q)return;
-var cards=[].slice.call(document.querySelectorAll('.fam[data-search]'));
+var rows=[].slice.call(document.querySelectorAll('[data-search]'));
+var groups=[].slice.call(document.querySelectorAll('.fam.group'));
 var out=document.getElementById('shown');var none=document.querySelector('.none');
 function fold(s){return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();}
 q.addEventListener('input',function(){var v=fold(q.value.trim());var n=0;
-cards.forEach(function(c){var ok=!v||c.getAttribute('data-search').indexOf(v)>-1;c.hidden=!ok;if(ok)n++;});
-if(out)out.textContent=n+(n===1?' cuota':' cuotas');if(none)none.hidden=n>0;});
+rows.forEach(function(c){var ok=!v||c.getAttribute('data-search').indexOf(v)>-1;c.hidden=!ok;if(ok)n++;});
+groups.forEach(function(g){g.hidden=!g.querySelector('.mem:not([hidden])');});
+if(out)out.textContent=n+(n===1?' persona':' personas');if(none)none.hidden=n>0;});
 })();`;
 
 // ---------------------------------------------------------------------------

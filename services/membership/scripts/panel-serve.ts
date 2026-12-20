@@ -65,7 +65,7 @@ const server = createServer(async (req, res) => {
   res.writeHead(r.status, out);
   res.end(Buffer.from(await r.arrayBuffer()));
 });
-server.listen(0, async () => {
+server.listen(Number(process.env.PORT ?? 0), async () => {
   const a = server.address();
   const port = typeof a === 'object' && a ? a.port : 0;
   // The transition as `npm run roster` would have loaded it some days ago, so

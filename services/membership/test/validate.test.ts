@@ -69,6 +69,15 @@ describe('every rule', () => {
     expect(codes({ ...FAMILY, phone: 'call me' })).toContain('phone:phone_invalid');
     expect(codes({ ...FAMILY, phone: '+34 600 000 000' })).toEqual([]);
   });
+
+  it('writes the phone one way: +34 600 000 000', () => {
+    const ph = (phone: string) => (validate({ ...FAMILY, phone }, NOW) as any).value?.phone;
+    expect(ph('600000000')).toBe('+34 600 000 000');
+    expect(ph('0034 600-00-00-00')).toBe('+34 600 000 000');
+    expect(ph('+380508119618')).toBe('+380 50 811 9618');
+    expect(ph('+1 (619) 560 6364')).toBe('+1 619 560 6364');
+    expect(ph('+999 12345678')).toBe('+999 12345678');
+  });
   it('the sports-centre rate: venue, age, monthly', () => {
     const sc = { ...FAMILY, period: 'monthly', p3_rate: 'sc', p3_venue: 'sant-adria' };
     expect(codes(sc)).toEqual([]);
@@ -160,7 +169,9 @@ describe('metadata', () => {
     const priced = Pricing.price({ period: 'quarterly', members: r.value.members.map((m) => ({ cat: m.cat, rate: m.rate, venue: m.venue })) }, CATALOG);
     const meta = metadata(r.value, priced.perMember, 'sid_0123456789abcdef', NOW, null);
     expect(members(meta).map((m) => m.slot)).toEqual([1, 2]);
-    expect(meta.holder).toBe('m2');
+    // The payer (form person 3) goes first, whatever order the form had.
+    expect(meta.holder).toBe('m1');
+    expect(members(meta)[0].name).toBe(`${gap.p3_given} ${gap.p3_family}`);
   });
 });
 

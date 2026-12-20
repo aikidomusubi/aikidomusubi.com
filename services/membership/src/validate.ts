@@ -7,6 +7,7 @@
 // page say the same words.
 import { CATALOG, isLang, type Lang, M } from './data.ts';
 import { Pricing, isPricingError, type Cat, type Member, type PeriodId, type Rate } from './pricing.ts';
+import { phoneFormat } from './phone.ts';
 
 export interface Person {
   slot: number;
@@ -148,8 +149,9 @@ export function validate(body: Record<string, string>, nowMs: number):
   const email = clean(body.email).toLowerCase();
   if (!email) err('email', 'email_required');
   else if (email.length > 254 || !EMAIL.test(email)) err('email', 'email_invalid');
-  const phone = clean(body.phone);
-  if (phone && !PHONE.test(phone)) err('phone', 'phone_invalid');
+  const typed = clean(body.phone);
+  if (typed && !PHONE.test(typed)) err('phone', 'phone_invalid');
+  const phone = phoneFormat(typed);
 
   const minors = members.some((m) => m.cat === 'youth');
   if (!on(body.adult)) err('adult', 'adult_required');
@@ -174,6 +176,11 @@ export function validate(body: Record<string, string>, nowMs: number):
   }
 
   if (errors.length) return { ok: false, errors, lang };
+
+  // Whoever pays goes first: Stripe's metadata, the emails and the panel then
+  // read "María José and Laura", whatever order the form was filled in. With
+  // equal fees the first takes the full one, so the total does not change.
+  if (holder.slot != null) members.sort((a, b) => Number(b.slot === holder.slot) - Number(a.slot === holder.slot));
 
   const sid = /^[A-Za-z0-9_-]{16,40}$/.test(body.sid ?? '') ? body.sid : '';
   const invite = clean(body.invite) || null;

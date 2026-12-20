@@ -130,7 +130,21 @@ h1.hello{font:700 1.6rem/1.2 var(--display);margin:0 0 .25rem}
 .fam[aria-current=true]{outline:2px solid var(--black)}
 .fam h3{margin:0;font-size:1.02rem}
 .fam .meta{font-size:.85rem;color:var(--mute)}
-.fam .ppl{font-size:.88rem;color:var(--ink);margin:.15rem 0 0}
+.count{font-size:.85rem;color:var(--mute);margin:-.4rem 0 .7rem}
+/* A family: one box, a header for the membership (period, total, who pays,
+   how it stands) and a row per person inside it, each a member of its own. */
+.fam.group{padding:0;overflow:hidden}
+.fam .fhead{display:block;padding:.75rem 1.1rem .7rem;background:#F4F3EE;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.fam .fhead:hover{background:#EEEDE6}
+.fam .ftag{display:flex;align-items:center;gap:.4rem;font-weight:700;font-size:.92rem}
+.fam .ftag svg{width:1.05rem;height:1.05rem;flex:none}
+.fam .fhead .meta{display:block}
+.fam .fhead .chips{margin-top:.4rem}
+.mems{list-style:none;margin:0;padding:0}
+.mem + .mem{border-top:1px solid var(--line)}
+.mem a.open{border-radius:0;padding:.8rem 1.1rem .8rem 2.1rem;position:relative}
+.mem a.open::before{content:"";position:absolute;left:1.1rem;top:0;bottom:0;border-left:2px solid var(--line)}
+.mem:last-child a.open{border-radius:0 0 12px 12px}
 .none{color:var(--mute);padding:1rem 0}
 .task .note{font-style:italic}
 .task .btns{display:flex;flex-wrap:wrap;gap:.4rem;align-items:flex-start}
