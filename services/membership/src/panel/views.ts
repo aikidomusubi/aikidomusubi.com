@@ -50,33 +50,42 @@ export const initials = (name: string) =>
 const m = (n: number) => money(n, 'es');
 
 // ---------------------------------------------------------------------------
-export interface Shell {
+// The menu's numbers. Every signed-in page MUST be given them: the type says
+// so, because the Transición page once drew the menu without them and its
+// Miembros and Pendiente badges simply vanished (21 December 2026). `counts`
+// is null only when Stripe could not be read, and then no badge is drawn
+// rather than a wrong one.
+export interface Nav {
+  counts: { pending: number; members: number } | null;
+  // The maintainer's badge: differences waiting on the Registro page.
+  review: number;
+  // The Transición tab shows only while there is a transition roster.
+  transition: boolean;
+  // The register's address, for the maintainer's link to it.
+  sheet: string | null;
+}
+
+interface ShellBase {
   title: string;
   tab: 'p' | 'm' | 'h' | 't' | 'r' | null;
-  // The register's address, for the maintainer's link to it.
-  sheet?: string | null;
-  user: Session | null;
-  // The Transición tab shows only while there is a transition roster.
-  transition?: boolean;
   test: boolean;
-  counts?: { pending: number; members: number };
-  // The maintainer's badge: differences waiting on the Registro page.
-  review?: number;
   body: string;
   script?: boolean;
 }
+export type Shell = ShellBase & ({ user: null } | { user: Session; nav: Nav });
 
 export function shell(s: Shell): string {
-  const nTabs = 3 + (s.transition ? 1 : 0) + (isSuper(s.user) ? 1 : 0);
-  const tabs = s.user && s.tab !== undefined ? `<nav class="nav" aria-label="Secciones" style="--tabs:${nTabs}">
-${navLink('/panel/', 'Pendiente', 'list', s.tab === 'p', s.counts?.pending)}
-${navLink('/panel/miembros', 'Miembros', 'people', s.tab === 'm', s.counts?.members)}
-${s.transition ? navLink('/panel/transicion', 'Transición', 'swap', s.tab === 't') : ''}
-${isSuper(s.user) ? navLink('/panel/registro', 'Registro', 'sheet', s.tab === 'r', s.review) : ''}
+  const nav = s.user ? s.nav : null;
+  const nTabs = 3 + (nav?.transition ? 1 : 0) + (isSuper(s.user) ? 1 : 0);
+  const tabs = nav ? `<nav class="nav" aria-label="Secciones" style="--tabs:${nTabs}">
+${navLink('/panel/', 'Pendiente', 'list', s.tab === 'p', nav.counts?.pending)}
+${navLink('/panel/miembros', 'Miembros', 'people', s.tab === 'm', nav.counts?.members)}
+${nav.transition ? navLink('/panel/transicion', 'Transición', 'swap', s.tab === 't') : ''}
+${isSuper(s.user) ? navLink('/panel/registro', 'Registro', 'sheet', s.tab === 'r', nav.review) : ''}
 ${navLink('/panel/ayuda', 'Ayuda', 'help', s.tab === 'h')}
 </nav>` : '';
-  const sheetLink = isSuper(s.user) && s.sheet
-    ? `<a class="sheetlink" href="${esc(s.sheet)}" target="_blank" rel="noopener noreferrer">${icon('sheet')}<span>Registro de socios</span><span class="sr"> (se abre en Google Sheets, en otra pestaña)</span></a>` : '';
+  const sheetLink = isSuper(s.user) && nav?.sheet
+    ? `<a class="sheetlink" href="${esc(nav.sheet)}" target="_blank" rel="noopener noreferrer">${icon('sheet')}<span>Registro de socios</span><span class="sr"> (se abre en Google Sheets, en otra pestaña)</span></a>` : '';
   const who = s.user ? `${sheetLink}<span class="who">${esc(s.user.name || s.user.email.split('@')[0])}${isSuper(s.user) ? ' <span class="role">Superadmin</span>' : ''}</span>
 <form method="post" action="/panel/salir"><input type="hidden" name="csrf" value="${esc(s.user.csrf)}"><button class="out" type="submit">Salir</button></form>` : '';
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">

@@ -30,7 +30,7 @@ import { pendingPayment, withdrawalAt } from '../withdraw.ts';
 import { demoLeave, demoRefund } from './demo.ts';
 import { leaveQuote } from '../leave.ts';
 import { invoicePeriod, openInvoices } from '../cash.ts';
-import { APP_JS, FILTERS, peopleIn, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
+import { APP_JS, FILTERS, peopleIn, type Nav, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
 import { demoSubscriptions } from './demo.ts';
 import { transitionAct, transitionPage } from './transition.ts';
 import { ids as rosterIds } from '../roster.ts';
@@ -136,12 +136,22 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   // ---- the transition: KV only, no Stripe ----------------------------------
   const transition = (await rosterIds(env)).length > 0;
   const sheet = isSuper(user) && env.REGISTER_SHEET_ID ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(env.REGISTER_SHEET_ID)}/edit` : null;
+  // The menu, the same way on every signed-in page.
+  const navOf = async (fams: Family[] | null, review?: number): Promise<Nav> => ({
+    counts: fams ? { pending: tasks(fams).length, members: peopleIn(fams) } : null,
+    review: review ?? (isSuper(user) ? await Reg.waiting(env) : 0),
+    transition, sheet
+  });
   if (path === '/panel/transicion') {
     if (req.method === 'POST') {
       if (!sameOrigin(req)) return refused(test);
       return go((await transitionAct(req, env, user)).to);
     }
-    return html(shell({ title: 'Transición', tab: 't', user, test, transition, sheet, review: isSuper(user) ? await Reg.waiting(env) : 0,
+    // The page itself needs only KV; the menu's numbers need Stripe, and a
+    // Stripe that does not answer costs the badges, never the page.
+    let current: Family[] | null = null;
+    try { current = (await load(env)).filter(isCurrent).map((s) => family(s)); } catch { current = null; }
+    return html(shell({ title: 'Transición', tab: 't', user, test, nav: await navOf(current),
       body: await transitionPage(env, user, Date.now(), u.searchParams.get('r'), u.searchParams.get('h')) }));
   }
 
@@ -151,7 +161,7 @@ export async function panel(req: Request, env: Env): Promise<Response> {
     subs = await load(env);
   } catch (e) {
     log({ route: path, outcome: 'stripe_error', error: (e as Error).message?.slice(0, 200) });
-    return html(shell({ title: 'Aviso', tab: null, user, test,
+    return html(shell({ title: 'Aviso', tab: null, user, test, nav: await navOf(null),
       body: messagePage('Stripe no contesta', 'No se han podido leer las cuotas. Vuelve a cargar la página en un momento.') }), 502);
   }
   const fams = subs.filter(isCurrent).map((s) => family(s));
@@ -159,10 +169,9 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   linkReturning(fams, former);
   const all = [...fams, ...former];
   const list = tasks(fams);
-  const counts = { pending: list.length, members: peopleIn(fams) };
-  const waiting = isSuper(user) ? await Reg.waiting(env) : 0;
+  const nav = await navOf(fams);
   const page = (title: string, tab: 'p' | 'm' | 'h' | 'r' | null, body: string, script = false) =>
-    html(shell({ title, tab, user, test, counts, review: waiting, body, script, transition, sheet }));
+    html(shell({ title, tab, user, test, nav, body, script }));
 
   if (path === '/panel/registro') {
     if (!isSuper(user)) return page('No encontrado', null, messagePage('No encontrado', 'Esta página del panel no existe.'));
@@ -182,7 +191,7 @@ export async function panel(req: Request, env: Env): Promise<Response> {
       return go(`/panel/registro?r=${r}`);
     }
     const review = await Reg.review(env, subs);
-    return html(shell({ title: 'Registro', tab: 'r', user, test, counts, review: review.diffs.length, transition, sheet, body: registerPage({
+    return html(shell({ title: 'Registro', tab: 'r', user, test, nav: { ...nav, review: review.diffs.length }, body: registerPage({
       sheet, csrf: user.csrf, review, groups: Reg.GROUPS, venues: Reg.VENUE_LABEL, langs: Reg.LANG_LABEL, split: Reg.split,
       activity: await activities(env), fams: all, names: users(env), flash: u.searchParams.get('r'), now: Date.now()
     }) }));

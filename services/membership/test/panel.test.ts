@@ -204,6 +204,22 @@ describe('leaving and coming back', () => {
   });
 });
 
+describe('the menu', () => {
+  it('carries the same badges on every signed-in page, Transición and Registro included', async () => {
+    const env = testEnv();
+    const cookie = await signIn(env, 'info@aikidomusubi.com');
+    const fams = demoSubscriptions(Date.now()).map((s) => family(s)).filter((f) => !f.ended);
+    const people = fams.reduce((n, f) => n + f.people.length, 0);
+    const pending = tasks(fams).length;
+    for (const path of ['/panel/', '/panel/miembros', '/panel/miembros?id=sub_demoGarcia01', '/panel/ayuda', '/panel/transicion',
+      '/panel/registro', '/panel/confirmar?a=cancel&s=sub_demoGarcia01&back=m', '/panel/no-existe']) {
+      const page = await (await worker.fetch(get(path, cookie), env)).text();
+      expect(page, path).toContain(`Miembros <span class="n">${people}<span class="sr"> personas</span>`);
+      expect(page, path).toContain(`Pendiente <span class="n">${pending}<span class="sr"> cosas</span>`);
+    }
+  });
+});
+
 describe('the members list', () => {
   it('has a row per person, a family boxed together, and counts people', async () => {
     const env = testEnv();
