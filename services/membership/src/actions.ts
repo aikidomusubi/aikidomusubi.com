@@ -119,6 +119,20 @@ async function record(env: Env, subId: string, e: LogEntry) {
   const all = (await history(env, subId)).slice(-49);
   all.push(e);
   await env.KV.put(`log:${subId}`, JSON.stringify(all), { expirationTtl: LOG_TTL });
+  if (e.by && e.by.includes('@')) await activity(env, { t: e.t, a: e.a, by: e.by, s: subId, n: e.n });
+}
+
+// Everything pressed in the panel, newest last, for the maintainer's Actividad
+// page: one list across every membership and the transition.
+export interface Activity { t: number; a: string; by: string; s?: string; h?: string; n?: number; who?: string }
+const ACT = 'act:all';
+export async function activities(env: Env): Promise<Activity[]> {
+  try { return JSON.parse((await env.KV.get(ACT)) ?? '[]') as Activity[]; } catch { return []; }
+}
+export async function activity(env: Env, e: Activity) {
+  const list = (await activities(env)).slice(-299);
+  list.push(e);
+  await env.KV.put(ACT, JSON.stringify(list), { expirationTtl: LOG_TTL });
 }
 
 const addSlot = (list: string | undefined, slot: number) =>

@@ -16,7 +16,8 @@
     "refund": "npm run catalog && node --experimental-strip-types --no-warnings scripts/refund.ts",
     "migrate-prices": "npm run catalog && node --experimental-strip-types --no-warnings scripts/migrate-prices.ts",
     "retention": "node --experimental-strip-types --no-warnings scripts/retention.ts",
-    "roster": "npm run catalog && node --experimental-strip-types --no-warnings scripts/roster.ts"
+    "roster": "npm run catalog && node --experimental-strip-types --no-warnings scripts/roster.ts",
+    "registro:key": "sh scripts/registro-key.sh"
   },
   "dependencies": {
     "stripe": "23.0.0"

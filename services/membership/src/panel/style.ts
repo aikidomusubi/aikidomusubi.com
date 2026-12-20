@@ -46,7 +46,12 @@ h1.hello{font:700 1.6rem/1.2 var(--display);margin:0 0 .25rem}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem}
 .stat b{display:block;font:700 1.6rem/1.1 var(--display)}
 .stat span{font-size:.82rem;color:var(--mute)}
+/* Two columns of cards. Each card is an inline-block: as a block, the bottom
+   margin of the last card in the left column carried over to the top of the
+   right one, which then started 1.1rem lower. An inline-block also keeps its
+   own bottom margin at the foot of a column, which is the gap under the set. */
 .cols{columns:2 26rem;column-gap:1.1rem}
+.cols>.group{display:inline-block;width:100%;vertical-align:top}
 .group{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 1.1rem}
 .gh{display:flex;align-items:flex-start;gap:.75rem;padding:.85rem 1.1rem;border-bottom:1px solid var(--line2)}
 .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
@@ -131,10 +136,38 @@ h1.hello{font:700 1.6rem/1.2 var(--display);margin:0 0 .25rem}
 .task .btns{display:flex;flex-wrap:wrap;gap:.4rem;align-items:flex-start}
 .task .btns form{margin:0;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
 .tin{min-height:40px;border:1.5px solid var(--line);border-radius:8px;padding:.35rem .55rem;font:inherit;font-size:.9rem;background:#fff;color:var(--black)}
-.fix{flex-basis:100%}
-.fix summary{cursor:pointer;font-size:.85rem;font-weight:700;min-height:32px;display:flex;align-items:center}
-.fix form{margin:.3rem 0 0}
+/* Transición: the name and its facts take the row's full width; the buttons
+   sit on their own line under them, never squeezed beside the text. */
+.tasks.tr .task{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:.9rem;row-gap:.6rem;align-items:start}
+.tasks.tr .task .btns{grid-column:2;justify-content:flex-start;align-items:center}
+.tasks.tr .tx span{overflow-wrap:anywhere}
+.tasks.tr .btn{min-height:40px;padding:.4rem .8rem;font-size:.86rem}
+.fix{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.fix[open]{flex-basis:100%;background:var(--paper);border-radius:8px;padding:.4rem .6rem}
+.fix summary{cursor:pointer;font-size:.86rem;font-weight:700;min-height:40px;display:flex;align-items:center;padding:0 .3rem;text-decoration:underline;text-underline-offset:.15em}
+.fix[open] summary{text-decoration:none}
+.fix form{margin:0}
 .fix label{font-size:.85rem;color:var(--ink)}
+.tasks.tr .btns form:has(input[type=email]){flex-basis:100%}
+.tasks.tr .btns input[type=email]{flex:1;min-width:12rem}
+code{font:.86em ui-monospace,Menlo,monospace;background:var(--greybg);border-radius:4px;padding:.05rem .3rem;overflow-wrap:anywhere}
+.tl small{color:var(--mute)}
+.btn.quiet{background:none;border-color:transparent;color:var(--mute);text-decoration:underline;text-underline-offset:.15em}.btn.quiet:hover{background:var(--paper);color:var(--black)}
+/* Registro: one difference, the sheet's value beside the panel's. */
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.5rem 0 .2rem}
+.vs div{background:var(--paper);border-radius:8px;padding:.4rem .6rem;min-width:0}
+.vs dt{font:700 .7rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 .2rem}
+.vs dd{margin:0;font-size:.9rem;overflow-wrap:anywhere}
+.vs dd i{color:var(--mute)}
+.tin.wide{min-width:16rem}
+@media (max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.tin.wide{min-width:0;width:100%}.fix form label{flex-basis:100%}}
+.kv.stack{grid-template-columns:minmax(0,1fr) auto}
+.kv.stack dd{font-variant-numeric:tabular-nums}
+
+.top .sheetlink{display:inline-flex;align-items:center;gap:.4rem;color:#fff;font-size:.82rem;text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:.35rem .6rem;min-height:36px}
+.top .sheetlink:hover{background:rgba(255,255,255,.1)}
+.top .sheetlink svg{width:17px;height:17px;flex:none}
+.top .role{font:700 .62rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--yellow);margin-left:.35rem}
 .done-list{margin:0;padding:.9rem 1.1rem;font-size:.9rem;color:var(--ink)}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:sticky;top:1rem}
@@ -204,7 +237,10 @@ h1.page{font:700 1.5rem/1.2 var(--display);margin:0 0 1rem}
 @media (min-width:1100px){ .back{display:none} }
 @media (max-width:899px){
   body{padding-bottom:76px}
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:.3rem 0 calc(.4rem + env(safe-area-inset-bottom))}
+  /* A control scrolled into view, by Tab or by a script, clears the tab bar
+     instead of landing under it (WCAG 2.4.11). */
+  html{scroll-padding-bottom:84px}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));padding:.3rem 0 calc(.4rem + env(safe-area-inset-bottom))}
   .nav a{flex-direction:column;gap:.1rem;color:var(--mute);font-size:.76rem;border:0;padding:.3rem 0;position:relative}
   .nav a[aria-current=page]{color:var(--black);border:0}
   .nav svg{width:22px;height:22px}
@@ -212,10 +248,14 @@ h1.page{font:700 1.5rem/1.2 var(--display);margin:0 0 1rem}
   .nav a[aria-current=page] .n{background:var(--black);color:var(--yellow)}
   .stats{grid-template-columns:repeat(2,1fr)}
   .top .who{display:none}
+  .nav a{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .sheetlink span:not(.sr){display:none}
 }
 @media (max-width:599px){
   .task{flex-wrap:wrap;row-gap:.55rem}
   .task .btns{flex-basis:100%;justify-content:flex-start;padding-left:calc(38px + .9rem)}
+  .tasks.tr .task .btns{grid-column:1 / -1;padding-left:0}
+  .stat b{font-size:1.35rem}
   h1.hello{font-size:1.35rem}
   .cols{columns:1}
 }

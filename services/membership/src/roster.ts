@@ -43,6 +43,7 @@ export interface RosterPerson {
   joined: string | null;        // YYYY-MM-DD, or YYYY-MM / YYYY when that is all that is known
   sc: boolean;                  // holds a sports-centre card
   keikogi: boolean;             // joined from 1 October 2026: a quarter or year gives one
+  row?: string;                 // the register's `id` (A-0001), to write back to that row
 }
 
 export interface Household {
@@ -215,7 +216,12 @@ const COLS = ['familia', 'nombre', 'apellidos', 'email_de_quien_paga', 'nacimien
   'abono_polideportivo', 'sigue', 'notas'];
 
 export function fromSheet(src: string, now: number): { households: Household[]; problems: Problem[] } {
-  const rows = parseCsv(src);
+  return fromRows(parseCsv(src), now);
+}
+
+// The same, from rows already split: what the register's own script sends.
+export function fromRows(rowsIn: string[][], now: number): { households: Household[]; problems: Problem[] } {
+  const rows = rowsIn.map((r) => r.map((c) => String(c ?? '').trim()));
   const problems: Problem[] = [];
   if (!rows.length) return { households: [], problems: [{ family: '—', level: 'error', text: 'El fichero está vacío.' }] };
   // The register's first row is coloured bands (SOCIO, DOJO…); the keys are
@@ -279,7 +285,8 @@ export function fromSheet(src: string, now: number): { households: Household[]; 
       const joined = day(joinedRaw) ?? ym(joinedRaw) ?? (/^\d{4}$/.test(joinedRaw) ? joinedRaw : null);
       return {
         given: at(r, 'nombre'), family: at(r, 'apellidos'), cat, bym, venue: VENUE[fold(at(r, 'espacio'))] ?? (fold(at(r, 'espacio')) || 'badalona'),
-        joined, sc: yes(at(r, 'abono_polideportivo')), keikogi: joinedSinceOffer(joined)
+        joined, sc: yes(at(r, 'abono_polideportivo')), keikogi: joinedSinceOffer(joined),
+        ...(at(r, 'id') ? { row: at(r, 'id') } : {})
       };
     });
     people.forEach((p) => { if (!p.given) say('error', 'Una fila sin nombre.'); });
@@ -382,28 +389,64 @@ export const setStartAt = (env: Env, at: number | null) =>
 // Loading the sheet. A household already in KV (same `familia`) keeps its id,
 // its status and what has been sent: re-importing a corrected sheet corrects
 // the facts and never re-sends anything.
-export async function load(env: Env, incoming: Household[], by: string, now: number): Promise<{ added: number; updated: number }> {
+//
+// The register sync (src/register.ts, every few minutes) loads through here
+// too, so it must be quiet and must not undo the panel:
+//   - a household is noted in its history only when a fact really changed;
+//   - `hold` names households with a change made in the panel that the sheet
+//     has not taken yet: they keep the status the panel gave them;
+//   - with `missingLeave`, a household that is no longer among the sheet's
+//     active payers (estado = baja, or the row is gone) is marked as not
+//     continuing, unless it has already signed up.
+export interface LoadOpts { hold?: Set<string>; missingLeave?: boolean }
+
+// What the sheet says about a household, without the row ids: those are where
+// it is written, not facts, and are stored silently when they first arrive.
+const facts = (h: Household) => JSON.stringify([h.email, h.name, h.lang, h.people.map(({ row: _r, ...p }) => p), h.old, h.owes, h.continues, h.notes, h.switchMonth]);
+const rowsOf = (h: Household) => h.people.map((p) => p.row ?? '').join(',');
+
+export async function load(env: Env, incoming: Household[], by: string, now: number, opts: LoadOpts = {}): Promise<{ added: number; updated: number; left: number }> {
   const existing = await all(env);
   const byKey = new Map(existing.map((h) => [h.key, h]));
-  let added = 0, updated = 0;
+  let added = 0, updated = 0, left = 0;
   const keep = new Set(existing.map((h) => h.id));
+  const seen = new Set<string>();
   for (const h of incoming) {
     const old = byKey.get(h.key);
     if (old) {
+      seen.add(old.id);
+      const held = opts.hold?.has(old.id);
+      const status: Status = old.status === 'signed' ? 'signed'
+        : held ? old.status
+        : old.status === 'linked' && h.status !== 'leaving' ? 'linked'
+        : old.status === 'leaving' && h.status !== 'leaving' && opts.missingLeave ? (old.inviteId ? 'linked' : h.status)
+        : old.status === 'leaving' && !opts.missingLeave ? 'leaving'
+        : h.status;
+      const changed = facts(old) !== facts(h);
+      if (!changed && status === old.status && rowsOf(old) === rowsOf(h)) continue;
       const merged: Household = {
-        ...h, id: old.id, sent: old.sent, inviteId: old.inviteId, linkExpires: old.linkExpires, sub: old.sub,
-        status: old.status === 'signed' || old.status === 'linked' ? old.status : h.status,
-        log: [...old.log, { at: now, by, what: 'Datos actualizados desde la lista' }]
+        ...h, id: old.id, sent: old.sent, inviteId: old.inviteId, linkExpires: old.linkExpires, link: old.link, sub: old.sub,
+        status, log: old.log
       };
-      await put(env, merged); updated++;
+      if (changed) note(merged, by, 'Datos actualizados desde el registro', now);
+      if (status !== old.status) note(merged, by, status === 'leaving' ? 'No sigue, según el registro' : 'Sigue, según el registro', now);
+      await put(env, merged); if (changed || status !== old.status) updated++;
     } else {
       h.id = newId();
-      h.log = [{ at: now, by, what: 'Cargado desde la lista' }];
+      h.log = [{ at: now, by, what: 'Cargado desde el registro' }];
       await put(env, h); keep.add(h.id); added++;
     }
   }
+  if (opts.missingLeave) {
+    for (const h of existing) {
+      if (seen.has(h.id) || h.status === 'signed' || h.status === 'leaving' || opts.hold?.has(h.id)) continue;
+      h.status = 'leaving';
+      note(h, by, 'De baja en el registro', now);
+      await put(env, h); left++;
+    }
+  }
   await env.KV.put(INDEX, JSON.stringify([...keep]));
-  return { added, updated };
+  return { added, updated, left };
 }
 
 export function note(h: Household, by: string, what: string, now = Date.now()) {

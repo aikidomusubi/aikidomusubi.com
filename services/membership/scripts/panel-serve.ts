@@ -16,6 +16,11 @@ import { pendingPage, shell } from '../src/panel/views.ts';
 import type { Env } from '../src/env.ts';
 
 const kv = new Map<string, string>();
+const SYNC_KEY = 'panel-serve-register-key-not-a-secret-000';
+
+import { HEADER, ROWS } from './panel-register-demo.ts';
+import * as Roster from '../src/roster.ts';
+
 const env = {
   KV: {
     get: async (k: string) => kv.get(k) ?? null,
@@ -27,7 +32,8 @@ const env = {
   ADMIN_EMAIL: 'admin@aikidomusubi.com', FROM_EMAIL: 'no-reply@aikidomusubi.com', REPLY_TO: 'info@aikidomusubi.com',
   PUBLIC_PRORATION: 'create_prorations', RENEWAL_NOTICE_MONTHLY: 'true', AUTO_AGE_UPGRADE: 'false',
   MEMBER_FAILED_EMAIL_SEPA: 'true', MIGRATION_REMITTANCE_LIST: 'true',
-  PANEL_USERS: 'admin@aikidomusubi.com,info@aikidomusubi.com',
+  PANEL_USERS: 'admin@aikidomusubi.com:Tesorero,info@aikidomusubi.com:Juanma:super',
+  REGISTER_SHEET_ID: 'demo-register', REGISTER_SYNC_KEY: SYNC_KEY,
   STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '', BREVO_API_KEY: '',
   INVITE_SIGNING_KEY: 'panel-serve-invite-key-not-a-secret-0000', ADMIN_ACTION_KEY: 'panel-serve-action-key-not-a-secret-0000'
 } satisfies Env;
@@ -59,7 +65,22 @@ const server = createServer(async (req, res) => {
   res.writeHead(r.status, out);
   res.end(Buffer.from(await r.arrayBuffer()));
 });
-server.listen(0, () => {
+server.listen(0, async () => {
   const a = server.address();
-  console.log(JSON.stringify({ port: typeof a === 'object' && a ? a.port : 0 }));
+  const port = typeof a === 'object' && a ? a.port : 0;
+  // The transition as `npm run roster` would have loaded it some days ago, so
+  // that Registro has differences to review: one family the roster never had,
+  // and one whose paid-until the sheet has since moved.
+  const { households } = Roster.fromRows([HEADER, ...ROWS], Date.now());
+  const older = households.filter((h) => h.key !== 'F06');
+  const elena = older.find((h) => h.key === 'F05');
+  if (elena) elena.old.until = '2026-12-31';
+  await Roster.load(env, older, 'demo', Date.now());
+  // The register's first call, through the real endpoint.
+  const r = await fetch(`http://localhost:${port}/registro/sync`, {
+    method: 'POST', headers: { authorization: `Bearer ${SYNC_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ header: HEADER, rows: ROWS, applied: [] })
+  });
+  if (!r.ok) throw new Error(`register sync: ${r.status} ${await r.text()}`);
+  console.log(JSON.stringify({ port }));
 });

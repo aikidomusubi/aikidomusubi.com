@@ -21,6 +21,7 @@ import { issueLink, step } from '../transition.ts';
 import { situationLink, turn, deliver } from '../email/transition.ts';
 import { icon, initials } from './views.ts';
 import type { Session } from './auth.ts';
+import { activity } from '../actions.ts';
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const monthTitle = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1][0].toUpperCase()}${MONTHS[Number(ym.slice(5, 7)) - 1].slice(1)} ${ym.slice(0, 4)}`;
@@ -112,7 +113,7 @@ export async function transitionPage(env: Env, user: Session, now: number, flash
     const todo = items.filter((h) => h.status !== 'leaving').length;
     return `<section class="group" aria-labelledby="t-${esc(ym)}"><div class="gh"><span class="ic sc">${icon('people')}</span>
 <div><h2 id="t-${esc(ym)}">${esc(title)}</h2><p>${esc(sub)}</p></div><span class="cnt" aria-label="${todo} sin alta">${todo}</span></div>
-<ul class="tasks">${items.map((h) => row(h, user.csrf, now)).join('')}</ul></section>`;
+<ul class="tasks tr">${items.map((h) => row(h, user.csrf, now)).join('')}</ul></section>`;
   }).join('');
   const signed = hs.filter((h) => h.status === 'signed');
   const startLine = start
@@ -158,6 +159,7 @@ export async function transitionAct(req: Request, env: Env, user: Session): Prom
         h.sent.link ??= now;
         R.note(h, who, 'Alta asistida abierta en el panel', now);
         await R.put(env, h);
+        await activity(env, { t: now, a: 'tr_assisted', by: user.email, h: h.id, who: h.name || h.key });
         log({ route: 'panel/transicion', action: 'assisted', household: h.id, outcome: 'done' });
         // Not a redirect: the panel's form-action policy allows only itself,
         // and a browser applies that to where a form's answer redirects.
@@ -177,6 +179,7 @@ export async function transitionAct(req: Request, env: Env, user: Session): Prom
         h.status = 'pending';
         R.note(h, who, 'Deuda saldada', now);
         await R.put(env, h);
+        await activity(env, { t: now, a: 'tr_settled', by: user.email, h: h.id, who: h.name || h.key });
         // Whatever is due goes now, rather than tomorrow morning.
         const start = await R.startAt(env);
         if (start != null && start <= now) await step(env, h, now, true);
@@ -196,6 +199,7 @@ export async function transitionAct(req: Request, env: Env, user: Session): Prom
         throw new Error('unknown action');
     }
     await R.put(env, h);
+    await activity(env, { t: now, a: `tr_${body.a}`, by: user.email, h: h.id, who: h.name || h.key });
     log({ route: 'panel/transicion', action: body.a, household: h.id, outcome: 'done' });
     return { to: `/panel/transicion?r=${encodeURIComponent(body.a ?? '')}` };
   } catch (e) {

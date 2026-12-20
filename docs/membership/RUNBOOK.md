@@ -6,8 +6,10 @@ What the dojo does by hand, and how. Most of it starts from an email in
 
 ## The panel: start here
 
-**`https://api.aikidomusubi.com/panel/`** (in test mode,
-`https://membership-test.aikidomusubi.workers.dev/panel/`). Everything below that
+**`https://membership.aikidomusubi.workers.dev/panel/`** (in test mode,
+`https://membership-test.aikidomusubi.workers.dev/panel/`). `api.aikidomusubi.com/panel/`
+is the same panel and still works, except on match nights (see "When something goes
+wrong"). Everything below that
 has a button in an email also has one there, and the panel is the easier way.
 
 - **Signing in:** type `admin@` or `info@aikidomusubi.com` and a six-digit code arrives
@@ -307,17 +309,26 @@ Add `--env live` for live.
 ### "The form won't send" on a match night
 
 Spanish ISPs block whole Cloudflare IPs during LaLiga matches. The Worker
-answers on two addresses with different IPs, `api.aikidomusubi.com` and
-`membership.aikidomusubi.workers.dev`, and the signup and withdrawal pages
-check both when they load and use whichever answers (`endpoint_fallback` in
-`_data/membership.yml`). **Keep `workers_dev = true` under `[env.live]` in
-`wrangler.toml`**, or the second address disappears on the next deploy.
+answers on two addresses with different IPs, `membership.aikidomusubi.workers.dev`
+and `api.aikidomusubi.com`. The custom domain was blocked on 13 and 20 December
+2026 while the workers.dev address answered, so since 20 December the
+**workers.dev address comes first everywhere**:
 
-What the fallback cannot cover: links in emails point at `api.aikidomusubi.com`
-(the card-update link, the panel buttons). If one of them doesn't open on a
-match night, it will an hour after the match; hayahora.futbol shows whether a
-block is on. Stripe's own pages, its notifications to the Worker and the daily
-cron are never affected.
+- the signup and withdrawal pages try it first and fall back to `api.` (`endpoint`
+  and `endpoint_fallback` in `_data/membership.yml`);
+- every link the Worker emails (panel buttons, the card-update link, the morning
+  report) is built from `API_ORIGIN` in `wrangler.toml`, which is the workers.dev
+  address. Emails sent before then still point at `api.`, which works outside match
+  nights;
+- the register sheet's script calls it (`docs/membership/registro-sync.gs`).
+
+**Keep `workers_dev = true` under `[env.live]` in `wrangler.toml`**, or that address
+disappears on the next deploy. Stripe's webhook stays on `api.aikidomusubi.com`:
+Stripe does not connect from Spain, and moving it means a new signing secret.
+
+If the workers.dev address is ever blocked too, the pages still fall back to `api.`,
+and hayahora.futbol shows whether a block is on. Stripe's own pages, its
+notifications to the Worker and the daily cron are never affected.
 
 - **What the Worker is doing:** `npx wrangler tail` (`--env live`) shows each request:
   route, outcome and ids, never names or emails.

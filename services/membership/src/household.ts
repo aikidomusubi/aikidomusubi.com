@@ -27,7 +27,18 @@ export interface Priced extends MetaMember { amount: number }
 
 export function priced(meta: Meta, amounts: Record<string, number>): Priced[] {
   const ver = meta.catalog_version || CATALOG.version;
-  return metaMembers(meta).map((m) => ({ ...m, amount: amounts[keyFor(m, meta.period, ver)] ?? NaN }));
+  // A membership can carry prices of two catalogue versions: a price changed
+  // for one person (Marc Carraro's, 20 December 2026: 2027b family price on a
+  // 2027 membership) moves that item alone. Same price, any version, then.
+  const anyVersion = (k: string) => {
+    const stem = k.slice(0, k.lastIndexOf('_') + 1);
+    const hit = Object.keys(amounts).find((x) => x.startsWith(stem) && !x.slice(stem.length).includes('_'));
+    return hit ? amounts[hit] : NaN;
+  };
+  return metaMembers(meta).map((m) => {
+    const k = keyFor(m, meta.period, ver);
+    return { ...m, amount: amounts[k] ?? anyVersion(k) };
+  });
 }
 
 export function total(people: Priced[]) {

@@ -108,9 +108,16 @@ describe('sessions', () => {
     const a = await (await worker.fetch(get('/panel/', await signIn(env)), env)).text();
     expect(a).toMatch(/<h1 class="hello">Buen(os días|as tardes|as noches)<\/h1>/);
     expect(a).toContain('<span class="who">admin</span>');
-    const named = testEnv({ PANEL_USERS: 'admin@aikidomusubi.com:Pat,info@aikidomusubi.com' });
-    const n = await (await worker.fetch(get('/panel/', await signIn(named)), named)).text();
-    expect(n).toMatch(/Buen(os días|as tardes|as noches), Pat<\/h1>/);
+    // The treasurer is shown as a role, not greeted by it (20 December 2026);
+    // the maintainer is greeted by name.
+    const named = testEnv({ PANEL_USERS: 'admin@aikidomusubi.com:Tesorero,info@aikidomusubi.com:Juanma:super' });
+    const t = await (await worker.fetch(get('/panel/', await signIn(named)), named)).text();
+    expect(t).toMatch(/<h1 class="hello">Buen(os días|as tardes|as noches)<\/h1>/);
+    expect(t).toContain('<span class="who">Tesorero</span>');
+    expect(t).not.toContain('/panel/registro');
+    const n = await (await worker.fetch(get('/panel/', await signIn(named, 'info@aikidomusubi.com')), named)).text();
+    expect(n).toMatch(/Buen(os días|as tardes|as noches), Juanma<\/h1>/);
+    expect(n).toContain('/panel/registro');
     const b = await (await worker.fetch(get('/panel/', await signIn(env, 'info@aikidomusubi.com')), env)).text();
     expect(b).toMatch(/<h1 class="hello">Buen(os días|as tardes|as noches)<\/h1>/);
   });

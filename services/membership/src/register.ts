@@ -1,0 +1,667 @@
+// The member register — the Google Sheet «Registro de socios» — and the panel.
+//
+// Juanma's rule (20 December 2026): nothing changes by itself. The sync only
+// FINDS differences between the sheet and the panel; he reviews each one on
+// the panel's Registro page and decides: take the sheet's value, take the
+// panel's, type a third, or ignore it. Only then does anything move, either
+// way.
+//
+// The sheet's script (docs/membership/registro-sync.gs) sends a snapshot of
+// the Socios tab every few minutes and on edits:
+//
+//   POST /registro/sync     Authorization: Bearer REGISTER_SYNC_KEY
+//   { header: [...], rows: [[...]...], applied: [n, ...] }
+//   -> { ops: [ { n, op: 'set', id, col, value } | { n, op: 'add', row, familia_de } ] }
+//
+// The snapshot is stored; the differences are worked out when the page is
+// opened, from the snapshot, Stripe and the transition roster. `ops` are the
+// sheet changes Juanma has approved and the sheet has not yet made; the script
+// makes them and names them in `applied` on its next call. Changes to the
+// panel's side (Stripe, the roster) are made the moment he approves them.
+//
+// What can differ, and which way it can go:
+//
+//   Stripe (people with a membership)       sheet ⇄ panel
+//     name                  nombre + apellidos   both
+//     payer's email         email_de_quien_paga  both (Stripe's is where receipts go)
+//     payer's phone         telefono             both
+//     where they train      centro               both, but never moves a price
+//     birth month (minors)  nacimiento           both (the panel keeps only the month)
+//     2027 fee and state    cuota_2027, estado_2027   panel -> sheet
+//     membership ended      estado = baja        panel -> sheet
+//     a person with no row  a new row            panel -> sheet, or link to a row
+//   Transition (families not yet moved over)
+//     payer's email, paid until, debt, continues, language, people
+//     a family only in the sheet, or only in the panel
+import type Stripe from 'stripe';
+import type { Env } from './env.ts';
+import { log } from './http.ts';
+import * as R from './roster.ts';
+import { stripe } from './stripe.ts';
+import { family, isCurrent, isFormer, type Family } from './panel/model.ts';
+import { sha256 } from './crypto.ts';
+import { demoSubscriptions } from './panel/demo.ts';
+import { members as metaMembers, memberUpdate } from './meta.ts';
+import { activity } from './actions.ts';
+
+const SNAP = 'reg:snap';      // the sheet as last sent
+const OUT = 'reg:out';        // approved sheet changes not yet made
+const SEQ = 'reg:seq';
+const IGN = 'reg:ignored';    // differences Juanma chose to leave as they are
+const LINKS = 'reg:links';    // "this Stripe person is that row", where names disagree
+const COUNT = 'reg:count';    // how many wait for review, for the tab's badge
+const SNAP_TTL = 60 * 86400;
+
+export type Row = Record<string, string>;
+export interface Snapshot { at: number; header: string[]; rows: Row[]; problems: R.Problem[] }
+export type Op =
+  | { n: number; op: 'set'; id: string; col: string; value: string; at: number; what: string }
+  | { n: number; op: 'add'; row: Row; familia_de: string; at: number; what: string };
+
+// The columns the panel may write. The script refuses any other.
+export const WRITABLE = ['nombre', 'apellidos', 'email_de_quien_paga', 'telefono', 'tutor_telefono', 'centro', 'nacimiento', 'estado',
+  'sigue', 'pagado_hasta', 'debe', 'idioma', 'cuota_2027', 'estado_2027'];
+
+// ---------------------------------------------------------------------------
+// Storage
+// ---------------------------------------------------------------------------
+async function json<T>(env: Env, key: string, empty: T): Promise<T> {
+  try { const v = await env.KV.get(key); return v ? (JSON.parse(v) as T) : empty; } catch { return empty; }
+}
+export const snapshot = (env: Env) => json<Snapshot | null>(env, SNAP, null);
+export const ops = (env: Env) => json<Op[]>(env, OUT, []);
+export const ignored = (env: Env) => json<Record<string, { at: number; by: string; who: string; label: string }>>(env, IGN, {});
+const links = (env: Env) => json<Record<string, string>>(env, LINKS, {});
+export const waiting = async (env: Env) => Number((await env.KV.get(COUNT)) ?? '0') || 0;
+
+type NewOp = { op: 'set'; id: string; col: string; value: string; what: string } | { op: 'add'; row: Row; familia_de: string; what: string };
+async function push(env: Env, op: NewOp) {
+  const n = Number((await env.KV.get(SEQ)) ?? '0') + 1;
+  await env.KV.put(SEQ, String(n));
+  const list = await ops(env);
+  // A later change to the same cell replaces the earlier one.
+  const keep = op.op === 'set' ? list.filter((o) => !(o.op === 'set' && o.id === op.id && o.col === op.col)) : list;
+  keep.push({ ...op, n, at: Date.now() } as Op);
+  await env.KV.put(OUT, JSON.stringify(keep));
+}
+const setCell = (env: Env, id: string, col: string, value: string, what: string) => push(env, { op: 'set', id, col, value, what });
+
+// The sheet as it will be once the approved changes are made, so that an
+// approved difference does not come back while it waits for the script.
+export function overlay(rows: Row[], pending: Op[]): Row[] {
+  const out = rows.map((r) => ({ ...r }));
+  const byId = new Map(out.map((r) => [r.id, r]));
+  for (const o of pending) {
+    if (o.op === 'set') { const r = byId.get(o.id); if (r) r[o.col] = o.value; }
+    else out.push({ ...o.row, id: `+${o.n}`, estado: 'activo' });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const norm = (s: string) => (s ?? '').replace(/\s+/g, ' ').trim();
+const full = (r: Row) => norm(`${r.nombre ?? ''} ${r.apellidos ?? ''}`);
+const phoneKey = (s: string) => (s ?? '').replace(/\D/g, '').replace(/^(00)?34(?=\d{9}$)/, '');
+// Every number in a cell: some hold two ("600… / 611…", "600… y 611…").
+const phones = (s: string) => (s ?? '').split(/[\/,;|\n]| y | o /i).map((x) => x.trim()).filter((x) => phoneKey(x).length >= 9);
+const yes = (s: string) => /^(si|sí|s|yes|y|1|x)$/i.test(fold(s ?? ''));
+const active = (r: Row) => fold(r.estado ?? '') === 'activo';
+function ymOf(s: string): string | null {
+  const iso = (s ?? '').match(/^(\d{4})-(\d{2})/);
+  if (iso) return `${iso[1]}-${iso[2]}`;
+  const es = (s ?? '').match(/^\d{1,2}\/(\d{1,2})\/(\d{4})$/);
+  return es ? `${es[2]}-${es[1].padStart(2, '0')}` : null;
+}
+export const VENUE_CODE: Record<string, string> = { badalona: 'BDN-MUS', espronceda: 'BCN-CEM', 'sant-adria': 'SAB-MAR', ub: 'BCN-UB' };
+const VENUE_OF: Record<string, string> = Object.fromEntries(Object.entries(VENUE_CODE).map(([k, v]) => [v.toLowerCase(), k]));
+export const VENUE_LABEL: Record<string, string> = { badalona: 'Badalona (BDN-MUS)', espronceda: 'Espronceda (BCN-CEM)', 'sant-adria': 'Marina-Besòs (SAB-MAR)', ub: 'Universitat (BCN-UB)' };
+export const LANG_LABEL: Record<string, string> = { es: 'castellano', ca: 'català', en: 'english', ja: '日本語' };
+const PERIOD: Record<string, string> = { monthly: 'mensual', quarterly: 'trimestral', annual: 'anual' };
+const euros = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')} €`;
+
+// Split a full name for the sheet: keep the sheet's given name when it still
+// starts the full one, else the first word is the given name.
+export function split(name: string, given = ''): { nombre: string; apellidos: string } {
+  const n = norm(name);
+  if (given && fold(n).startsWith(fold(given) + ' ')) return { nombre: n.slice(0, given.length), apellidos: n.slice(given.length).trim() };
+  const [first, ...rest] = n.split(' ');
+  return { nombre: first ?? '', apellidos: rest.join(' ') };
+}
+
+// What the panel shows Juanma about a person's fee: the period, the amount.
+export function feeText(f: Family, amount: number, kind: string): string {
+  const fee = Number.isFinite(amount) ? euros(amount) : '—';
+  return `${PERIOD[f.period] ?? f.period} · ${fee}${kind === 'family' ? ' (familia)' : kind === 'sc' ? ' (abono)' : ''}${f.cash ? ' · efectivo' : ''}`;
+}
+
+// What goes into the sheet: the words of its own dropdowns (the Léeme, and the
+// lists the sheet's script keeps on those columns), because the Resumen tab
+// counts them. Free text such as "anual · 360 €" was flagged as invalid and
+// counted as nothing (Juanma, 21 December 2026). The amounts stay in the panel.
+const SHEET_PERIOD: Record<string, string> = { monthly: 'mes', quarterly: 'trimestre', annual: 'año' };
+export const CUOTA_2027 = ['mes', 'trimestre', 'año', 'efectivo mes', 'efectivo trimestre', 'efectivo año'];
+export const ESTADO_2027 = ['pendiente', 'enlace enviado', 'inscrito', 'no sigue', 'exento'];
+export function cuota(f: Family): string {
+  const p = SHEET_PERIOD[f.period] ?? f.period;
+  return f.cash ? `efectivo ${p}` : p;
+}
+export function estado(f: Family): string {
+  return f.ended ? 'no sigue' : 'inscrito';
+}
+// A family still in the transition: where it stands, in the same words.
+export function trEstado(h: R.Household): string {
+  return h.status === 'leaving' ? 'no sigue' : h.status === 'linked' ? 'enlace enviado' : h.status === 'signed' ? 'inscrito' : 'pendiente';
+}
+
+interface MRow { id: string; nombre: string; apellidos: string; familia: string; payer: string }
+
+// Which row is this person? Through the household the invitation came from
+// first, then by full name, then by given name among the payer's rows.
+export function match(rows: MRow[], name: string, viaHousehold: string[], email: string): string | null {
+  const f = fold(name);
+  const given = f.split(' ')[0];
+  const rname = (r: MRow) => fold(`${r.nombre} ${r.apellidos}`);
+  const pick = (cands: MRow[]) => {
+    const exact = cands.filter((r) => rname(r) === f);
+    if (exact.length === 1) return exact[0].id;
+    const g = cands.filter((r) => fold(r.nombre).split(' ')[0] === given);
+    return g.length === 1 ? g[0].id : null;
+  };
+  if (viaHousehold.length) {
+    const hit = pick(rows.filter((r) => viaHousehold.includes(r.id)));
+    if (hit) return hit;
+  }
+  const byName = rows.filter((r) => rname(r) === f);
+  if (byName.length === 1) return byName[0].id;
+  if (email) {
+    const hit = pick(rows.filter((r) => r.payer === email.toLowerCase()));
+    if (hit) return hit;
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// The differences
+// ---------------------------------------------------------------------------
+export type Kind = 'name' | 'email' | 'phone' | 'venue' | 'birth' | 'fee' | 'ended' | 'active' | 'no_row'
+  | 'tr_new' | 'tr_gone' | 'tr_email' | 'tr_until' | 'tr_owes' | 'tr_sigue' | 'tr_lang' | 'tr_people' | 'tr_state';
+export type Choice = 'sheet' | 'panel' | 'edit' | 'link' | 'ignore';
+
+export interface Diff {
+  id: string;
+  kind: Kind;
+  who: string;
+  href: string;
+  label: string;
+  sheet: string;
+  panel: string;
+  can: Choice[];
+  note?: string;
+  row?: string;            // the sheet row it writes to
+  rows?: string[];         // ...or rows
+  sub?: string; slot?: number; cust?: string;
+  hh?: string;             // a roster household
+  edit?: 'name' | 'email' | 'tel' | 'venue' | 'date' | 'money' | 'lang';
+  given?: string;          // the sheet's given name, to split a full one
+  col?: string;            // the sheet column it writes, where that varies
+  candidates?: { id: string; name: string }[];  // rows it could be, for 'link'
+}
+
+export const GROUPS: { title: string; sub: string; kinds: Kind[] }[] = [
+  { title: 'Personas con cuota', sub: 'Stripe frente a la hoja: nombre, correo y teléfono de quien paga, centro, nacimiento.', kinds: ['name', 'email', 'phone', 'venue', 'birth', 'no_row'] },
+  { title: 'Altas y bajas', sub: 'Lo que la hoja dice de quién está de alta frente a las cuotas de Stripe.', kinds: ['ended', 'active'] },
+  { title: 'Transición', sub: 'Familias que aún no han pasado al sistema nuevo: lo que tiene el panel frente a la hoja.', kinds: ['tr_new', 'tr_gone', 'tr_email', 'tr_until', 'tr_owes', 'tr_sigue', 'tr_lang', 'tr_people'] },
+  { title: 'Cuota 2027 en la hoja', sub: 'Las columnas cuota_2027 y estado_2027, con las palabras de sus desplegables, a partir de Stripe y de la transición. Solo van del panel a la hoja.', kinds: ['fee', 'tr_state'] }
+];
+
+const fnv = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
+const mk = (d: Omit<Diff, 'id'>): Diff => ({ ...d, id: fnv(JSON.stringify([d.kind, d.row ?? '', d.sub ?? '', d.slot ?? '', d.hh ?? '', d.sheet, d.panel])) });
+
+export interface Inputs { header: string[]; rows: Row[]; subs: Stripe.Subscription[]; hs: R.Household[]; links: Record<string, string>; now: number }
+
+export function differences(x: Inputs): Diff[] {
+  const out: Diff[] = [];
+  const rows = x.rows.filter((r) => r.id || r.nombre);
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const mrows: MRow[] = rows.filter((r) => r.id).map((r) => ({ id: r.id, nombre: r.nombre ?? '', apellidos: r.apellidos ?? '', familia: r.familia ?? '', payer: (r.email_de_quien_paga ?? '').toLowerCase() }));
+  const famRows = (key: string) => rows.filter((r) => r.familia === key && r.id).map((r) => r.id);
+  const taken = new Set<string>();         // rows matched to a current membership
+  const seen = new Set<string>();          // rows matched to any membership
+  const subLink = (sub: string) => `/panel/miembros?id=${encodeURIComponent(sub)}`;
+
+  const via = (sub: Stripe.Subscription) => {
+    const h = x.hs.find((y) => y.sub === sub.id || (y.inviteId && y.inviteId === sub.metadata?.invite_id));
+    return h ? famRows(h.key) : [];
+  };
+  const rowFor = (sub: Stripe.Subscription, slot: number, name: string, email: string) => {
+    const linked = x.links[`${sub.id}:${slot}`];
+    if (linked && byId.has(linked)) return linked;
+    return match(mrows.filter((r) => !taken.has(r.id)), name, via(sub), email);
+  };
+
+  const current = x.subs.filter(isCurrent).sort((a, b) => a.created - b.created);
+  const former = x.subs.filter(isFormer).sort((a, b) => b.created - a.created);
+
+  for (const sub of current) {
+    const f = family(sub, x.now);
+    const cust = typeof sub.customer === 'object' && sub.customer && !('deleted' in sub.customer && sub.customer.deleted) ? sub.customer as Stripe.Customer : null;
+    const matched: string[] = [];
+    for (const p of f.people) {
+      const id = rowFor(sub, p.slot, p.name, f.email);
+      const base = { who: p.name, href: subLink(sub.id), sub: sub.id, slot: p.slot };
+      if (!id) {
+        const cands = rows.filter((r) => r.id && !r.id.startsWith('+') && !taken.has(r.id) && !yes(r.exento ?? '')).map((r) => ({ id: r.id, name: full(r) }))
+          .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        out.push(mk({ ...base, kind: 'no_row', label: 'No está en la hoja', sheet: '', panel: `${p.name} · ${feeText(f, p.amount, p.kind)}`,
+          can: ['panel', 'link', 'edit', 'ignore'], edit: 'name', candidates: cands,
+          note: '«Añadir fila a la hoja» crea una fila nueva. Si ya tiene fila con otro nombre, pulsa «Ya tiene fila» y elige cuál es.' }));
+        continue;
+      }
+      taken.add(id); seen.add(id); matched.push(id);
+      const r = byId.get(id)!;
+      if (id.startsWith('+')) continue;   // a row waiting to be added
+      const at = { ...base, row: id };
+      if (norm(p.name) !== full(r)) {
+        out.push(mk({ ...at, kind: 'name', label: 'Nombre', sheet: full(r), panel: norm(p.name), can: ['sheet', 'panel', 'edit', 'ignore'], edit: 'name', given: r.nombre }));
+      }
+      const sheetVenue = VENUE_OF[fold(r.centro ?? '')] ?? '';
+      if (p.venue && sheetVenue && p.venue !== sheetVenue) {
+        out.push(mk({ ...at, kind: 'venue', label: 'Centro', sheet: VENUE_LABEL[sheetVenue], panel: VENUE_LABEL[p.venue] ?? p.venue,
+          can: p.kind === 'sc' ? ['panel', 'ignore'] : ['sheet', 'panel', 'edit', 'ignore'], edit: p.kind === 'sc' ? undefined : 'venue',
+          note: p.kind === 'sc' ? 'Paga con abono de ese polideportivo: cambiarle el centro cambia su cuota, y eso se hace desde su ficha.' : 'No cambia lo que paga.' }));
+      }
+      const minor = yes(r.menor ?? '') || p.cat === 'youth';
+      const sheetYm = ymOf(r.nacimiento ?? '');
+      if (minor && (p.bym || sheetYm) && p.bym !== sheetYm) {
+        out.push(mk({ ...at, kind: 'birth', label: 'Nacimiento (año y mes)', sheet: r.nacimiento || '', panel: p.bym ?? '',
+          can: sheetYm ? ['sheet', 'edit', 'ignore'] : ['edit', 'ignore'], edit: 'date',
+          note: 'El panel guarda solo el año y el mes, y de ellos depende cuándo cambia de cuota. Cambiarlo aquí no cambia lo que paga hoy.' }));
+      }
+      const c = cuota(f), e = estado(f);
+      if ((r.cuota_2027 ?? '') !== c || (r.estado_2027 ?? '') !== e) {
+        out.push(mk({ ...at, kind: 'fee', label: 'cuota_2027 · estado_2027', sheet: [r.cuota_2027, r.estado_2027].filter(Boolean).join(' | '), panel: `${c} | ${e}`, can: ['panel', 'ignore'] }));
+      }
+      if (!active(r)) {
+        out.push(mk({ ...at, kind: 'active', label: 'Estado', sheet: r.estado || '', panel: 'activo (tiene cuota)', can: ['panel', 'ignore'],
+          note: 'En la hoja no está activo, pero tiene una cuota en curso. Si debe darse de baja, hazlo desde su ficha.' }));
+      }
+    }
+    const real = matched.filter((id) => !id.startsWith('+'));
+    if (!real.length || !cust) continue;
+    // The payer: the matched row that says who pays, else the first person's.
+    const payerRow = real.find((id) => byId.get(id)!.email_de_quien_paga) ?? real[0];
+    const pr = byId.get(payerRow)!;
+    const sheetEmails = real.map((id) => (byId.get(id)!.email_de_quien_paga ?? '').toLowerCase()).filter(Boolean);
+    const panelEmail = (cust.email ?? '').toLowerCase();
+    if (panelEmail && !sheetEmails.includes(panelEmail)) {
+      out.push(mk({ who: f.name, href: subLink(sub.id), sub: sub.id, cust: cust.id, row: payerRow, kind: 'email', label: 'Correo de quien paga',
+        sheet: pr.email_de_quien_paga ?? '', panel: panelEmail, can: pr.email_de_quien_paga ? ['sheet', 'panel', 'edit', 'ignore'] : ['panel', 'edit', 'ignore'], edit: 'email',
+        note: 'El de Stripe es al que llegan los recibos y con el que entra en su portal.' }));
+    }
+    // The payer's phone. Whoever pays may not train (a parent paying for the
+    // children), so the number can be on their own row or in the children's
+    // tutor_telefono: Stripe's matches if it is ANY number of the family's.
+    const famKeys = new Set(real.map((id) => byId.get(id)!.familia).filter(Boolean));
+    const famAll = rows.filter((r) => r.id && !r.id.startsWith('+') && (real.includes(r.id) || (r.familia && famKeys.has(r.familia))));
+    const known = famAll.flatMap((r) => [...phones(r.telefono ?? ''), ...phones(r.tutor_telefono ?? '')]);
+    const cp = norm(cust.phone ?? '');
+    const differs = cp ? !known.some((k) => phoneKey(k) === phoneKey(cp)) : known.length > 0;
+    if (differs) {
+      // Where the payer's number belongs: their own row if they have one (by
+      // the customer's name), else the children's tutor_telefono.
+      const cn = fold(cust.name ?? '');
+      const own = cn ? famAll.find((r) => fold(full(r)) === cn)
+        ?? famAll.find((r) => !yes(r.menor ?? '') && fold(r.nombre ?? '').split(' ')[0] === cn.split(' ')[0]) : undefined;
+      const minors = famAll.filter((r) => yes(r.menor ?? ''));
+      const at = own ? { row: own.id, col: 'telefono', cur: own.telefono }
+        : minors.length ? { row: minors[0].id, rows: minors.map((r) => r.id), col: 'tutor_telefono', cur: minors[0].tutor_telefono }
+          : { row: payerRow, col: 'telefono', cur: pr.telefono };
+      const sp = norm(at.cur ?? '') || known[0] || '';
+      out.push(mk({ who: f.name, href: subLink(sub.id), sub: sub.id, cust: cust.id, row: at.row, rows: 'rows' in at ? at.rows : undefined, col: at.col,
+        kind: 'phone', label: `Teléfono de quien paga${at.col === 'tutor_telefono' ? ' (tutor_telefono)' : ''}`,
+        sheet: sp, panel: cp, can: [...(sp ? ['sheet' as const] : []), ...(cp ? ['panel' as const] : []), 'edit' as const, 'ignore' as const], edit: 'tel' }));
+    }
+  }
+
+  for (const sub of former) {
+    const f = family(sub, x.now);
+    for (const p of f.people) {
+      const id = rowFor(sub, p.slot, p.name, f.email);
+      if (!id || id.startsWith('+') || taken.has(id) || seen.has(id)) continue;
+      seen.add(id);
+      const r = byId.get(id)!;
+      const at = { who: p.name, href: subLink(sub.id), sub: sub.id, slot: p.slot, row: id };
+      const e = estado(f), c = cuota(f);
+      if (active(r) && !yes(r.exento ?? '')) {
+        out.push(mk({ ...at, kind: 'ended', label: 'Estado', sheet: r.estado, panel: `baja (${e})`, can: ['panel', 'ignore'],
+          note: '«Usar lo del panel» pone estado = baja y la cuota 2027 en la hoja.' }));
+      } else if ((r.estado_2027 ?? '') !== e || (r.cuota_2027 ?? '') !== c) {
+        out.push(mk({ ...at, kind: 'fee', label: 'cuota_2027 · estado_2027', sheet: [r.cuota_2027, r.estado_2027].filter(Boolean).join(' | '), panel: `${c} | ${e}`, can: ['panel', 'ignore'] }));
+      }
+    }
+  }
+
+  // ---- the transition --------------------------------------------------
+  const real = rows.filter((r) => !String(r.id).startsWith('+'));
+  const { households: sheetHs } = R.fromRows([x.header, ...real.map((r) => x.header.map((h) => r[h] ?? ''))], x.now);
+  const sheetBy = new Map(sheetHs.map((h) => [h.key, h]));
+  const tr = (h: R.Household) => ({ who: h.name || h.key, href: '/panel/transicion', hh: h.id });
+  const payerOf = (key: string) => {
+    const ids = famRows(key);
+    return ids.find((id) => byId.get(id)!.email_de_quien_paga) ?? ids[0];
+  };
+  const people = (h: R.Household) => h.people.map((p) => norm(`${p.given} ${p.family}`)).join(', ');
+  for (const h of x.hs) {
+    if (h.status === 'signed') continue;
+    if (famRows(h.key).some((id) => seen.has(id))) continue;   // signed up, the roster not yet told
+    const s = sheetBy.get(h.key);
+    if (!s) {
+      if (h.status !== 'leaving') out.push(mk({ ...tr(h), kind: 'tr_gone', label: 'Ya no está entre los activos que pagan', sheet: 'baja, exento o sin fila', panel: 'en la transición',
+        can: ['sheet', 'ignore'], note: 'Ya no está en la hoja como activa que paga. Marcarla «No sigue» le quita los correos de la transición.' }));
+      continue;
+    }
+    const payer = payerOf(h.key);
+    const base = { ...tr(h), row: payer };
+    const want = trEstado(h);
+    for (const id of famRows(h.key)) {
+      const r = byId.get(id)!;
+      if (yes(r.exento ?? '') || (r.estado_2027 ?? '') === want) continue;
+      out.push(mk({ who: full(r) || h.name, href: '/panel/transicion', hh: h.id, row: id, kind: 'tr_state', label: 'estado_2027',
+        sheet: r.estado_2027 ?? '', panel: want, can: ['panel', 'ignore'] }));
+    }
+    if (h.email !== s.email) out.push(mk({ ...base, kind: 'tr_email', label: 'Correo de quien paga', sheet: s.email, panel: h.email, can: ['sheet', 'panel', 'edit', 'ignore'], edit: 'email',
+      note: h.sent.link ? 'Ya tiene enlace: si cambias el correo, reenvíaselo desde Transición.' : undefined }));
+    if ((h.old.until ?? '') !== (s.old.until ?? '')) out.push(mk({ ...base, rows: famRows(h.key), kind: 'tr_until', label: 'Pagado hasta', sheet: s.old.until ?? '', panel: h.old.until ?? '', can: ['sheet', 'panel', 'edit', 'ignore'], edit: 'date',
+      note: 'De esta fecha depende el mes en que pasa al sistema nuevo y cuándo le llega el enlace.' }));
+    if (h.owes !== s.owes) out.push(mk({ ...base, kind: 'tr_owes', label: 'Debe', sheet: s.owes ? euros(s.owes) : '0', panel: h.owes ? euros(h.owes) : '0', can: ['sheet', 'panel', 'edit', 'ignore'], edit: 'money',
+      note: 'Con deuda no se le envía nada hasta que esté saldada.' }));
+    const pl = h.status === 'leaving', sl = s.status === 'leaving';
+    if (pl !== sl) out.push(mk({ ...base, kind: 'tr_sigue', label: 'Sigue', sheet: sl ? 'no' : 'sí', panel: pl ? 'no' : 'sí', can: ['sheet', 'panel', 'ignore'] }));
+    if (h.lang !== s.lang) out.push(mk({ ...base, kind: 'tr_lang', label: 'Idioma de los correos', sheet: LANG_LABEL[s.lang], panel: LANG_LABEL[h.lang], can: ['sheet', 'panel', 'edit', 'ignore'], edit: 'lang' }));
+    if (people(h) !== people(s)) out.push(mk({ ...tr(h), kind: 'tr_people', label: 'Personas', sheet: people(s), panel: people(h), can: ['sheet', 'ignore'] }));
+  }
+  const inRoster = new Set(x.hs.map((h) => h.key));
+  for (const s of sheetHs) {
+    if (inRoster.has(s.key)) continue;
+    if (famRows(s.key).some((id) => seen.has(id))) continue;   // already signed up on their own
+    out.push(mk({ who: s.name || s.key, href: '/panel/transicion', row: payerOf(s.key), kind: 'tr_new', label: 'Familia que paga y no está en la transición',
+      sheet: `${people(s)} · pagado hasta ${s.old.until ?? '—'}`, panel: '', can: ['sheet', 'ignore'],
+      note: 'Añadirla le envía los correos de la transición y su enlace cuando le toque.' }));
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Loading everything the page and the actions need
+// ---------------------------------------------------------------------------
+async function loadSubs(env: Env): Promise<Stripe.Subscription[]> {
+  // The local panel (scripts/panel-serve.ts) has no Stripe: its invented families.
+  if (env.ENVIRONMENT === 'dev' && !env.STRIPE_SECRET_KEY) return demoSubscriptions(Date.now()).filter((s) => isCurrent(s) || isFormer(s));
+  const out: Stripe.Subscription[] = [];
+  for await (const s of stripe(env).subscriptions.list({ status: 'all', limit: 100, expand: ['data.customer', 'data.default_payment_method', 'data.latest_invoice'] })) {
+    if (isCurrent(s) || isFormer(s)) out.push(s);
+  }
+  return out;
+}
+
+export interface Review { snap: Snapshot | null; diffs: Diff[]; hidden: Diff[]; ops: Op[] }
+
+export async function review(env: Env, subs?: Stripe.Subscription[], now = Date.now()): Promise<Review> {
+  const [snap, pending, ign, lk, hs] = await Promise.all([snapshot(env), ops(env), ignored(env), links(env), R.all(env)]);
+  if (!snap) return { snap, diffs: [], hidden: [], ops: pending };
+  const all = differences({ header: snap.header, rows: overlay(snap.rows, pending), subs: subs ?? await loadSubs(env), hs, links: lk, now });
+  const diffs = all.filter((d) => !ign[d.id]);
+  if (String(diffs.length) !== (await env.KV.get(COUNT))) await env.KV.put(COUNT, String(diffs.length));
+  return { snap, diffs, hidden: all.filter((d) => ign[d.id]), ops: pending };
+}
+
+// ---------------------------------------------------------------------------
+// Deciding
+// ---------------------------------------------------------------------------
+export interface Decision { d: string; choice: Choice | 'restore' | 'all_fees'; v?: string; nombre?: string; apellidos?: string; row?: string }
+export type Outcome = 'ok' | 'gone' | 'bad';
+
+export async function decide(env: Env, by: { email: string; name: string }, x: Decision, now = Date.now(), subsIn?: Stripe.Subscription[]): Promise<Outcome> {
+  const subs = subsIn ?? await loadSubs(env);
+  const rv = await review(env, subs, now);
+  if (x.choice === 'all_fees') {
+    for (const d of rv.diffs.filter((y) => y.kind === 'fee' || y.kind === 'tr_state')) await apply(env, d, 'panel', {}, subs, by, now);
+    await activity(env, { t: now, a: 'reg_all_fees', by: by.email, who: 'cuota_2027 y estado_2027' });
+    return 'ok';
+  }
+  const d = [...rv.diffs, ...rv.hidden].find((y) => y.id === x.d);
+  if (!d) return 'gone';
+  if (x.choice === 'restore' || x.choice === 'ignore') {
+    const ign = await ignored(env);
+    if (x.choice === 'ignore') ign[d.id] = { at: now, by: by.email, who: d.who, label: d.label };
+    else delete ign[d.id];
+    await env.KV.put(IGN, JSON.stringify(ign));
+    await activity(env, { t: now, a: `reg_${x.choice}`, by: by.email, who: `${d.who} · ${d.label}` });
+    return 'ok';
+  }
+  if (!d.can.includes(x.choice)) return 'bad';
+  const ok = await apply(env, d, x.choice, x, subs, by, now);
+  if (ok) await activity(env, { t: now, a: `reg_${x.choice}`, by: by.email, who: `${d.who} · ${d.label}`, ...(d.sub ? { s: d.sub } : {}) });
+  return ok ? 'ok' : 'bad';
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, subs: Stripe.Subscription[], by: { email: string; name: string }, now: number): Promise<boolean> {
+  const who = by.name || by.email.split('@')[0];
+  const st = () => stripe(env);
+  const sub = d.sub ? subs.find((s) => s.id === d.sub) : undefined;
+  const demo = env.ENVIRONMENT === 'dev' && !env.STRIPE_SECRET_KEY;
+  const what = `${d.label}: ${choice === 'sheet' ? 'como en la hoja' : choice === 'panel' ? 'como en el panel' : 'corregido'}`;
+
+  // The value the panel side should take, and the one the sheet should.
+  const v = (x.v ?? '').trim();
+  const editName = norm(`${x.nombre ?? ''} ${x.apellidos ?? ''}`);
+  const toPanel = choice === 'sheet' ? d.sheet : choice === 'edit' ? (d.edit === 'name' ? editName : v) : null;
+  const toSheet = choice === 'panel' ? d.panel : choice === 'edit' ? (d.edit === 'name' ? editName : v) : null;
+  if (choice === 'edit') {
+    if (d.edit === 'name' && (!norm(x.nombre ?? '') || !norm(x.apellidos ?? ''))) return false;
+    if (d.edit === 'email' && !EMAIL.test(v)) return false;
+    if (d.edit === 'tel' && phoneKey(v).length < 6) return false;
+    if (d.edit === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    if (d.edit === 'money' && !(Number(v.replace(',', '.')) >= 0)) return false;
+    if (d.edit === 'venue' && !VENUE_CODE[v]) return false;
+    if (d.edit === 'lang' && !LANG_LABEL[v]) return false;
+  }
+
+  const meta = async (change: (m: ReturnType<typeof metaMembers>[number]) => void) => {
+    if (!sub || d.slot == null) return;
+    const m = metaMembers(sub.metadata).find((y) => y.slot === d.slot);
+    if (!m) return;
+    change(m);
+    if (!demo) await st().subscriptions.update(sub.id, { metadata: memberUpdate(m) });
+  };
+  const customer = async (p: Stripe.CustomerUpdateParams) => { if (d.cust && !demo) await st().customers.update(d.cust, p); };
+  const hh = async (fn: (h: R.Household) => void, note: string) => {
+    const h = d.hh ? await R.get(env, d.hh) : null;
+    if (!h) return;
+    fn(h); R.note(h, who, note, now); await R.put(env, h);
+  };
+  const sheetHouseholds = async () => {
+    const snap = await snapshot(env);
+    return snap ? R.fromRows([snap.header, ...snap.rows.map((r) => snap.header.map((c) => r[c] ?? ''))], now).households : [];
+  };
+
+  switch (d.kind) {
+    case 'name': {
+      if (toPanel != null) {
+        const old = sub ? metaMembers(sub.metadata).find((y) => y.slot === d.slot)?.name : '';
+        await meta((m) => { m.name = toPanel; });
+        const c = sub && typeof sub.customer === 'object' ? sub.customer as Stripe.Customer : null;
+        if (c && old && norm(c.name ?? '') === norm(old) && !demo) await st().customers.update(c.id, { name: toPanel });
+      }
+      if (toSheet != null) {
+        const s = choice === 'edit' ? { nombre: norm(x.nombre ?? ''), apellidos: norm(x.apellidos ?? '') } : split(toSheet, d.given);
+        await setCell(env, d.row!, 'nombre', s.nombre, what);
+        await setCell(env, d.row!, 'apellidos', s.apellidos, what);
+      }
+      return true;
+    }
+    case 'no_row': {
+      if (choice === 'link') {
+        if (!x.row || !d.candidates?.some((c) => c.id === x.row)) return false;
+        const lk = await links(env);
+        lk[`${d.sub}:${d.slot}`] = x.row;
+        await env.KV.put(LINKS, JSON.stringify(lk));
+        return true;
+      }
+      if (!sub) return false;
+      const f = family(sub, now);
+      const p = f.people.find((y) => y.slot === d.slot);
+      if (!p) return false;
+      const name = choice === 'edit' ? { nombre: norm(x.nombre ?? ''), apellidos: norm(x.apellidos ?? '') } : split(p.name);
+      if (choice === 'edit') await meta((m) => { m.name = `${name.nombre} ${name.apellidos}`; });
+      await push(env, { op: 'add', what, familia_de: f.email, row: {
+        nombre: name.nombre, apellidos: name.apellidos, email_de_quien_paga: p.slot === 1 || f.people.length === 1 ? f.email : '',
+        centro: VENUE_CODE[p.venue ?? 'badalona'] ?? 'BDN-MUS', cuota_2027: cuota(f), estado_2027: estado(f)
+      } });
+      return true;
+    }
+    case 'email':
+      if (toPanel != null) await customer({ email: toPanel.toLowerCase() });
+      if (toSheet != null) await setCell(env, d.row!, 'email_de_quien_paga', toSheet.toLowerCase(), what);
+      return true;
+    case 'phone':
+      if (toPanel != null) await customer({ phone: toPanel });
+      if (toSheet != null) for (const r of d.rows ?? [d.row!]) await setCell(env, r, d.col ?? 'telefono', toSheet, what);
+      return true;
+    case 'venue': {
+      const code = (s: string) => VENUE_OF[fold(s.match(/\(([^)]+)\)/)?.[1] ?? '')] ?? '';
+      const panelVenue = choice === 'edit' ? v : choice === 'sheet' ? code(d.sheet) : null;
+      const sheetVenue = choice === 'edit' ? v : choice === 'panel' ? code(d.panel) : null;
+      if (panelVenue) await meta((m) => { m.venue = panelVenue; });
+      if (sheetVenue) await setCell(env, d.row!, 'centro', VENUE_CODE[sheetVenue], what);
+      return true;
+    }
+    case 'birth': {
+      const ym = choice === 'edit' ? v.slice(0, 7) : ymOf(d.sheet);
+      if (!ym) return false;
+      await meta((m) => { m.bym = ym; });
+      if (choice === 'edit') await setCell(env, d.row!, 'nacimiento', v, what);
+      return true;
+    }
+    case 'fee': {
+      const [c, e] = d.panel.split(' | ');
+      await setCell(env, d.row!, 'cuota_2027', c, 'cuota 2027');
+      await setCell(env, d.row!, 'estado_2027', e, 'cuota 2027');
+      return true;
+    }
+    case 'ended': {
+      await setCell(env, d.row!, 'estado', 'baja', what);
+      if (!sub) return true;
+      const f = family(sub, now);
+      const p = f.people.find((y) => y.slot === d.slot);
+      if (p) { await setCell(env, d.row!, 'cuota_2027', cuota(f), what); await setCell(env, d.row!, 'estado_2027', estado(f), what); }
+      return true;
+    }
+    case 'active':
+      await setCell(env, d.row!, 'estado', 'activo', what);
+      return true;
+    case 'tr_state':
+      await setCell(env, d.row!, 'estado_2027', d.panel, 'estado 2027');
+      return true;
+    case 'tr_new': {
+      const snap = await snapshot(env);
+      const key = snap?.rows.find((r) => r.id === d.row)?.familia;
+      const s = (await sheetHouseholds()).find((h) => h.key === key);
+      if (!s) return false;
+      await R.load(env, [s], who, now);
+      return true;
+    }
+    case 'tr_gone':
+      await hh((h) => { h.status = 'leaving'; }, 'No sigue: ya no está entre los activos de la hoja');
+      return true;
+    case 'tr_email':
+      if (toPanel != null) await hh((h) => { h.email = toPanel.toLowerCase(); }, `Correo: ${toPanel}`);
+      if (toSheet != null && d.row) await setCell(env, d.row, 'email_de_quien_paga', toSheet.toLowerCase(), what);
+      return true;
+    case 'tr_until': {
+      if (toPanel != null) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(toPanel)) return false;
+        await hh((h) => {
+          h.old.until = toPanel;
+          const sw = R.switchMonth(toPanel)!;
+          h.switchMonth = sw < '2027-01' ? '2027-01' : sw;
+        }, `Pagado hasta: ${toPanel}`);
+      }
+      if (toSheet != null) for (const r of d.rows ?? (d.row ? [d.row] : [])) await setCell(env, r, 'pagado_hasta', toSheet, what);
+      return true;
+    }
+    case 'tr_owes': {
+      const n = (s: string) => Number(s.replace(/[€\s]/g, '').replace(',', '.')) || 0;
+      if (toPanel != null) await hh((h) => {
+        h.owes = n(toPanel);
+        if (h.owes > 0 && h.status === 'pending') h.status = 'held';
+        if (h.owes === 0 && h.status === 'held') h.status = 'pending';
+      }, `Debe: ${toPanel}`);
+      if (toSheet != null && d.row) await setCell(env, d.row, 'debe', n(toSheet) ? String(n(toSheet)) : '', what);
+      return true;
+    }
+    case 'tr_sigue':
+      if (choice === 'sheet') await hh((h) => { h.status = d.sheet === 'no' ? 'leaving' : h.inviteId ? 'linked' : h.owes > 0 ? 'held' : 'pending'; }, `Sigue: ${d.sheet}`);
+      if (choice === 'panel' && d.row) await setCell(env, d.row, 'sigue', d.panel, what);
+      return true;
+    case 'tr_lang': {
+      const code = (label: string) => Object.entries(LANG_LABEL).find(([, l]) => l === label)?.[0] ?? '';
+      const p = choice === 'edit' ? v : choice === 'sheet' ? code(d.sheet) : null;
+      const s = choice === 'edit' ? v : choice === 'panel' ? code(d.panel) : null;
+      if (p) await hh((h) => { h.lang = p as R.Household['lang']; }, `Idioma: ${LANG_LABEL[p]}`);
+      if (s && d.row) await setCell(env, d.row, 'idioma', LANG_LABEL[s], what);
+      return true;
+    }
+    case 'tr_people': {
+      const h = d.hh ? await R.get(env, d.hh) : null;
+      const s = h ? (await sheetHouseholds()).find((y) => y.key === h.key) : null;
+      if (!s) return false;
+      await hh((y) => { y.people = s.people; y.name = s.name; }, 'Personas como en la hoja');
+      return true;
+    }
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// The endpoint the sheet's script calls
+// ---------------------------------------------------------------------------
+const MAX_BODY = 400_000;
+
+async function authorised(req: Request, env: Env): Promise<boolean> {
+  const key = env.REGISTER_SYNC_KEY ?? '';
+  const got = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+  if (key.length < 32 || !got) return false;
+  // Compare digests, so the time taken says nothing about the key.
+  return (await sha256(`reg:${got}`)) === (await sha256(`reg:${key}`));
+}
+
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+
+export async function sync(req: Request, env: Env, now = Date.now()): Promise<Response> {
+  if (!(await authorised(req, env))) return reply({ error: 'unauthorised' }, 401);
+  if (Number(req.headers.get('content-length') ?? '0') > MAX_BODY) return reply({ error: 'too_large' }, 413);
+  let body: { header?: unknown; rows?: unknown; applied?: unknown };
+  try { body = JSON.parse(await req.text()); } catch { return reply({ error: 'bad_json' }, 400); }
+  const header = Array.isArray(body.header) ? body.header.map(String) : null;
+  const raw = Array.isArray(body.rows) ? (body.rows as unknown[]).filter(Array.isArray).map((r) => (r as unknown[]).map((c) => String(c ?? '').trim())) : null;
+  if (!header || !raw || !header.includes('familia') || !header.includes('id')) return reply({ error: 'bad_rows' }, 400);
+  const applied = new Set(Array.isArray(body.applied) ? (body.applied as unknown[]).map(Number) : []);
+
+  const left = (await ops(env)).filter((o) => !applied.has(o.n));
+  await env.KV.put(OUT, JSON.stringify(left));
+  const rows = raw.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ''])));
+  const { problems } = R.fromRows([header, ...raw], now);
+  const snap: Snapshot = { at: now, header, rows, problems: problems.slice(0, 50) };
+  await env.KV.put(SNAP, JSON.stringify(snap), { expirationTtl: SNAP_TTL });
+  // Count what waits for review, for the tab. Stripe being slow must not fail the sync.
+  try { await review(env, undefined, now); } catch (e) { log({ route: 'registro/sync', outcome: 'count_error', error: (e as Error).message?.slice(0, 200) }); }
+  log({ route: 'registro/sync', outcome: 'ok', rows: rows.length, applied: applied.size, ops: left.length });
+  return reply({ ops: left.map((o) => (o.op === 'set' ? { n: o.n, op: o.op, id: o.id, col: o.col, value: o.value } : { n: o.n, op: o.op, row: o.row, familia_de: o.familia_de })) });
+}

@@ -41,7 +41,7 @@ MIGRATION_REMITTANCE_LIST = "true"
 # The dojo's back office at /panel/. Only these addresses can sign in (a
 # six-digit code by email, no password); after the colon, the name it greets
 # them by. The dojo's own mailboxes, never a personal one: this file is public.
-PANEL_USERS = "admin@aikidomusubi.com,info@aikidomusubi.com"
+PANEL_USERS = "admin@aikidomusubi.com:Tesorero,info@aikidomusubi.com:Juanma:super"
 # EMAIL_OVERRIDE (send every test email to one address) and TEST_CLOCK (a
 # Stripe test clock id) are test-mode only and set with `wrangler secret put`,
 # NOT here: Cloudflare refuses a secret whose name is also a var, and this file
@@ -78,7 +78,12 @@ workers_dev = true
 [env.live.vars]
 ENVIRONMENT = "live"
 SITE_ORIGIN = "https://aikidomusubi.com"
-API_ORIGIN = "https://api.aikidomusubi.com"
+# The workers.dev address, not api.aikidomusubi.com: every link the Worker
+# emails (panel buttons, the card-update link) is built from it, and LaLiga's
+# match-night blocks reach the custom domain's IPs but not, so far, these
+# (decided 2026-12-20). api.aikidomusubi.com still answers; Stripe's webhook
+# stays on it, since Stripe does not connect from Spain.
+API_ORIGIN = "https://membership.aikidomusubi.workers.dev"
 ADMIN_EMAIL = "admin@aikidomusubi.com"
 FROM_EMAIL = "no-reply@aikidomusubi.com"
 REPLY_TO = "info@aikidomusubi.com"
@@ -87,7 +92,7 @@ RENEWAL_NOTICE_MONTHLY = "true"
 AUTO_AGE_UPGRADE = "false"
 MEMBER_FAILED_EMAIL_SEPA = "true"
 MIGRATION_REMITTANCE_LIST = "true"
-PANEL_USERS = "admin@aikidomusubi.com,info@aikidomusubi.com"
+PANEL_USERS = "admin@aikidomusubi.com:Tesorero,info@aikidomusubi.com:Juanma:super"
 [env.live.observability]
 enabled = true
 [[env.live.kv_namespaces]]

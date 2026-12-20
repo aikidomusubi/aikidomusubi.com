@@ -19,8 +19,14 @@ import { limited } from '../http.ts';
 import { B, render } from '../email/layout.ts';
 import { send } from '../email/send.ts';
 
-export interface User { email: string; name: string }
+// Two roles (Juanma, 20 December 2026). `super` is the maintainer: everything
+// the treasurer does, plus the member register, the sync with it and the log
+// of who did what. Everyone else is the treasurer, as the panel has always been.
+export type Role = 'super' | 'treasurer';
+export interface User { email: string; name: string; role: Role }
 export interface Session extends User { id: string; csrf: string }
+
+export const isSuper = (u: { role: Role } | null | undefined) => u?.role === 'super';
 
 const COOKIE = '__Host-cuotas';
 const SESSION_DAYS = 30;
@@ -29,13 +35,21 @@ const TRIES = 5;
 
 export const normEmail = (s: string) => s.trim().toLowerCase().slice(0, 254);
 
-export function users(env: Env): Map<string, string> {
-  const out = new Map<string, string>();
+// "admin@aikidomusubi.com:Tesorero,info@aikidomusubi.com:Juanma:super"
+function parse(env: Env): Map<string, User> {
+  const out = new Map<string, User>();
   for (const part of (env.PANEL_USERS ?? '').split(',')) {
-    const [email, name] = part.split(':');
-    if (email?.includes('@')) out.set(normEmail(email), (name ?? '').trim());
+    const [email, name, role] = part.split(':');
+    if (!email?.includes('@')) continue;
+    const e = normEmail(email);
+    out.set(e, { email: e, name: (name ?? '').trim(), role: (role ?? '').trim() === 'super' ? 'super' : 'treasurer' });
   }
   return out;
+}
+
+// Address -> the name the panel shows for it.
+export function users(env: Env): Map<string, string> {
+  return new Map([...parse(env)].map(([e, u]) => [e, u.name]));
 }
 
 // The session token is signed with the same key as the email buttons, so it
@@ -47,10 +61,10 @@ export async function session(req: Request, env: Env): Promise<Session | null> {
   if (!raw) return null;
   const p = await verify<SessionToken>(decodeURIComponent(raw.slice(COOKIE.length + 1)), env.ADMIN_ACTION_KEY);
   if (!p || p.k !== 'ses' || !p.id || p.x < Date.now()) return null;
-  const allowed = users(env);
-  if (!allowed.has(p.e)) return null;
+  const u = parse(env).get(p.e);
+  if (!u) return null;
   if ((await env.KV.get(`ses:${p.id}`)) !== p.e) return null;
-  return { email: p.e, name: allowed.get(p.e) ?? '', id: p.id, csrf: await csrfFor(env, p.id) };
+  return { ...u, id: p.id, csrf: await csrfFor(env, p.id) };
 }
 
 export const csrfFor = async (env: Env, id: string) => (await sha256(`csrf:${id}:${env.ADMIN_ACTION_KEY}`)).slice(0, 32);

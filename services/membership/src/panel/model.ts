@@ -63,7 +63,12 @@ const LIVE: Stripe.Subscription.Status[] = ['active', 'trialing', 'past_due', 'u
 export const isCurrent = (s: Stripe.Subscription) => Boolean(s.metadata?.signup_id) && LIVE.includes(s.status);
 // A membership that was running and has ended. Not incomplete_expired: that is
 // a first payment that never went through, which was never a membership.
-export const isFormer = (s: Stripe.Subscription) => Boolean(s.metadata?.signup_id) && s.status === 'canceled';
+//
+// A customer deleted in Stripe takes its memberships out of the panel: that is
+// how a test made against the live account is removed (20 December 2026).
+// Stripe keeps the subscription, its invoices and any refund for the books.
+const deleted = (s: Stripe.Subscription) => typeof s.customer === 'object' && s.customer !== null && 'deleted' in s.customer && Boolean(s.customer.deleted);
+export const isFormer = (s: Stripe.Subscription) => Boolean(s.metadata?.signup_id) && s.status === 'canceled' && !deleted(s);
 
 export function familyName(people: MetaMember[], hello: string, customer: string): string {
   if (people.length < 2) return people[0]?.name || customer;

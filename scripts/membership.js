@@ -52,16 +52,23 @@
   function reach(primary, fallback) {
     if (!fallback || fallback === primary || !window.fetch) return Promise.resolve(primary);
     if (reached) return reached;
+    // Both at once, so a blocked primary costs no extra wait; each is
+    // cancelled when it times out or is no longer needed, so a blocked host
+    // does not keep a request hanging for the minute a connect can take.
     function probe(base) {
-      return new Promise(function (done) {
-        var timer = setTimeout(function () { done(false); }, 4000);
-        fetch(base + '/health', { cache: 'no-store', headers: { accept: 'application/json' } })
+      var ctl = window.AbortController ? new window.AbortController() : null;
+      var p = new Promise(function (done) {
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); done(false); }, 4000);
+        fetch(base + '/health', { cache: 'no-store', headers: { accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
           .then(function (r) { clearTimeout(timer); done(r.ok); }, function () { clearTimeout(timer); done(false); });
       });
+      p.cancel = function () { if (ctl) ctl.abort(); };
+      return p;
     }
     var first = probe(primary), second = probe(fallback);
     reached = first.then(function (up) {
-      return up ? primary : second.then(function (up2) { return up2 ? fallback : primary; });
+      if (up) { second.cancel(); return primary; }
+      return second.then(function (up2) { return up2 ? fallback : primary; });
     });
     return reached;
   }

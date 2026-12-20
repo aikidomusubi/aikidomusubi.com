@@ -19,11 +19,15 @@ export interface Env {
   AUTO_AGE_UPGRADE: string;
   MEMBER_FAILED_EMAIL_SEPA: string;
   MIGRATION_REMITTANCE_LIST: string;
-  // Who may sign in to the panel: "admin@aikidomusubi.com,info@aikidomusubi.com".
-  // An address may carry a name, "admin@…:Name", to be greeted by it; without
-  // one the greeting has no name and the corner shows the mailbox, "admin"
-  // (decided 11 December 2026: the panel is the dojo's, not one person's).
+  // Who may sign in to the panel, with the name the corner shows and, for
+  // the maintainer, the role: "admin@…:Tesorero,info@…:Juanma:super".
+  // Without a name the corner shows the mailbox. `super` adds the member
+  // register and the activity log (20 December 2026).
   PANEL_USERS: string;
+  // The member register (Google Sheet) the panel links to and syncs with.
+  // Its id is not public, so it is a secret, as is the key its script sends.
+  REGISTER_SHEET_ID?: string;
+  REGISTER_SYNC_KEY?: string;
   // Test mode only, set as a secret: every email goes to this address.
   EMAIL_OVERRIDE?: string;
   // Test mode only: attach new customers to this Stripe test clock, so that

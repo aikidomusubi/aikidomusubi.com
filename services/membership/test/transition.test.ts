@@ -250,7 +250,9 @@ describe('running it', () => {
     const fixed = SHEET.replace('55;remesa;2026-12-01;2026-12-31', '55;remesa;2026-12-01;2027-01-31');
     const { added, updated } = await R.load(env, R.fromSheet(fixed, NOW).households, 'test', D('2026-12-08T08:00:00Z'));
     expect(added).toBe(0);
-    expect(updated).toBe(7);
+    // Only the household whose row changed: the others are untouched, and
+    // their history gets no line (the register syncs every five minutes).
+    expect(updated).toBe(1);
     const roca = (await R.all(env)).find((h) => h.key === '2')!;
     expect(roca.status).toBe('linked');
     expect(roca.sent.situation).toBeTruthy();

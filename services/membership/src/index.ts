@@ -15,6 +15,7 @@ import { withdrawal } from './withdrawal.ts';
 import { actionPage } from './actions.ts';
 import { daily } from './cron.ts';
 import { panel } from './panel/index.ts';
+import { sync as registerSync } from './register.ts';
 import { cardPage } from './cardlink.ts';
 import { inviteView } from './invite.ts';
 import { cors, json, log } from './http.ts';
@@ -35,6 +36,7 @@ export default {
       if (pathname === '/withdrawal' && req.method === 'POST') return await withdrawal(req, env);
       if (pathname === '/admin/a' && (req.method === 'GET' || req.method === 'POST')) return await actionPage(req, env);
       if (pathname === '/panel' || pathname.startsWith('/panel/')) return await panel(req, env);
+      if (pathname === '/registro/sync' && req.method === 'POST') return await registerSync(req, env);
       if (pathname === '/pago/tarjeta' && req.method === 'GET') return await cardPage(req, env);
       // Who an invite is for, so the signup page can greet them and fill in
       // their household (src/invite.ts, inviteView). The token is the key.

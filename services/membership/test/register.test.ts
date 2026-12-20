@@ -1,0 +1,265 @@
+// The member register and the panel: differences found, reviewed, then synced (src/register.ts).
+import { describe, expect, it } from 'vitest';
+import worker from '../src/index.ts';
+import { testEnv } from './helpers.ts';
+import * as R from '../src/roster.ts';
+import { cuota, decide, estado, match, ops, review, snapshot, split, waiting } from '../src/register.ts';
+import { demoSubscriptions } from '../src/panel/demo.ts';
+import { family } from '../src/panel/model.ts';
+import type { Env } from '../src/env.ts';
+
+const KEY = 'test-register-key-0123456789abcdef0123456789';
+const HEADER = ['id', 'estado', 'nombre', 'apellidos', 'nacimiento', 'menor', 'telefono', 'tutor_telefono', 'centro', 'alta_dojo', 'exento', 'familia', 'email_de_quien_paga',
+  'cuota_actual', 'categoria_actual', 'importe', 'forma_pago', 'pagado_desde', 'pagado_hasta', 'debe', 'abono_polideportivo', 'sigue', 'cuota_2027', 'estado_2027', 'notas'];
+const row = (id: string, nombre: string, apellidos: string, fam: string, email: string, o: Record<string, string> = {}) =>
+  HEADER.map((h) => ({ id, estado: 'activo', nombre, apellidos, centro: 'BDN-MUS', exento: 'no', familia: fam, email_de_quien_paga: email,
+    cuota_actual: 'mensual', importe: '35', forma_pago: 'remesa', pagado_hasta: '2026-12-31', ...o } as Record<string, string>)[h] ?? '');
+const ROWS = [
+  row('A-0001', 'Jordi', 'Mas Puig', 'F01', 'jordi.mas@example.com'),
+  row('A-0002', 'Xavier', 'Roca Pons', 'F02', 'xavier@example.com'),
+  row('A-0003', 'Andreu', 'Vidal', 'F03', 'andreu@example.com', { exento: 'sí' })
+];
+const NOW = Date.parse('2026-12-20T10:00:00Z');
+
+const env = () => testEnv({ ENVIRONMENT: 'dev', STRIPE_SECRET_KEY: '', REGISTER_SYNC_KEY: KEY } as Partial<Env>);
+const post = (e: Env, body: unknown, key = KEY) => worker.fetch(new Request('https://api.example/registro/sync', {
+  method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify(body)
+}), e);
+
+const SUPER = { email: 'info@aikidomusubi.com', name: 'Juanma' };
+const subs = () => demoSubscriptions(NOW);
+const find = async (e: Env, kind: string, who?: string) =>
+  (await review(e, subs(), NOW)).diffs.find((d) => d.kind === kind && (!who || d.who === who));
+
+describe('the register sync endpoint', () => {
+  it('refuses a wrong key, a missing key and a short configured key', async () => {
+    const e = env();
+    expect((await post(e, { header: HEADER, rows: ROWS }, 'nope')).status).toBe(401);
+    const short = testEnv({ REGISTER_SYNC_KEY: 'short' } as Partial<Env>);
+    expect((await post(short, { header: HEADER, rows: ROWS }, 'short')).status).toBe(401);
+    const none = testEnv();
+    expect((await post(none, { header: HEADER, rows: ROWS }, '')).status).toBe(401);
+  });
+
+  it('stores the sheet and changes nothing by itself', async () => {
+    const e = env();
+    const r = await post(e, { header: HEADER, rows: ROWS, applied: [] });
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ ops: [] });
+    expect((await snapshot(e))!.rows).toHaveLength(3);
+    // Nothing loaded into the transition, nothing queued for the sheet.
+    expect(await R.all(e)).toEqual([]);
+    expect(await ops(e)).toEqual([]);
+    // But the tab knows how many differences wait.
+    expect(await waiting(e)).toBeGreaterThan(0);
+  });
+});
+
+describe('the differences', () => {
+  it('a family that pays in the sheet and is not in the transition waits to be added', async () => {
+    const e = env();
+    await post(e, { header: HEADER, rows: ROWS, applied: [] });
+    // Jordi signed up on his own (a demo membership), so only Xavier is offered; Andreu is exempt.
+    const rv = await review(e, subs(), NOW);
+    const nw = rv.diffs.filter((d) => d.kind === 'tr_new').map((d) => d.who);
+    expect(nw).toEqual(['Xavier Roca Pons']);
+    expect(await decide(e, SUPER, { d: rv.diffs.find((d) => d.kind === 'tr_new')!.id, choice: 'sheet' }, NOW, subs())).toBe('ok');
+    expect((await R.all(e)).map((h) => h.key)).toEqual(['F02']);
+    expect(await find(e, 'tr_new')).toBeUndefined();
+  });
+
+  it('a Stripe person with no row can be added, linked to a row, or ignored', async () => {
+    const e = env();
+    await post(e, { header: HEADER, rows: ROWS, applied: [] });
+    const ana = (await find(e, 'no_row', 'Ana García López'))!;
+    expect(ana.can).toEqual(['panel', 'link', 'edit', 'ignore']);
+    expect(ana.candidates!.map((c) => c.id)).toContain('A-0002');
+    // Linking: Ana is row A-0002 after all; the name then shows as a difference.
+    expect(await decide(e, SUPER, { d: ana.id, choice: 'link', row: 'A-0002' }, NOW, subs())).toBe('ok');
+    expect(await find(e, 'no_row', 'Ana García López')).toBeUndefined();
+    const name = (await find(e, 'name', 'Ana García López'))!;
+    expect([name.sheet, name.panel]).toEqual(['Xavier Roca Pons', 'Ana García López']);
+    // Adding: a new row goes into the queue for the sheet, and stops being a difference.
+    const marc = (await find(e, 'no_row', 'Marc García López'))!;
+    expect(await decide(e, SUPER, { d: marc.id, choice: 'panel' }, NOW, subs())).toBe('ok');
+    const q = await ops(e);
+    expect(q.at(-1)).toMatchObject({ op: 'add', row: { nombre: 'Marc', apellidos: 'García López', centro: 'BDN-MUS' } });
+    expect(await find(e, 'no_row', 'Marc García López')).toBeUndefined();
+    // Ignoring hides it, and restoring brings it back.
+    const lia = (await find(e, 'no_row', 'Lía García Ruiz'))!;
+    await decide(e, SUPER, { d: lia.id, choice: 'ignore' }, NOW, subs());
+    expect(await find(e, 'no_row', 'Lía García Ruiz')).toBeUndefined();
+    expect((await review(e, subs(), NOW)).hidden.map((d) => d.id)).toContain(lia.id);
+    await decide(e, SUPER, { d: lia.id, choice: 'restore' }, NOW, subs());
+    expect(await find(e, 'no_row', 'Lía García Ruiz')).toBeDefined();
+  });
+
+  it('a name differs: the sheet\'s goes to the panel, the panel\'s to the sheet, or a third to both', async () => {
+    const rows = [row('A-0001', 'Jordi', 'Mas i Puig', 'F01', 'jordi.mas@example.com'), ...ROWS.slice(1)];
+    const e = env();
+    await post(e, { header: HEADER, rows, applied: [] });
+    const d = (await find(e, 'name', 'Jordi Mas Puig'))!;
+    expect([d.sheet, d.panel]).toEqual(['Jordi Mas i Puig', 'Jordi Mas Puig']);
+    expect(await decide(e, SUPER, { d: d.id, choice: 'panel' }, NOW, subs())).toBe('ok');
+    const q = (await ops(e)).filter((o) => o.op === 'set' && o.id === 'A-0001');
+    expect(q.map((o) => o.op === 'set' && [o.col, o.value])).toEqual([['nombre', 'Jordi'], ['apellidos', 'Mas Puig']]);
+    // Waiting for the sheet, it is no longer a difference.
+    expect(await find(e, 'name', 'Jordi Mas Puig')).toBeUndefined();
+    // An edit must give both halves.
+    const e2 = env();
+    await post(e2, { header: HEADER, rows, applied: [] });
+    const d2 = (await find(e2, 'name', 'Jordi Mas Puig'))!;
+    expect(await decide(e2, SUPER, { d: d2.id, choice: 'edit', nombre: 'Jordi', apellidos: '' }, NOW, subs())).toBe('bad');
+    expect(await decide(e2, SUPER, { d: d2.id, choice: 'edit', nombre: 'Jordi', apellidos: 'Mas-Puig' }, NOW, subs())).toBe('ok');
+  });
+
+  it('the sheet takes the queued changes, says so, and they leave the queue', async () => {
+    const rows = [row('A-0001', 'Jordi', 'Mas i Puig', 'F01', 'jordi.mas@example.com'), ...ROWS.slice(1)];
+    const e = env();
+    await post(e, { header: HEADER, rows, applied: [] });
+    await decide(e, SUPER, { d: (await find(e, 'name', 'Jordi Mas Puig'))!.id, choice: 'panel' }, NOW, subs());
+    const first = await (await post(e, { header: HEADER, rows, applied: [] })).json() as { ops: { n: number; op: string; id: string; col: string; value: string }[] };
+    expect(first.ops.map((o) => [o.id, o.col, o.value])).toEqual([['A-0001', 'nombre', 'Jordi'], ['A-0001', 'apellidos', 'Mas Puig']]);
+    const done = rows.map((r) => [...r]);
+    done[0][HEADER.indexOf('apellidos')] = 'Mas Puig';
+    const second = await (await post(e, { header: HEADER, rows: done, applied: first.ops.map((o) => o.n) })).json() as { ops: unknown[] };
+    expect(second.ops).toEqual([]);
+    expect(await find(e, 'name', 'Jordi Mas Puig')).toBeUndefined();
+  });
+
+  it('the transition: a difference in paid-until goes either way, and the switch month follows', async () => {
+    const e = env();
+    await post(e, { header: HEADER, rows: ROWS, applied: [] });
+    await decide(e, SUPER, { d: (await find(e, 'tr_new'))!.id, choice: 'sheet' }, NOW, subs());
+    const later = ROWS.map((r) => [...r]);
+    later[1][HEADER.indexOf('pagado_hasta')] = '2027-03-31';
+    await post(e, { header: HEADER, rows: later, applied: [] });
+    const d = (await find(e, 'tr_until'))!;
+    expect([d.sheet, d.panel]).toEqual(['2027-03-31', '2026-12-31']);
+    await decide(e, SUPER, { d: d.id, choice: 'sheet' }, NOW, subs());
+    const h = (await R.all(e))[0];
+    expect(h.old.until).toBe('2027-03-31');
+    expect(h.switchMonth).toBe('2027-04');
+    expect(h.log.at(-1)!.what).toBe('Pagado hasta: 2027-03-31');
+  });
+
+  it('a household gone from the sheet is offered as «No sigue», never marked by itself', async () => {
+    const e = env();
+    await post(e, { header: HEADER, rows: ROWS, applied: [] });
+    await decide(e, SUPER, { d: (await find(e, 'tr_new'))!.id, choice: 'sheet' }, NOW, subs());
+    await post(e, { header: HEADER, rows: [ROWS[0], ROWS[2]], applied: [] });
+    expect((await R.all(e))[0].status).not.toBe('leaving');
+    const d = (await find(e, 'tr_gone'))!;
+    await decide(e, SUPER, { d: d.id, choice: 'sheet' }, NOW, subs());
+    expect((await R.all(e))[0].status).toBe('leaving');
+  });
+
+  it('cuota_2027 goes one way only, and can be written for everybody at once', async () => {
+    const e = env();
+    await post(e, { header: HEADER, rows: ROWS, applied: [] });
+    const fee = (await find(e, 'fee', 'Jordi Mas Puig'))!;
+    expect(fee.can).toEqual(['panel', 'ignore']);
+    expect(await decide(e, SUPER, { d: fee.id, choice: 'sheet' }, NOW, subs())).toBe('bad');
+    expect(await decide(e, SUPER, { d: '-', choice: 'all_fees' }, NOW, subs())).toBe('ok');
+    expect(await find(e, 'fee')).toBeUndefined();
+    expect((await ops(e)).filter((o) => o.op === 'set' && o.col === 'estado_2027').length).toBeGreaterThan(0);
+  });
+
+  it('an unknown or stale difference is reported, not guessed', async () => {
+    const e = env();
+    await post(e, { header: HEADER, rows: ROWS, applied: [] });
+    expect(await decide(e, SUPER, { d: 'nope', choice: 'sheet' }, NOW, subs())).toBe('gone');
+  });
+});
+
+describe('splitting a name for the sheet', () => {
+  it('keeps a compound given name the sheet already has', () => {
+    expect(split('Maria José Pérez Gil', 'Maria José')).toEqual({ nombre: 'Maria José', apellidos: 'Pérez Gil' });
+    expect(split('Pol Serra Mas')).toEqual({ nombre: 'Pol', apellidos: 'Serra Mas' });
+  });
+});
+
+describe('matching people to rows', () => {
+  const rows = [
+    { id: 'A-1', nombre: 'Marta', apellidos: 'Serra Mas', familia: 'F1', payer: 'marta@example.com' },
+    { id: 'A-2', nombre: 'Pol', apellidos: 'Serra', familia: 'F1', payer: '' },
+    { id: 'A-3', nombre: 'Pol', apellidos: 'Vidal', familia: 'F2', payer: 'pol@example.com' }
+  ];
+  it('by full name, ignoring accents and case', () => {
+    expect(match(rows, 'MARTA SERRA MÀS', [], '')).toBe('A-1');
+  });
+  it('by given name among the payer\'s rows when the surnames differ', () => {
+    expect(match(rows, 'Pol Serra Mas', [], 'marta@example.com')).toBe(null);
+    expect(match(rows, 'Pol Serra Mas', ['A-1', 'A-2'], '')).toBe('A-2');
+  });
+  it('not at all when it is ambiguous', () => {
+    expect(match(rows, 'Pol Garcia', [], '')).toBe(null);
+  });
+});
+
+describe('what the cells say: the words of the sheet\'s own dropdowns', () => {
+  const subs = demoSubscriptions(NOW);
+  it('a current membership: its period, "efectivo" for cash, and inscrito', () => {
+    const cash = family(subs.find((s) => s.id === 'sub_demoSerra001')!, NOW);
+    expect(cuota(cash)).toBe('efectivo mes');
+    expect(estado(cash)).toBe('inscrito');
+    expect(cuota(family(subs.find((s) => s.id === 'sub_demoSoler001')!, NOW))).toBe('año');
+  });
+  it('a former one has stopped', () => {
+    const ended = subs.find((s) => s.status === 'canceled')!;
+    expect(estado(family(ended, NOW))).toBe('no sigue');
+  });
+  it('never anything the dropdowns do not list', async () => {
+    const { CUOTA_2027, ESTADO_2027 } = await import('../src/register.ts');
+    for (const s of subs) {
+      const f = family(s, NOW);
+      expect(CUOTA_2027).toContain(cuota(f));
+      expect(ESTADO_2027).toContain(estado(f));
+    }
+  });
+  it('a family still in the transition: pendiente, then enlace enviado', async () => {
+    const e = env();
+    await post(e, { header: HEADER, rows: ROWS, applied: [] });
+    await decide(e, SUPER, { d: (await find(e, 'tr_new'))!.id, choice: 'sheet' }, NOW, subs);
+    const d = (await find(e, 'tr_state'))!;
+    expect([d.row, d.sheet, d.panel]).toEqual(['A-0002', '', 'pendiente']);
+    const h = (await R.all(e))[0];
+    h.status = 'linked';
+    await R.put(e, h);
+    expect((await find(e, 'tr_state'))!.panel).toBe('enlace enviado');
+  });
+});
+
+describe('the payer\'s phone', () => {
+  // Jordi Mas Puig's demo membership has the phone 600 000 000.
+  const phoneDiff = async (rows: string[][]) => {
+    const e = env();
+    await post(e, { header: HEADER, rows, applied: [] });
+    return { e, d: await find(e, 'phone', 'Jordi Mas Puig') };
+  };
+  it('matches whatever the spacing or prefix', async () => {
+    expect((await phoneDiff([row('A-0001', 'Jordi', 'Mas Puig', 'F01', 'jordi.mas@example.com', { telefono: '+34 600000000' }), ...ROWS.slice(1)])).d).toBeUndefined();
+  });
+  it('matches either number of a cell that holds two', async () => {
+    expect((await phoneDiff([row('A-0001', 'Jordi', 'Mas Puig', 'F01', 'jordi.mas@example.com', { telefono: '611 111 111 / 600 000 000' }), ...ROWS.slice(1)])).d).toBeUndefined();
+  });
+  it('matches the number on a child\'s row as tutor_telefono', async () => {
+    const child = row('A-0009', 'Pau', 'Mas Vidal', 'F01', '', { menor: 'sí', tutor_telefono: '600 000 000' });
+    expect((await phoneDiff([...ROWS, child])).d).toBeUndefined();
+  });
+  it('a different number is a difference, written to the payer\'s own row', async () => {
+    const { e, d } = await phoneDiff([row('A-0001', 'Jordi', 'Mas Puig', 'F01', 'jordi.mas@example.com', { telefono: '611 111 111' }), ...ROWS.slice(1)]);
+    expect([d!.sheet, d!.panel, d!.col, d!.row]).toEqual(['611 111 111', '600 000 000', 'telefono', 'A-0001']);
+    await decide(e, SUPER, { d: d!.id, choice: 'panel' }, NOW, subs());
+    expect((await ops(e)).at(-1)).toMatchObject({ op: 'set', id: 'A-0001', col: 'telefono', value: '600 000 000' });
+  });
+});
+
+describe('a membership with prices of two catalogue versions', () => {
+  it('prices each person, whichever version their item is on', async () => {
+    const { priced } = await import('../src/household.ts');
+    const meta = { period: 'annual', catalog_version: '2027', m1: 'cat=adult;rate=full;kind=full', m1_name: 'A', m2: 'cat=youth;rate=full;kind=family', m2_name: 'M' };
+    const got = priced(meta as never, { general_adult_annual_full_2027: 360, general_youth_annual_family_2027b: 189 });
+    expect(got.map((p) => p.amount)).toEqual([360, 189]);
+  });
+});

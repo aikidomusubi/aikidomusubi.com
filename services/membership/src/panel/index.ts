@@ -11,6 +11,7 @@
 //   GET/POST /panel/entrar    the email form; POST /panel/codigo the code
 //   POST /panel/salir         sign out
 //   GET/POST /panel/transicion  current members moving over (./transition.ts)
+//   GET  /panel/registro      the maintainer only: the member register, its sync, the activity
 //
 // Nothing is stored here but sessions, login codes and a short history of who
 // pressed what. The members are read from Stripe on every page.
@@ -19,20 +20,21 @@ import type { Env } from '../env.ts';
 import { isLive } from '../env.ts';
 import { log, readBody } from '../http.ts';
 import { members as metaMembers } from '../meta.ts';
-import { ACTIONS, ASKS_FIRST, WHOLE, apply, history, preview, type ActionKind } from '../actions.ts';
+import { ACTIONS, ASKS_FIRST, WHOLE, activities, apply, history, preview, type ActionKind } from '../actions.ts';
 import { total } from '../household.ts';
 import { stripe, subscription } from '../stripe.ts';
-import { checkCode, endSession, sameOrigin, sendCode, session, startSession, users, type Session } from './auth.ts';
+import { checkCode, endSession, isSuper, sameOrigin, sendCode, session, startSession, users, type Session } from './auth.ts';
 import { family, isCurrent, isFormer, linkReturning, tasks, type Family } from './model.ts';
 import { refundFor } from '../refund.ts';
 import { pendingPayment, withdrawalAt } from '../withdraw.ts';
 import { demoLeave, demoRefund } from './demo.ts';
 import { leaveQuote } from '../leave.ts';
 import { invoicePeriod, openInvoices } from '../cash.ts';
-import { APP_JS, FILTERS, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
+import { APP_JS, FILTERS, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
 import { demoSubscriptions } from './demo.ts';
 import { transitionAct, transitionPage } from './transition.ts';
 import { ids as rosterIds } from '../roster.ts';
+import * as Reg from '../register.ts';
 
 const HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -133,12 +135,13 @@ export async function panel(req: Request, env: Env): Promise<Response> {
 
   // ---- the transition: KV only, no Stripe ----------------------------------
   const transition = (await rosterIds(env)).length > 0;
+  const sheet = isSuper(user) && env.REGISTER_SHEET_ID ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(env.REGISTER_SHEET_ID)}/edit` : null;
   if (path === '/panel/transicion') {
     if (req.method === 'POST') {
       if (!sameOrigin(req)) return refused(test);
       return go((await transitionAct(req, env, user)).to);
     }
-    return html(shell({ title: 'Transición', tab: 't', user, test, transition,
+    return html(shell({ title: 'Transición', tab: 't', user, test, transition, sheet, review: isSuper(user) ? await Reg.waiting(env) : 0,
       body: await transitionPage(env, user, Date.now(), u.searchParams.get('r'), u.searchParams.get('h')) }));
   }
 
@@ -157,8 +160,33 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   const all = [...fams, ...former];
   const list = tasks(fams);
   const counts = { pending: list.length, members: fams.length };
-  const page = (title: string, tab: 'p' | 'm' | 'h' | null, body: string, script = false) =>
-    html(shell({ title, tab, user, test, counts, body, script, transition }));
+  const waiting = isSuper(user) ? await Reg.waiting(env) : 0;
+  const page = (title: string, tab: 'p' | 'm' | 'h' | 'r' | null, body: string, script = false) =>
+    html(shell({ title, tab, user, test, counts, review: waiting, body, script, transition, sheet }));
+
+  if (path === '/panel/registro') {
+    if (!isSuper(user)) return page('No encontrado', null, messagePage('No encontrado', 'Esta página del panel no existe.'));
+    if (req.method === 'POST') {
+      const body = await readBody(req);
+      if (!sameOrigin(req) || !body || body.csrf !== user.csrf) return refused(test);
+      const choice = body.choice as Reg.Decision['choice'];
+      if (!['sheet', 'panel', 'edit', 'link', 'ignore', 'restore', 'all_fees'].includes(choice)) return go('/panel/registro?r=bad');
+      let r: Reg.Outcome;
+      try {
+        r = await Reg.decide(env, { email: user.email, name: user.name }, { d: body.d ?? '', choice, v: body.v, nombre: body.nombre, apellidos: body.apellidos, row: body.row }, Date.now(), subs);
+      } catch (e) {
+        log({ route: 'panel/registro', outcome: 'error', error: (e as Error).message?.slice(0, 200) });
+        r = 'bad';
+      }
+      log({ route: 'panel/registro', outcome: r, choice });
+      return go(`/panel/registro?r=${r}`);
+    }
+    const review = await Reg.review(env, subs);
+    return html(shell({ title: 'Registro', tab: 'r', user, test, counts, review: review.diffs.length, transition, sheet, body: registerPage({
+      sheet, csrf: user.csrf, review, groups: Reg.GROUPS, venues: Reg.VENUE_LABEL, langs: Reg.LANG_LABEL, split: Reg.split,
+      activity: await activities(env), fams: all, names: users(env), flash: u.searchParams.get('r'), now: Date.now()
+    }) }));
+  }
 
   if (path === '/panel') return page('Pendiente', 'p', pendingPage(user, fams, list, Date.now(), flashFrom(u, all)));
   if (path === '/panel/ayuda') return page('Ayuda', 'h', helpPage());

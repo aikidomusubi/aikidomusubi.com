@@ -47,10 +47,15 @@ const panelProc = spawn('node', ['--experimental-strip-types', '--no-warnings', 
   { cwd: join(import.meta.dirname, '..'), stdio: ['ignore', 'pipe', 'inherit'] });
 const PANEL = await new Promise((resolve, reject) => {
   const rl = createInterface({ input: panelProc.stdout });
-  rl.once('line', (l) => resolve(`http://localhost:${JSON.parse(l).port}`));
+  // The Worker logs to stdout too (the register's first sync): wait for the port.
+  rl.on('line', (l) => { try { const { port } = JSON.parse(l); if (port) resolve(`http://localhost:${port}`); } catch { /* a log line */ } });
   panelProc.once('exit', (c) => reject(new Error(`panel-serve exited ${c}`)));
 });
 panelProc.stdout.resume();
+// However this script ends, the local Worker ends with it: left running, it
+// holds the stderr that qa.py is reading, and the whole QA run hangs.
+process.on('exit', () => panelProc.kill());
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(1));
 
 const server = createServer(async (req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
@@ -184,11 +189,47 @@ async function panel(page, width) {
   await stop(page, 'antiguo', width);
   await page.goto(`${PANEL}/panel/ayuda`, { waitUntil: 'networkidle0' });
   await stop(page, 'ayuda', width);
+  // Transición, with the invented register panel-serve loaded through the
+  // real sync endpoint; "Corregir fecha" open, since that is what overlapped.
+  await page.goto(`${PANEL}/panel/transicion`, { waitUntil: 'networkidle0' });
+  await expectText(page, 'h1', 'Transición', 'the transition page');
+  await page.$$eval('details.fix', (ds) => ds.forEach((d) => { d.open = true; }));
+  await stop(page, 'transicion', width);
+  await expectText(page, '.top', 'Tesorero', 'the treasurer is shown as Tesorero');
+  await page.goto(`${PANEL}/panel/registro`, { waitUntil: 'networkidle0' });
+  await expectText(page, 'h1', 'No encontrado', 'Registro is the maintainer\'s only');
   await page.goto(`${PANEL}/__empty`, { waitUntil: 'networkidle0' });
   await stop(page, 'vacio', width);
   await page.goto(`${PANEL}/panel/`, { waitUntil: 'networkidle0' });
   await submit(page, '.top .out');
   await expectText(page, 'h1', 'Entrar en el panel', 'signing out');
+  // The maintainer: greeted by name, the register's link, and Registro.
+  await page.type('#email', 'info@aikidomusubi.com');
+  await submit(page, 'form button[type=submit]');
+  await new Promise((r) => setTimeout(r, 1100));
+  const code2 = await (await fetch(`${PANEL}/__code`)).text();
+  await page.type('#code', code2);
+  await submit(page, 'form button[type=submit]');
+  await expectText(page, 'h1', 'Juanma', 'the maintainer is greeted by name');
+  await page.goto(`${PANEL}/panel/registro`, { waitUntil: 'networkidle0' });
+  await expectText(page, 'h1', 'Registro', 'the Registro page');
+  await expectText(page, '.banner', 'Hoja leída', 'the sheet has been read');
+  // Every editor and "Ya tiene fila" open, as Juanma would see them.
+  await page.$$eval('details.fix', (ds) => ds.forEach((d) => { d.open = true; }));
+  await stop(page, 'registro', width);
+  // Decide one difference and take it back: Ignorar, then Volver a mostrar.
+  // (The writes themselves are in test/register.test.ts; this leaves the
+  // demo as it found it for the next width.)
+  await page.$$eval('details.fix', (ds) => ds.forEach((d) => { d.open = false; }));
+  const count = () => page.$$eval('li.diff', (ls) => ls.length);
+  const before = await count();
+  await submit(page, 'li.diff form:has(input[name=choice][value=ignore]) button');
+  await expectText(page, '.toast', 'Hecho', 'a difference ignored');
+  if ((await count()) !== before - 1) throw new Error(`Registro: ${before} differences before ignoring one, ${await count()} after`);
+  await stop(page, 'registro-hecho', width);
+  await submit(page, 'form:has(input[name=choice][value=restore]) button');
+  if ((await count()) !== before) throw new Error(`Registro: ${before} differences before, ${await count()} after restoring`);
+  await submit(page, '.top .out');
 }
 
 async function state(page) {
@@ -273,7 +314,9 @@ async function signup(page, lang, path) {
 for (const width of [1280, 375]) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 900 });
-  for (const [lang, p] of Object.entries(PAGES)) {
+  // A11Y_ONLY=panel skips the signup pages: they call the live Worker, which a
+  // Spanish connection may not reach while LaLiga blocks Cloudflare.
+  for (const [lang, p] of process.env.A11Y_ONLY === 'panel' ? [] : Object.entries(PAGES)) {
     try {
       await signup(page, lang, p.signup);
     } catch (e) {
@@ -281,8 +324,13 @@ for (const width of [1280, 375]) {
       console.log(`  FAIL ${p.signup} @${width}: could not walk the steps (${e.message})`, JSON.stringify(await state(page)));
     }
     for (const o of p.others) {
-      await page.goto(ORIGIN + o, { waitUntil: 'networkidle0' });
-      await audit(page, `${o} @${width}`);
+      try {
+        await page.goto(ORIGIN + o, { waitUntil: 'networkidle0' });
+        await audit(page, `${o} @${width}`);
+      } catch (e) {
+        failures++;
+        console.log(`  FAIL ${o} @${width}: could not load (${e.message})`);
+      }
     }
   }
   try {

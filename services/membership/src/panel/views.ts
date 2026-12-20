@@ -10,7 +10,7 @@ import { KNOT, esc, madrid, money, venueName } from '../data.ts';
 import type { ActionKind, LogEntry } from '../actions.ts';
 import { CSS } from './style.ts';
 import { PERIOD, UNIT, ago, feeLabel, short, type Family, type Person, type Task, type TaskKind } from './model.ts';
-import type { Session } from './auth.ts';
+import { isSuper, type Session } from './auth.ts';
 import { cashBy as cashByMs } from '../email/member.ts';
 
 // ---------------------------------------------------------------------------
@@ -34,7 +34,9 @@ const PATHS: Record<string, string> = {
   withdrawal: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>',
   swap: '<path d="M4 7h13l-3-3M20 17H7l3 3"/>',
-  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
+  sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>'
 };
 export const icon = (n: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${PATHS[n]}</svg>`;
@@ -50,24 +52,32 @@ const m = (n: number) => money(n, 'es');
 // ---------------------------------------------------------------------------
 export interface Shell {
   title: string;
-  tab: 'p' | 'm' | 'h' | 't' | null;
+  tab: 'p' | 'm' | 'h' | 't' | 'r' | null;
+  // The register's address, for the maintainer's link to it.
+  sheet?: string | null;
   user: Session | null;
   // The Transición tab shows only while there is a transition roster.
   transition?: boolean;
   test: boolean;
   counts?: { pending: number; members: number };
+  // The maintainer's badge: differences waiting on the Registro page.
+  review?: number;
   body: string;
   script?: boolean;
 }
 
 export function shell(s: Shell): string {
-  const tabs = s.user && s.tab !== undefined ? `<nav class="nav" aria-label="Secciones">
+  const nTabs = 3 + (s.transition ? 1 : 0) + (isSuper(s.user) ? 1 : 0);
+  const tabs = s.user && s.tab !== undefined ? `<nav class="nav" aria-label="Secciones" style="--tabs:${nTabs}">
 ${navLink('/panel/', 'Pendiente', 'list', s.tab === 'p', s.counts?.pending)}
 ${navLink('/panel/miembros', 'Miembros', 'people', s.tab === 'm', s.counts?.members)}
 ${s.transition ? navLink('/panel/transicion', 'Transición', 'swap', s.tab === 't') : ''}
+${isSuper(s.user) ? navLink('/panel/registro', 'Registro', 'sheet', s.tab === 'r', s.review) : ''}
 ${navLink('/panel/ayuda', 'Ayuda', 'help', s.tab === 'h')}
 </nav>` : '';
-  const who = s.user ? `<span class="who">${esc(s.user.name || s.user.email.split('@')[0])}</span>
+  const sheetLink = isSuper(s.user) && s.sheet
+    ? `<a class="sheetlink" href="${esc(s.sheet)}" target="_blank" rel="noopener noreferrer">${icon('sheet')}<span>Registro de socios</span><span class="sr"> (se abre en Google Sheets, en otra pestaña)</span></a>` : '';
+  const who = s.user ? `${sheetLink}<span class="who">${esc(s.user.name || s.user.email.split('@')[0])}${isSuper(s.user) ? ' <span class="role">Superadmin</span>' : ''}</span>
 <form method="post" action="/panel/salir"><input type="hidden" name="csrf" value="${esc(s.user.csrf)}"><button class="out" type="submit">Salir</button></form>` : '';
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -83,7 +93,7 @@ ${s.script ? '<script src="/panel/app.js" defer></script>' : ''}
 }
 
 function navLink(href: string, label: string, ic: string, on: boolean, n?: number) {
-  const badge = n ? ` <span class="n">${n}<span class="sr"> ${label === 'Pendiente' ? 'cosas' : 'cuotas'}</span></span>` : '';
+  const badge = n ? ` <span class="n">${n}<span class="sr"> ${label === 'Pendiente' ? 'cosas' : label === 'Registro' ? 'por revisar' : 'cuotas'}</span></span>` : '';
   return `<a href="${href}"${on ? ' aria-current="page"' : ''}>${icon(ic)}${label}${badge}</a>`;
 }
 
@@ -251,7 +261,7 @@ export function pendingPage(user: Session, fams: Family[], list: Task[], now: nu
   const body = n ? `<div class="cols">${groups}</div>` : `<div class="empty"><div class="okc">${icon('check')}</div><h2>Todo al día</h2>
 <p>No hay nada pendiente. Cuando alguien se inscriba, o haya un keikogi listo o un cumpleaños, aparecerá aquí.</p></div>
 <p class="help">${icon('info')}<span>Cada mañana se revisan los keikogi listos para entregar. El día 20 llega además un resumen por correo con lo que siga pendiente.</span></p>`;
-  return `${toast(flash, c)}<h1 class="hello">${esc(greeting(now, user.name))}</h1>
+  return `${toast(flash, c)}<h1 class="hello">${esc(greeting(now, isSuper(user) ? user.name : ''))}</h1>
 <p class="sub">${n ? `Hay <b>${n} ${n === 1 ? 'cosa' : 'cosas'}</b> por hacer.` : 'Nada por hacer ahora mismo.'}</p>
 <ul class="stats" aria-label="Resumen">
 <li class="stat"><a href="/panel/miembros"><b>${fams.length}</b><span>cuotas activas</span></a></li>
@@ -684,3 +694,149 @@ q.addEventListener('input',function(){var v=fold(q.value.trim());var n=0;
 cards.forEach(function(c){var ok=!v||c.getAttribute('data-search').indexOf(v)>-1;c.hidden=!ok;if(ok)n++;});
 if(out)out.textContent=n+(n===1?' cuota':' cuotas');if(none)none.hidden=n>0;});
 })();`;
+
+// ---------------------------------------------------------------------------
+// /panel/registro — the maintainer's page (role `super`). The register sheet
+// and the panel are compared, and every difference waits here for a decision:
+// nothing moves on its own (Juanma, 20 December 2026).
+// ---------------------------------------------------------------------------
+type Reg = typeof import('../register.ts');
+export interface RegisterView {
+  sheet: string | null;
+  csrf: string;
+  review: import('../register.ts').Review;
+  groups: Reg['GROUPS'];
+  venues: Record<string, string>;
+  langs: Record<string, string>;
+  split: Reg['split'];
+  activity: import('../actions.ts').Activity[];
+  fams: Family[];
+  names: Map<string, string>;
+  flash: string | null;
+  now: number;
+}
+
+const TR_TEXT: Record<string, string> = {
+  tr_resend: 'Transición: enlace reenviado', tr_assisted: 'Transición: alta asistida', tr_leaving: 'Transición: no sigue',
+  tr_back: 'Transición: sí sigue', tr_settled: 'Transición: deuda saldada', tr_date: 'Transición: fecha corregida',
+  reg_sheet: 'Registro: como en la hoja', reg_panel: 'Registro: como en el panel', reg_edit: 'Registro: corregido a mano',
+  reg_link: 'Registro: persona enlazada a su fila', reg_ignore: 'Registro: diferencia ignorada', reg_restore: 'Registro: diferencia vuelta a mostrar',
+  reg_all_fees: 'Registro: cuota 2027 escrita en la hoja'
+};
+
+const when = (t: number, now: number) => {
+  const d = madrid(t), n = madrid(now);
+  const day = d.y === n.y && d.m === n.m && d.d === n.d ? 'hoy' : `${d.d}/${d.m}${d.y === n.y ? '' : `/${d.y}`}`;
+  return `${day}, ${d.time}`;
+};
+
+const REG_FLASH: Record<string, [string, string]> = {
+  ok: ['', 'Hecho. Lo que va a la hoja se escribe en su próxima vuelta, en unos minutos.'],
+  gone: ['err', 'Esa diferencia ya no está: alguien la resolvió, o la hoja cambió. Revisa la lista.'],
+  bad: ['err', 'No se ha podido hacer: revisa lo que has escrito.']
+};
+
+export function registerPage(v: RegisterView): string {
+  const rv = v.review;
+  const st = rv.snap;
+  const age = st ? Math.round((v.now - st.at) / 60000) : null;
+  const status = !st
+    ? `<div class="banner info">${icon('info')}<span>La hoja aún no ha enviado nada. Falta instalar su script: <code>docs/membership/REGISTRO.md</code>.</span></div>`
+    : age! > 30
+      ? `<div class="banner bad">${icon('alert')}<span>Sin noticias de la hoja desde ${esc(when(st.at, v.now))}. Su script debería llamar cada cinco minutos: revisa sus activadores en Google.</span></div>`
+      : `<div class="banner done">${icon('check')}<span>Hoja leída ${age! < 1 ? 'hace menos de un minuto' : `hace ${age} min`}. Llama cada cinco minutos y cuando alguien la edita.</span></div>`;
+  const hidden = `<input type="hidden" name="csrf" value="${esc(v.csrf)}">`;
+  const form = (d: string, choice: string, label: string, cls = 'alt', extra = '') =>
+    `<form method="post" action="/panel/registro">${hidden}<input type="hidden" name="d" value="${esc(d)}"><input type="hidden" name="choice" value="${choice}">${extra}<button class="btn ${cls}" type="submit">${label}</button></form>`;
+  const isoDay = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s : /^\d{4}-\d{2}$/.test(s) ? `${s}-01` : '');
+
+  const editor = (d: import('../register.ts').Diff) => {
+    const id = `e-${d.id}`;
+    let fields = '';
+    switch (d.edit) {
+      case 'name': {
+        const sp = v.split(d.panel.split(' · ')[0] || d.sheet, d.given);
+        fields = `<label>Nombre <input class="tin" name="nombre" value="${esc(sp.nombre)}" required autocomplete="off"></label>
+<label>Apellidos <input class="tin" name="apellidos" value="${esc(sp.apellidos)}" required autocomplete="off"></label>`;
+        break;
+      }
+      case 'email': fields = `<label>Correo <input class="tin wide" type="email" name="v" value="${esc(d.panel || d.sheet)}" required autocomplete="off"></label>`; break;
+      case 'tel': fields = `<label>Teléfono <input class="tin" type="tel" name="v" value="${esc(d.panel || d.sheet)}" required autocomplete="off"></label>`; break;
+      case 'date': fields = `<label>Fecha <input class="tin" type="date" name="v" value="${esc(isoDay(d.sheet) || isoDay(d.panel))}" required></label>`; break;
+      case 'money': fields = `<label>Debe (€) <input class="tin" inputmode="decimal" name="v" value="${esc(d.sheet.replace(/[€\s]/g, ''))}" required pattern="[0-9]+([.,][0-9]{1,2})?" size="7"></label>`; break;
+      case 'venue': fields = `<label>Centro <select class="tin" name="v">${Object.entries(v.venues).map(([k, l]) => `<option value="${k}"${l === d.panel ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`; break;
+      case 'lang': fields = `<label>Idioma <select class="tin" name="v">${Object.entries(v.langs).map(([k, l]) => `<option value="${k}"${l === d.panel ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`; break;
+      default: return '';
+    }
+    const what = d.kind === 'no_row' ? 'Añadir a la hoja con este nombre' : 'Guardar en los dos';
+    return `<details class="fix"><summary>Editar</summary><form method="post" action="/panel/registro" id="${id}">${hidden}<input type="hidden" name="d" value="${esc(d.id)}"><input type="hidden" name="choice" value="edit">${fields}<button class="btn" type="submit">${what}</button></form></details>`;
+  };
+  const linker = (d: import('../register.ts').Diff) => d.candidates?.length
+    ? `<details class="fix"><summary>Ya tiene fila</summary><form method="post" action="/panel/registro">${hidden}<input type="hidden" name="d" value="${esc(d.id)}"><input type="hidden" name="choice" value="link">
+<label>Es la fila de <select class="tin" name="row">${d.candidates.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.id)})</option>`).join('')}</select></label><button class="btn" type="submit">Enlazar</button></form></details>` : '';
+
+  const side = (label: string, val: string) => `<div><dt>${label}</dt><dd>${val ? esc(val) : '<i>vacío</i>'}</dd></div>`;
+  const row = (d: import('../register.ts').Diff) => {
+    const sheetBtn = d.kind === 'tr_new' ? 'Añadir a la transición' : d.kind === 'tr_gone' ? 'Marcar «No sigue»' : 'Usar lo de la hoja';
+    const panelBtn = d.kind === 'no_row' ? 'Añadir fila a la hoja' : d.kind === 'fee' ? 'Escribir en la hoja' : 'Usar lo del panel';
+    const btns = [
+      d.can.includes('sheet') ? form(d.id, 'sheet', `${icon('sheet')}${sheetBtn}`) : '',
+      d.can.includes('panel') ? form(d.id, 'panel', panelBtn) : '',
+      d.can.includes('edit') ? editor(d) : '',
+      d.can.includes('link') ? linker(d) : '',
+      form(d.id, 'ignore', 'Ignorar', 'quiet')
+    ].join('');
+    return `<li class="task diff"><span class="av" aria-hidden="true">${esc(initials(d.who))}</span>
+<div class="tx"><b><a href="${esc(d.href)}">${esc(d.who)}</a></b><span>${esc(d.label)}${d.row && !d.row.startsWith('+') ? ` · fila <code>${esc(d.row)}</code>` : ''}</span>
+<dl class="vs">${side('Hoja', d.sheet)}${side('Panel', d.panel)}</dl>${d.note ? `<span class="note">${esc(d.note)}</span>` : ''}</div>
+<div class="btns">${btns}</div></li>`;
+  };
+
+  const groups = v.groups.map((g, i) => {
+    const ds = rv.diffs.filter((d) => g.kinds.includes(d.kind)).sort((a, b) => g.kinds.indexOf(a.kind) - g.kinds.indexOf(b.kind));
+    if (!ds.length) return '';
+    const all = g.kinds.includes('fee') && ds.length > 1
+      ? `<div class="pb">${form('-', 'all_fees', `Escribir las ${ds.length} en la hoja`, '')}</div>` : '';
+    return `<section class="group" aria-labelledby="rg-d${i}"><div class="gh"><span class="ic paper">${icon('swap')}</span><div><h2 id="rg-d${i}">${esc(g.title)}</h2><p>${esc(g.sub)}</p></div><span class="cnt">${ds.length}</span></div>
+${all}<ul class="tasks tr">${ds.map(row).join('')}</ul></section>`;
+  }).join('');
+  const none = st && !rv.diffs.length
+    ? `<div class="empty"><div class="okc">${icon('check')}</div><h2>La hoja y el panel dicen lo mismo</h2><p>No hay nada que revisar.</p></div>` : '';
+
+  const queue = rv.ops.length
+    ? `<ul class="tl">${rv.ops.map((o) => `<li><time>${esc(when(o.at, v.now))}</time><b>${esc(o.what)}</b> · ${o.op === 'set'
+      ? `fila <code>${esc(o.id)}</code>, <code>${esc(o.col)}</code> = «${esc(o.value)}»`
+      : `fila nueva: ${esc(`${o.row.nombre} ${o.row.apellidos}`)}`}</li>`).join('')}</ul>`
+    : '<p class="none">Nada: la hoja tiene todo lo que se ha aceptado.</p>';
+  const problems = st?.problems.length
+    ? `<ul class="tl">${st.problems.map((p) => `<li class="${p.level === 'error' ? 'r' : ''}"><b>${esc(p.family)}</b> · ${esc(p.text)}</li>`).join('')}</ul>`
+    : '<p class="none">Ninguno.</p>';
+  const ignoredList = rv.hidden.length
+    ? `<ul class="tasks tr">${rv.hidden.map((d) => `<li class="task"><span class="av" aria-hidden="true">${esc(initials(d.who))}</span><div class="tx"><b>${esc(d.who)}</b><span>${esc(d.label)} · hoja «${esc(d.sheet)}» · panel «${esc(d.panel)}»</span></div><div class="btns">${form(d.id, 'restore', 'Volver a mostrar')}</div></li>`).join('')}</ul>`
+    : '';
+  const famName = (s?: string) => (s ? v.fams.find((f) => f.id === s) : undefined);
+  const acts = [...v.activity].reverse().slice(0, 80).map((e) => {
+    const f = famName(e.s);
+    const p = f && e.n ? f.people.find((x) => x.slot === e.n) : null;
+    const text = TR_TEXT[e.a] ?? (ACT_TEXT[e.a as ActionKind] ? ACT_TEXT[e.a as ActionKind](p?.first ?? '') : e.a);
+    const target = f ? famLink(f, e.a.startsWith('reg_') && e.who ? e.who : f.name) : e.who ? esc(e.who) : '';
+    const by = v.names.get(e.by) || e.by.split('@')[0];
+    return `<li><time>${esc(when(e.t, v.now))}</time><b>${esc(text)}</b>${target ? ` · ${target}` : ''}<small> · ${esc(by)}</small></li>`;
+  }).join('');
+  const fl = v.flash ? REG_FLASH[v.flash] : null;
+  return `<h1 class="hello">Registro</h1>
+<p class="sub">La hoja «Registro de socios» y el panel se comparan cada pocos minutos. Nada cambia solo: cada diferencia espera aquí a que decidas qué vale, y entonces se escribe donde haga falta, en la hoja o en el panel.</p>
+${fl ? `<div class="toast ${fl[0]}" role="status">${icon(fl[0] ? 'alert' : 'check')}<span>${esc(fl[1])}</span></div>` : ''}
+${v.sheet ? `<p><a class="btn alt" href="${esc(v.sheet)}" target="_blank" rel="noopener noreferrer">${icon('sheet')}Abrir el Registro de socios<span class="sr"> (Google Sheets, en otra pestaña)</span></a></p>` : ''}
+<section class="group" aria-labelledby="rg-sync"><div class="gh"><span class="ic sc">${icon('sync')}</span><div><h2 id="rg-sync">Por revisar</h2><p>Lo que la hoja y el panel no dicen igual.</p></div><span class="cnt">${rv.diffs.length}</span></div>${status}</section>
+${none}${groups}
+<div class="cols">
+<section class="group" aria-labelledby="rg-q"><div class="gh"><span class="ic keikogi">${icon('swap')}</span><div><h2 id="rg-q">Por escribir en la hoja</h2><p>Aceptado aquí; la hoja lo escribe en su próxima vuelta.</p></div><span class="cnt">${rv.ops.length}</span></div>
+<div class="pb">${queue}</div></section>
+<section class="group" aria-labelledby="rg-p"><div class="gh"><span class="ic paper">${icon('alert')}</span><div><h2 id="rg-p">Avisos sobre la hoja</h2><p>Lo que la última lectura no pudo entender del todo.</p></div><span class="cnt">${st?.problems.length ?? 0}</span></div>
+<div class="pb">${problems}</div></section>
+${ignoredList ? `<section class="group" aria-labelledby="rg-i"><div class="gh"><span class="ic sc">${icon('info')}</span><div><h2 id="rg-i">Ignoradas</h2><p>Vuelven solas si la hoja o el panel cambian.</p></div><span class="cnt">${rv.hidden.length}</span></div>${ignoredList}</section>` : ''}
+<section class="group" aria-labelledby="rg-a"><div class="gh"><span class="ic sc">${icon('list')}</span><div><h2 id="rg-a">Actividad</h2><p>Todo lo que se ha pulsado en el panel, lo último arriba.</p></div></div>
+<div class="pb">${acts ? `<ul class="tl">${acts}</ul>` : '<p class="none">Todavía nada.</p>'}</div></section>
+</div>`;
+}

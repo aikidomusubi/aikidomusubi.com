@@ -1,0 +1,105 @@
+# The member register and the panel: review, then sync
+
+The Google Sheet «Registro de socios» says **who is a member**. Stripe says
+**who pays what**, and the transition roster says what each family that has
+not moved over yet will be asked for. Since 20 December 2026 the three are
+compared every few minutes, and **nothing changes by itself**: every
+difference waits on the panel's **Registro** page (Juanma's account only) until
+it has been decided there. Code: `services/membership/src/register.ts` (the
+Worker's side) and `docs/membership/registro-sync.gs` (the sheet's side).
+
+## How it works
+
+1. Every five minutes, and about twenty seconds after the sheet is edited, the
+   sheet's script sends the Socios tab to the Worker. The Worker stores it and
+   changes nothing.
+2. The **Registro** page compares it with Stripe and with the transition, and
+   lists every difference with the sheet's value beside the panel's. The tab
+   carries a badge with how many are waiting.
+3. For each one: **Usar lo de la hoja**, **Usar lo del panel**, **Editar**
+   (type the right value; it goes to both), or **Ignorar** (it stays out of the
+   list until either side changes; **Volver a mostrar** brings it back). A
+   person who paid online and has no row also has **Ya tiene fila**, to say
+   which row is theirs when the names do not match.
+4. What goes to the panel is done at once (Stripe, or the transition). What
+   goes to the sheet waits in **Por escribir en la hoja** until the script's
+   next run writes it, and then leaves the list.
+
+## What is compared, and which way it can go
+
+| What | Sheet column | Panel side | Way |
+|---|---|---|---|
+| a person's name | `nombre` + `apellidos` | the name on the membership (and the Stripe customer, if it was the same name) | both |
+| payer's email | `email_de_quien_paga` | the Stripe customer's email: where receipts go, and the portal sign-in | both |
+| payer's phone | `telefono` of the payer's row, or `tutor_telefono` of the children's when the payer does not train. Any number of the family's counts as a match, and a cell may hold two | the Stripe customer's phone | both |
+| where they train | `centro` | the venue on the membership. Never moves a price; for a municipal-pass member only the panel's can go to the sheet | both |
+| birth month (minors) | `nacimiento` | the year and month on the membership, which decide when the fee changes | sheet → panel, or edit |
+| the 2027 fee and its state | `cuota_2027` (mes · trimestre · año · efectivo mes/trimestre/año), `estado_2027` (pendiente · enlace enviado · inscrito · no sigue) | Stripe, and the transition for families not yet moved over | panel → sheet; **Escribir las N en la hoja** does them all |
+| a membership that ended | `estado` = baja | Stripe | panel → sheet |
+| active in Stripe, not in the sheet | `estado` = activo | Stripe | panel → sheet (to end it, use the family's page) |
+| paid online, no row | a new row | Stripe | panel → sheet, or link to a row |
+| a paying family not in the transition | — | the transition | sheet → panel (it then gets the transition's emails) |
+| a family gone from the sheet | — | the transition | sheet → panel: «No sigue» |
+| transition: email, paid-until, debt, `sigue`, language | the same columns | the transition | both (paid-until moves the switch month) |
+| transition: the people | `nombre`, `apellidos` of the family | the transition | sheet → panel |
+
+The script writes only the columns in that table. Anything else the Worker
+asked for would be refused, and it is logged.
+
+**What leaves the sheet**: the columns above and nothing else. No DNI,
+passport, address, Aikikai number or paper. A birth date is sent only for a
+minor; a phone only for adults, and for a minor only `tutor_telefono`.
+
+`cuota_2027` and `estado_2027` take only the words of their dropdowns, because
+the Resumen tab counts them: the amounts and payment details stay in the panel.
+The script keeps those two dropdown lists up to date itself (`LISTS` in the
+script; it re-applies them once whenever `LISTS_VERSION` changes).
+
+**What is not compared**: everything the panel does not hold (documents,
+grades, Aikikai, tutors, addresses). Those stay the sheet's alone.
+
+## Setting it up (once)
+
+The key is a password: it goes into the Worker as a secret and into the
+script's properties, nowhere else, and nobody needs to read it.
+
+1. From `services/membership`, generate the key and give it to the live Worker:
+
+   ```bash
+   npm run -s registro:key
+   ```
+
+   It makes a random key, stores it as the Worker's `REGISTER_SYNC_KEY` (Wrangler
+   asks nothing; you are already logged in) and leaves it on the clipboard. It
+   prints one line saying it is done, never the key. **Do not copy anything else
+   until step 3.**
+2. Open the sheet → **Extensiones → Apps Script**. Select everything in the
+   editor, delete it, paste the whole of `docs/membership/registro-sync.gs`, and
+   press the disk icon to save. Name the project «Registro ⇄ panel» if it asks.
+3. The gear on the left (**Configuración del proyecto**) → scroll down to
+   **Propiedades del secuencia de comandos** → **Añadir propiedad**.
+   Propiedad: `REGISTER_SYNC_KEY`. Valor: paste (⌘V). **Guardar propiedades**.
+4. Back in the editor (`< >` on the left): in the function menu at the top
+   choose `preview` and press **Ejecutar**. Google asks for permission:
+   **Revisar permisos** → your account → "Google no ha verificado esta
+   aplicación" → **Configuración avanzada** → **Ir a Registro ⇄ panel** →
+   **Permitir**. It asks for the sheet and for connections to an outside
+   address; that address is the Worker. The log at the bottom should say
+   «Enviadas N filas. Aceptado en el panel y por escribir: 0.»
+5. Open the panel → **Registro**. It shows "Hoja leída hace menos de un minuto"
+   and the list of differences. Nothing has changed anywhere yet.
+6. Back in Apps Script: choose `setup` and **Ejecutar**. It installs the two
+   triggers (every five minutes, and on edits). **Activadores** (the clock on
+   the left) should list them.
+
+## Day to day
+
+Open **Registro** when its badge has a number. Decide each line; what goes to
+the sheet appears there within five minutes.
+
+If the page says there has been no news for more than half an hour: Apps Script
+→ **Ejecuciones** shows what failed. "El panel contesta 401" means the key
+changed: steps 1 and 3 again.
+
+To stop it: delete the two triggers in **Activadores**. The panel keeps the
+last copy it received for 60 days.
