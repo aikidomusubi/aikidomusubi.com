@@ -123,7 +123,7 @@ function run_(write) {
   });
   if (res.getResponseCode() !== 200) throw new Error('El panel contesta ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
   const ops = JSON.parse(res.getContentText()).ops || [];
-  Logger.log('Enviadas %s filas. Aceptado en el panel y por escribir: %s.', rows.length, ops.length);
+  Logger.log('Enviadas ' + rows.length + ' filas. Aceptado en el panel y por escribir: ' + ops.length + '.');
 
   const sheetRow = {};
   s.body.forEach((r, i) => { if (r[col('id')]) sheetRow[r[col('id')]] = s.hr + 2 + i; });
