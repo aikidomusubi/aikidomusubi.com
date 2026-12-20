@@ -75,16 +75,27 @@ const links = (env: Env) => json<Record<string, string>>(env, LINKS, {});
 export const waiting = async (env: Env) => Number((await env.KV.get(COUNT)) ?? '0') || 0;
 
 type NewOp = { op: 'set'; id: string; col: string; value: string; what: string } | { op: 'add'; row: Row; familia_de: string; what: string };
-async function push(env: Env, op: NewOp) {
-  const n = Number((await env.KV.get(SEQ)) ?? '0') + 1;
-  await env.KV.put(SEQ, String(n));
-  const list = await ops(env);
-  // A later change to the same cell replaces the earlier one.
-  const keep = op.op === 'set' ? list.filter((o) => !(o.op === 'set' && o.id === op.id && o.col === op.col)) : list;
-  keep.push({ ...op, n, at: Date.now() } as Op);
-  await env.KV.put(OUT, JSON.stringify(keep));
+// The queue for the sheet, read once and written once per decision. Cloudflare's
+// KV takes about one write per second to the same key: writing the queue for
+// each cell made "Escribir las 31 en la hoja" stop after a few with an error
+// (Juanma, 21 December 2026).
+interface Out { n: number; list: Op[]; dirty: boolean }
+async function openOut(env: Env): Promise<Out> {
+  return { n: Number((await env.KV.get(SEQ)) ?? '0') || 0, list: await ops(env), dirty: false };
 }
-const setCell = (env: Env, id: string, col: string, value: string, what: string) => push(env, { op: 'set', id, col, value, what });
+async function closeOut(env: Env, o: Out) {
+  if (!o.dirty) return;
+  await env.KV.put(SEQ, String(o.n));
+  await env.KV.put(OUT, JSON.stringify(o.list));
+}
+function push(o: Out, op: NewOp) {
+  o.n += 1;
+  // A later change to the same cell replaces the earlier one.
+  if (op.op === 'set') o.list = o.list.filter((x) => !(x.op === 'set' && x.id === op.id && x.col === op.col));
+  o.list.push({ ...op, n: o.n, at: Date.now() } as Op);
+  o.dirty = true;
+}
+const setCell = (o: Out, id: string, col: string, value: string, what: string) => push(o, { op: 'set', id, col, value, what });
 
 // The sheet as it will be once the approved changes are made, so that an
 // approved difference does not come back while it waits for the script.
@@ -428,7 +439,9 @@ export async function decide(env: Env, by: { email: string; name: string }, x: D
   const subs = subsIn ?? await loadSubs(env);
   const rv = await review(env, subs, now);
   if (x.choice === 'all_fees') {
-    for (const d of rv.diffs.filter((y) => y.kind === 'fee' || y.kind === 'tr_state')) await apply(env, d, 'panel', {}, subs, by, now);
+    const out = await openOut(env);
+    for (const d of rv.diffs.filter((y) => y.kind === 'fee' || y.kind === 'tr_state')) await apply(env, d, 'panel', {}, subs, by, now, out);
+    await closeOut(env, out);
     await activity(env, { t: now, a: 'reg_all_fees', by: by.email, who: 'cuota_2027 y estado_2027' });
     return 'ok';
   }
@@ -443,14 +456,16 @@ export async function decide(env: Env, by: { email: string; name: string }, x: D
     return 'ok';
   }
   if (!d.can.includes(x.choice)) return 'bad';
-  const ok = await apply(env, d, x.choice, x, subs, by, now);
+  const out = await openOut(env);
+  const ok = await apply(env, d, x.choice, x, subs, by, now, out);
+  if (ok) await closeOut(env, out);
   if (ok) await activity(env, { t: now, a: `reg_${x.choice}`, by: by.email, who: `${d.who} · ${d.label}`, ...(d.sub ? { s: d.sub } : {}) });
   return ok ? 'ok' : 'bad';
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, subs: Stripe.Subscription[], by: { email: string; name: string }, now: number): Promise<boolean> {
+async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, subs: Stripe.Subscription[], by: { email: string; name: string }, now: number, out: Out): Promise<boolean> {
   const who = by.name || by.email.split('@')[0];
   const st = () => stripe(env);
   const sub = d.sub ? subs.find((s) => s.id === d.sub) : undefined;
@@ -500,8 +515,8 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
       }
       if (toSheet != null) {
         const s = choice === 'edit' ? { nombre: norm(x.nombre ?? ''), apellidos: norm(x.apellidos ?? '') } : split(toSheet, d.given);
-        await setCell(env, d.row!, 'nombre', s.nombre, what);
-        await setCell(env, d.row!, 'apellidos', s.apellidos, what);
+        setCell(out, d.row!, 'nombre', s.nombre, what);
+        setCell(out, d.row!, 'apellidos', s.apellidos, what);
       }
       return true;
     }
@@ -519,7 +534,7 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
       if (!p) return false;
       const name = choice === 'edit' ? { nombre: norm(x.nombre ?? ''), apellidos: norm(x.apellidos ?? '') } : split(p.name);
       if (choice === 'edit') await meta((m) => { m.name = `${name.nombre} ${name.apellidos}`; });
-      await push(env, { op: 'add', what, familia_de: f.email, row: {
+      push(out, { op: 'add', what, familia_de: f.email, row: {
         nombre: name.nombre, apellidos: name.apellidos, email_de_quien_paga: p.slot === 1 || f.people.length === 1 ? f.email : '',
         centro: VENUE_CODE[p.venue ?? 'badalona'] ?? 'BDN-MUS', cuota_2027: cuota(f), estado_2027: estado(f)
       } });
@@ -527,46 +542,46 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
     }
     case 'email':
       if (toPanel != null) await customer({ email: toPanel.toLowerCase() });
-      if (toSheet != null) await setCell(env, d.row!, 'email_de_quien_paga', toSheet.toLowerCase(), what);
+      if (toSheet != null) setCell(out, d.row!, 'email_de_quien_paga', toSheet.toLowerCase(), what);
       return true;
     case 'phone':
       if (toPanel != null) await customer({ phone: toPanel });
-      if (toSheet != null) for (const r of d.rows ?? [d.row!]) await setCell(env, r, d.col ?? 'telefono', toSheet, what);
+      if (toSheet != null) for (const r of d.rows ?? [d.row!]) setCell(out, r, d.col ?? 'telefono', toSheet, what);
       return true;
     case 'venue': {
       const code = (s: string) => VENUE_OF[fold(s.match(/\(([^)]+)\)/)?.[1] ?? '')] ?? '';
       const panelVenue = choice === 'edit' ? v : choice === 'sheet' ? code(d.sheet) : null;
       const sheetVenue = choice === 'edit' ? v : choice === 'panel' ? code(d.panel) : null;
       if (panelVenue) await meta((m) => { m.venue = panelVenue; });
-      if (sheetVenue) await setCell(env, d.row!, 'centro', VENUE_CODE[sheetVenue], what);
+      if (sheetVenue) setCell(out, d.row!, 'centro', VENUE_CODE[sheetVenue], what);
       return true;
     }
     case 'birth': {
       const ym = choice === 'edit' ? v.slice(0, 7) : ymOf(d.sheet);
       if (!ym) return false;
       await meta((m) => { m.bym = ym; });
-      if (choice === 'edit') await setCell(env, d.row!, 'nacimiento', v, what);
+      if (choice === 'edit') setCell(out, d.row!, 'nacimiento', v, what);
       return true;
     }
     case 'fee': {
       const [c, e] = d.panel.split(' | ');
-      await setCell(env, d.row!, 'cuota_2027', c, 'cuota 2027');
-      await setCell(env, d.row!, 'estado_2027', e, 'cuota 2027');
+      setCell(out, d.row!, 'cuota_2027', c, 'cuota 2027');
+      setCell(out, d.row!, 'estado_2027', e, 'cuota 2027');
       return true;
     }
     case 'ended': {
-      await setCell(env, d.row!, 'estado', 'baja', what);
+      setCell(out, d.row!, 'estado', 'baja', what);
       if (!sub) return true;
       const f = family(sub, now);
       const p = f.people.find((y) => y.slot === d.slot);
-      if (p) { await setCell(env, d.row!, 'cuota_2027', cuota(f), what); await setCell(env, d.row!, 'estado_2027', estado(f), what); }
+      if (p) { setCell(out, d.row!, 'cuota_2027', cuota(f), what); setCell(out, d.row!, 'estado_2027', estado(f), what); }
       return true;
     }
     case 'active':
-      await setCell(env, d.row!, 'estado', 'activo', what);
+      setCell(out, d.row!, 'estado', 'activo', what);
       return true;
     case 'tr_state':
-      await setCell(env, d.row!, 'estado_2027', d.panel, 'estado 2027');
+      setCell(out, d.row!, 'estado_2027', d.panel, 'estado 2027');
       return true;
     case 'tr_new': {
       const snap = await snapshot(env);
@@ -581,7 +596,7 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
       return true;
     case 'tr_email':
       if (toPanel != null) await hh((h) => { h.email = toPanel.toLowerCase(); }, `Correo: ${toPanel}`);
-      if (toSheet != null && d.row) await setCell(env, d.row, 'email_de_quien_paga', toSheet.toLowerCase(), what);
+      if (toSheet != null && d.row) setCell(out, d.row, 'email_de_quien_paga', toSheet.toLowerCase(), what);
       return true;
     case 'tr_until': {
       if (toPanel != null) {
@@ -592,7 +607,7 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
           h.switchMonth = sw < '2027-01' ? '2027-01' : sw;
         }, `Pagado hasta: ${toPanel}`);
       }
-      if (toSheet != null) for (const r of d.rows ?? (d.row ? [d.row] : [])) await setCell(env, r, 'pagado_hasta', toSheet, what);
+      if (toSheet != null) for (const r of d.rows ?? (d.row ? [d.row] : [])) setCell(out, r, 'pagado_hasta', toSheet, what);
       return true;
     }
     case 'tr_owes': {
@@ -602,19 +617,19 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
         if (h.owes > 0 && h.status === 'pending') h.status = 'held';
         if (h.owes === 0 && h.status === 'held') h.status = 'pending';
       }, `Debe: ${toPanel}`);
-      if (toSheet != null && d.row) await setCell(env, d.row, 'debe', n(toSheet) ? String(n(toSheet)) : '', what);
+      if (toSheet != null && d.row) setCell(out, d.row, 'debe', n(toSheet) ? String(n(toSheet)) : '', what);
       return true;
     }
     case 'tr_sigue':
       if (choice === 'sheet') await hh((h) => { h.status = d.sheet === 'no' ? 'leaving' : h.inviteId ? 'linked' : h.owes > 0 ? 'held' : 'pending'; }, `Sigue: ${d.sheet}`);
-      if (choice === 'panel' && d.row) await setCell(env, d.row, 'sigue', d.panel, what);
+      if (choice === 'panel' && d.row) setCell(out, d.row, 'sigue', d.panel, what);
       return true;
     case 'tr_lang': {
       const code = (label: string) => Object.entries(LANG_LABEL).find(([, l]) => l === label)?.[0] ?? '';
       const p = choice === 'edit' ? v : choice === 'sheet' ? code(d.sheet) : null;
       const s = choice === 'edit' ? v : choice === 'panel' ? code(d.panel) : null;
       if (p) await hh((h) => { h.lang = p as R.Household['lang']; }, `Idioma: ${LANG_LABEL[p]}`);
-      if (s && d.row) await setCell(env, d.row, 'idioma', LANG_LABEL[s], what);
+      if (s && d.row) setCell(out, d.row, 'idioma', LANG_LABEL[s], what);
       return true;
     }
     case 'tr_people': {

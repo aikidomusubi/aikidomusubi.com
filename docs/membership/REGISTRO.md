@@ -53,7 +53,42 @@ minor; a phone only for adults, and for a minor only `tutor_telefono`.
 `cuota_2027` and `estado_2027` take only the words of their dropdowns, because
 the Resumen tab counts them: the amounts and payment details stay in the panel.
 The script keeps those two dropdown lists up to date itself (`LISTS` in the
-script; it re-applies them once whenever `LISTS_VERSION` changes).
+script), and gives every row down to row 100 the same look: font, height, the
+line under each row, the `edad`/`menor` formulas, and the filter. It does both
+once whenever `LAYOUT_VERSION` changes, and the look again after adding a row.
+
+**The look never includes a number format.** On 20 December 2026 the script
+set each column to its "most common" format, and Sheets re-read every cell
+under the new format: phones became broken formulas (#ERROR!), postal codes
+lost their leading 0, and the years in `alta_dojo` showed as dates in 1905.
+Formats are set only by `clean()`, cell by cell.
+
+**`cleanPreview()` and `clean()`** keep the data tidy. Run the preview first:
+it lists every cell it would change and everything it will not guess at
+(`REVISAR · …`). Then `clean()` makes exactly those changes:
+
+- phones (`telefono`, `tutor_telefono`) as text, `+34 600 000 000`, grouped by
+  country (`PHONE_GROUPS`); a 9-digit Spanish number gets `+34`;
+- `cp` as five-digit text: `08911`, with the 0 (Barcelona's codes all start 08);
+- dates as `yyyy-mm-dd`; a bare year in `alta_dojo` stays a year;
+- stray spaces in names and addresses, e-mails in lower case;
+- a dropdown cell with stray spaces or a line break takes the word it means;
+- a person with no `id` gets the next free one (`A-0064`…), bajas included;
+- and it reports any cell outside its dropdown, any formula error, any repeated
+  id.
+
+The sheet lives in My Drive › Aikido Musubi › **Registro de socios**, a folder
+with inherited sharing switched off: «Aikido Musubi» is shared with other
+accounts and the register holds DNI and passport numbers. Never move the sheet
+out of that folder on its own. Nothing here depends on the folder; the Worker,
+this script and the roster import all use the sheet's id.
+
+It never touches DNI, passport or Aikikai numbers.
+
+**Copy the script with UTF-8 intact.** `pbcopy` in a shell with no `LANG`
+reads the file as Mac Roman and turns `año` into `a√±o`. That reached the
+dropdown once. The code is ASCII now (`\u00f1`), but copy it with
+`LANG=en_US.UTF-8 pbcopy < docs/membership/registro-sync.gs` all the same.
 
 **What is not compared**: everything the panel does not hold (documents,
 grades, Aikikai, tutors, addresses). Those stay the sheet's alone.

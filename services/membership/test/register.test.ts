@@ -165,6 +165,18 @@ describe('the differences', () => {
     expect((await ops(e)).filter((o) => o.op === 'set' && o.col === 'estado_2027').length).toBeGreaterThan(0);
   });
 
+  it('writes the queue for the sheet once per click, however many cells (KV takes ~1 write/s per key)', async () => {
+    const e = env();
+    await post(e, { header: HEADER, rows: ROWS, applied: [] });
+    const puts: string[] = [];
+    const put = e.KV.put.bind(e.KV);
+    e.KV.put = ((k: string, v: string, o?: unknown) => { puts.push(k); return put(k, v, o as never); }) as typeof e.KV.put;
+    expect(await decide(e, SUPER, { d: '-', choice: 'all_fees' }, NOW, subs())).toBe('ok');
+    expect(puts.filter((k) => k === 'reg:out')).toHaveLength(1);
+    expect(puts.filter((k) => k === 'reg:seq')).toHaveLength(1);
+    expect((await ops(e)).length).toBeGreaterThanOrEqual(2);
+  });
+
   it('an unknown or stale difference is reported, not guessed', async () => {
     const e = env();
     await post(e, { header: HEADER, rows: ROWS, applied: [] });
