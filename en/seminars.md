@@ -2,7 +2,7 @@
 layout: event
 title: Seminars
 seo_title: "Aikido seminars in Barcelona and Badalona"
-description: Seminars, masterclasses and collaborations we organise at our dojo.
+description: "Aikido seminars and masterclasses with guest teachers at our dojo in Badalona, and the open classes we give elsewhere. Dates, posters and the archive."
 permalink: /en/seminars/
 # Four years of inbound links point at the old path. jekyll-redirect-from
 # generates a stub there that bounces here.

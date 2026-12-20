@@ -2,7 +2,7 @@
 layout: event
 title: Seminaris
 seo_title: "Seminaris d'aikido a Barcelona i Badalona"
-description: Seminaris, masterclasses i col·laboracions que organitzem al nostre dojo.
+description: "Seminaris i masterclasses d'aikido amb mestres convidats al nostre dojo de Badalona, i les classes obertes que fem fora. Dates, cartells i arxiu."
 permalink: /ca/seminaris/
 # Four years of inbound links point at the old path. jekyll-redirect-from
 # generates a stub there that bounces here.

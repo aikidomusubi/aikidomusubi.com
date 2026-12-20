@@ -3,7 +3,7 @@ layout: about
 topic: association
 title: 協会について
 seo_title: "私たちについて：成り立ちと運営"
-description: 私たちの成り立ち、運営のかたち、そして所属について。
+description: "2008年にバダロナで設立された非営利の文化協会。嵐グループ、（財）合気会 本部道場（東京）に所属しています。私たちの成り立ちと運営について。"
 permalink: /ja/about/the-association/
 lang: ja
 i18n-ref: about-association-Tz6bR3Xe

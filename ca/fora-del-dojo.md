@@ -2,7 +2,7 @@
 layout: elsewhere
 title: Fora del dojo
 seo_title: "Seminaris d'aikido on assistim"
-description: Seminaris i trobades on assistim en altres dojos i ciutats.
+description: "Els seminaris d'aikido on anem en altres dojos i ciutats, de Barcelona a València, amb shihan de l'Aikikai. Dates, seus i més informació."
 permalink: /ca/fora-del-dojo/
 lang: ca
 i18n-ref: elsewhere-Kp8vR2Qs

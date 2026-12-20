@@ -2,7 +2,7 @@
 layout: event
 title: 講習会
 seo_title: "バルセロナとバダロナの合気道講習会"
-description: 当道場が主催する講習会・特別稽古・協力イベントのご案内。
+description: "バダロナの道場で開く招聘講師の講習会・特別稽古と、道場の外で行う公開稽古。日程、ポスター、これまでの記録。"
 permalink: /ja/seminars/
 # Four years of inbound links point at the old path. jekyll-redirect-from
 # generates a stub there that bounces here.

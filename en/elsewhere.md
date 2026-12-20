@@ -2,7 +2,7 @@
 layout: elsewhere
 title: Elsewhere
 seo_title: "Aikido seminars we travel to"
-description: Seminars and gatherings we attend at other dojos and in other cities.
+description: "The aikido seminars we travel to at other dojos and in other cities, from Barcelona to Valencia, with Aikikai shihan. Dates, venues and details."
 permalink: /en/elsewhere/
 lang: en
 i18n-ref: elsewhere-Kp8vR2Qs

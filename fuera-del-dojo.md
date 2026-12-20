@@ -2,7 +2,7 @@
 layout: elsewhere
 title: Fuera del dojo
 seo_title: "Seminarios de aikido a los que asistimos"
-description: Seminarios y encuentros a los que asistimos en otros dojos y ciudades.
+description: "Los seminarios de aikido a los que vamos en otros dojos y ciudades, de Barcelona a Valencia, con shihan de la Aikikai. Fechas, sedes y más información."
 permalink: /fuera-del-dojo/
 lang: es
 i18n-ref: elsewhere-Kp8vR2Qs
