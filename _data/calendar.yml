@@ -663,6 +663,282 @@ entries:
     location: musubi
 
   # -------------------------------------------------------------------------
+  # January 2027: two classes with a different teacher all month
+  #
+  # The Tuesday and Thursday 18:30 class at the dojo, and the Monday and
+  # Wednesday class at Marina-Besòs. Dated entries and NOT an edit to
+  # _data/schedule.yml: the weekly grid keeps the teacher the class has the rest
+  # of the year. Reviewed month by month: February is not written yet.
+  #
+  # The first of each is announced; the rest are `routine`, so that Ura says it
+  # once and not seven times. 5 January (no evening classes) and 6 January
+  # (Epiphany) are missing on purpose.
+  # -------------------------------------------------------------------------
+  - date: "2027-01-07"
+    type: change
+    location: musubi
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [molina-jm]
+    title:
+      es: "Clase con J. M. Molina"
+      ca: "Classe amb J. M. Molina"
+      en: "Class with J. M. Molina"
+      ja: "稽古（ジョアン・マネル　モリナ）"
+    note:
+      es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
+      ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
+      en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
+
+  - date: "2027-01-12"
+    type: change
+    routine: true
+    location: musubi
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [molina-jm]
+    title:
+      es: "Clase con J. M. Molina"
+      ca: "Classe amb J. M. Molina"
+      en: "Class with J. M. Molina"
+      ja: "稽古（ジョアン・マネル　モリナ）"
+    note:
+      es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
+      ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
+      en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
+
+  - date: "2027-01-14"
+    type: change
+    routine: true
+    location: musubi
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [molina-jm]
+    title:
+      es: "Clase con J. M. Molina"
+      ca: "Classe amb J. M. Molina"
+      en: "Class with J. M. Molina"
+      ja: "稽古（ジョアン・マネル　モリナ）"
+    note:
+      es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
+      ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
+      en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
+
+  - date: "2027-01-19"
+    type: change
+    routine: true
+    location: musubi
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [molina-jm]
+    title:
+      es: "Clase con J. M. Molina"
+      ca: "Classe amb J. M. Molina"
+      en: "Class with J. M. Molina"
+      ja: "稽古（ジョアン・マネル　モリナ）"
+    note:
+      es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
+      ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
+      en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
+
+  - date: "2027-01-21"
+    type: change
+    routine: true
+    location: musubi
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [molina-jm]
+    title:
+      es: "Clase con J. M. Molina"
+      ca: "Classe amb J. M. Molina"
+      en: "Class with J. M. Molina"
+      ja: "稽古（ジョアン・マネル　モリナ）"
+    note:
+      es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
+      ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
+      en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
+
+  - date: "2027-01-26"
+    type: change
+    routine: true
+    location: musubi
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [molina-jm]
+    title:
+      es: "Clase con J. M. Molina"
+      ca: "Classe amb J. M. Molina"
+      en: "Class with J. M. Molina"
+      ja: "稽古（ジョアン・マネル　モリナ）"
+    note:
+      es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
+      ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
+      en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
+
+  - date: "2027-01-28"
+    type: change
+    routine: true
+    location: musubi
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [molina-jm]
+    title:
+      es: "Clase con J. M. Molina"
+      ca: "Classe amb J. M. Molina"
+      en: "Class with J. M. Molina"
+      ja: "稽古（ジョアン・マネル　モリナ）"
+    note:
+      es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
+      ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
+      en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
+
+  - date: "2027-01-04"
+    type: change
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [perez]
+    title:
+      es: "Clase con J. M. Pérez"
+      ca: "Classe amb J. M. Pérez"
+      en: "Class with J. M. Pérez"
+      ja: "稽古（フアンマ　ペレス）"
+    note:
+      es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
+      ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
+      en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
+
+  - date: "2027-01-11"
+    type: change
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [perez]
+    title:
+      es: "Clase con J. M. Pérez"
+      ca: "Classe amb J. M. Pérez"
+      en: "Class with J. M. Pérez"
+      ja: "稽古（フアンマ　ペレス）"
+    note:
+      es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
+      ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
+      en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
+
+  - date: "2027-01-13"
+    type: change
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [perez]
+    title:
+      es: "Clase con J. M. Pérez"
+      ca: "Classe amb J. M. Pérez"
+      en: "Class with J. M. Pérez"
+      ja: "稽古（フアンマ　ペレス）"
+    note:
+      es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
+      ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
+      en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
+
+  - date: "2027-01-18"
+    type: change
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [perez]
+    title:
+      es: "Clase con J. M. Pérez"
+      ca: "Classe amb J. M. Pérez"
+      en: "Class with J. M. Pérez"
+      ja: "稽古（フアンマ　ペレス）"
+    note:
+      es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
+      ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
+      en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
+
+  - date: "2027-01-20"
+    type: change
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [perez]
+    title:
+      es: "Clase con J. M. Pérez"
+      ca: "Classe amb J. M. Pérez"
+      en: "Class with J. M. Pérez"
+      ja: "稽古（フアンマ　ペレス）"
+    note:
+      es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
+      ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
+      en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
+
+  - date: "2027-01-25"
+    type: change
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [perez]
+    title:
+      es: "Clase con J. M. Pérez"
+      ca: "Classe amb J. M. Pérez"
+      en: "Class with J. M. Pérez"
+      ja: "稽古（フアンマ　ペレス）"
+    note:
+      es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
+      ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
+      en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
+
+  - date: "2027-01-27"
+    type: change
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [perez]
+    title:
+      es: "Clase con J. M. Pérez"
+      ca: "Classe amb J. M. Pérez"
+      en: "Class with J. M. Pérez"
+      ja: "稽古（フアンマ　ペレス）"
+    note:
+      es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
+      ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
+      en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
+
+  # -------------------------------------------------------------------------
   # Monday 7 December: no iaijutsu
   # -------------------------------------------------------------------------
   - date: "2026-12-07"
