@@ -1,0 +1,79 @@
+---
+layout: null
+permalink: /app.json
+sitemap: false
+---
+{%- comment -%}
+THE FEED THE DOJO'S APP READS. Generated on every build from the same data
+files the pages are made of, so the app has no timetable, calendar or syllabus
+of its own and cannot disagree with the website. Nothing here is written by
+hand and nothing here is private: every value is already on a public page.
+
+Adding a field is safe. Renaming or removing one breaks the app until its
+reader (src/lib/server/feed.ts in the app's repository) follows, so bump `v` with it.
+{%- endcomment -%}
+{
+"v": 1,
+"built": {{ site.time | date: "%Y-%m-%dT%H:%M:%S%:z" | jsonify }},
+"org": {{ site.data.footer.org | jsonify }},
+"phone": {{ site.phone | jsonify }},
+"schedule": {
+  "locations": {{ site.data.schedule.locations | jsonify }},
+  "levels": {{ site.data.schedule.levels | jsonify }},
+  "categories": {{ site.data.schedule.categories | jsonify }},
+  "instructors": {{ site.data.schedule.instructors | jsonify }},
+  "classes": {{ site.data.schedule.classes | jsonify }}
+},
+"calendar": {
+  "types": {{ site.data.calendar.types | jsonify }},
+  "entries": {{ site.data.calendar.entries | jsonify }}
+},
+"events": [
+{%- for e in site.events -%}
+  {%- assign slug = e.path | split: '/' | last | replace: '.md', '' -%}
+  {
+    "id": {{ slug | jsonify }}, "kind": {{ e.category | jsonify }},
+    "from": {{ e.date_from | default: e.date | date: "%Y-%m-%d" | jsonify }},
+    "to": {% if e.date_to and e.date_to != 'blank' and e.date_to != '' %}{{ e.date_to | date: "%Y-%m-%d" | jsonify }}{% else %}null{% endif %},
+    "start": {{ e.time_from | jsonify }}, "end": {{ e.time_to | jsonify }},
+    "venue": {{ e.venue | jsonify }}, "place_id": {{ e.place_id | jsonify }}, "place": {{ e.place_es | jsonify }},
+    "title": { "es": {{ e.title_es | jsonify }}, "ca": {{ e.title_ca | jsonify }}, "en": {{ e.title_en | jsonify }}, "ja": {{ e.title_ja | jsonify }} },
+    "who": { "es": {{ e.instructor_es | jsonify }}, "ca": {{ e.instructor_ca | jsonify }}, "en": {{ e.instructor_en | jsonify }}, "ja": {{ e.instructor_ja | jsonify }} },
+    "grade": { "es": {{ e.grade_es | jsonify }}, "ca": {{ e.grade_ca | jsonify }}, "en": {{ e.grade_en | jsonify }}, "ja": {{ e.grade_ja | jsonify }} },
+    "image": {% if e.image_es and e.image_es != '' %}{{ e.image_es | prepend: '/images/' | append: '.webp' | jsonify }}{% else %}null{% endif %}
+  }{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+],
+"venues": [
+{%- for v in site.data.venues.venues -%}
+  { "id": {{ v.id | jsonify }}, "name": {{ v.name | jsonify }}, "town": {{ v.town | jsonify }}, "facility": {{ v.facility | jsonify }}, "postal": {{ v.postal | jsonify }},
+    "google": {{ v.maps_url | jsonify }}, "apple": {{ v.apple_url | jsonify }}, "photo": {{ v.photo | prepend: '/images/' | append: '-800.webp' | jsonify }} }{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+],
+"places": {{ site.data.places.places | jsonify }},
+"team": [
+{%- assign first = true -%}
+{%- for t in site.data.about.topics -%}{%- for b in t.blocks -%}{%- for p in b.people -%}
+  {%- unless first -%},{%- endunless -%}{%- assign first = false -%}{{ p | jsonify }}
+{%- endfor -%}{%- endfor -%}{%- endfor -%}
+],
+"exams": {
+  "sections": {{ site.data.exams.sections | jsonify }},
+  "ja": {{ site.data.exams.ja | jsonify }},
+  "sheets": {{ site.data.exams-sheets.sheets | jsonify }}
+},
+"glossary": [
+{%- assign first = true -%}
+{%- for c in site.data.glossary.cats -%}{%- for t in c.terms -%}
+  {%- unless first -%},{%- endunless -%}{%- assign first = false -%}{{ t | jsonify }}
+{%- endfor -%}{%- endfor -%}
+],
+"dojos": {{ site.data.links.dojos | jsonify }},
+"dojo_places": {{ site.data.links.places | jsonify }},
+"fees": {
+  "year": {{ site.data.fees.year | jsonify }}, "catalog_version": {{ site.data.fees.catalog_version | jsonify }}, "effective_from": {{ site.data.fees.effective_from | jsonify }},
+  "periods": {{ site.data.fees.periods | jsonify }}, "categories": {{ site.data.fees.categories | jsonify }}, "prices": {{ site.data.fees.prices | jsonify }},
+  "family": { "amount": {{ site.data.fees.family.amount | jsonify }}, "percent": {{ site.data.fees.family.percent | jsonify }} },
+  "members": { "rows": {{ site.data.fees.members.rows | jsonify }} }
+}
+}

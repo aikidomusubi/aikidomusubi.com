@@ -1513,6 +1513,18 @@ descriptions. Rename a page and it follows on the next build. English only —
 a model asking "where can I train aikido in Barcelona" needs one legible
 answer, not the same answer four times.
 
+### app.json is what the members' app reads
+
+`app.json` is a **Liquid template** like `sitemap.xml` and `llms.txt`: the timetable, the
+calendar, the events, the kyū syllabus, the glossary, the venues and the fees as one JSON
+file at `/app.json`, built from the same `_data/` and `_events/` as the pages. The
+members' app (a separate, private repository) reads it every few minutes and has no
+timetable of its own, so **a class moved in `_data/schedule.yml` or a substitution
+written in `_data/calendar.yml` is corrected here and nowhere else**.
+
+Adding a field is safe. Renaming or removing one breaks the app: bump `v` and change its
+reader first. Everything in it is already on a public page; keep it that way.
+
 ## Where this site is going: Aikikai Barcelona
 
 A new association, **Aikikai Barcelona**, has been registered and the site
