@@ -15,7 +15,7 @@ reader (src/lib/server/feed.ts in the app's repository) follows, so bump `v` wit
 {
 "v": 1,
 "built": {{ site.time | date: "%Y-%m-%dT%H:%M:%S%:z" | jsonify }},
-"org": {{ site.data.footer.org | jsonify }},
+"org": {{ site.data.footer.ui.org | jsonify }},
 "phone": {{ site.phone | jsonify }},
 "schedule": {
   "locations": {{ site.data.schedule.locations | jsonify }},
