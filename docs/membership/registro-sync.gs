@@ -13,7 +13,7 @@
 // Setup, step by step, and what each part does: docs/membership/REGISTRO.md.
 //
 // It sends only the columns the comparison needs. No DNI, passport, address,
-// Aikikai number or document leaves the sheet. A birth date goes only for a
+// Aikikai number, comment (notas) or document leaves the sheet. A birth date goes only for a
 // minor (the fee depends on it); a phone only for an adult, and for a minor
 // only the tutor's, since whoever pays is one of those.
 //
@@ -26,7 +26,7 @@ const API = 'https://membership.aikidomusubi.workers.dev/registro/sync';
 const TAB = 'Socios';
 const SEND = ['id', 'estado', 'nombre', 'apellidos', 'nacimiento', 'menor', 'centro', 'alta_dojo', 'exento', 'familia',
   'email_de_quien_paga', 'telefono', 'tutor_telefono', 'idioma', 'cuota_actual', 'categoria_actual', 'importe', 'forma_pago', 'pagado_desde',
-  'pagado_hasta', 'debe', 'abono_polideportivo', 'sigue', 'cuota_2027', 'estado_2027', 'notas'];
+  'pagado_hasta', 'debe', 'abono_polideportivo', 'sigue', 'cuota_2027', 'estado_2027'];
 // The only columns the panel may write. Anything else it asks for is refused.
 const WRITABLE = ['nombre', 'apellidos', 'email_de_quien_paga', 'telefono', 'tutor_telefono', 'centro', 'nacimiento', 'estado',
   'sigue', 'pagado_hasta', 'debe', 'idioma', 'cuota_2027', 'estado_2027'];

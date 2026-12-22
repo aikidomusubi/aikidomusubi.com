@@ -5,7 +5,7 @@ description: Quines dades personals tractem, amb quina finalitat i base legal, d
 permalink: /ca/politica-privadesa/
 lang: ca
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-10-15
+last_modified: 2026-12-22
 ---
 
 # Política de Privadesa
@@ -80,7 +80,8 @@ Amb caràcter general, l'Associació no cedeix dades a tercers, llevat d'obligac
 - **Administracions públiques i organismes oficials**, quan hi hagi una obligació legal.
 - **Federacions esportives i entitats asseguradores**, per a la tramitació de llicències i assegurances esportives, quan escaigui.
 - **Stripe Payments Europe, Ltd.** (Irlanda), que processa el pagament de la quota en nom de l'Associació com a encarregat del tractament i, per a les seves pròpies finalitats (prevenció del frau, obligacions legals i de coneixement del client), com a responsable independent.
-- **Cloudflare, Inc.**, que allotja el servei que rep la inscripció i el formulari de desistiment, i **Sendinblue SAS (Brevo)**, a França, que envia els correus de la quota, tots dos com a encarregats del tractament.
+- **Cloudflare, Inc.**, que allotja el servei que rep la inscripció i el formulari de desistiment, i guarda una còpia parcial i temporal del registre de socis, sense números de document, per comprovar les quotes; i **Sendinblue SAS (Brevo)**, a França, que envia els correus de la quota, tots dos com a encarregats del tractament.
+- **Google Ireland Ltd.**, en els serveis de la qual es guarda el registre de socis i alumnes (Google Drive, en una carpeta privada) i es gestiona el correu de l'Associació (Gmail), i **Hover (Tucows)**, al Canadà, que allotja les bústies de correu. El Canadà té una decisió d'adequació de la Comissió Europea.
 - **La Fundació Aikikai** (Aikikai Hombu Dojo, Tòquio, Japó), per registrar els graus: nom, data de naixement, nacionalitat i grau. El Japó té una decisió d'adequació de la Comissió Europea.
 - **Proveïdors de serveis que actuen com a encarregats del tractament**, com ara el proveïdor d'allotjament web (GitHub, Inc.) i el proveïdor d'eines d'analítica (Google). Aquests proveïdors només tracten les dades conforme a les nostres instruccions.
 - **Xarxes socials** (Facebook/Meta, Instagram, YouTube/Google), en relació amb els continguts que es publiquen en aquestes plataformes.

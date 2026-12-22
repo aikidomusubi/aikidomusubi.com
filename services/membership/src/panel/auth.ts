@@ -15,7 +15,7 @@
 // every session it has, at the next page.
 import type { Env } from '../env.ts';
 import { randomId, sha256, sign, verify } from '../crypto.ts';
-import { limited } from '../http.ts';
+import { limited, limitedFor } from '../http.ts';
 import { B, render } from '../email/layout.ts';
 import { send } from '../email/send.ts';
 
@@ -133,11 +133,17 @@ export async function sendCode(req: Request, env: Env, emailIn: string): Promise
   await send(env, { to: email, subject: `${code} es tu código del panel de cuotas`, html, text, tag: 'panel_code' });
 }
 
-export async function checkCode(env: Env, emailIn: string, codeIn: string): Promise<boolean> {
+// THE FIVE TRIES ARE NOT ENOUGH ON THEIR OWN. KV has no atomic counter, so
+// guesses sent all at once each read "0 tries" and were all checked (found 22
+// December 2026: 500 at once, 500 checked). The rate limiter stands in front:
+// ten a minute from one address, and ten a minute for one account.
+export async function checkCode(req: Request, env: Env, emailIn: string, codeIn: string): Promise<boolean> {
   const email = normEmail(emailIn);
   const code = codeIn.replace(/\D/g, '');
+  if (await limited(env, req, 'panel_code')) return false;
   if (!users(env).has(email) || code.length !== 6) return false;
   const key = await codeKey(email);
+  if (await limitedFor(env, 'panel_code', key)) return false;
   const raw = await env.KV.get(key);
   if (!raw) return false;
   const rec = JSON.parse(raw) as CodeRecord;

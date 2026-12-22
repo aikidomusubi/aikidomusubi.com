@@ -20,7 +20,7 @@ import type { Env } from '../env.ts';
 import { isLive } from '../env.ts';
 import { log, readBody } from '../http.ts';
 import { members as metaMembers } from '../meta.ts';
-import { ACTIONS, ASKS_FIRST, WHOLE, activities, apply, history, preview, type ActionKind } from '../actions.ts';
+import { ACTIONS, ASKS_FIRST, WHOLE, activities, activity, apply, history, preview, type ActionKind } from '../actions.ts';
 import { total } from '../household.ts';
 import { stripe, subscription } from '../stripe.ts';
 import { checkCode, endSession, isSuper, sameOrigin, sendCode, session, startSession, users, type Session } from './auth.ts';
@@ -114,9 +114,14 @@ export async function panel(req: Request, env: Env): Promise<Response> {
     if (!sameOrigin(req)) return refused(test);
     const body = await readBody(req);
     const email = body?.email ?? '';
-    if (await checkCode(env, email, body?.code ?? '')) {
+    if (await checkCode(req, env, email, body?.code ?? '')) {
       log({ route: 'panel/codigo', outcome: 'signed_in' });
-      return go('/panel/', { 'set-cookie': await startSession(env, email.trim().toLowerCase()) });
+      const by = email.trim().toLowerCase();
+      const cookie = await startSession(env, by);
+      // On the maintainer's Actividad list, so a sign-in nobody recognises is
+      // seen. Losing the line must not keep anybody out.
+      try { await activity(env, { t: Date.now(), a: 'signed_in', by }); } catch { log({ route: 'panel/codigo', outcome: 'activity_error' }); }
+      return go('/panel/', { 'set-cookie': cookie });
     }
     log({ route: 'panel/codigo', outcome: 'refused' });
     return html(shell({ title: 'Código', tab: null, user: null, test,

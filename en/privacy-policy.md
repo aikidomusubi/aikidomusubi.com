@@ -5,7 +5,7 @@ description: What personal data we process, for what purpose and legal basis, fo
 permalink: /en/privacy-policy/
 lang: en
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-10-15
+last_modified: 2026-12-22
 ---
 
 # Privacy Policy
@@ -82,7 +82,8 @@ As a general rule, the Association does not transfer data to third parties, exce
 - **Public administrations and official bodies**, where there is a legal obligation.
 - **Sports federations and insurance entities**, for the processing of sports licences and insurance, where applicable.
 - **Stripe Payments Europe, Ltd.** (Ireland), which processes fee payments on the Association's behalf as a data processor and, for its own purposes (fraud prevention, legal and know-your-customer obligations), as an independent controller.
-- **Cloudflare, Inc.**, which hosts the service that receives signups and the withdrawal form, and **Sendinblue SAS (Brevo)**, in France, which sends the membership emails, both as data processors.
+- **Cloudflare, Inc.**, which hosts the service that receives signups and the withdrawal form and keeps a partial, temporary copy of the member register, without ID numbers, to check the fees; and **Sendinblue SAS (Brevo)**, in France, which sends the membership emails, both as data processors.
+- **Google Ireland Ltd.**, whose services hold the register of members and students (Google Drive, in a private folder) and the Association's email (Gmail), and **Hover (Tucows)**, in Canada, which hosts the mailboxes. Canada has an adequacy decision from the European Commission.
 - **The Aikikai Foundation** (Aikikai Hombu Dojo, Tokyo, Japan), to register grades: name, date of birth, nationality and grade. Japan has an adequacy decision from the European Commission.
 - **Service providers acting as data processors**, such as the web hosting provider (GitHub, Inc.) and the analytics tools provider (Google). These providers only process the data in accordance with our instructions.
 - **Social networks** (Facebook/Meta, Instagram, YouTube/Google), in relation to the content published on those platforms.

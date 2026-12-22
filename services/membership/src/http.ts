@@ -88,6 +88,13 @@ export async function limited(env: Env, req: Request, route: string): Promise<bo
   return !success;
 }
 
+// The same limit counted for one account instead of one address, so guesses
+// spread over many addresses still add up.
+export async function limitedFor(env: Env, route: string, who: string): Promise<boolean> {
+  if (!env.RL_FORMS) return false;
+  return !(await env.RL_FORMS.limit({ key: `${route}:${who}` })).success;
+}
+
 export async function readBody(req: Request): Promise<Record<string, string> | null> {
   const len = Number(req.headers.get('content-length') ?? '0');
   if (len > 10_240) return null;

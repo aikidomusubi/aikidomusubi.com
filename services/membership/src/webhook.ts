@@ -39,7 +39,10 @@ export async function webhook(req: Request, env: Env): Promise<Response> {
 
   try {
     await handle(env, st, event);
-    await env.KV.put(seenKey, '1', { expirationTtl: 30 * 86400 });
+    // The work is done and its emails sent: failing to write the mark (the
+    // day's KV writes used up, say) must not make Stripe send it all again.
+    try { await env.KV.put(seenKey, '1', { expirationTtl: 30 * 86400 }); }
+    catch (e) { log({ route: 'webhook', id: event.id, outcome: 'mark_error', error: (e as Error).message?.slice(0, 200) }); }
     log({ route: 'webhook', event: event.type, id: event.id, outcome: 'handled' });
     return new Response('ok', { status: 200 });
   } catch (e) {

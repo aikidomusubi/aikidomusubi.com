@@ -52,6 +52,11 @@ const IGN = 'reg:ignored';    // differences Juanma chose to leave as they are
 const LINKS = 'reg:links';    // "this Stripe person is that row", where names disagree
 const COUNT = 'reg:count';    // how many wait for review, for the tab's badge
 const SNAP_TTL = 60 * 86400;
+// The script calls every five minutes; writing both keys each time took 576 of
+// the 1,000 KV writes a day the free plan gives the whole account. A call that
+// changes nothing now writes only the time, once in this long. Below the 30
+// minutes after which the Registro page says the sheet has gone quiet.
+const SNAP_BEAT = 20 * 60000;
 
 export type Row = Record<string, string>;
 export interface Snapshot { at: number; header: string[]; rows: Row[]; problems: R.Problem[] }
@@ -665,17 +670,24 @@ export async function sync(req: Request, env: Env, now = Date.now()): Promise<Re
   if (Number(req.headers.get('content-length') ?? '0') > MAX_BODY) return reply({ error: 'too_large' }, 413);
   let body: { header?: unknown; rows?: unknown; applied?: unknown };
   try { body = JSON.parse(await req.text()); } catch { return reply({ error: 'bad_json' }, 400); }
-  const header = Array.isArray(body.header) ? body.header.map(String) : null;
-  const raw = Array.isArray(body.rows) ? (body.rows as unknown[]).filter(Array.isArray).map((r) => (r as unknown[]).map((c) => String(c ?? '').trim())) : null;
+  const sent = Array.isArray(body.header) ? body.header.map(String) : null;
+  // The comments column never stays here: it is free text about people, and the
+  // comparison does not use it (22 December 2026).
+  const keep = sent?.map((h) => h !== 'notas') ?? [];
+  const header = sent?.filter((_, i) => keep[i]) ?? null;
+  const raw = Array.isArray(body.rows) ? (body.rows as unknown[]).filter(Array.isArray).map((r) => (r as unknown[]).map((c) => String(c ?? '').trim()).filter((_, i) => keep[i] ?? true)) : null;
   if (!header || !raw || !header.includes('familia') || !header.includes('id')) return reply({ error: 'bad_rows' }, 400);
   const applied = new Set(Array.isArray(body.applied) ? (body.applied as unknown[]).map(Number) : []);
 
-  const left = (await ops(env)).filter((o) => !applied.has(o.n));
-  await env.KV.put(OUT, JSON.stringify(left));
+  const queue = await ops(env);
+  const left = queue.filter((o) => !applied.has(o.n));
+  if (left.length !== queue.length) await env.KV.put(OUT, JSON.stringify(left));
   const rows = raw.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ''])));
   const { problems } = R.fromRows([header, ...raw], now);
   const snap: Snapshot = { at: now, header, rows, problems: problems.slice(0, 50) };
-  await env.KV.put(SNAP, JSON.stringify(snap), { expirationTtl: SNAP_TTL });
+  const last = await snapshot(env);
+  const same = !!last && JSON.stringify({ ...last, at: 0 }) === JSON.stringify({ ...snap, at: 0 });
+  if (!same || now - last!.at >= SNAP_BEAT) await env.KV.put(SNAP, JSON.stringify(snap), { expirationTtl: SNAP_TTL });
   // Count what waits for review, for the tab. Stripe being slow must not fail the sync.
   try { await review(env, undefined, now); } catch (e) { log({ route: 'registro/sync', outcome: 'count_error', error: (e as Error).message?.slice(0, 200) }); }
   log({ route: 'registro/sync', outcome: 'ok', rows: rows.length, applied: applied.size, ops: left.length });

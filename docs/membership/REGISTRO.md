@@ -48,7 +48,9 @@ asked for would be refused, and it is logged.
 
 **What leaves the sheet**: the columns above and nothing else. No DNI,
 passport, address, Aikikai number or paper. A birth date is sent only for a
-minor; a phone only for adults, and for a minor only `tutor_telefono`.
+minor; a phone only for adults, and for a minor only `tutor_telefono`. The
+`notas` column is not sent, and the Worker discards it if an older copy of the
+script still does: it is free text about people.
 
 `cuota_2027` and `estado_2027` take only the words of their dropdowns, because
 the Resumen tab counts them: the amounts and payment details stay in the panel.

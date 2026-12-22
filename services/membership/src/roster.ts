@@ -415,6 +415,9 @@ export async function load(env: Env, incoming: Household[], by: string, now: num
     const old = byKey.get(h.key);
     if (old) {
       seen.add(old.id);
+      // The automatic copy of the sheet comes without the comments column
+      // (register.ts), so an empty one does not erase what is here.
+      if (!h.notes) h.notes = old.notes;
       const held = opts.hold?.has(old.id);
       const status: Status = old.status === 'signed' ? 'signed'
         : held ? old.status

@@ -1689,7 +1689,14 @@ indexed.
 **Since 2026-12-13 every web record is grey-clouded (DNS only).** The four apex
 `A` records point at GitHub (185.199.108–111.153), `www` is a CNAME to
 `aikidomusubi.github.io`, and GitHub Pages holds its own Let's Encrypt
-certificate with "Enforce HTTPS" on. **Do not turn the orange cloud back on.**
+certificate. **Do not turn the orange cloud back on.**
+
+**"Enforce HTTPS" is NOT on, and the certificate does not cover `www`** (found
+2026-12-22). GitHub has said `dns_changed`, "Requesting a new certificate",
+since the `www` CNAME changed, and refuses to enforce until that finishes; setting
+the same domain again does not restart it. Check with
+`gh api repos/aikidomusubi/aikidomusubi.com/pages`, and correct this paragraph
+once `https_enforced` is true.
 
 The reason is LaLiga. During matches, Spanish ISPs block whole Cloudflare IP
 addresses that carry pirate streams, and every site sharing them disappears
@@ -1701,7 +1708,7 @@ What the proxy used to do and nobody does now, decided rather than forgotten:
 
 - **Cache TTL**: GitHub's `max-age=600` reaches the browser untouched.
 - **HSTS header**: GitHub sends none. The domain is not on the preload list.
-  HTTP to HTTPS is GitHub's 301.
+  HTTP to HTTPS is GitHub's 301, once "Enforce HTTPS" is on.
 - **Redirect rules**: gone, so the old `courses-*.pdf` names 404.
 - **Crawler Hints / IndexNow**: Cloudflare no longer submits anything.
 

@@ -765,7 +765,7 @@ const TR_TEXT: Record<string, string> = {
   tr_back: 'Transición: sí sigue', tr_settled: 'Transición: deuda saldada', tr_date: 'Transición: fecha corregida',
   reg_sheet: 'Registro: como en la hoja', reg_panel: 'Registro: como en el panel', reg_edit: 'Registro: corregido a mano',
   reg_link: 'Registro: persona enlazada a su fila', reg_ignore: 'Registro: diferencia ignorada', reg_restore: 'Registro: diferencia vuelta a mostrar',
-  reg_all_fees: 'Registro: cuota 2027 escrita en la hoja'
+  reg_all_fees: 'Registro: cuota 2027 escrita en la hoja', signed_in: 'Entrada en el panel'
 };
 
 const when = (t: number, now: number) => {

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import worker from '../src/index.ts';
 import { testEnv } from './helpers.ts';
 import * as R from '../src/roster.ts';
-import { cuota, decide, estado, match, ops, review, snapshot, split, waiting } from '../src/register.ts';
+import { cuota, decide, estado, match, ops, review, snapshot, split, sync, waiting } from '../src/register.ts';
 import { demoSubscriptions } from '../src/panel/demo.ts';
 import { family } from '../src/panel/model.ts';
 import type { Env } from '../src/env.ts';
@@ -32,6 +32,25 @@ const find = async (e: Env, kind: string, who?: string) =>
   (await review(e, subs(), NOW)).diffs.find((d) => d.kind === kind && (!who || d.who === who));
 
 describe('the register sync endpoint', () => {
+  it('writes to KV only when something changed, or to say it is still there', async () => {
+    const e = env();
+    let writes: string[] = [];
+    const put = e.KV.put.bind(e.KV);
+    e.KV.put = (async (k: string, ...r: unknown[]) => { writes.push(k); return (put as Function)(k, ...r); }) as typeof e.KV.put;
+    const call = async (rows: unknown, now: number) => {
+      writes = [];
+      const r = await sync(new Request('https://api.example/registro/sync', { method: 'POST',
+        headers: { authorization: `Bearer ${KEY}` }, body: JSON.stringify({ header: HEADER, rows }) }), e, now);
+      expect(r.status).toBe(200);
+      return writes.filter((k) => k !== 'reg:count');
+    };
+    expect(await call(ROWS, NOW)).toEqual(['reg:snap']);
+    expect(await call(ROWS, NOW + 5 * 60000)).toEqual([]);
+    expect(await call(ROWS, NOW + 20 * 60000)).toEqual(['reg:snap']);
+    expect((await snapshot(e))!.at).toBe(NOW + 20 * 60000);
+    expect(await call(ROWS.slice(1), NOW + 25 * 60000)).toEqual(['reg:snap']);
+    expect((await snapshot(e))!.rows.length).toBe(ROWS.length - 1);
+  });
   it('refuses a wrong key, a missing key and a short configured key', async () => {
     const e = env();
     expect((await post(e, { header: HEADER, rows: ROWS }, 'nope')).status).toBe(401);
@@ -39,6 +58,19 @@ describe('the register sync endpoint', () => {
     expect((await post(short, { header: HEADER, rows: ROWS }, 'short')).status).toBe(401);
     const none = testEnv();
     expect((await post(none, { header: HEADER, rows: ROWS }, '')).status).toBe(401);
+  });
+
+  it('never stores the comments column', async () => {
+    const e = env();
+    const at = 2;
+    const put = <T,>(r: readonly T[], v: T) => [...r.slice(0, at), v, ...r.slice(at)];
+    expect((await post(e, { header: put(HEADER, 'notas'), rows: ROWS.map((r) => put(r as string[], 'something private')) })).status).toBe(200);
+    const kept = await snapshot(e);
+    expect(JSON.stringify(kept)).not.toContain('something private');
+    // The columns after it stay under their own names.
+    const plain = env();
+    await post(plain, { header: HEADER, rows: ROWS });
+    expect(kept!.rows).toEqual((await snapshot(plain))!.rows);
   });
 
   it('stores the sheet and changes nothing by itself', async () => {

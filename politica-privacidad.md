@@ -5,7 +5,7 @@ description: Qué datos personales tratamos, con qué finalidad y base legal, du
 permalink: /politica-privacidad/
 lang: es
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-10-15
+last_modified: 2026-12-22
 ---
 
 # Política de Privacidad
@@ -80,7 +80,8 @@ Con carácter general, la Asociación no cede datos a terceros, salvo obligació
 - **Administraciones públicas y organismos oficiales**, cuando exista una obligación legal.
 - **Federaciones deportivas y entidades aseguradoras**, para la tramitación de licencias y seguros deportivos, cuando proceda.
 - **Stripe Payments Europe, Ltd.** (Irlanda), que procesa el pago de la cuota en nombre de la Asociación como encargado del tratamiento y, para sus propios fines (prevención del fraude, obligaciones legales y de conocimiento del cliente), como responsable independiente.
-- **Cloudflare, Inc.**, que aloja el servicio que recibe la inscripción y el formulario de desistimiento, y **Sendinblue SAS (Brevo)**, en Francia, que envía los correos de la cuota, ambos como encargados del tratamiento.
+- **Cloudflare, Inc.**, que aloja el servicio que recibe la inscripción y el formulario de desistimiento, y guarda una copia parcial y temporal del registro de socios, sin números de documento, para comprobar las cuotas; y **Sendinblue SAS (Brevo)**, en Francia, que envía los correos de la cuota, ambos como encargados del tratamiento.
+- **Google Ireland Ltd.**, en cuyos servicios se guarda el registro de socios y alumnos (Google Drive, en una carpeta privada) y se gestiona el correo de la Asociación (Gmail), y **Hover (Tucows)**, en Canadá, que aloja los buzones de correo. Canadá cuenta con una decisión de adecuación de la Comisión Europea.
 - **La Fundación Aikikai** (Aikikai Hombu Dojo, Tokio, Japón), para registrar los grados: nombre, fecha de nacimiento, nacionalidad y grado. Japón cuenta con una decisión de adecuación de la Comisión Europea.
 - **Proveedores de servicios que actúan como encargados del tratamiento**, tales como el proveedor de alojamiento web (GitHub, Inc.) y el proveedor de herramientas de analítica (Google). Estos proveedores solo tratan los datos conforme a nuestras instrucciones.
 - **Redes sociales** (Facebook/Meta, Instagram, YouTube/Google), en relación con los contenidos que se publican en dichas plataformas.
