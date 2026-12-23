@@ -303,6 +303,10 @@ re-purge, that class will be missing. This fails *visibly* — the dev server
 serves the same committed bundle, so it looks broken immediately rather than
 only in production.
 
+`overrides` in `package.json` holds `lodash`, `minimatch`, `htmlparser2` and
+`domutils` at their patched versions, because jshint still asks for the
+vulnerable ones. `npm audit` should say 0; if it does not, look there first.
+
 Requires `@fullhuman/postcss-purgecss`, which is in `devDependencies`. Note
 that `package.json` and `package-lock.json` are listed in `.gitignore` but were
 committed before that entry existed, so Git still tracks them — dependency

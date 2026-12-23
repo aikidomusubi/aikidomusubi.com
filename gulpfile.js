@@ -176,7 +176,7 @@ gulp.task('jekyll', function (done) {
 // that exist only once JS has run.
 function purgeOptions() {
   var purgecss = require('@fullhuman/postcss-purgecss');
-  var glob = require('glob');
+  var glob = require('fast-glob');
 
   // THE STYLE BLOCKS ARE STRIPPED FIRST, and that is not optional.
   //
