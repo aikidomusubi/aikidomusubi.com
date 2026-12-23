@@ -6,7 +6,9 @@ import { testEnv } from './helpers.ts';
 import { outbox } from '../src/email/send.ts';
 import { sign } from '../src/crypto.ts';
 import { demoSubscriptions } from '../src/panel/demo.ts';
-import { family, tasks } from '../src/panel/model.ts';
+import { doneMarks, family, recentMarks, tasks } from '../src/panel/model.ts';
+import { activities, apply, type ActionKind } from '../src/actions.ts';
+import { members as metaMembers } from '../src/meta.ts';
 import { greeting } from '../src/panel/views.ts';
 import { keikogiGiven, leaveMath } from '../src/leave.ts';
 import type { Env } from '../src/env.ts';
@@ -160,6 +162,69 @@ describe('changes', () => {
     expect(html).toContain('¿Pasar a Pol a la cuota de 17 o más?');
     expect(html).toMatch(/14\s€ → 24\s€ al mes/);
     expect(html).toMatch(/53\s€ → 63\s€ al mes/);
+  });
+});
+
+describe('undoing a mark, whenever', () => {
+  // Stripe, as far as these marks need it: metadata that is merged on update.
+  const setup = (id: string) => {
+    const env = testEnv();
+    const sub = demoSubscriptions(Date.now()).find((s) => s.id === id)!;
+    const st = { subscriptions: { update: async (_: string, o: { metadata: Record<string, string> }) => Object.assign(sub.metadata, o.metadata) } };
+    const press = (a: ActionKind, slot: number, by = 'admin@aikidomusubi.com') =>
+      apply(env, st as never, sub, metaMembers(sub.metadata).find((x) => x.slot === slot)!, a, by);
+    const person = (slot: number) => family(sub).people.find((x) => x.slot === slot)!;
+    const waiting = () => tasks([family(sub)]).map((t) => `${t.kind}:${t.person?.slot}`).sort();
+    return { env, sub, press, person, waiting };
+  };
+
+  it('puts each everyday mark back on the to-do list, exactly as it was', async () => {
+    for (const [id, slot, mark, undo] of [
+      ['sub_demoGarcia01', 2, 'paper', 'paper_undo'],
+      ['sub_demoGarcia01', 1, 'keikogi', 'keikogi_undo'],
+      ['sub_demoSoler001', 1, 'keikogi', 'keikogi_undo'],
+      ['sub_demoPuig0001', 1, 'sc_ok', 'sc_undo']
+    ] as [string, number, ActionKind, ActionKind][]) {
+      const t = setup(id);
+      const before = t.waiting();
+      const meta = { ...t.sub.metadata };
+      await t.press(mark, slot);
+      expect(t.waiting()).toHaveLength(before.length - 1);
+      expect(doneMarks(t.person(slot))).toContain(mark);
+      await t.press(undo, slot);
+      expect(t.waiting()).toEqual(before);
+      expect(t.sub.metadata).toEqual(meta);
+      expect(outbox).toHaveLength(0);
+    }
+  });
+  it('lists what was marked lately, from an email too, until it is undone', async () => {
+    const t = setup('sub_demoGarcia01');
+    await t.press('paper', 2, 'email');
+    await t.press('keikogi', 1);
+    const recent = async (now = Date.now()) => recentMarks(await activities(t.env), [family(t.sub)], now).map((r) => `${r.mark}:${r.person.slot}:${r.by}`);
+    expect(await recent()).toEqual(['keikogi:1:admin@aikidomusubi.com', 'paper:2:email']);
+    expect(await recent(Date.now() + 15 * 86400000)).toEqual([]);
+    await t.press('paper_undo', 2);
+    expect(await recent()).toEqual(['keikogi:1:admin@aikidomusubi.com']);
+    await t.press('paper', 2);
+    expect(await recent()).toEqual(['paper:2:admin@aikidomusubi.com', 'keikogi:1:admin@aikidomusubi.com']);
+  });
+  it('does not promise a second keikogi to somebody who had theirs before', async () => {
+    const t = setup('sub_demoSoler001');
+    Object.assign(t.sub.metadata, { keikogi: 'delivered', keikogi_due: '', keikogi_for: '' });
+    expect(t.person(1).keikogi).toBe('delivered');
+    expect(doneMarks(t.person(1))).not.toContain('keikogi');
+    await expect(t.press('keikogi_undo', 1)).rejects.toThrow();
+    expect(t.sub.metadata.keikogi_due).toBe('');
+  });
+  it('is offered in the person\u2019s file, and not on a membership that has ended', async () => {
+    const env = testEnv();
+    const cookie = await signIn(env);
+    const vila = await (await worker.fetch(get('/panel/miembros?id=sub_demoVila0001', cookie), env)).text();
+    expect(vila).toContain('Deshacer: hoja recibida');
+    expect(vila).toContain('name="a" value="keikogi_undo"');
+    const costa = await (await worker.fetch(get('/panel/miembros?id=sub_demoCosta001', cookie), env)).text();
+    expect(costa).not.toContain('_undo"');
   });
 });
 

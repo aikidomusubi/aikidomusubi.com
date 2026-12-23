@@ -123,6 +123,10 @@ async function stop(page, name, width) {
   if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) {
     failures++; console.log(`  FAIL /panel/${name} @${width}: the page scrolls sideways`);
   }
+  // A panel with overflow hidden cuts a long button off without any scroll.
+  // Only what is drawn: a closed <details> still gives its buttons a position.
+  const cut = await page.$$eval('main .btn', (bs) => bs.filter((b) => b.checkVisibility() && b.getBoundingClientRect().right > window.innerWidth).map((b) => b.textContent.trim()));
+  if (cut.length) { failures++; console.log(`  FAIL /panel/${name} @${width}: cut off at the edge: ${cut.join(' / ')}`); }
   if (process.env.A11Y_SHOTS) {
     mkdirSync(process.env.A11Y_SHOTS, { recursive: true });
     await page.screenshot({ path: join(process.env.A11Y_SHOTS, `${name}-${width}.png`), fullPage: true });
@@ -157,6 +161,16 @@ async function panel(page, width) {
   await stop(page, 'pendiente-hecho', width);
   await submit(page, '.toast form button');
   await expectText(page, '.toast', 'Deshecho', 'pressing Deshacer');
+  // Undoing later, with the message long gone: from "Hecho hace poco", and
+  // from the person's own file.
+  await page.goto(`${PANEL}/panel/`, { waitUntil: 'networkidle0' });
+  await expectText(page, '[aria-labelledby=g-recent]', 'desde el correo', 'the recent marks');
+  await submit(page, '[aria-labelledby=g-recent] form button');
+  await expectText(page, '.toast', 'la hoja vuelve a estar por recoger', 'undoing a recent mark');
+  await page.goto(`${PANEL}/panel/miembros?id=sub_demoVila0001`, { waitUntil: 'networkidle0' });
+  await stop(page, 'familia-deshacer', width);
+  await submit(page, '.person .do form:last-child button');
+  await expectText(page, '.toast', 'el keikogi vuelve a estar por entregar', 'undoing from the person');
   await page.goto(`${PANEL}/panel/miembros`, { waitUntil: 'networkidle0' });
   await stop(page, 'miembros', width);
   await submit(page, '.fam a.open');

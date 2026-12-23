@@ -24,7 +24,7 @@ import { ACTIONS, ASKS_FIRST, WHOLE, activities, activity, apply, history, previ
 import { total } from '../household.ts';
 import { stripe, subscription } from '../stripe.ts';
 import { checkCode, endSession, isSuper, sameOrigin, sendCode, session, startSession, users, type Session } from './auth.ts';
-import { family, isCurrent, isFormer, linkReturning, tasks, type Family } from './model.ts';
+import { family, isCurrent, isFormer, linkReturning, recentMarks, tasks, type Family } from './model.ts';
 import { refundFor } from '../refund.ts';
 import { pendingPayment, withdrawalAt } from '../withdraw.ts';
 import { demoLeave, demoRefund } from './demo.ts';
@@ -202,7 +202,10 @@ export async function panel(req: Request, env: Env): Promise<Response> {
     }) }));
   }
 
-  if (path === '/panel') return page('Pendiente', 'p', pendingPage(user, fams, list, Date.now(), flashFrom(u, all)));
+  if (path === '/panel') {
+    const recent = recentMarks(await activities(env), fams);
+    return page('Pendiente', 'p', pendingPage(user, fams, list, Date.now(), flashFrom(u, all), recent, users(env)));
+  }
   if (path === '/panel/ayuda') return page('Ayuda', 'h', helpPage());
   if (path === '/panel/miembros') {
     const f = (u.searchParams.get('f') ?? 'todos') as Filter;

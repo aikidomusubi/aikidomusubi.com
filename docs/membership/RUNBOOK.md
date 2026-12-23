@@ -20,8 +20,13 @@ has a button in an email also has one there, and the panel is the easier way.
   that failed.
 - **Miembros**: search by name or email, filter, open a family: each person's status,
   the plan, a short history (with who pressed what), and the actions.
-- Everyday buttons work at once and offer **Deshacer** right after. The ones that change
-  what a family pays, or end a membership, ask first and show the amounts.
+- Everyday buttons (form received, keikogi handed over, card checked) work at once and can
+  be undone at any time with **Deshacer**: in the message right after, for two weeks at the
+  foot of Pendiente (**Hecho hace poco**), and always on the person's page in Miembros. That
+  includes the ones pressed from an email. The item goes back to Pendiente and the family
+  gets no email.
+- The ones that change what a family pays, or end a membership, ask first and show the
+  amounts. They have no Deshacer.
 - **Ayuda** answers the usual questions in the volunteer's own words.
 
 Money (payments, refunds, the card or account) stays in Stripe: every family has a

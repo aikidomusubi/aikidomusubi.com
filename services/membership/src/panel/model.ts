@@ -9,6 +9,7 @@ import { Pricing, type PeriodId } from '../pricing.ts';
 import { customerOf, method, periodEnd } from '../stripe.ts';
 import { inWindow, withdrawalAt } from '../withdraw.ts';
 import { isCash, isLate, payByMs } from '../cash.ts';
+import type { Activity } from '../actions.ts';
 
 export type Keikogi = 'none' | 'later' | 'ready' | 'delivered';
 
@@ -17,6 +18,7 @@ export interface Person extends MetaMember {
   amount: number;
   paper: 'due' | 'done' | 'none';     // none: moved over by invite, the dojo has it
   keikogi: Keikogi;
+  keikogiHere: boolean;               // this membership gives them one; false when they had theirs before
   ageFrom: number | null;             // the charge from which the 17+ fee applies, when it is due now
 }
 
@@ -105,7 +107,7 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
     return {
       ...m, first: m.name.split(' ')[0], amount: amounts[i]?.amount ?? NaN,
       paper: !hasPaper || meta.invite_id ? 'none' : paperDue.includes(`m${m.slot}`) ? 'due' : 'done',
-      keikogi, ageFrom
+      keikogi, keikogiHere: !('keikogi_for' in meta) || slots(meta.keikogi_for).includes(`m${m.slot}`), ageFrom
     };
   });
   // Whoever pays comes first, as the family is read: "María José and Laura",
@@ -195,6 +197,37 @@ export function tasks(fams: Family[]): Task[] {
   }
   // Oldest first within a kind: what has waited longest is the most urgent.
   return out.sort((a, b) => a.since - b.since);
+}
+
+// The everyday marks that are done for a person, and so can be undone.
+export type Mark = 'paper' | 'keikogi' | 'sc_ok';
+export function doneMarks(p: Person): Mark[] {
+  const out: Mark[] = [];
+  if (p.paper === 'done') out.push('paper');
+  if (p.keikogi === 'delivered' && p.keikogiHere) out.push('keikogi');
+  if (p.sc === 'verified') out.push('sc_ok');
+  return out;
+}
+
+// The marks made in the last two weeks that still stand, newest first. The
+// activity list says when and by whom; Stripe says whether it is still so, so
+// one that was undone since, here or by hand, is not offered again.
+export const RECENT_DAYS = 14;
+export interface Recent { mark: Mark; fam: Family; person: Person; t: number; by: string }
+export function recentMarks(acts: Activity[], fams: Family[], now = Date.now()): Recent[] {
+  const out: Recent[] = [];
+  const seen = new Set<string>();
+  for (const e of [...acts].reverse()) {
+    if (now - e.t > RECENT_DAYS * 86400000) break;
+    if (e.a !== 'paper' && e.a !== 'keikogi' && e.a !== 'sc_ok') continue;
+    const key = `${e.s}|${e.n}|${e.a}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const fam = fams.find((f) => f.id === e.s);
+    const person = fam?.people.find((p) => p.slot === e.n);
+    if (fam && person && doneMarks(person).includes(e.a)) out.push({ mark: e.a, fam, person, t: e.t, by: e.by });
+  }
+  return out;
 }
 
 // Short descriptions used in more than one place.

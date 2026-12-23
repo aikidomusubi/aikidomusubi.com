@@ -11,7 +11,7 @@
 // subscription id and a slot, nothing about the person.
 //
 // The panel (src/panel/) calls the same apply() for the same changes, plus the
-// ones only it offers: undo for the three everyday marks, and a cancellation
+// ones only it offers: undo for the three everyday marks, at any time, and a cancellation
 // at the end of the paid period. Every change is written to a short history
 // in KV, with which mailbox made it, so the panel can say who did what.
 import type Stripe from 'stripe';
@@ -47,6 +47,8 @@ export const ACTIONS: ActionKind[] = ['paper', 'keikogi', 'sc_ok', 'sc_no', 'age
 // press. A cash payment marked in Stripe cannot be unmarked at all.
 export const ASKS_FIRST: ActionKind[] = ['sc_no', 'age', 'cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'to_cash', 'to_card'];
 export const WHOLE: ActionKind[] = ['cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep'];
+// The everyday marks and what takes each one back.
+export const UNDO: Partial<Record<ActionKind, ActionKind>> = { paper: 'paper_undo', keikogi: 'keikogi_undo', sc_ok: 'sc_undo' };
 interface ActionPayload { a: ActionKind; s: string; n: number; x: number; id: string }
 
 const LABEL: Partial<Record<ActionKind, string>> = {
@@ -92,7 +94,8 @@ export async function actionPage(req: Request, env: Env): Promise<Response> {
 
   await env.KV.put(`act:${p.id}`, '1', { expirationTtl: 50 * 86400 });
   const done = await apply(env, st, sub, who, p.a, 'email');
-  return page('es', 'Hecho', `<h1>Hecho</h1><p class="ok">${esc(done)}</p>`);
+  const undo = UNDO[p.a] ? `<p>¿Te has equivocado? Puedes deshacerlo en el <a href="${esc(env.API_ORIGIN)}/panel/">panel</a>, en «Hecho hace poco».</p>` : '';
+  return page('es', 'Hecho', `<h1>Hecho</h1><p class="ok">${esc(done)}</p>${undo}`);
 }
 
 function explain(a: ActionKind): string {
@@ -119,11 +122,14 @@ async function record(env: Env, subId: string, e: LogEntry) {
   const all = (await history(env, subId)).slice(-49);
   all.push(e);
   await env.KV.put(`log:${subId}`, JSON.stringify(all), { expirationTtl: LOG_TTL });
-  if (e.by && e.by.includes('@')) await activity(env, { t: e.t, a: e.a, by: e.by, s: subId, n: e.n });
+  // The email buttons too: a mark made from an email can be a mistake as well,
+  // and Pendiente's "Hecho hace poco" is where it is undone.
+  if (e.by.includes('@') || e.by === 'email') await activity(env, { t: e.t, a: e.a, by: e.by, s: subId, n: e.n });
 }
 
-// Everything pressed in the panel, newest last, for the maintainer's Actividad
-// page: one list across every membership and the transition.
+// Everything pressed in the panel or in an admin email, newest last: one list
+// across every membership and the transition, for the maintainer's Actividad
+// and for the marks Pendiente offers to undo.
 export interface Activity { t: number; a: string; by: string; s?: string; h?: string; n?: number; who?: string }
 const ACT = 'act:all';
 export async function activities(env: Env): Promise<Activity[]> {
@@ -199,6 +205,9 @@ async function change(env: Env, st: Stripe, sub: Stripe.Subscription, who: MetaM
     return a === 'paper' ? `Hoja de ${who.name}: recibida.` : `Hoja de ${who.name}: otra vez por recoger.`;
   }
   if (a === 'keikogi_undo') {
+    // Somebody this membership gives none to (they had theirs before) reads as
+    // delivered; undoing that would promise them a second one.
+    if ('keikogi_for' in meta && !slots(meta.keikogi_for).includes(`m${who.slot}`)) throw new Error('no keikogi to undo');
     await st.subscriptions.update(sub.id, { metadata: { keikogi_due: addSlot(meta.keikogi_due, who.slot), keikogi: 'ready' } });
     return `Keikogi de ${who.name}: otra vez por entregar.`;
   }

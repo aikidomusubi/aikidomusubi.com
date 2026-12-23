@@ -76,6 +76,14 @@ server.listen(Number(process.env.PORT ?? 0), async () => {
   const elena = older.find((h) => h.key === 'F05');
   if (elena) elena.old.until = '2026-12-31';
   await Roster.load(env, older, 'demo', Date.now());
+  // Marks made on earlier days, for "Hecho hace poco": one in the panel, one
+  // from an email, and one too old to be listed.
+  const DAY = 86400000;
+  kv.set('act:all', JSON.stringify([
+    { t: Date.now() - 30 * DAY, a: 'paper', by: 'admin@aikidomusubi.com', s: 'sub_demoVidal001', n: 1 },
+    { t: Date.now() - 3 * DAY, a: 'keikogi', by: 'email', s: 'sub_demoGarcia01', n: 2 },
+    { t: Date.now() - DAY, a: 'paper', by: 'admin@aikidomusubi.com', s: 'sub_demoSoler001', n: 1 }
+  ]));
   // The register's first call, through the real endpoint.
   const r = await fetch(`http://localhost:${port}/registro/sync`, {
     method: 'POST', headers: { authorization: `Bearer ${SYNC_KEY}`, 'content-type': 'application/json' },

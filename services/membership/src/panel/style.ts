@@ -212,8 +212,8 @@ code{font:.86em ui-monospace,Menlo,monospace;background:var(--greybg);border-rad
 .tl li.g::before{background:var(--green);border-color:var(--green)}
 .tl li.r::before{background:var(--red);border-color:var(--red)}
 .tl time{color:var(--mute);margin-right:.35rem;font-size:.8rem}
-.actions{display:grid;gap:.5rem;padding:1rem 1.3rem;border-top:1px solid var(--line2);background:#FBFAF7}
-.actions .btn{width:100%;justify-content:flex-start}
+.actions{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;padding:1rem 1.3rem;border-top:1px solid var(--line2);background:#FBFAF7}
+.actions .btn{width:100%;justify-content:flex-start;white-space:normal;text-align:left}
 .actions p{margin:.2rem 0 0;font-size:.84rem;color:var(--mute)}
 
 .sheet{max-width:34rem;margin:1rem auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:1.4rem 1.3rem 1.3rem;box-shadow:0 14px 40px rgba(17,19,20,.08)}

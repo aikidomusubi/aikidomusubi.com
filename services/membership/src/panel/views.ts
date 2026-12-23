@@ -7,9 +7,9 @@
 // filtering the member list as you type.
 import type Stripe from 'stripe';
 import { KNOT, esc, madrid, money, venueName } from '../data.ts';
-import type { ActionKind, LogEntry } from '../actions.ts';
+import { UNDO, type ActionKind, type LogEntry } from '../actions.ts';
 import { CSS } from './style.ts';
-import { PERIOD, UNIT, ago, feeLabel, short, type Family, type Person, type Task, type TaskKind } from './model.ts';
+import { PERIOD, RECENT_DAYS, UNIT, ago, doneMarks, feeLabel, short, type Family, type Mark, type Person, type Recent, type Task, type TaskKind } from './model.ts';
 import { isSuper, type Session } from './auth.ts';
 import { cashBy as cashByMs } from '../email/member.ts';
 
@@ -27,6 +27,7 @@ const PATHS: Record<string, string> = {
   people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M17 14c2.3.5 4 2.6 4 5"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17h.01"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+  undo: '<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/>',
   door: '<path d="M5 21V4h10v17M15 12h.01M15 4l4 1v16"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
   alert: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
@@ -129,10 +130,17 @@ const stripeLink = (href: string, label = 'Ver en Stripe', cls = 'alt') =>
   `<a class="btn ${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${icon('ext')}${esc(label)}<span class="sr"> (se abre en otra pestaña)</span></a>`;
 
 // ---------------------------------------------------------------------------
-// The message after a button, with Deshacer for the everyday marks.
+// The message after a button, with Deshacer for the everyday marks. It goes
+// with the page; the same undo stays in the person's file and, for two weeks,
+// in Pendiente's "Hecho hace poco".
 export interface Flash { a: string; fam?: Family; person?: Person | null; error?: boolean }
 
-const UNDO: Partial<Record<ActionKind, ActionKind>> = { paper: 'paper_undo', keikogi: 'keikogi_undo', sc_ok: 'sc_undo' };
+// A done mark in words, and the button that takes it back.
+const DONE: Record<Mark, { text: string; what: string; ic: string }> = {
+  paper: { text: 'Hoja recibida', what: 'la hoja recibida', ic: 'paper' },
+  keikogi: { text: 'Keikogi entregado', what: 'el keikogi entregado', ic: 'keikogi' },
+  sc_ok: { text: 'Abono comprobado', what: 'el abono comprobado', ic: 'sc' }
+};
 
 export function toast(f: Flash | null, c: Ctx): string {
   if (!f) return '';
@@ -248,11 +256,27 @@ function taskRow(t: Task, c: Ctx): string {
 <div class="tx"><b>${famLink(f, who)}</b>${late ? '<span class="late">Con retraso</span>' : ''}<span>${esc(what)}</span></div><div class="btns">${btns}</div></li>`;
 }
 
+// What was marked in the last two weeks, each with its Deshacer. The message
+// after a button is gone with the next page; a mistake is often seen later.
+const RECENT_MAX = 10;
+function recentGroup(recent: Recent[], c: Ctx, names: Map<string, string>, now: number): string {
+  if (!recent.length) return '';
+  const rows = recent.slice(0, RECENT_MAX).map((r) => {
+    const by = r.by === 'email' ? 'desde el correo' : names.get(r.by) || r.by.split('@')[0];
+    return `<li class="task"><span class="av" aria-hidden="true">${esc(initials(r.person.name))}</span>
+<div class="tx"><b>${famLink(r.fam, r.person.name)}</b><span>${esc(`${inFamily(r.fam)}${DONE[r.mark].text} · ${ago(r.t, now)} · ${by}`)}</span></div>
+<div class="btns">${actBtn(c, UNDO[r.mark]!, r.fam.id, r.person.slot, 'Deshacer', 'alt', 'undo', `${DONE[r.mark].what} de ${r.person.name}`)}</div></li>`;
+  }).join('');
+  return `<section class="group" aria-labelledby="g-recent"><div class="gh"><span class="ic sc">${icon('check')}</span>
+<div><h2 id="g-recent">Hecho hace poco</h2><p>Lo marcado en los últimos ${RECENT_DAYS} días. Si fue un error, Deshacer lo devuelve a la lista. Lo anterior se deshace en la ficha de cada persona, en Miembros.</p></div></div>
+<ul class="tasks">${rows}</ul></section>`;
+}
+
 let STRIPE_BASE = 'https://dashboard.stripe.com/test/';
 export function setStripeBase(live: boolean) { STRIPE_BASE = `https://dashboard.stripe.com/${live ? '' : 'test/'}`; }
 const stripeUrl = (id: string) => `${STRIPE_BASE}subscriptions/${id}`;
 
-export function pendingPage(user: Session, fams: Family[], list: Task[], now: number, flash: Flash | null): string {
+export function pendingPage(user: Session, fams: Family[], list: Task[], now: number, flash: Flash | null, recent: Recent[] = [], names: Map<string, string> = new Map()): string {
   const c: Ctx = { csrf: user.csrf, back: 'p' };
   const people = fams.reduce((s, f) => s + f.people.length, 0);
   const { y, m: mo } = madrid(now);
@@ -277,7 +301,7 @@ export function pendingPage(user: Session, fams: Family[], list: Task[], now: nu
 <li class="stat"><a href="/panel/miembros"><b>${people}</b><span>personas entrenando</span></a></li>
 <li class="stat"><b>${thisMonth}</b><span>${thisMonth === 1 ? 'inscripción' : 'inscripciones'} este mes</span></li>
 <li class="stat"><a href="/panel/miembros?f=bajas"><b>${ending}</b><span>${ending === 1 ? 'baja en curso' : 'bajas en curso'}</span></a></li></ul>
-${body}`;
+${body}${recentGroup(recent, c, names, now)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -420,6 +444,10 @@ function personRow(f: Family, p: Person, c: Ctx): string {
   if (p.ageFrom) {
     chips.push(`<li class="chip todo">Cumple 17: nueva cuota</li>`);
     btns.push(askBtn(c, 'age', f.id, p.slot, 'Aplicar cuota de 17 o más…', 'alt', 'age', `a ${p.name}`));
+  }
+  // Last, and quieter than what is still to do: taking back what is done.
+  for (const k of doneMarks(p)) {
+    btns.push(actBtn(c, UNDO[k]!, f.id, p.slot, `Deshacer: ${DONE[k].text.toLowerCase()}`, 'quiet', 'undo', `de ${p.name}`));
   }
   return `<li class="person"><span class="av" aria-hidden="true">${esc(initials(p.name))}</span><b>${esc(p.name)}</b>
 <span class="fee">${f.people.length > 1 && f.holderSlot === p.slot ? 'Paga la cuota · ' : ''}${esc(feeLabel(p))}${Number.isFinite(p.amount) ? ` · ${esc(m(p.amount))} ${UNIT[f.period]}` : ''}</span>
@@ -699,8 +727,12 @@ const FAQ: [string, string][] = [
 <p><b>Cumplen 17:</b> aparece antes del cobro en que cambia la cuota. <b>Aplicar y avisar</b> la cambia y avisa a la familia.</p>
 <p><b>Cobros que no han pasado:</b> solo para que lo sepas. Stripe lo vuelve a intentar.</p>`],
   ['Me he equivocado al pulsar un botón',
-    `<p>Justo después aparece un aviso arriba con <b>Deshacer</b>. Si ya no está, no pasa nada grave: avisa a quien mantiene la web y lo corrige.</p>
-<p>Los botones que cambian lo que paga una familia (abono no válido, 17 o más, baja) siempre piden confirmación antes, con los importes.</p>`],
+    `<p>Una hoja recibida, un keikogi entregado o un abono comprobado se pueden <b>deshacer siempre</b>, aunque los marcaras desde un correo:</p>
+<ul><li>justo después, en el aviso de arriba: <b>Deshacer</b>;</li>
+<li>durante dos semanas, al final de <b>Pendiente</b>, en «Hecho hace poco»;</li>
+<li>en cualquier momento, en <b>Miembros</b>: abre a la persona y pulsa <b>Deshacer</b> debajo de su nombre.</li></ul>
+<p>Vuelve a salir en Pendiente, la familia no recibe ningún correo, y en la historia queda apuntado quién lo hizo.</p>
+<p>Los botones que cambian lo que paga una familia (abono no válido, 17 o más, baja) siempre piden confirmación antes, con los importes. Un cobro en efectivo o una devolución no se pueden deshacer desde aquí: avisa a info@.</p>`],
   ['Una familia quiere darse de baja',
     `<p>Pueden hacerlo ellos mismos desde <b>Mi cuota</b>; el enlace está en todos sus correos. Si te lo piden a ti, abre la familia en <b>Miembros</b> y pulsa <b>Dar de baja al final del periodo</b>. Siguen entrenando hasta esa fecha y no se cobra nada más.</p>
 <p>Si tienen cuota <b>trimestral o anual</b> y piden que les devolvamos los meses que no han empezado, pulsa en cambio <b>Baja ahora, devolviendo los meses no empezados</b>. El panel lo calcula como si hubieran pagado mes a mes, descuenta los keikogi que ya se les entregaron (a lo que costaron), te enseña el importe antes de confirmar, devuelve el dinero y les escribe. No hace falta que den explicaciones.</p>
@@ -864,7 +896,7 @@ ${all}<ul class="tasks tr">${ds.map(row).join('')}</ul></section>`;
     const p = f && e.n ? f.people.find((x) => x.slot === e.n) : null;
     const text = TR_TEXT[e.a] ?? (ACT_TEXT[e.a as ActionKind] ? ACT_TEXT[e.a as ActionKind](p?.first ?? '') : e.a);
     const target = f ? famLink(f, e.a.startsWith('reg_') && e.who ? e.who : f.name) : e.who ? esc(e.who) : '';
-    const by = v.names.get(e.by) || e.by.split('@')[0];
+    const by = e.by === 'email' ? 'desde el correo' : v.names.get(e.by) || e.by.split('@')[0];
     return `<li><time>${esc(when(e.t, v.now))}</time><b>${esc(text)}</b>${target ? ` · ${target}` : ''}<small> · ${esc(by)}</small></li>`;
   }).join('');
   const fl = v.flash ? REG_FLASH[v.flash] : null;
@@ -880,7 +912,7 @@ ${none}${groups}
 <section class="group" aria-labelledby="rg-p"><div class="gh"><span class="ic paper">${icon('alert')}</span><div><h2 id="rg-p">Avisos sobre la hoja</h2><p>Lo que la última lectura no pudo entender del todo.</p></div><span class="cnt">${st?.problems.length ?? 0}</span></div>
 <div class="pb">${problems}</div></section>
 ${ignoredList ? `<section class="group" aria-labelledby="rg-i"><div class="gh"><span class="ic sc">${icon('info')}</span><div><h2 id="rg-i">Ignoradas</h2><p>Vuelven solas si la hoja o el panel cambian.</p></div><span class="cnt">${rv.hidden.length}</span></div>${ignoredList}</section>` : ''}
-<section class="group" aria-labelledby="rg-a"><div class="gh"><span class="ic sc">${icon('list')}</span><div><h2 id="rg-a">Actividad</h2><p>Todo lo que se ha pulsado en el panel, lo último arriba.</p></div></div>
+<section class="group" aria-labelledby="rg-a"><div class="gh"><span class="ic sc">${icon('list')}</span><div><h2 id="rg-a">Actividad</h2><p>Todo lo que se ha pulsado en el panel y en los correos, lo último arriba.</p></div></div>
 <div class="pb">${acts ? `<ul class="tl">${acts}</ul>` : '<p class="none">Todavía nada.</p>'}</div></section>
 </div>`;
 }
