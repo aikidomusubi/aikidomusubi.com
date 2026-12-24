@@ -60,6 +60,7 @@ dojos:
   - { name: "Kokoro Aikido", name_ja: "心 合気道", host: "kokoro-aikido.de", url: "https://www.kokoro-aikido.de/", place: de }
   - { name: "Marcq Aïkido", name_ja: "マルク 合気道", host: "marcqaikido.com", url: "https://marcqaikido.com/", place: fr }
   - { name: "Montérégie Aikikai", name_ja: "モンテレジー 合気会", host: "monteregieaikikai.com", url: "https://www.monteregieaikikai.com/", place: ca_ }
+  - { name: "Osaka Buikukai Hombu Dojo", name_ja: "合気道大阪武育会 本部道場", host: "honbu.osakabuiku.com", url: "https://honbu.osakabuiku.com/", place: jp }
   - { name: "Sandokai Aikido Kyoto", name_ja: "参同会 合気道京都", host: "aikidokyoto.com", url: "https://www.aikidokyoto.com/", place: jp }
   - { name: "Scottish and Borders Birankai", name_ja: "スコティッシュ・ボーダーズ 毘嵐会", host: "scottishandbordersbirankai.com", url: "http://www.scottishandbordersbirankai.com/", place: sco }
   - { name: "Thistle Aikikai", name_ja: "シッスル 合気会", host: "thistleaikikai.com", url: "http://thistleaikikai.com/", place: sco }

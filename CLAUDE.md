@@ -474,9 +474,11 @@ counting as a violation of itself. Everything it prints should be spaced;
 Two conventions it deliberately does NOT touch. **A country abbreviation stays
 closed up** — `EU-U.S. Data Privacy Framework` on `/politica-privacidad/` is
 the framework's own name and `U.S.` is not somebody's initials. And **the
-Japanese readings have their own rule**, which is already consistent: a
-katakana middle dot inside a compound given name and an ideographic space
-before the surname, `ジョアン・マネル　モリナ`, `ホセ・ルイス　サフラ`.
+Japanese readings have their own rule** (Juanma's, 24 December 2026): an
+ordinary space between given name and surname, never the ideographic one, and
+a katakana middle dot inside a compound given name and between two surnames:
+`ジョアン・マネル モリナ`, `ジョアン・マネル モリナ・カレー`. Places and facilities keep
+their dots. The members' app and the register follow the same rule.
 
 ### External links rot, and nothing here notices
 
@@ -824,7 +826,7 @@ due date, which is a day later on purpose. Stripe must NOT email sent invoices
 thank-you page shows its cash version by its address, `#efectivo`, with `:target`: no
 script, and nothing in the query string.
 
-**The Japanese font files carry a generation number** (now `-g3`) since the membership
+**The Japanese font files carry a generation number** (now `-g4`) since the membership
 pages added 18 kanji. Fonts cannot be cache-busted, so a run of
 `tools/subset-ja-fonts.py` that ADDS glyphs bumps `GEN` in the script and the old
 files are removed; one that only loses glyphs may keep the name.

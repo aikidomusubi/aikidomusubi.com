@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Xavi Serra 5è Dan Aikikai"
 title_en: "Xavi Serra 5th Dan Aikikai"
 title_es: "Xavi Serra 5.º Dan Aikikai"
-title_ja: "チャビ・セッラ 五段 合気会"
+title_ja: "チャビ セッラ 五段 合気会"
 
 instructor_ca: "Xavi Serra"
 grade_ca: "5è dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Xavi Serra"
 grade_en: "5th dan Aikikai"
 instructor_es: "Xavi Serra"
 grade_es: "5.º dan Aikikai"
-instructor_ja: "チャビ・セッラ"
+instructor_ja: "チャビ セッラ"
 grade_ja: "五段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
   El próximo sábado 16 de septiembre tenemos el placer de acoger en nuestro dojo las tan esperadas clases especiales de Aikido a cargo de Xavi Serra, 5.º dan Aikikai.
 desc_ja: >-
-  ９月１６日（土）に私たちの道場で、待ちに待ったシャビ・セラ（五段）による特別稽古が行われます。
+  ９月１６日（土）に私たちの道場で、待ちに待ったシャビ セラ（五段）による特別稽古が行われます。
 
 image_ca: "events-hFZ2XXIp-2023-09-16-xavi-serra-5th-dan-ca"
 image_en: "events-hFZ2XXIp-2023-09-16-xavi-serra-5th-dan-ca"

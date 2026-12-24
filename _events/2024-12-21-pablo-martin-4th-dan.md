@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Pablo Martín 4t Dan Aikikai"
 title_en: "Pablo Martín 4th Dan Aikikai"
 title_es: "Pablo Martín 4.º Dan Aikikai"
-title_ja: "パブロ・マルティン 四段 合気会"
+title_ja: "パブロ マルティン 四段 合気会"
 
 instructor_ca: "Pablo Martín"
 grade_ca: "4t dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Pablo Martín"
 grade_en: "4th dan Aikikai"
 instructor_es: "Pablo Martín"
 grade_es: "4.º dan Aikikai"
-instructor_ja: "パブロ・マルティン"
+instructor_ja: "パブロ マルティン"
 grade_ja: "四段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
   El próximo sábado 21 de diciembre tenemos el placer de acoger en nuestro dojo las tan esperadas clases especiales de Aikido a cargo de Pablo Martín, 4.º dan Aikikai.
 desc_ja: >-
-  １２月２１日（土）に私たちの道場で、待ちに待ったパブロ・マルティン（四段）による特別稽古が行われます。
+  １２月２１日（土）に私たちの道場で、待ちに待ったパブロ マルティン（四段）による特別稽古が行われます。
 
 
 image_ca: "events-hFZ2XXIp-2024-12-21-pablo-martin-4th-dan-ca"

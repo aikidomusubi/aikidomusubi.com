@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Toni Jurado 5è Dan Aikikai"
 title_en: "Toni Jurado 5th Dan Aikikai"
 title_es: "Toni Jurado 5.º Dan Aikikai"
-title_ja: "トニ・フラド 五段 合気会"
+title_ja: "トニ フラド 五段 合気会"
 
 instructor_ca: "Toni Jurado"
 grade_ca: "5è dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Toni Jurado"
 grade_en: "5th dan Aikikai"
 instructor_es: "Toni Jurado"
 grade_es: "5.º dan Aikikai"
-instructor_ja: "トニ・フラド"
+instructor_ja: "トニ フラド"
 grade_ja: "五段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
   El próximo sábado 11 de noviembre tenemos el placer de acoger en nuestro dojo las tan esperadas clases especiales de Aikido a cargo de Toni Jurado, 5.º dan Aikikai.
 desc_ja: >-
-  １１月１１日（土）に私たちの道場で、待ちに待ったトニ・フラド（五段）による特別稽古が行われます。
+  １１月１１日（土）に私たちの道場で、待ちに待ったトニ フラド（五段）による特別稽古が行われます。
 
 image_ca: "events-hFZ2XXIp-2023-11-11-toni-jurado-5th-dan-ca"
 image_en: "events-hFZ2XXIp-2023-11-11-toni-jurado-5th-dan-ca"

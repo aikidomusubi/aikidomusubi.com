@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Michelle Feilen Shihan 6è Dan Aikikai"
 title_en: "Michelle Feilen Shihan 6th Dan Aikikai"
 title_es: "Michelle Feilen Shihan 6.º Dan Aikikai"
-title_ja: "ミシェル・フェイレン 師範 六段 合気会"
+title_ja: "ミシェル フェイレン 師範 六段 合気会"
 
 instructor_ca: "Michelle Feilen Shihan"
 grade_ca: "6è dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Michelle Feilen Shihan"
 grade_en: "6th dan Aikikai"
 instructor_es: "Michelle Feilen Shihan"
 grade_es: "6.º dan Aikikai"
-instructor_ja: "ミシェル・フェイレン 師範"
+instructor_ja: "ミシェル フェイレン 師範"
 grade_ja: "六段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
  Este sábado 7 de junio, no te pierdas esta clase especial en nuestro dojo con Michelle Feilen, 6.º Dan Aikikai. Esta sesión está abierta a quien quiera participar. ¡No te lo pierdas! ¡Te esperamos!
 desc_ja: >-
- ６月７日（土）、私たちの道場でミシェル・フェイレン（六段）による特別稽古をお見逃しなく！ このセッションは参加希望の方すべてに開放されています。お見逃しなく！ お待ちしています！
+ ６月７日（土）、私たちの道場でミシェル フェイレン（六段）による特別稽古をお見逃しなく！ このセッションは参加希望の方すべてに開放されています。お見逃しなく！ お待ちしています！
 
 
 image_ca: "events-hFZ2XXIp-2025-06-07-michelle-feilen-shihan-6th-dan-ca"

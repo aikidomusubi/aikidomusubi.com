@@ -59,7 +59,8 @@ CSS = os.path.join(ROOT, "_includes", "fonts-ja.css")
 #
 #   gen 2  October 2026: the membership pages added 18 kanji
 #          (令却因困域姓寄尾惑桁欄紙翌誕貼零顧 and ←)
-GEN = 3
+#   gen 4  December 2026: 阪, for the Osaka dojo on /ura/
+GEN = 4
 SUFFIX = f"-g{GEN}" if GEN > 1 else ""
 
 FACES = [

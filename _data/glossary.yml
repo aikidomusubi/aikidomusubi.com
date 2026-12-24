@@ -118,7 +118,7 @@ cats:
           es: "El responsable del dojo. En Aikido Musubi, Pablo Martín."
           ca: "El responsable del dojo. A Aikido Musubi, Pablo Martín."
           en: "The person in charge of the dojo. At Aikido Musubi, Pablo Martín."
-          ja: "道場の責任者。合気道産靈では、パブロ・マルティン。"
+          ja: "道場の責任者。合気道産靈では、パブロ マルティン。"
       - k: 掃除
         r: sōji
         d:
@@ -255,7 +255,7 @@ cats:
           es: "Instructor titulado por la Aikikai. El título de Pablo Martín."
           ca: "Instructor titulat per l'Aikikai. El títol de Pablo Martín."
           en: "An instructor certified by the Aikikai. Pablo Martín's title."
-          ja: "合気会公認の指導者。パブロ・マルティンの資格。"
+          ja: "合気会公認の指導者。パブロ マルティンの資格。"
       - k: 副指導員
         r: fukushidōin
         d:

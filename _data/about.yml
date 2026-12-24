@@ -394,15 +394,15 @@ topics:
       # the people who have one; the layout falls back to `name`.
       - heading: { es: "Quién enseña", ca: "Qui ensenya", en: "Who teaches", ja: "指導する人" }
         people:
-          - { name: "Pablo Martín",   name_ja: "パブロ　マルティン",       grade: { es: "4.º dan / shidōin", ca: "4t dan / shidōin", en: "4th dan / shidōin", ja: "四段・指導員" } }
-          - { name: "Pedro Fortes",   name_ja: "ペドロ　フォルテス",       grade: { es: "4.º dan", ca: "4t dan", en: "4th dan", ja: "四段" } }
-          - { name: "Alberto Sancho", name_ja: "アルベルト　サンチョ",     grade: { es: "4.º dan", ca: "4t dan", en: "4th dan", ja: "四段" } }
-          - { name: "Carlos Nova",    name_ja: "カルロス　ノバ",           grade: { es: "4.º dan", ca: "4t dan", en: "4th dan", ja: "四段" } }
-          - { name: "Juanma Pérez",   name_ja: "フアンマ　ペレス",         grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "三段" } }
-          - { name: "Andreu Villar",  name_ja: "アンドレウ　ビヤル",       grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "三段" } }
-          - { name: "Joan Manel Molina", name_ja: "ジョアン・マネル　モリナ", grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "三段" } }
-          - { name: "Guanlong Zheng", name_ja: "グアンロン　ジェン",       grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "三段" } }
-          - { name: "Daniil Mikhaylov", name_ja: "ダニール　ミハイロフ",   grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "三段" } }
+          - { name: "Pablo Martín",   name_ja: "パブロ マルティン",       grade: { es: "4.º dan / shidōin", ca: "4t dan / shidōin", en: "4th dan / shidōin", ja: "四段・指導員" } }
+          - { name: "Pedro Fortes",   name_ja: "ペドロ フォルテス",       grade: { es: "4.º dan", ca: "4t dan", en: "4th dan", ja: "四段" } }
+          - { name: "Alberto Sancho", name_ja: "アルベルト サンチョ",     grade: { es: "4.º dan", ca: "4t dan", en: "4th dan", ja: "四段" } }
+          - { name: "Carlos Nova",    name_ja: "カルロス ノバ",           grade: { es: "4.º dan", ca: "4t dan", en: "4th dan", ja: "四段" } }
+          - { name: "Juanma Pérez",   name_ja: "フアンマ ペレス",         grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "三段" } }
+          - { name: "Andreu Villar",  name_ja: "アンドレウ ビヤル",       grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "三段" } }
+          - { name: "Joan Manel Molina", name_ja: "ジョアン・マネル モリナ", grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "三段" } }
+          - { name: "Guanlong Zheng", name_ja: "グアンロン ジェン",       grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "三段" } }
+          - { name: "Daniil Mikhaylov", name_ja: "ダニール ミハイロフ",   grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "三段" } }
         more:
           - label: { es: "Quién da cada clase", ca: "Qui fa cada classe",
                      en: "Who teaches which class", ja: "各稽古の担当" }
@@ -425,7 +425,7 @@ topics:
             - "To promote aikido in Barcelona and the surrounding area he established the Asociación Cultural Musubi Aikido in 2008, later taking on the roles of president of the association and technical director."
             - "He currently holds the grade of 4th dan and the title of <em>shidoin</em> (qualified instructor), awarded by Aikido Doshu Ueshiba Moriteru and recognised worldwide by the <em>Aikikai Foundation</em> and the <em>International Aikido Federation</em>."
           ja:
-            - "<strong>パブロ・マルティン</strong>（1977年、バダロナ生まれ）は1999年にバダロナでリカルド・コイに師事して合気道を始めました。以後、<strong>合気道産靈</strong>で指導にあたりながら自身の稽古を続けています。これまでに山田嘉光師範、菅野誠一師範、柴田一郎師範、M・フリン師範、D・ウェイト師範、P・ベルナート師範などの講習会に参加。また日本へ渡り、合気道の総本部である本部道場で、植芝守央道主、宮本鶴蔵師範、横田愛明師範、大澤勇人師範、栗林孝典師範、金澤威師範、鈴木俊雄師範らの指導を受けています。"
+            - "<strong>パブロ マルティン</strong>（1977年、バダロナ生まれ）は1999年にバダロナでリカルド コイに師事して合気道を始めました。以後、<strong>合気道産靈</strong>で指導にあたりながら自身の稽古を続けています。これまでに山田嘉光師範、菅野誠一師範、柴田一郎師範、M・フリン師範、D・ウェイト師範、P・ベルナート師範などの講習会に参加。また日本へ渡り、合気道の総本部である本部道場で、植芝守央道主、宮本鶴蔵師範、横田愛明師範、大澤勇人師範、栗林孝典師範、金澤威師範、鈴木俊雄師範らの指導を受けています。"
             - "バルセロナとその周辺で合気道を広めるため、2008年に産靈合気道文化協会を設立し、のちに会長および指導部長を務めています。"
             - "現在は四段、および植芝守央道主より授与された<em>指導員</em>の資格を持ち、（財）合気会と国際合気道連盟によって国際的に認められています。"
 

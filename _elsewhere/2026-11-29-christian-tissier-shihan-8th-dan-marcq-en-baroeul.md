@@ -9,7 +9,7 @@ date_to: "2026-11-29"
 title_ca: "Christian Tissier Shihan 8è Dan Aikikai"
 title_en: "Christian Tissier Shihan 8th Dan Aikikai"
 title_es: "Christian Tissier Shihan 8.º Dan Aikikai"
-title_ja: "クリスチャン・ティシエ 師範 八段 合気会"
+title_ja: "クリスチャン ティシエ 師範 八段 合気会"
 
 place_ca: "Espace Maurice Herzog, Marcq-en-Barœul (Lilla)"
 place_en: "Espace Maurice Herzog, Marcq-en-Barœul (Lille)"

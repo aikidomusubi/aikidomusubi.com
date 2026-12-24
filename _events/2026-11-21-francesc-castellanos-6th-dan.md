@@ -5,7 +5,7 @@ category: masterclass
 title_ca: "Francesc Castellanos 6è Dan Aikikai"
 title_en: "Francesc Castellanos 6th Dan Aikikai"
 title_es: "Francesc Castellanos 6.º Dan Aikikai"
-title_ja: "フランセスク・カステヤノス 六段 合気会"
+title_ja: "フランセスク カステヤノス 六段 合気会"
 
 instructor_ca: "Francesc Castellanos"
 grade_ca: "6è dan Aikikai"
@@ -13,7 +13,7 @@ instructor_en: "Francesc Castellanos"
 grade_en: "6th dan Aikikai"
 instructor_es: "Francesc Castellanos"
 grade_es: "6.º dan Aikikai"
-instructor_ja: "フランセスク・カステヤノス"
+instructor_ja: "フランセスク カステヤノス"
 grade_ja: "六段 合気会"
 
 desc_ca: >-
@@ -23,7 +23,7 @@ desc_en: >-
 desc_es: >-
   Sábado 21 de noviembre, de 12:00 a 13:00, masterclass con Francesc Castellanos en Aikido Musubi. Entrada libre: ¡te esperamos!
 desc_ja: >-
-  １１月２１日（土）12:00～13:00に、合気道産靈でフランセスク・カステヤノスによるマスタークラスを開催します。参加無料、どなたでもご参加いただけます！
+  １１月２１日（土）12:00～13:00に、合気道産靈でフランセスク カステヤノスによるマスタークラスを開催します。参加無料、どなたでもご参加いただけます！
 
 # One poster, in Catalan, shown in all four languages — same as Pedro
 # Fortes and Pablo Martín. A per-language set exists only where one

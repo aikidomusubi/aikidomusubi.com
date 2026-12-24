@@ -3,7 +3,7 @@ category: seminar
 title_ca: "Mike Flynn Shihan 7è Dan Aikikai"
 title_en: "Mike Flynn Shihan 7th Dan Aikikai"
 title_es: "Mike Flynn Shihan 7.º Dan Aikikai"
-title_ja: "マイク・フリン 師範 七段 合気会"
+title_ja: "マイク フリン 師範 七段 合気会"
 
 instructor_ca: "Mike Flynn Shihan"
 grade_ca: "7è dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Mike Flynn Shihan"
 grade_en: "7th dan Aikikai"
 instructor_es: "Mike Flynn Shihan"
 grade_es: "7.º dan Aikikai"
-instructor_ja: "マイク・フリン 師範"
+instructor_ja: "マイク フリン 師範"
 grade_ja: "七段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
   Seminario de fin de semana de Mike Flynn (7.º dan Aikikai) en ambos dojos: Aikido Musubi Badalona el 15 de febrero (sábado por la mañana), y Aikido Arashi Badalona el 15 de febrero (sábado por la tarde) y el 16 de febrero (domingo por la mañana).
 desc_ja: >-
-  マイク・フリン師範 (七段) の週末の講習会には合気道産靈の道場と嵐グループの道場で開催されています。合気道産靈：２月１５日 (朝)、嵐グループの道場：２月１５ (夜) - ２月１６日 (朝)。
+  マイク フリン師範 (七段) の週末の講習会には合気道産靈の道場と嵐グループの道場で開催されています。合気道産靈：２月１５日 (朝)、嵐グループの道場：２月１５ (夜) - ２月１６日 (朝)。
 
 image_ca: "events-hFZ2XXIp-2020-02-15-mike-flynn-shihan-7th-dan-es"
 image_en: "events-hFZ2XXIp-2020-02-15-mike-flynn-shihan-7th-dan-en"
