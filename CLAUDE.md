@@ -824,7 +824,7 @@ due date, which is a day later on purpose. Stripe must NOT email sent invoices
 thank-you page shows its cash version by its address, `#efectivo`, with `:target`: no
 script, and nothing in the query string.
 
-**The Japanese font files carry a generation number** (`-g2`) since the membership
+**The Japanese font files carry a generation number** (now `-g3`) since the membership
 pages added 18 kanji. Fonts cannot be cache-busted, so a run of
 `tools/subset-ja-fonts.py` that ADDS glyphs bumps `GEN` in the script and the old
 files are removed; one that only loses glyphs may keep the name.
@@ -1543,6 +1543,20 @@ Without `city` there is no stamp.
 
 Adding a field is safe. Renaming or removing one breaks the app: bump `v` and change its
 reader first. Everything in it is already on a public page; keep it that way.
+
+### /app/ is the members' app's address, and it is a page of this site on purpose
+
+`app.md` and its three translations (`kind: app` in `_layouts/membership.html`, words in `_data/app.yml`).
+People are given **aikidomusubi.com/app** because GitHub Pages is not touched by the match-night blocks; the
+app itself is on Cloudflare. The page loads one small public picture from the app: if it arrives, it opens the
+app, and if it does not in six seconds, it says what is happening and what to try. It is not in the menu or
+the sitemap. The privacy policy's section 2 g) (`#app`) describes what the app keeps: **a change in the app to
+what it stores, for how long or who sees it, is a change to that section in four languages.**
+
+The app reads each person's fee from the membership Worker through a service binding to **`AppApi`**
+(`services/membership/src/app-api.ts`, exported by `src/worker.ts`): it has no web address and no key.
+Changing what it answers means publishing the Worker before the app. `test/stand-in/` is a local Worker with
+invented families for trying that connection; it is never deployed.
 
 ## Where this site is going: Aikikai Barcelona
 

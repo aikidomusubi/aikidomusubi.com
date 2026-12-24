@@ -15,7 +15,7 @@ What personal data we process, for what purpose and legal basis, for how long, a
 {% include legal-summary.html %}
 
 
-**Last updated: 15 October 2026**
+**Last updated: 24 December 2026**
 
 This English version is provided for convenience. In the event of any discrepancy, the Spanish version prevails, as this website is operated under Spanish law.
 
@@ -68,6 +68,16 @@ For the registration of minors under 14 years of age, the **consent of the paren
 - **Purpose:** to analyse the use of the website and produce statistics.
 - **Legal basis:** your consent, given through the cookie notice. See the [Cookie Policy](/en/cookie-policy/) for more information.
 
+### g) The members' app {#app}
+- **Data:** name, name in Japanese, email, phone, date of birth, joining date, language, grades and examinations, Aikikai membership number if you have one, the classes you attend, seminars and visits to other dojos, seals and achievements, your preferences and, if you choose to add one, a photo. Of the fee, a copy of what Stripe holds: type, amount, way of paying, receipts and status; never the card or account number.
+- **Technical data:** the devices you have signed in on (type and date), the public key of Face ID, fingerprint or similar if you turn it on (your fingerprint and face never leave your phone), the address for notifications if you turn them on, and the IP address, to slow down sign-in attempts.
+- **Purpose:** to keep the attendance register, grades and examinations, to show you your practice and your fee, to send you the notices you choose and to run the dojo.
+- **Legal basis:** the membership relationship and the fee contract (Art. 6.1.b GDPR); your consent for the photo and for notifications on your phone (Art. 6.1.a GDPR), which you can withdraw in the app itself; and the legitimate interest in the security of the service (Art. 6.1.f GDPR).
+- **Who sees it:** you; the instructors, your photo, grade and attendance; the management of the dojo, your full profile; and the treasurer, your fee. Other members see nothing of yours. No automated decisions are made: the instructor decides who takes an examination.
+- **Minors:** their profile is kept by their parent or guardian. From the age of 12, that person can open them access of their own on their phone, which does not show the fee, the receipts or the contact details, and can close it at any time.
+- **Where it is kept:** in a Cloudflare database located in the European Union. Notifications reach your phone encrypted, through the service of your phone or browser (Apple, Google or Mozilla). A backup is saved every day in the same private Google Drive folder as the member register.
+- **For how long:** while you are a member. When you leave, your profile is archived for the periods in section 3, or deleted sooner if you ask. Notices, about 200 days; a device that is not used, 90 days; the IP address, 2 days at most in the app and 7 in the service logs. Backups, 60 days at most. In the app you can download a copy of your data and delete your account.
+
 ## 3. How long do we keep the data?
 
 - **Enquiry** data will be kept for as long as necessary to handle it and, thereafter, for up to 1 year, unless you request its deletion sooner.
@@ -82,7 +92,7 @@ As a general rule, the Association does not transfer data to third parties, exce
 - **Public administrations and official bodies**, where there is a legal obligation.
 - **Sports federations and insurance entities**, for the processing of sports licences and insurance, where applicable.
 - **Stripe Payments Europe, Ltd.** (Ireland), which processes fee payments on the Association's behalf as a data processor and, for its own purposes (fraud prevention, legal and know-your-customer obligations), as an independent controller.
-- **Cloudflare, Inc.**, which hosts the service that receives signups and the withdrawal form and keeps a partial, temporary copy of the member register, without ID numbers, to check the fees; and **Sendinblue SAS (Brevo)**, in France, which sends the membership emails, both as data processors.
+- **Cloudflare, Inc.**, which hosts the members' app and the service that receives signups and the withdrawal form, and keeps a partial, temporary copy of the member register, without ID numbers, to check the fees; and **Sendinblue SAS (Brevo)**, in France, which sends the membership emails, both as data processors.
 - **Google Ireland Ltd.**, whose services hold the register of members and students (Google Drive, in a private folder) and the Association's email (Gmail), and **Hover (Tucows)**, in Canada, which hosts the mailboxes. Canada has an adequacy decision from the European Commission.
 - **The Aikikai Foundation** (Aikikai Hombu Dojo, Tokyo, Japan), to register grades: name, date of birth, nationality and grade. Japan has an adequacy decision from the European Commission.
 - **Service providers acting as data processors**, such as the web hosting provider (GitHub, Inc.) and the analytics tools provider (Google). These providers only process the data in accordance with our instructions.

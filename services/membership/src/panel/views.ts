@@ -272,7 +272,7 @@ const RECENT_MAX = 10;
 function recentGroup(recent: Recent[], c: Ctx, names: Map<string, string>, now: number): string {
   if (!recent.length) return '';
   const rows = recent.slice(0, RECENT_MAX).map((r) => {
-    const by = r.by === 'email' ? 'desde el correo' : names.get(r.by) || r.by.split('@')[0];
+    const by = r.by === 'email' ? 'desde el correo' : whoBy(names, r.by);
     return `<li class="task"><span class="av" aria-hidden="true">${esc(initials(r.person.name))}</span>
 <div class="tx"><b>${famLink(r.fam, r.person.name)}</b><span>${esc(`${inFamily(r.fam)}${DONE[r.mark].text} · ${ago(r.t, now)} · ${by}`)}</span></div>
 <div class="btns">${actBtn(c, UNDO[r.mark]!, r.fam.id, r.person.slot, 'Deshacer', 'alt', 'undo', `${DONE[r.mark].what} de ${r.person.name}`)}</div></li>`;
@@ -285,6 +285,9 @@ function recentGroup(recent: Recent[], c: Ctx, names: Map<string, string>, now: 
 let STRIPE_BASE = 'https://dashboard.stripe.com/test/';
 export function setStripeBase(live: boolean) { STRIPE_BASE = `https://dashboard.stripe.com/${live ? '' : 'test/'}`; }
 const stripeUrl = (id: string) => `${STRIPE_BASE}subscriptions/${id}`;
+
+// Who pressed it: the panel's name for a mailbox, or a first name when it was done in the members' app.
+const whoBy = (names: Map<string, string>, by: string) => (by.startsWith('app:') ? `${by.slice(4)}, en la app` : names.get(by) || by.split('@')[0]);
 
 export function pendingPage(user: Session, fams: Family[], list: Task[], now: number, flash: Flash | null, recent: Recent[] = [], names: Map<string, string> = new Map()): string {
   const c: Ctx = { csrf: user.csrf, back: 'p' };
@@ -521,7 +524,7 @@ export function historyOf(d: Detail): Event[] {
     // A cash payment is already in the list, from its invoice, with the number.
     if (e.a === 'cash_paid') continue;
     const p = e.n ? f.people.find((x) => x.slot === e.n) : null;
-    const by = e.by === 'email' ? 'desde el correo' : e.by === 'automático' ? 'automático' : (d.names.get(e.by) || e.by.split('@')[0]);
+    const by = e.by === 'email' ? 'desde el correo' : e.by === 'automático' ? 'automático' : (whoBy(d.names, e.by));
     const text = ACT_TEXT[e.a]?.(p?.first ?? 'una persona') ?? e.a;
     ev.push({ t: e.t, cls: e.a.endsWith('_undo') ? '' : 'g', html: `${esc(text)} <span class="sr">·</span><small> · ${esc(by)}</small>` });
   }
@@ -745,6 +748,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['24 de diciembre', 'Lo que se marca en la <b>app del dojo</b> también sale aquí, con el nombre de quien lo hizo y «en la app». Las dos listas son la misma: da igual dónde lo hagas.'],
   ['24 de diciembre', 'El keikogi sale en «Pendiente» <b>desde el día de la inscripción</b>, como «Por pedir». Pasa a <b>Pedido</b> cuando lo compras y a <b>Entregado</b> cuando se lo das. Los dos se pueden deshacer.'],
   ['24 de diciembre', 'Quien se inscribe por trimestre o por año dice cuánto mide. La altura llega en el correo de la inscripción, para pedir la talla, y no se guarda en ningún otro sitio.'],
   ['24 de diciembre', 'En la ficha de cada familia puedes <b>cambiar el idioma de los correos</b>.'],
@@ -972,7 +976,7 @@ ${all}${langs}<ul class="tasks tr">${ds.map(row).join('')}</ul></section>`;
     const p = f && e.n ? f.people.find((x) => x.slot === e.n) : null;
     const text = TR_TEXT[e.a] ?? (ACT_TEXT[e.a as ActionKind] ? ACT_TEXT[e.a as ActionKind](p?.first ?? '') : e.a);
     const target = f ? famLink(f, e.a.startsWith('reg_') && e.who ? e.who : f.name) : e.who ? esc(e.who) : '';
-    const by = e.by === 'email' ? 'desde el correo' : v.names.get(e.by) || e.by.split('@')[0];
+    const by = e.by === 'email' ? 'desde el correo' : whoBy(v.names, e.by);
     return `<li><time>${esc(when(e.t, v.now))}</time><b>${esc(text)}</b>${target ? ` · ${target}` : ''}<small> · ${esc(by)}</small></li>`;
   }).join('');
   const fl = v.flash ? REG_FLASH[v.flash] : null;

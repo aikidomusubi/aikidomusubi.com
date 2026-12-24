@@ -128,7 +128,7 @@ async function record(env: Env, subId: string, e: LogEntry) {
   await env.KV.put(`log:${subId}`, JSON.stringify(all), { expirationTtl: LOG_TTL });
   // The email buttons too: a mark made from an email can be a mistake as well,
   // and Pendiente's "Hecho hace poco" is where it is undone.
-  if (e.by.includes('@') || e.by === 'email') await activity(env, { t: e.t, a: e.a, by: e.by, s: subId, n: e.n });
+  if (e.by.includes('@') || e.by === 'email' || e.by.startsWith('app:')) await activity(env, { t: e.t, a: e.a, by: e.by, s: subId, n: e.n });
 }
 
 // Everything pressed in the panel or in an admin email, newest last: one list

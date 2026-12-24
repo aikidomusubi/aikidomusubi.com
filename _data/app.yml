@@ -1,0 +1,28 @@
+# The members' app, as the website speaks of it: the /app/ page in four languages (kind: app in
+# _layouts/membership.html) and nothing else. The app itself is in a repository of its own.
+#
+# /app/ is the address people are given, because it is on GitHub Pages, which the match-night blocks
+# do not touch. It opens the app when the app answers, and says what is happening when it does not.
+url: "https://app.aikidomusubi.workers.dev"
+probe: "/musubi-192.png"   # a small public picture: if it loads, the app can be reached from here
+
+lede:
+  es: "Tus clases, tus grados, tus sellos y tu cuota, en el móvil. Es para los miembros del dojo."
+  ca: "Les teves classes, els teus graus, els teus segells i la teva quota, al mòbil. És per als membres del dojo."
+  en: "Your classes, your grades, your seals and your fee, on your phone. It is for members of the dojo."
+  ja: "稽古、級と段、印、会費をスマホで。道場の会員のためのアプリです。"
+go: { es: "Abrir la app", ca: "Obrir l'app", en: "Open the app", ja: "アプリを開く" }
+down_h: { es: "Ahora mismo no responde", ca: "Ara mateix no respon", en: "It is not answering just now", ja: "ただいまつながりません" }
+down:
+  es: "Durante algunos partidos de fútbol, los operadores en España bloquean direcciones de internet que comparten miles de webs, y a veces cae alguna que no tiene nada que ver. Prueba con otra red: si estás en el wifi, con los datos del móvil, o al revés. Si no, vuelve a abrirse sola en unas horas. No se pierde nada de lo tuyo."
+  ca: "Durant alguns partits de futbol, els operadors a Espanya bloquegen adreces d'internet que comparteixen milers de webs, i de vegades en cau alguna que no hi té res a veure. Prova amb una altra xarxa: si ets al wifi, amb les dades del mòbil, o al revés. Si no, es torna a obrir sola en unes hores. No es perd res del teu."
+  en: "During some football matches, internet providers in Spain block addresses that thousands of websites share, and now and then one that has nothing to do with it goes too. Try another network: mobile data if you are on wifi, or the other way round. If not, it opens again by itself within hours. Nothing of yours is lost."
+  ja: "サッカーの試合中、スペインの通信会社が多くのサイトで共用されるアドレスを遮断し、無関係のサイトまで開けなくなることがあります。Wi-Fiならモバイル通信に、モバイル通信ならWi-Fiに切り替えてみてください。数時間で自然に元に戻ります。記録が失われることはありません。"
+how_h: { es: "La primera vez", ca: "La primera vegada", en: "The first time", ja: "はじめて使うとき" }
+how:
+  - { es: "Ábrela en el móvil y añádela a la pantalla de inicio: la app te dice cómo.", ca: "Obre-la al mòbil i afegeix-la a la pantalla d'inici: l'app et diu com.", en: "Open it on your phone and add it to your home screen: the app tells you how.", ja: "スマホで開き、ホーム画面に追加します。方法はアプリが案内します。" }
+  - { es: "Entra con el correo que le diste al dojo. Te llega un código de seis cifras: no hay contraseña.", ca: "Entra amb el correu que vas donar al dojo. T'arriba un codi de sis xifres: no hi ha contrasenya.", en: "Sign in with the email you gave the dojo. A six-digit code arrives: there is no password.", ja: "道場に伝えたメールアドレスで入ります。6桁のコードが届きます。パスワードはありません。" }
+  - { es: "Si tu correo no entra, escríbenos: hace falta que el dojo te haya dado de alta.", ca: "Si el teu correu no entra, escriu-nos: cal que el dojo t'hagi donat d'alta.", en: "If your email does not work, write to us: the dojo has to have added you first.", ja: "メールアドレスで入れないときはご連絡ください。先に道場での登録が必要です。" }
+help: { es: "Escríbenos", ca: "Escriu-nos", en: "Write to us", ja: "お問い合わせ" }
+privacy: { es: "Qué datos guarda la app", ca: "Quines dades guarda l'app", en: "What the app keeps about you", ja: "アプリが保存する情報" }
+privacy_url: { es: "/politica-privacidad/#app", ca: "/ca/politica-privadesa/#app", en: "/en/privacy-policy/#app", ja: "/ja/privacy-policy/#app" }

@@ -13,6 +13,8 @@
                    true for everybody, with "if" where it has to.
     members        /miembros/ — what the members area is and the one button
                    to Stripe's customer portal. No database, no password.
+    app            /app/ — opens the members' app, and says what is going on
+                   when it cannot be reached. Strings: _data/app.yml.
     withdrawal     /desistimiento/ — the withdrawal function the EU requires
                    from 19 June 2026 (Directive 2023/2673).
     withdrawal_ok  its confirmation.
@@ -114,6 +116,22 @@
   </ol>
   {%- assign PH_TERMS = '{terms}' %}
   <p class="mb-small">{{ MM.leave_refund[L] | replace: PH_TERMS, MS.urls.terms[L] }}</p>
+
+  {%- elsif page.kind == 'app' %}
+  {%- assign AP = site.data.app %}
+  {%- assign ap_lede = AP.lede[L] %}
+  {% include page-head.html lede=ap_lede %}
+  <p class="mb-cta"><a class="mb-btn" id="mb-app" href="{{ AP.url }}/" data-probe="{{ AP.url }}{{ AP.probe }}" rel="noopener">{{ AP.go[L] }}</a></p>
+  {%- comment -%} Shown by scripts/membership.js when the app cannot be reached from this network. {%- endcomment %}
+  <div class="mb-box" id="mb-app-down" role="status" hidden>
+    <h2 class="mb-box-h">{{ AP.down_h[L] }}</h2>
+    <p>{{ AP.down[L] }}</p>
+  </div>
+  <h2 class="mb-h2">{{ AP.how_h[L] }}</h2>
+  <ol class="mb-howto">
+    {%- for s in AP.how %}<li><span>{{ s[L] }}</span></li>{% endfor %}
+  </ol>
+  <p class="mb-small"><a href="{{ AP.privacy_url[L] }}">{{ AP.privacy[L] }}</a> · <a href="mailto:info@aikidomusubi.com">{{ AP.help[L] }}: info@aikidomusubi.com</a></p>
 
   {%- elsif page.kind == 'withdrawal' %}
   {%- assign ph_lede = MW.lede[L] %}

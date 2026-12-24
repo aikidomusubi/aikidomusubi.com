@@ -867,6 +867,27 @@
     forget('wd-at');
   }
 
+  // ---- /app/ --------------------------------------------------------------------
+  // Opens the members' app if this network can reach it, and says so if it cannot:
+  // during some matches Spanish providers block addresses thousands of sites share.
+  // A small public picture is the question; a page cannot read another site's answer.
+  function initApp(btn) {
+    var img = new Image(), done = false;
+    var nav = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    var back = nav && nav.type === 'back_forward';
+    function end(ok) {
+      if (done) return;
+      done = true;
+      if (!ok) document.getElementById('mb-app-down').hidden = false;
+      // somebody who came back to this page came back to read it
+      else if (!back && !location.hash) location.replace(btn.href);
+    }
+    img.onload = function () { end(true); };
+    img.onerror = function () { end(false); };
+    setTimeout(function () { end(false); }, 6000);
+    img.src = btn.getAttribute('data-probe') + '?' + Date.now();
+  }
+
   // ---- go ---------------------------------------------------------------------
   var root = document.getElementById('su');
   if (root) initSignup(root);
@@ -874,6 +895,8 @@
   if (wd) initWithdrawal(wd);
   var stamp = document.getElementById('wd-stamp');
   if (stamp) showStamp(stamp);
+  var app = document.getElementById('mb-app');
+  if (app) initApp(app);
   // The thank-you page: the answers have done their job.
   if (document.querySelector('.mb-thanks')) forget(KEY);
 })();
