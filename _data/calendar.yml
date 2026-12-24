@@ -335,7 +335,7 @@ entries:
       es: "Masterclass con Simone Corridoni de 19:30 a 21:00."
       ca: "Masterclass amb Simone Corridoni de 19:30 a 21:00."
       en: "Masterclass with Simone Corridoni, 19:30–21:00."
-      ja: "シモーネ コッリドーニによる特別稽古（19:30〜21:00）のため。"
+      ja: "シモーネ　コッリドーニによる特別稽古（19:30〜21:00）のため。"
     location: musubi
 
   - date: "2026-03-12"
@@ -345,7 +345,7 @@ entries:
       es: "Masterclass con Simone Corridoni de 19:30 a 21:00."
       ca: "Masterclass amb Simone Corridoni de 19:30 a 21:00."
       en: "Masterclass with Simone Corridoni, 19:30–21:00."
-      ja: "シモーネ コッリドーニによる特別稽古（19:30〜21:00）のため。"
+      ja: "シモーネ　コッリドーニによる特別稽古（19:30〜21:00）のため。"
     location: musubi
 
   - date: "2026-03-16"
@@ -371,7 +371,7 @@ entries:
       es: "Masterclass con Manolo García Shihan de 19:30 a 21:00. La clase pasa al viernes 20 de noviembre, de 18:00 a 19:00."
       ca: "Masterclass amb Manolo García Shihan de 19:30 a 21:00. La classe passa al divendres 20 de novembre, de 18:00 a 19:00."
       en: "Masterclass with Manolo García Shihan, 19:30–21:00. The class moves to Friday 20 November, 18:00–19:00."
-      ja: "マノロ ガルシア師範によるマスタークラス（19:30〜21:00）のため。稽古は１１月２０日（金）18:00〜19:00に移ります。"
+      ja: "マノロ　ガルシア師範によるマスタークラス（19:30〜21:00）のため。稽古は１１月２０日（金）18:00〜19:00に移ります。"
     location: musubi
 
   - date: "2026-11-16"
@@ -381,7 +381,7 @@ entries:
       es: "Masterclass con Manolo García Shihan de 19:30 a 21:00. La clase pasa al viernes 20 de noviembre, de 19:00 a 20:30."
       ca: "Masterclass amb Manolo García Shihan de 19:30 a 21:00. La classe passa al divendres 20 de novembre, de 19:00 a 20:30."
       en: "Masterclass with Manolo García Shihan, 19:30–21:00. The class moves to Friday 20 November, 19:00–20:30."
-      ja: "マノロ ガルシア師範によるマスタークラス（19:30〜21:00）のため。稽古は１１月２０日（金）19:00〜20:30に移ります。"
+      ja: "マノロ　ガルシア師範によるマスタークラス（19:30〜21:00）のため。稽古は１１月２０日（金）19:00〜20:30に移ります。"
     location: musubi
 
   - date: "2026-11-20"
@@ -399,7 +399,7 @@ entries:
       es: "La clase del lunes 16 de noviembre, que pasa a este viernes por la masterclass de Manolo García Shihan."
       ca: "La classe del dilluns 16 de novembre, que passa a aquest divendres per la masterclass de Manolo García Shihan."
       en: "The Monday 16 November class, moved to this Friday because of the Manolo García Shihan masterclass."
-      ja: "マノロ ガルシア師範のマスタークラスのため、１１月１６日（月）の稽古をこの日に行います。"
+      ja: "マノロ　ガルシア師範のマスタークラスのため、１１月１６日（月）の稽古をこの日に行います。"
 
   - date: "2026-11-20"
     type: extra
@@ -411,12 +411,12 @@ entries:
       es: "Iaijutsu con J. L. Zafra"
       ca: "Iaijutsu amb J. L. Zafra"
       en: "Iaijutsu with J. L. Zafra"
-      ja: "居合術（ホセ・ルイス サフラ）"
+      ja: "居合術（ホセ・ルイス　サフラ）"
     note:
       es: "La clase del lunes 16 de noviembre, que pasa a este viernes por la masterclass de Manolo García Shihan."
       ca: "La classe del dilluns 16 de novembre, que passa a aquest divendres per la masterclass de Manolo García Shihan."
       en: "The Monday 16 November class, moved to this Friday because of the Manolo García Shihan masterclass."
-      ja: "マノロ ガルシア師範のマスタークラスのため、１１月１６日（月）の稽古をこの日に行います。"
+      ja: "マノロ　ガルシア師範のマスタークラスのため、１１月１６日（月）の稽古をこの日に行います。"
 
   - date: "2026-11-20"
     type: cancellation
@@ -425,7 +425,7 @@ entries:
       es: "El tatami es para el judo y el iaijutsu del lunes 16, que pasan a este viernes por la masterclass de Manolo García Shihan."
       ca: "El tatami és per al judo i l'iaijutsu del dilluns 16, que passen a aquest divendres per la masterclass de Manolo García Shihan."
       en: "The mat goes to the judo and iaijutsu classes from Monday 16, moved to this Friday because of the Manolo García Shihan masterclass."
-      ja: "マノロ ガルシア師範のマスタークラスに伴い、１６日（月）の柔道と居合術の稽古をこの日に行うため。"
+      ja: "マノロ　ガルシア師範のマスタークラスに伴い、１６日（月）の柔道と居合術の稽古をこの日に行うため。"
     location: musubi
 
   - date: "2026-11-20"
@@ -444,7 +444,7 @@ entries:
       es: "De 20:30 a 22:00, media hora más tarde de lo habitual, por los cambios de esta semana tras la masterclass de Manolo García Shihan."
       ca: "De 20:30 a 22:00, mitja hora més tard de l'habitual, pels canvis d'aquesta setmana arran de la masterclass de Manolo García Shihan."
       en: "20:30 to 22:00, half an hour later than usual, because of this week's changes around the Manolo García Shihan masterclass."
-      ja: "マノロ ガルシア師範のマスタークラスに伴う今週の変更のため、通常より30分遅い20:30〜22:00に行います。"
+      ja: "マノロ　ガルシア師範のマスタークラスに伴う今週の変更のため、通常より30分遅い20:30〜22:00に行います。"
 
   # Friday session of the Emilio Cardia seminar.
   - date: "2026-04-24"
@@ -454,7 +454,7 @@ entries:
       es: "Por el seminario de Emilio Cardia Shihan."
       ca: "Pel seminari d'Emilio Cardia Shihan."
       en: "Because of the Emilio Cardia Shihan seminar."
-      ja: "エミリオ カルディア師範の講習会のため。"
+      ja: "エミリオ　カルディア師範の講習会のため。"
     location: musubi
 
   # -------------------------------------------------------------------------
@@ -663,18 +663,29 @@ entries:
     location: musubi
 
   # -------------------------------------------------------------------------
-  # January 2027: two classes with a different teacher all month
-  #
-  # The Tuesday and Thursday 18:30 class at the dojo, and the Monday and
-  # Wednesday class at Marina-Besòs. Dated entries and NOT an edit to
-  # _data/schedule.yml: the weekly grid keeps the teacher the class has the rest
-  # of the year. Reviewed month by month: February is not written yet.
-  #
-  # The first of each is announced; the rest are `routine`, so that Ura says it
-  # once and not seven times. 5 January (no evening classes) and 6 January
-  # (Epiphany) are missing on purpose.
+  # Last days of December 2026: the two classes of the January block below, with
+  # the same two teachers. The first of each is the one Ura announces, so the
+  # first of January is `routine` like the rest. 31 December has no evening class.
   # -------------------------------------------------------------------------
-  - date: "2027-01-07"
+  - date: "2026-12-28"
+    type: change
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [perez]
+    title:
+      es: "Clase con J. M. Pérez"
+      ca: "Classe amb J. M. Pérez"
+      en: "Class with J. M. Pérez"
+      ja: "稽古（フアンマ　ペレス）"
+    note:
+      es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez hasta finales de enero."
+      ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez fins a finals de gener."
+      en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez until the end of January."
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月末までフアンマ　ペレスが指導します。"
+
+  - date: "2026-12-29"
     type: change
     location: musubi
     affects: { category: aikido, start: "18:30" }
@@ -685,12 +696,62 @@ entries:
       es: "Clase con J. M. Molina"
       ca: "Classe amb J. M. Molina"
       en: "Class with J. M. Molina"
-      ja: "稽古（ジョアン・マネル モリナ）"
+      ja: "稽古（ジョアン・マネル　モリナ）"
+    note:
+      es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina hasta finales de enero."
+      ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina fins a finals de gener."
+      en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina until the end of January."
+      ja: "火・木曜18:30の稽古は、1月末までジョアン・マネル　モリナが指導します。"
+
+  - date: "2026-12-30"
+    type: change
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [perez]
+    title:
+      es: "Clase con J. M. Pérez"
+      ca: "Classe amb J. M. Pérez"
+      en: "Class with J. M. Pérez"
+      ja: "稽古（フアンマ　ペレス）"
+    note:
+      es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez hasta finales de enero."
+      ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez fins a finals de gener."
+      en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez until the end of January."
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月末までフアンマ　ペレスが指導します。"
+
+  # -------------------------------------------------------------------------
+  # January 2027: two classes with a different teacher all month
+  #
+  # The Tuesday and Thursday 18:30 class at the dojo, and the Monday and
+  # Wednesday class at Marina-Besòs. Dated entries and NOT an edit to
+  # _data/schedule.yml: the weekly grid keeps the teacher the class has the rest
+  # of the year. Reviewed month by month: February is not written yet.
+  #
+  # All of them are `routine`: the December block above is the one that announces
+  # them, so that Ura says it once and not seven times. 5 January (no evening classes) and 6 January
+  # (Epiphany) are missing on purpose.
+  # -------------------------------------------------------------------------
+  - date: "2027-01-07"
+    type: change
+    routine: true
+    location: musubi
+    affects: { category: aikido, start: "18:30" }
+    start: "18:30"
+    end:   "19:30"
+    instructors: [molina-jm]
+    title:
+      es: "Clase con J. M. Molina"
+      ca: "Classe amb J. M. Molina"
+      en: "Class with J. M. Molina"
+      ja: "稽古（ジョアン・マネル　モリナ）"
     note:
       es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
       ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
       en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
-      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル モリナが指導します。"
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
 
   - date: "2027-01-12"
     type: change
@@ -704,12 +765,12 @@ entries:
       es: "Clase con J. M. Molina"
       ca: "Classe amb J. M. Molina"
       en: "Class with J. M. Molina"
-      ja: "稽古（ジョアン・マネル モリナ）"
+      ja: "稽古（ジョアン・マネル　モリナ）"
     note:
       es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
       ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
       en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
-      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル モリナが指導します。"
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
 
   - date: "2027-01-14"
     type: change
@@ -723,12 +784,12 @@ entries:
       es: "Clase con J. M. Molina"
       ca: "Classe amb J. M. Molina"
       en: "Class with J. M. Molina"
-      ja: "稽古（ジョアン・マネル モリナ）"
+      ja: "稽古（ジョアン・マネル　モリナ）"
     note:
       es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
       ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
       en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
-      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル モリナが指導します。"
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
 
   - date: "2027-01-19"
     type: change
@@ -742,12 +803,12 @@ entries:
       es: "Clase con J. M. Molina"
       ca: "Classe amb J. M. Molina"
       en: "Class with J. M. Molina"
-      ja: "稽古（ジョアン・マネル モリナ）"
+      ja: "稽古（ジョアン・マネル　モリナ）"
     note:
       es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
       ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
       en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
-      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル モリナが指導します。"
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
 
   - date: "2027-01-21"
     type: change
@@ -761,12 +822,12 @@ entries:
       es: "Clase con J. M. Molina"
       ca: "Classe amb J. M. Molina"
       en: "Class with J. M. Molina"
-      ja: "稽古（ジョアン・マネル モリナ）"
+      ja: "稽古（ジョアン・マネル　モリナ）"
     note:
       es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
       ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
       en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
-      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル モリナが指導します。"
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
 
   - date: "2027-01-26"
     type: change
@@ -780,12 +841,12 @@ entries:
       es: "Clase con J. M. Molina"
       ca: "Classe amb J. M. Molina"
       en: "Class with J. M. Molina"
-      ja: "稽古（ジョアン・マネル モリナ）"
+      ja: "稽古（ジョアン・マネル　モリナ）"
     note:
       es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
       ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
       en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
-      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル モリナが指導します。"
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
 
   - date: "2027-01-28"
     type: change
@@ -799,15 +860,16 @@ entries:
       es: "Clase con J. M. Molina"
       ca: "Classe amb J. M. Molina"
       en: "Class with J. M. Molina"
-      ja: "稽古（ジョアン・マネル モリナ）"
+      ja: "稽古（ジョアン・マネル　モリナ）"
     note:
       es: "La clase de martes y jueves a las 18:30, a cargo de J. M. Molina durante el mes de enero."
       ca: "La classe de dimarts i dijous a les 18:30, a càrrec de J. M. Molina durant el mes de gener."
       en: "The Tuesday and Thursday 18:30 class, taught by J. M. Molina throughout January."
-      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル モリナが指導します。"
+      ja: "火・木曜18:30の稽古は、1月中ジョアン・マネル　モリナが指導します。"
 
   - date: "2027-01-04"
     type: change
+    routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
     start: "18:30"
@@ -817,12 +879,12 @@ entries:
       es: "Clase con J. M. Pérez"
       ca: "Classe amb J. M. Pérez"
       en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
+      ja: "稽古（フアンマ　ペレス）"
     note:
       es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
       ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
       en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
-      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ ペレスが指導します。"
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
 
   - date: "2027-01-11"
     type: change
@@ -836,12 +898,12 @@ entries:
       es: "Clase con J. M. Pérez"
       ca: "Classe amb J. M. Pérez"
       en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
+      ja: "稽古（フアンマ　ペレス）"
     note:
       es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
       ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
       en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
-      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ ペレスが指導します。"
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
 
   - date: "2027-01-13"
     type: change
@@ -855,12 +917,12 @@ entries:
       es: "Clase con J. M. Pérez"
       ca: "Classe amb J. M. Pérez"
       en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
+      ja: "稽古（フアンマ　ペレス）"
     note:
       es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
       ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
       en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
-      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ ペレスが指導します。"
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
 
   - date: "2027-01-18"
     type: change
@@ -874,12 +936,12 @@ entries:
       es: "Clase con J. M. Pérez"
       ca: "Classe amb J. M. Pérez"
       en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
+      ja: "稽古（フアンマ　ペレス）"
     note:
       es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
       ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
       en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
-      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ ペレスが指導します。"
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
 
   - date: "2027-01-20"
     type: change
@@ -893,12 +955,12 @@ entries:
       es: "Clase con J. M. Pérez"
       ca: "Classe amb J. M. Pérez"
       en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
+      ja: "稽古（フアンマ　ペレス）"
     note:
       es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
       ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
       en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
-      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ ペレスが指導します。"
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
 
   - date: "2027-01-25"
     type: change
@@ -912,12 +974,12 @@ entries:
       es: "Clase con J. M. Pérez"
       ca: "Classe amb J. M. Pérez"
       en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
+      ja: "稽古（フアンマ　ペレス）"
     note:
       es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
       ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
       en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
-      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ ペレスが指導します。"
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
 
   - date: "2027-01-27"
     type: change
@@ -931,12 +993,12 @@ entries:
       es: "Clase con J. M. Pérez"
       ca: "Classe amb J. M. Pérez"
       en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
+      ja: "稽古（フアンマ　ペレス）"
     note:
       es: "La clase de lunes y miércoles en Marina-Besòs, a cargo de J. M. Pérez durante el mes de enero."
       ca: "La classe de dilluns i dimecres a Marina-Besòs, a càrrec de J. M. Pérez durant el mes de gener."
       en: "The Monday and Wednesday class at Marina-Besòs, taught by J. M. Pérez throughout January."
-      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ ペレスが指導します。"
+      ja: "マリナ・バゾスの月・水曜の稽古は、1月中フアンマ　ペレスが指導します。"
 
   # -------------------------------------------------------------------------
   # Monday 7 December: no iaijutsu
@@ -980,7 +1042,7 @@ entries:
       es: "Clase de armas con G. Zheng"
       ca: "Classe d'armes amb G. Zheng"
       en: "Weapons class with G. Zheng"
-      ja: "武器稽古（グアンロン ジェン）"
+      ja: "武器稽古（グアンロン　ジェン）"
     note:
       es: "En lugar de la clase regular del miércoles."
       ca: "En lloc de la classe regular del dimecres."
@@ -999,12 +1061,12 @@ entries:
       es: "Clase con G. Zheng"
       ca: "Classe amb G. Zheng"
       en: "Class with G. Zheng"
-      ja: "稽古（グアンロン ジェン）"
+      ja: "稽古（グアンロン　ジェン）"
     note:
       es: "La clase del miércoles, a cargo de G. Zheng: de 20:00 a 20:45 técnica y de 20:45 a 21:30 armas, con el programa de exámenes."
       ca: "La classe del dimecres, a càrrec de G. Zheng: de 20:00 a 20:45 tècnica i de 20:45 a 21:30 armes, amb el programa d'exàmens."
       en: "The Wednesday class, taught by G. Zheng: technique from 20:00 to 20:45 and weapons from 20:45 to 21:30, on the grading syllabus."
-      ja: "水曜日の稽古をグアンロン ジェンが指導します。20:00～20:45は技、20:45～21:30は武器で、審査の内容を中心に行います。"
+      ja: "水曜日の稽古をグアンロン　ジェンが指導します。20:00～20:45は技、20:45～21:30は武器で、審査の内容を中心に行います。"
 
   - date: "2026-11-04"
     type: change
@@ -1018,12 +1080,12 @@ entries:
       es: "Clase con G. Zheng"
       ca: "Classe amb G. Zheng"
       en: "Class with G. Zheng"
-      ja: "稽古（グアンロン ジェン）"
+      ja: "稽古（グアンロン　ジェン）"
     note:
       es: "La clase del miércoles, a cargo de G. Zheng: de 20:00 a 20:45 técnica y de 20:45 a 21:30 armas, con el programa de exámenes."
       ca: "La classe del dimecres, a càrrec de G. Zheng: de 20:00 a 20:45 tècnica i de 20:45 a 21:30 armes, amb el programa d'exàmens."
       en: "The Wednesday class, taught by G. Zheng: technique from 20:00 to 20:45 and weapons from 20:45 to 21:30, on the grading syllabus."
-      ja: "水曜日の稽古をグアンロン ジェンが指導します。20:00～20:45は技、20:45～21:30は武器で、審査の内容を中心に行います。"
+      ja: "水曜日の稽古をグアンロン　ジェンが指導します。20:00～20:45は技、20:45～21:30は武器で、審査の内容を中心に行います。"
 
   - date: "2026-11-11"
     type: change
@@ -1037,12 +1099,12 @@ entries:
       es: "Clase con G. Zheng"
       ca: "Classe amb G. Zheng"
       en: "Class with G. Zheng"
-      ja: "稽古（グアンロン ジェン）"
+      ja: "稽古（グアンロン　ジェン）"
     note:
       es: "La clase del miércoles, a cargo de G. Zheng: de 20:00 a 20:45 técnica y de 20:45 a 21:30 armas, con el programa de exámenes."
       ca: "La classe del dimecres, a càrrec de G. Zheng: de 20:00 a 20:45 tècnica i de 20:45 a 21:30 armes, amb el programa d'exàmens."
       en: "The Wednesday class, taught by G. Zheng: technique from 20:00 to 20:45 and weapons from 20:45 to 21:30, on the grading syllabus."
-      ja: "水曜日の稽古をグアンロン ジェンが指導します。20:00～20:45は技、20:45～21:30は武器で、審査の内容を中心に行います。"
+      ja: "水曜日の稽古をグアンロン　ジェンが指導します。20:00～20:45は技、20:45～21:30は武器で、審査の内容を中心に行います。"
 
   - date: "2026-11-18"
     type: change
@@ -1056,12 +1118,12 @@ entries:
       es: "Clase con G. Zheng"
       ca: "Classe amb G. Zheng"
       en: "Class with G. Zheng"
-      ja: "稽古（グアンロン ジェン）"
+      ja: "稽古（グアンロン　ジェン）"
     note:
       es: "La clase del miércoles, a cargo de G. Zheng: de 20:00 a 20:45 técnica y de 20:45 a 21:30 armas, con el programa de exámenes."
       ca: "La classe del dimecres, a càrrec de G. Zheng: de 20:00 a 20:45 tècnica i de 20:45 a 21:30 armes, amb el programa d'exàmens."
       en: "The Wednesday class, taught by G. Zheng: technique from 20:00 to 20:45 and weapons from 20:45 to 21:30, on the grading syllabus."
-      ja: "水曜日の稽古をグアンロン ジェンが指導します。20:00～20:45は技、20:45～21:30は武器で、審査の内容を中心に行います。"
+      ja: "水曜日の稽古をグアンロン　ジェンが指導します。20:00～20:45は技、20:45～21:30は武器で、審査の内容を中心に行います。"
 
   - date: "2026-12-16"
     type: change
@@ -1075,7 +1137,7 @@ entries:
       es: "Clase de armas con G. Zheng"
       ca: "Classe d'armes amb G. Zheng"
       en: "Weapons class with G. Zheng"
-      ja: "武器稽古（グアンロン ジェン）"
+      ja: "武器稽古（グアンロン　ジェン）"
     note:
       es: "En lugar de la clase regular del miércoles."
       ca: "En lloc de la classe regular del dimecres."
@@ -1102,12 +1164,12 @@ entries:
       es: "Principiantes con J. Fernández"
       ca: "Principiants amb J. Fernández"
       en: "Beginners with J. Fernández"
-      ja: "初心者稽古（フリオ フェルナンデス）"
+      ja: "初心者稽古（フリオ　フェルナンデス）"
     note:
       es: "La clase de principiantes del martes, a cargo de J. Fernández mientras P. Martín está en Japón."
       ca: "La classe de principiants del dimarts, a càrrec de J. Fernández mentre P. Martín és al Japó."
       en: "The Tuesday beginners' class, taught by J. Fernández while P. Martín is in Japan."
-      ja: "パブロ マルティンの日本滞在中、火曜日の初心者稽古をフリオ フェルナンデスが指導します。"
+      ja: "パブロ　マルティンの日本滞在中、火曜日の初心者稽古をフリオ　フェルナンデスが指導します。"
 
   - date: "2026-11-05"
     type: change
@@ -1121,12 +1183,12 @@ entries:
       es: "Clase con C. Lucas"
       ca: "Classe amb C. Lucas"
       en: "Class with C. Lucas"
-      ja: "稽古（カルレス ルカス）"
+      ja: "稽古（カルレス　ルカス）"
     note:
       es: "La clase de todos los niveles del jueves, a cargo de C. Lucas mientras P. Martín está en Japón."
       ca: "La classe de tots els nivells del dijous, a càrrec de C. Lucas mentre P. Martín és al Japó."
       en: "The Thursday all-levels class, taught by C. Lucas while P. Martín is in Japan."
-      ja: "パブロ マルティンの日本滞在中、木曜日の一般稽古をカルレス ルカスが指導します。"
+      ja: "パブロ　マルティンの日本滞在中、木曜日の一般稽古をカルレス　ルカスが指導します。"
 
   - date: "2026-11-05"
     type: change
@@ -1140,12 +1202,12 @@ entries:
       es: "Clase de armas con G. Zheng"
       ca: "Classe d'armes amb G. Zheng"
       en: "Weapons class with G. Zheng"
-      ja: "武器稽古（グアンロン ジェン）"
+      ja: "武器稽古（グアンロン　ジェン）"
     note:
       es: "La clase de armas del jueves, a cargo de G. Zheng mientras P. Martín está en Japón."
       ca: "La classe d'armes del dijous, a càrrec de G. Zheng mentre P. Martín és al Japó."
       en: "The Thursday weapons class, taught by G. Zheng while P. Martín is in Japan."
-      ja: "パブロ マルティンの日本滞在中、木曜日の武器稽古をグアンロン ジェンが指導します。"
+      ja: "パブロ　マルティンの日本滞在中、木曜日の武器稽古をグアンロン　ジェンが指導します。"
 
   - date: "2026-11-10"
     type: change
@@ -1159,12 +1221,12 @@ entries:
       es: "Principiantes con J. Fernández"
       ca: "Principiants amb J. Fernández"
       en: "Beginners with J. Fernández"
-      ja: "初心者稽古（フリオ フェルナンデス）"
+      ja: "初心者稽古（フリオ　フェルナンデス）"
     note:
       es: "La clase de principiantes del martes, a cargo de J. Fernández mientras P. Martín está en Japón."
       ca: "La classe de principiants del dimarts, a càrrec de J. Fernández mentre P. Martín és al Japó."
       en: "The Tuesday beginners' class, taught by J. Fernández while P. Martín is in Japan."
-      ja: "パブロ マルティンの日本滞在中、火曜日の初心者稽古をフリオ フェルナンデスが指導します。"
+      ja: "パブロ　マルティンの日本滞在中、火曜日の初心者稽古をフリオ　フェルナンデスが指導します。"
 
   - date: "2026-11-12"
     type: change
@@ -1178,12 +1240,12 @@ entries:
       es: "Clase con C. Lucas"
       ca: "Classe amb C. Lucas"
       en: "Class with C. Lucas"
-      ja: "稽古（カルレス ルカス）"
+      ja: "稽古（カルレス　ルカス）"
     note:
       es: "La clase de todos los niveles del jueves, a cargo de C. Lucas mientras P. Martín está en Japón."
       ca: "La classe de tots els nivells del dijous, a càrrec de C. Lucas mentre P. Martín és al Japó."
       en: "The Thursday all-levels class, taught by C. Lucas while P. Martín is in Japan."
-      ja: "パブロ マルティンの日本滞在中、木曜日の一般稽古をカルレス ルカスが指導します。"
+      ja: "パブロ　マルティンの日本滞在中、木曜日の一般稽古をカルレス　ルカスが指導します。"
 
   - date: "2026-11-12"
     type: change
@@ -1197,12 +1259,12 @@ entries:
       es: "Clase de armas con G. Zheng"
       ca: "Classe d'armes amb G. Zheng"
       en: "Weapons class with G. Zheng"
-      ja: "武器稽古（グアンロン ジェン）"
+      ja: "武器稽古（グアンロン　ジェン）"
     note:
       es: "La clase de armas del jueves, a cargo de G. Zheng mientras P. Martín está en Japón."
       ca: "La classe d'armes del dijous, a càrrec de G. Zheng mentre P. Martín és al Japó."
       en: "The Thursday weapons class, taught by G. Zheng while P. Martín is in Japan."
-      ja: "パブロ マルティンの日本滞在中、木曜日の武器稽古をグアンロン ジェンが指導します。"
+      ja: "パブロ　マルティンの日本滞在中、木曜日の武器稽古をグアンロン　ジェンが指導します。"
 
   # -------------------------------------------------------------------------
   # Saturday karate, on the Saturdays the dojo is given over to something else
@@ -1254,7 +1316,7 @@ entries:
       es: "De 10:00 a 12:00, una hora antes de lo habitual, por la masterclass de Pedro Fortes."
       ca: "De 10:00 a 12:00, una hora abans de l'habitual, per la masterclass de Pedro Fortes."
       en: "10:00 to 12:00, an hour earlier than usual, because of the Pedro Fortes masterclass."
-      ja: "ペドロ フォルテスによるマスタークラスのため、通常より1時間早い10:00〜12:00に行います。"
+      ja: "ペドロ　フォルテスによるマスタークラスのため、通常より1時間早い10:00〜12:00に行います。"
 
   - date: "2026-10-10"
     type: change
@@ -1273,7 +1335,7 @@ entries:
       es: "De 10:00 a 12:00, una hora antes de lo habitual, por la masterclass de Arturo Fernández."
       ca: "De 10:00 a 12:00, una hora abans de l'habitual, per la masterclass de Arturo Fernández."
       en: "10:00 to 12:00, an hour earlier than usual, because of the Arturo Fernández masterclass."
-      ja: "アルトゥーロ フェルナンデスによるマスタークラスのため、通常より1時間早い10:00〜12:00に行います。"
+      ja: "アルトゥーロ　フェルナンデスによるマスタークラスのため、通常より1時間早い10:00〜12:00に行います。"
 
   - date: "2026-11-21"
     type: change
@@ -1292,7 +1354,7 @@ entries:
       es: "De 10:00 a 12:00, una hora antes de lo habitual, por la masterclass de Francesc Castellanos."
       ca: "De 10:00 a 12:00, una hora abans de l'habitual, per la masterclass de Francesc Castellanos."
       en: "10:00 to 12:00, an hour earlier than usual, because of the Francesc Castellanos masterclass."
-      ja: "フランセスク カステヤノスによるマスタークラスのため、通常より1時間早い10:00〜12:00に行います。"
+      ja: "フランセスク　カステヤノスによるマスタークラスのため、通常より1時間早い10:00〜12:00に行います。"
 
   - date: "2026-12-12"
     type: cancellation
@@ -1302,7 +1364,7 @@ entries:
       es: "Por la masterclass de Pablo Martín y los exámenes de kyū."
       ca: "Per la masterclass de Pablo Martín i els exàmens de kyū."
       en: "Because of the Pablo Martín masterclass and the kyū gradings."
-      ja: "パブロ マルティンによるマスタークラスと昇級審査のため。"
+      ja: "パブロ　マルティンによるマスタークラスと昇級審査のため。"
 
   # -------------------------------------------------------------------------
   # The monthly Saturday iaijutsu session, and the two consequences of it
@@ -1335,7 +1397,7 @@ entries:
       es: "Iaijutsu con X. Serra"
       ca: "Iaijutsu amb X. Serra"
       en: "Iaijutsu with X. Serra"
-      ja: "居合術（シャビ セラ）"
+      ja: "居合術（シャビ　セラ）"
     note:
       es: "La sesión de Iaijutsu que se hace una vez al mes, de 8:30 a 10:30."
       ca: "La sessió d'Iaijutsu que es fa un cop al mes, de 8:30 a 10:30."
@@ -1376,7 +1438,7 @@ entries:
       es: "Iaijutsu con X. Serra"
       ca: "Iaijutsu amb X. Serra"
       en: "Iaijutsu with X. Serra"
-      ja: "居合術（シャビ セラ）"
+      ja: "居合術（シャビ　セラ）"
     note:
       es: "La sesión de Iaijutsu que se hace una vez al mes, de 8:30 a 10:30."
       ca: "La sessió d'Iaijutsu que es fa un cop al mes, de 8:30 a 10:30."
@@ -1418,7 +1480,7 @@ entries:
       es: "De 10:00 a 12:00, una hora antes de lo habitual, por la masterclass de Michelle Feilen."
       ca: "De 10:00 a 12:00, una hora abans de l'habitual, per la masterclass de Michelle Feilen."
       en: "10:00 to 12:00, an hour earlier than usual, because of the Michelle Feilen masterclass."
-      ja: "ミシェル フェイレンによるマスタークラスのため、通常より1時間早い10:00〜12:00に行います。"
+      ja: "ミシェル　フェイレンによるマスタークラスのため、通常より1時間早い10:00〜12:00に行います。"
 
   # -------------------------------------------------------------------------
   # The general assembly, and the week around it
@@ -1523,7 +1585,7 @@ entries:
       es: "Exámenes de 3.er, 2.º y 1.er kyū"
       ca: "Exàmens de 3r, 2n i 1r kyū"
       en: "3rd, 2nd and 1st kyū gradings"
-      ja: "三級・二級・一級審査"
+      ja: "参級・弐級・壱級審査"
 
   # The winter one of the two dinners the association holds every year. The
   # other is in July. It has always been "the Christmas dinner" out loud; the

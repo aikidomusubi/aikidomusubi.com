@@ -114,7 +114,7 @@ groups:
       es: "De 5.º a 1.er kyū"
       ca: "De 5è a 1r kyū"
       en: "From 5th to 1st kyū"
-      ja: "五級から一級まで"
+      ja: "五級から壱級まで"
     items:
       - kind: page
         title: { es: "Programa de 5.º kyū", ca: "Programa de 5è kyū",
@@ -140,7 +140,7 @@ groups:
                 en: "26 techniques · 9 attacks", ja: "技26本・攻撃9種" }
       - kind: page
         title: { es: "Programa de 3.er kyū", ca: "Programa de 3r kyū",
-                 en: "3rd kyū programme", ja: "三級審査要項" }
+                 en: "3rd kyū programme", ja: "参級審査要項" }
         desc:
           es: "Entran los kokyu-nage, el jō empieza a pedir uchiotoshi y el randori arranca en futari-dori."
           ca: "Entren els kokyu-nage, el jō comença a demanar uchiotoshi i el randori arrenca en futari-dori."
@@ -151,7 +151,7 @@ groups:
                 en: "36 techniques · 9 attacks", ja: "技36本・攻撃9種" }
       - kind: page
         title: { es: "Programa de 2.º kyū", ca: "Programa de 2n kyū",
-                 en: "2nd kyū programme", ja: "二級審査要項" }
+                 en: "2nd kyū programme", ja: "弐級審査要項" }
         desc:
           es: "Aparecen gokyo, koshi-nage y juji-nage, y el randori pasa a tres personas."
           ca: "Apareixen gokyo, koshi-nage i juji-nage, i el randori passa a tres persones."
@@ -162,7 +162,7 @@ groups:
                 en: "47 techniques · 11 attacks", ja: "技47本・攻撃11種" }
       - kind: page
         title: { es: "Programa de 1.er kyū", ca: "Programa de 1r kyū",
-                 en: "1st kyū programme", ja: "一級審査要項" }
+                 en: "1st kyū programme", ja: "壱級審査要項" }
         desc:
           es: "El programa se recorta y se ensancha: hiji-kime-osae y gokyo en todos los ataques, ju-waza y el sansho de jō."
           ca: "El programa es retalla i s'eixampla: hiji-kime-osae i gokyo a tots els atacs, ju-waza i el sansho de jō."
@@ -173,7 +173,7 @@ groups:
                 en: "74 techniques · 15 attacks", ja: "技74本・攻撃15種" }
       - kind: page
         title: { es: "Todo el programa, de 5.º a 1.er kyū", ca: "Tot el programa, de 5è a 1r kyū",
-                 en: "The whole programme, 5th to 1st kyū", ja: "全要項（五級〜一級）" }
+                 en: "The whole programme, 5th to 1st kyū", ja: "全要項（五級〜壱級）" }
         desc:
           es: "Las cinco listas en una. Cada técnica aparece una vez, en el color del grado en que se pide por primera vez."
           ca: "Les cinc llistes en una. Cada tècnica apareix un cop, amb el color del grau on es demana per primera vegada."
@@ -181,7 +181,7 @@ groups:
           ja: "五つの要項を一枚に。各技は一度だけ、最初に求められる級の色で。"
         panel: all
         meta: { es: "112 técnicas · 5 grados", ca: "112 tècniques · 5 graus",
-                en: "112 techniques · 5 grades", ja: "技112本・5級位" }
+                en: "112 techniques · 5 grades", ja: "技112本・五つの級" }
 
   # ---------------------------------------------------------------------------
   # Vídeos de práctica
@@ -305,7 +305,7 @@ groups:
           es: "Clase completa de junio de 2020, con Lisi Baldwin de uke. Se puede seguir de principio a fin."
           ca: "Classe completa de juny de 2020, amb Lisi Baldwin d'uke. Es pot seguir de principi a fi."
           en: "A full class from June 2020, with Lisi Baldwin as uke. It can be followed start to finish."
-          ja: "2020年6月の稽古を一回分そのまま。受けはリシ ボールドウィン。最初から最後まで通して稽古できます。"
+          ja: "2020年6月の稽古を一回分そのまま。受けはリシ　ボールドウィン。最初から最後まで通して稽古できます。"
         url: "https://www.youtube.com/watch?v=HkMelHgJrw8"
         langs: "EN"
         src_name: "International Aikido Federation"
@@ -413,7 +413,7 @@ groups:
           es: "Grabación de 1992 en el San Diego Aikikai. Ismail Hasan hace los ocho de pie (tachi-waza) y Yahe Salomon los mismos ocho de rodillas (suwari-waza), que es lo que no enseñan los otros vídeos."
           ca: "Enregistrament del 1992 al San Diego Aikikai. Ismail Hasan fa els vuit drets (tachi-waza) i Yahe Salomon els mateixos vuit de genolls (suwari-waza), que és el que no mostren els altres vídeos."
           en: "Footage from 1992 at San Diego Aikikai. Ismail Hasan takes the eight standing (tachi-waza) and Yahe Salomon the same eight seated (suwari-waza), which is what the other videos here do not show."
-          ja: "1992年、サンディエゴ合気会での記録。イスマイル ハサンが立技で八本、ヤヘ サロモンが同じ八本を坐技で行います。ほかの動画にはない部分です。"
+          ja: "1992年、サンディエゴ合気会での記録。イスマイル　ハサンが立技で八本、ヤヘ　サロモンが同じ八本を坐技で行います。ほかの動画にはない部分です。"
         url: "https://youtu.be/VKAQ_VWEtWc?t=14"
         meta: { es: "7 min", ca: "7 min", en: "7 min", ja: "7分" }
         src_name: "Aikido Unlimited"

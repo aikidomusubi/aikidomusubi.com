@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Ricard Coll 4t Dan Aikikai"
 title_en: "Ricard Coll 4th Dan Aikikai"
 title_es: "Ricard Coll 4.º Dan Aikikai"
-title_ja: "リカルド コール 四段 合気会"
+title_ja: "リカルド　コイ 四段 合気会"
 
 instructor_ca: "Ricard Coll"
 grade_ca: "4t dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Ricard Coll"
 grade_en: "4th dan Aikikai"
 instructor_es: "Ricard Coll"
 grade_es: "4.º dan Aikikai"
-instructor_ja: "リカルド コール"
+instructor_ja: "リカルド　コイ"
 grade_ja: "四段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
   El próximo sábado 1 de febrero tenemos el placer de recibir en nuestro dojo a Ricard Coll (4.º dan Aikikai). Os esperamos!
 desc_ja: >-
-  ２月１日（土）に合気道産靈の道場でリカルド コール（四段）を歓迎します。道場で会いましょう！
+  ２月１日（土）に合気道産靈の道場でリカルド　コイ（四段）を歓迎します。道場で会いましょう！
 
 image_ca: "events-hFZ2XXIp-2020-02-01-ricard-coll-4th-dan-ca"
 image_en: "events-hFZ2XXIp-2020-02-01-ricard-coll-4th-dan-ca"

@@ -5,7 +5,7 @@ category: masterclass
 title_ca: "Simone Corridoni 4t Dan Aikikai"
 title_en: "Simone Corridoni 4th Dan Aikikai"
 title_es: "Simone Corridoni 4.º Dan Aikikai"
-title_ja: "シモーヌ コッリドーニ 四段 合気会"
+title_ja: "シモーネ　コッリドーニ 四段 合気会"
 
 instructor_ca: "Simone Corridoni"
 grade_ca: "4t dan Aikikai"
@@ -13,7 +13,7 @@ instructor_en: "Simone Corridoni"
 grade_en: "4th dan Aikikai"
 instructor_es: "Simone Corridoni"
 grade_es: "4.º dan Aikikai"
-instructor_ja: "シモーヌ コッリドーニ"
+instructor_ja: "シモーネ　コッリドーニ"
 grade_ja: "四段 合気会"
 
 desc_ca: >-
@@ -23,7 +23,7 @@ desc_en: >-
 desc_es: >-
   Este jueves 12 de marzo, de 19:30 a 21:00, tenemos una masterclass con Simone Corridoni en Aikido Musubi. ¡Abierta a todo el mundo!
 desc_ja: >-
-  ０３月１２日（木）19:30～21:00に、合気道産靈でシモーヌ コッリドーニによるマスタークラスを開催します。どなたでもご参加いただけます！
+  ０３月１２日（木）19:30～21:00に、合気道産靈でシモーネ　コッリドーニによるマスタークラスを開催します。どなたでもご参加いただけます！
 
 image_ca: "events-hFZ2XXIp-2026-03-12-simone-corridoni-4th-dan-ca"
 image_en: "events-hFZ2XXIp-2026-03-12-simone-corridoni-4th-dan-en"

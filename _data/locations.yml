@@ -316,7 +316,7 @@ locations:
       es: "El dojo lo dirige <b>Pablo Martín</b>, 4.º dan Aikikai y shidōin, que fundó la asociación en 2008. El equipo de aikido son nueve instructores con grado dan del Aikikai, y son los mismos que dan clase en Barcelona y en Sant Adrià de Besòs. Todos siguen la línea del Aikikai Hombu Dojo de Tokio."
       ca: "El dojo el dirigeix <b>Pablo Martín</b>, 4t dan Aikikai i shidōin, que va fundar l'associació el 2008. L'equip d'aikido són nou instructors amb grau dan de l'Aikikai, i són els mateixos que fan classe a Barcelona i a Sant Adrià de Besòs. Tots segueixen la línia de l'Aikikai Hombu Dojo de Tòquio."
       en: "The dojo is led by <b>Pablo Martín</b>, 4th dan Aikikai and shidōin, who founded the association in 2008. The aikido team is nine instructors holding Aikikai dan grades, and they are the same people who teach in Barcelona and in Sant Adrià de Besòs. All of them follow the line of the Aikikai Hombu Dojo in Tokyo."
-      ja: "道場は合気会四段・指導員の<b>パブロ マルティン</b>が率いています。2008年に協会を設立した人物です。合気道の指導陣は合気会の段位を持つ9名で、バルセロナやサント・アドリア・ダ・バゾスで指導しているのも同じ顔ぶれです。いずれも東京の合気会本部道場の流れを汲んでいます。"
+      ja: "道場は合気会四段・指導員の<b>パブロ　マルティン</b>が率いています。2008年に協会を設立した人物です。合気道の指導陣は合気会の段位を持つ9名で、バルセロナやサント・アドリア・ダ・バゾスで指導しているのも同じ顔ぶれです。いずれも東京の合気会本部道場の流れを汲んでいます。"
   - id: barcelona
     # The town on its own, for headings that name it mid-sentence.
     town_name:
@@ -376,7 +376,7 @@ locations:
       es: "<b>Daniil Mikhaylov</b>, 3.er dan Aikikai, lleva la clase del Complejo Deportivo Municipal Espronceda. <b>Pablo Martín</b>, 4.º dan Aikikai y responsable del dojo, lleva la de la Facultad de Derecho de la Universidad de Barcelona. Ambos se formaron en Aikido Musubi y siguen la línea del Aikikai Hombu Dojo de Tokio."
       ca: "<b>Daniil Mikhaylov</b>, 3r dan Aikikai, porta la classe del Complex Esportiu Municipal Espronceda. <b>Pablo Martín</b>, 4t dan Aikikai i responsable del dojo, porta la de la Facultat de Dret de la Universitat de Barcelona. Tots dos s'han format a Aikido Musubi i segueixen la línia de l'Aikikai Hombu Dojo de Tòquio."
       en: "<b>Daniil Mikhaylov</b>, 3rd dan Aikikai, leads the class at the Espronceda Municipal Sports Complex. <b>Pablo Martín</b>, 4th dan Aikikai and head of the dojo, leads the one at the Faculty of Law, University of Barcelona. Both trained at Aikido Musubi and follow the line of the Aikikai Hombu Dojo in Tokyo."
-      ja: "エスプロンセダ市立スポーツ複合施設の稽古は、合気会三段の<b>ダニール ミハイロフ</b>が担当します。バルセロナ大学法学部の稽古は、合気会四段で道場責任者の<b>パブロ マルティン</b>が担当します。二人とも合気道産靈で稽古を重ね、東京の合気会本部道場の流れを汲んでいます。"
+      ja: "エスプロンセダ市立スポーツ複合施設の稽古は、合気会参段の<b>ダニール　ミハイロフ</b>が担当します。バルセロナ大学法学部の稽古は、合気会四段で道場責任者の<b>パブロ　マルティン</b>が担当します。二人とも合気道産靈で稽古を重ね、東京の合気会本部道場の流れを汲んでいます。"
   - id: sant-adria-de-besos
     # The town on its own, for headings that name it mid-sentence.
     town_name:
@@ -541,7 +541,7 @@ venue_pages:
       es: "<b>Daniil Mikhaylov</b>, 3.er dan Aikikai, lleva la clase del CxEM Espronceda. Se formó en Aikido Musubi y sigue la línea del Aikikai Hombu Dojo de Tokio, con el mismo programa y los mismos exámenes que el dojo de Badalona."
       ca: "<b>Daniil Mikhaylov</b>, 3r dan Aikikai, porta la classe del CxEM Espronceda. S'ha format a Aikido Musubi i segueix la línia de l'Aikikai Hombu Dojo de Tòquio, amb el mateix programa i els mateixos exàmens que el dojo de Badalona."
       en: "<b>Daniil Mikhaylov</b>, 3rd dan Aikikai, leads the class at CxEM Espronceda. He trained at Aikido Musubi and follows the line of the Aikikai Hombu Dojo in Tokyo, with the same programme and the same gradings as the Badalona dojo."
-      ja: "エスプロンセダの稽古は合気会三段の<b>ダニール ミハイロフ</b>が担当します。合気道産靈で稽古を重ね、東京の合気会本部道場の流れを汲み、バダロナの道場と同じ稽古内容・同じ審査で指導しています。"
+      ja: "エスプロンセダの稽古は合気会参段の<b>ダニール　ミハイロフ</b>が担当します。合気道産靈で稽古を重ね、東京の合気会本部道場の流れを汲み、バダロナの道場と同じ稽古内容・同じ審査で指導しています。"
     faq_list:
       - q: { es: "¿Necesito el abono del CxEM Espronceda?", ca: "Necessito l'abonament del CxEM Espronceda?", en: "Do I need a CxEM Espronceda membership?", ja: "エスプロンセダの会員である必要はありますか。" }
         a:
@@ -654,7 +654,7 @@ venue_pages:
       es: "<b>Alberto Sancho</b>, 4.º dan Aikikai, lleva la clase de Marina-Besòs. Tiene experiencia con grupos infantiles y, como exige la ley a quien trabaja con menores, el certificado negativo del Registro Central de Delincuentes Sexuales. Se formó en Aikido Musubi y sigue la línea del Aikikai Hombu Dojo de Tokio."
       ca: "<b>Alberto Sancho</b>, 4t dan Aikikai, porta la classe de Marina-Besòs. Té experiència amb grups d'infants i, com exigeix la llei a qui treballa amb menors, el certificat negatiu del Registre Central de Delinqüents Sexuals. S'ha format a Aikido Musubi i segueix la línia de l'Aikikai Hombu Dojo de Tòquio."
       en: "<b>Alberto Sancho</b>, 4th dan Aikikai, leads the class at Marina-Besòs. He has experience with children's groups and, as the law requires of anyone working with minors, holds a clear certificate from Spain's Central Register of Sex Offenders. He trained at Aikido Musubi and follows the line of the Aikikai Hombu Dojo in Tokyo."
-      ja: "マリナ・バゾスの稽古は合気会四段の<b>アルベルト サンチョ</b>が担当します。こどもの指導経験があり、未成年を指導する者に法律で求められているとおり、性犯罪者中央登録の無犯罪証明書を取得しています。合気道産靈で稽古を重ね、東京の合気会本部道場の流れを汲んでいます。"
+      ja: "マリナ・バゾスの稽古は合気会四段の<b>アルベルト　サンチョ</b>が担当します。こどもの指導経験があり、未成年を指導する者に法律で求められているとおり、性犯罪者中央登録の無犯罪証明書を取得しています。合気道産靈で稽古を重ね、東京の合気会本部道場の流れを汲んでいます。"
     faq_list:
       - q: { es: "¿Desde qué edad se puede venir?", ca: "Des de quina edat es pot venir?", en: "From what age?", ja: "何歳から参加できますか。" }
         a:

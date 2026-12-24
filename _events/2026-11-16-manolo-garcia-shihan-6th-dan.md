@@ -5,7 +5,7 @@ category: masterclass
 title_ca: "Manolo García Shihan 6è Dan Aikikai"
 title_en: "Manolo García Shihan 6th Dan Aikikai"
 title_es: "Manolo García Shihan 6.º Dan Aikikai"
-title_ja: "マノロ ガルシア 師範 六段 合気会"
+title_ja: "マノロ　ガルシア 師範 六段 合気会"
 
 instructor_ca: "Manolo García Shihan"
 grade_ca: "6è dan Aikikai"
@@ -13,7 +13,7 @@ instructor_en: "Manolo García Shihan"
 grade_en: "6th dan Aikikai"
 instructor_es: "Manolo García Shihan"
 grade_es: "6.º dan Aikikai"
-instructor_ja: "マノロ ガルシア 師範"
+instructor_ja: "マノロ　ガルシア 師範"
 grade_ja: "六段 合気会"
 
 # Who he is comes from his own organisation's site (sansuikaispain.com, its
@@ -28,7 +28,7 @@ desc_en: >-
 desc_es: >-
   Lunes 16 de noviembre, de 19:30 a 21:00, masterclass con Manolo García Shihan, 6.º dan Aikikai y presidente de Aikikai Sansuikai Spain, en Aikido Musubi. Entrada libre: ¡te esperamos!
 desc_ja: >-
-  １１月１６日（月）19:30～21:00に、合気道産靈でマノロ ガルシア師範（六段 合気会、合気会 山水会 スペイン会長）によるマスタークラスを開催します。参加無料、どなたでもご参加いただけます！
+  １１月１６日（月）19:30～21:00に、合気道産靈でマノロ　ガルシア師範（六段 合気会、合気会 山水会 スペイン会長）によるマスタークラスを開催します。参加無料、どなたでもご参加いただけます！
 
 # One poster, in Catalan, shown in all four languages, as for the other
 # masterclasses. The first version said "Dissabte 16"; 16 November 2026 is a

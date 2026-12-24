@@ -6,5 +6,5 @@ description: "畳の上で耳にする言葉。道場の日本語、合気道の
 permalink: "/ja/glossary/"
 lang: ja
 i18n-ref: glossary-Tn6xQ4Vb
-last_modified: 2026-09-17
+last_modified: 2026-12-24
 ---

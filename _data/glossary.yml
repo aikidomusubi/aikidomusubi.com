@@ -118,7 +118,7 @@ cats:
           es: "El responsable del dojo. En Aikido Musubi, Pablo Martín."
           ca: "El responsable del dojo. A Aikido Musubi, Pablo Martín."
           en: "The person in charge of the dojo. At Aikido Musubi, Pablo Martín."
-          ja: "道場の責任者。合気道産靈では、パブロ マルティン。"
+          ja: "道場の責任者。合気道産靈では、パブロ　マルティン。"
       - k: 掃除
         r: sōji
         d:
@@ -255,7 +255,7 @@ cats:
           es: "Instructor titulado por la Aikikai. El título de Pablo Martín."
           ca: "Instructor titulat per l'Aikikai. El títol de Pablo Martín."
           en: "An instructor certified by the Aikikai. Pablo Martín's title."
-          ja: "合気会公認の指導者。パブロ マルティンの資格。"
+          ja: "合気会公認の指導者。パブロ　マルティンの資格。"
       - k: 副指導員
         r: fukushidōin
         d:
@@ -318,7 +318,7 @@ cats:
           es: "Los grados a partir del cinturón negro. Se numeran al alza."
           ca: "Els graus a partir del cinturó negre. Es numeren a l'alça."
           en: "The grades from black belt onwards. They count upwards."
-          ja: "黒帯からの段階。初段、二段と数が増えていく。"
+          ja: "黒帯からの段階。初段、弐段と数が増えていく。"
       - k: 有段者
         r: yūdansha
         d:
@@ -568,14 +568,14 @@ cats:
           es: "Alto, medio y bajo. La altura a la que se trabaja: en 1.er kyū el ikkyō de morote-dori se pide en las tres."
           ca: "Alt, mig i baix. L'alçada a què es treballa: a 1r kyū l'ikkyō de morote-dori es demana a les tres."
           en: "High, middle and low. The height the work happens at: at 1st kyū the morote-dori ikkyō is asked at all three."
-          ja: "上・中・下。稽古する高さ。一級では諸手取り一教を三段階すべてで行う。"
+          ja: "上・中・下。稽古する高さ。壱級では諸手取り一教を三段階すべてで行う。"
       - k: 二人取り
         r: futari-dori
         d:
           es: "Dos que agarran a la vez. Desde 3.er kyū es el punto de partida del randori."
           ca: "Dos que agafen alhora. Des de 3r kyū és el punt de partida del randori."
           en: "Two people taking hold at once. From 3rd kyū it is where randori starts."
-          ja: "二人が同時に取る。三級からは乱取りの起点。"
+          ja: "二人が同時に取る。参級からは乱取りの起点。"
       - k: 腹
         r: hara
         d:
@@ -817,7 +817,7 @@ cats:
           es: "Inmovilización con el codo extendido contra el suelo. Aparece en 1.er kyū en todos los ataques."
           ca: "Immobilització amb el colze estès contra el terra. Apareix a 1r kyū a tots els atacs."
           en: "A pin with the elbow extended against the mat. It arrives at 1st kyū across every attack."
-          ja: "肘を極めて押える。一級で全ての攻撃に登場する。"
+          ja: "肘を極めて押える。壱級で全ての攻撃に登場する。"
       - k: 腕絡み
         r: ude-garami
         d:

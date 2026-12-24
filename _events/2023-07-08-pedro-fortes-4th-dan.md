@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Pedro Fortes 4t Dan Aikikai"
 title_en: "Pedro Fortes 4th Dan Aikikai"
 title_es: "Pedro Fortes 4.º Dan Aikikai"
-title_ja: "ペドロ フォルテス 四段 合気会"
+title_ja: "ペドロ　フォルテス 四段 合気会"
 
 instructor_ca: "Pedro Fortes"
 grade_ca: "4t dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Pedro Fortes"
 grade_en: "4th dan Aikikai"
 instructor_es: "Pedro Fortes"
 grade_es: "4.º dan Aikikai"
-instructor_ja: "ペドロ フォルテス"
+instructor_ja: "ペドロ　フォルテス"
 grade_ja: "四段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
   El próximo sábado 8 de julio tenemos el placer de acoger en nuestro dojo las tan esperadas clases especiales de Aikido a cargo de Pedro Fortes, 4.º dan Aikikai.
 desc_ja: >-
-  ７月８日（土）に私たちの道場で、待ちに待ったペドロ フォルテス（四段）による特別稽古が行われます。
+  ７月８日（土）に私たちの道場で、待ちに待ったペドロ　フォルテス（四段）による特別稽古が行われます。
 
 image_ca: "events-hFZ2XXIp-2023-07-08-pedro-fortes-4th-dan-ca"
 image_en: "events-hFZ2XXIp-2023-07-08-pedro-fortes-4th-dan-ca"

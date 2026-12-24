@@ -10,7 +10,7 @@ redirect_from:
   - /en/courses/
 lang: en
 i18n-ref: events-hFZ2XXIp
-last_modified: 2026-09-17
+last_modified: 2026-12-24
 ---
 
 # Seminars

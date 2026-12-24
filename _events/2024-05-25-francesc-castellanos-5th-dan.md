@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Francesc Castellanos 5è Dan Aikikai"
 title_en: "Francesc Castellanos 5th Dan Aikikai"
 title_es: "Francesc Castellanos 5.º Dan Aikikai"
-title_ja: "フランセスク カステヤノス 五段 合気会"
+title_ja: "フランセスク　カステヤノス 五段 合気会"
 
 instructor_ca: "Francesc Castellanos"
 grade_ca: "5è dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Francesc Castellanos"
 grade_en: "5th dan Aikikai"
 instructor_es: "Francesc Castellanos"
 grade_es: "5.º dan Aikikai"
-instructor_ja: "フランセスク カステヤノス"
+instructor_ja: "フランセスク　カステヤノス"
 grade_ja: "五段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
   El próximo sábado 25 de mayo tenemos el placer de acoger en nuestro dojo las tan esperadas clases especiales de Aikido a cargo de Francesc Castellanos, 5.º dan Aikikai.
 desc_ja: >-
-  ５月２５日（土）に私たちの道場で、待ちに待ったフランセスク カステジャノス（五段）による特別稽古が行われます。
+  ５月２５日（土）に私たちの道場で、待ちに待ったフランセスク　カステヤノス（五段）による特別稽古が行われます。
 
 image_ca: "events-hFZ2XXIp-2024-05-25-francesc-castellanos-5th-dan-ca"
 image_en: "events-hFZ2XXIp-2024-05-25-francesc-castellanos-5th-dan-ca"

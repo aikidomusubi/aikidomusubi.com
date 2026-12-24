@@ -7,5 +7,5 @@ description: "2008年にバダロナで設立された非営利の文化協会�
 permalink: /ja/about/the-association/
 lang: ja
 i18n-ref: about-association-Tz6bR3Xe
-last_modified: 2026-10-06
+last_modified: 2026-12-24
 ---

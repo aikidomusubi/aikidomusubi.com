@@ -49,7 +49,7 @@ ui:
   all_title:  { es: "Todo el programa, de 5.º a 1.er kyū",
                 ca: "Tot el programa, de 5è a 1r kyū",
                 en: "The whole programme, 5th to 1st kyū",
-                ja: "全要項（五級〜一級）" }
+                ja: "全要項（五級〜壱級）" }
   all_intro:  { es: "El programa es acumulativo. Cada técnica aparece una vez, en el color del grado en que se pide por primera vez.",
                 ca: "El programa és acumulatiu. Cada tècnica apareix un cop, amb el color del grau on es demana per primera vegada.",
                 en: "The programme is cumulative. Each technique appears once, in the colour of the grade where it is first asked for.",
@@ -58,9 +58,9 @@ ui:
 grades_meta:
   - { n: 5, id: kyu5, color: "#34454C", name: { es: "5.º kyū", ca: "5è kyū", en: "5th kyū", ja: "五級" } }
   - { n: 4, id: kyu4, color: "#1A7444", name: { es: "4.º kyū", ca: "4t kyū", en: "4th kyū", ja: "四級" } }
-  - { n: 3, id: kyu3, color: "#064F6E", name: { es: "3.er kyū", ca: "3r kyū", en: "3rd kyū", ja: "三級" } }
-  - { n: 2, id: kyu2, color: "#6450A1", name: { es: "2.º kyū", ca: "2n kyū", en: "2nd kyū", ja: "二級" } }
-  - { n: 1, id: kyu1, color: "#AE5224", name: { es: "1.er kyū", ca: "1r kyū", en: "1st kyū", ja: "一級" } }
+  - { n: 3, id: kyu3, color: "#064F6E", name: { es: "3.er kyū", ca: "3r kyū", en: "3rd kyū", ja: "参級" } }
+  - { n: 2, id: kyu2, color: "#6450A1", name: { es: "2.º kyū", ca: "2n kyū", en: "2nd kyū", ja: "弐級" } }
+  - { n: 1, id: kyu1, color: "#AE5224", name: { es: "1.er kyū", ca: "1r kyū", en: "1st kyū", ja: "壱級" } }
 
 sections:
   - { id: suwari,  name: { es: "Suwari-waza", ca: "Suwari-waza", en: "Suwari-waza", ja: "座技" } }

@@ -474,11 +474,27 @@ counting as a violation of itself. Everything it prints should be spaced;
 Two conventions it deliberately does NOT touch. **A country abbreviation stays
 closed up** — `EU-U.S. Data Privacy Framework` on `/politica-privacidad/` is
 the framework's own name and `U.S.` is not somebody's initials. And **the
-Japanese readings have their own rule** (Juanma's, 24 December 2026): an
-ordinary space between given name and surname, never the ideographic one, and
-a katakana middle dot inside a compound given name and between two surnames:
-`ジョアン・マネル モリナ`, `ジョアン・マネル モリナ・カレー`. Places and facilities keep
+Japanese readings have their own rule** (Juanma's, 24 December 2026): the
+wide Japanese space (U+3000) between given name and surname, never the
+ordinary one, and a katakana middle dot inside a compound given name and
+between two surnames: `ジョアン・マネル　モリナ`, `ジョアン・マネル　モリナ・カレー`. Places and facilities keep
 their dots. The members' app and the register follow the same rule.
+
+### Grades in Japanese follow the Aikikai's own page
+
+**五級, 四級, 参級, 弐級, 壱級, 初段, 弐段, 参段, 四段, 五段** and on: one, two and three
+take the formal numerals 壱, 弐 and 参, as on
+https://aikikai.or.jp/hombudojo/grading/, which is the reference (Juanma's rule,
+24 December 2026). Never 三級, 二級, 一級, 二段 or 三段, and never an arabic numeral.
+It covers dan and kyū wherever a grade is named, and the members' app follows it
+too. 三段階 ("three levels") is not a grade and keeps its ordinary 三.
+
+```bash
+git ls-files -z '*.yml' '*.html' '*.md' | grep -zv '^CLAUDE.md$' | \
+  xargs -0 grep -nE '(一|二|三|[0-9])級|(二|三|[0-9])段' | grep -v 三段階
+```
+
+It should print nothing.
 
 ### External links rot, and nothing here notices
 
@@ -614,6 +630,18 @@ a list and not a flag so that adding a fifth art cannot silently start
 announcing it. The day strip is untouched by this: a cancelled class disappears
 from its day there whatever its category, because that grid answers "is there a
 class on Saturday" and the honest answer is no.
+
+**A substitute is a dated `change` with `affects` and `instructors`, for every
+class they take, and nothing else.** The members' app reads the same entry: it
+shows the substitute's name and gives them, and not the usual teacher, the
+attendance list of that class. Two things to check each time Juanma says that
+somebody covers a class: that the entries start on the first class covered (the
+last three of December 2026 were missing, and the app went on naming the usual
+teacher), and that the substitute is linked in the app. That link is
+"instructor de la web" in the member's edit page there, against an `id` of
+`instructors` in `schedule.yml`, so a yudansha who has never taught needs a line
+in that list first, without a `rank`. The reason for a substitution is never
+written anywhere.
 
 **Saturday karate is cancelled by hand on the Saturdays something else has the
 mat.** The overlap is derivable in principle — a Saturday `_events/` entry
@@ -826,7 +854,7 @@ due date, which is a day later on purpose. Stripe must NOT email sent invoices
 thank-you page shows its cash version by its address, `#efectivo`, with `:target`: no
 script, and nothing in the query string.
 
-**The Japanese font files carry a generation number** (now `-g4`) since the membership
+**The Japanese font files carry a generation number** (now `-g5`) since the membership
 pages added 18 kanji. Fonts cannot be cache-busted, so a run of
 `tools/subset-ja-fonts.py` that ADDS glyphs bumps `GEN` in the script and the old
 files are removed; one that only loses glyphs may keep the name.

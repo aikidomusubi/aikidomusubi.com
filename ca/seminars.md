@@ -10,7 +10,7 @@ redirect_from:
   - /ca/cursos/
 lang: ca
 i18n-ref: events-hFZ2XXIp
-last_modified: 2026-09-17
+last_modified: 2026-12-24
 ---
 
 # Seminaris

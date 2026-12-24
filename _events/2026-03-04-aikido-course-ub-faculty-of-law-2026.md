@@ -14,7 +14,7 @@ instructor_en: "Pablo Martín"
 grade_en: "4th dan Aikikai and shidoin"
 instructor_es: "Pablo Martín"
 grade_es: "4.º dan Aikikai y shidoin"
-instructor_ja: "パブロ マルティン"
+instructor_ja: "パブロ　マルティン"
 grade_ja: "四段 合気会・指導員"
 
 desc_ca: >-
@@ -24,7 +24,7 @@ desc_en: >-
 desc_es: >-
   Veintiséis sesiones en la Facultad de Derecho, lunes y miércoles de 19:00 a 20:00, del 4 de marzo al 10 de junio, con Pablo Martín. El aikido no es solo un deporte: es una disciplina que mejora la concentración, el equilibrio y la confianza. Precio único de 50 € por el curso completo, gratuito para el alumnado becado de la Universidad de Barcelona. Plazas limitadas. Dudas y consultas: sec.dret@ub.edu
 desc_ja: >-
-  バルセロナ大学法学部での全２６回の講座です。３月４日から６月１０日まで、月曜と水曜の19:00～20:00に、パブロ マルティンが指導します。合気道は単なるスポーツではなく、集中力・均衡・自信を養う道です。受講料は全課程で50ユーロ、バルセロナ大学の奨学生は無料です。定員制。お問い合わせ：sec.dret@ub.edu
+  バルセロナ大学法学部での全２６回の講座です。３月４日から６月１０日まで、月曜と水曜の19:00～20:00に、パブロ　マルティンが指導します。合気道は単なるスポーツではなく、集中力・均衡・自信を養う道です。受講料は全課程で50ユーロ、バルセロナ大学の奨学生は無料です。定員制。お問い合わせ：sec.dret@ub.edu
 
 image_ca: "events-hFZ2XXIp-2026-03-04-aikido-course-ub-faculty-of-law-2026-ca"
 image_en: "events-hFZ2XXIp-2026-03-04-aikido-course-ub-faculty-of-law-2026-ca"

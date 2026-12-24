@@ -3,12 +3,12 @@ category: masterclass
 title_ca: "Xavi Serra, Pedro Fortes, i David Ballara"
 title_en: "Xavi Serra, Pedro Fortes, and David Ballara"
 title_es: "Xavi Serra, Pedro Fortes, y David Ballara"
-title_ja: "チャビ セッラ、ペドロ フォルテス、ダヴィド バヤラ"
+title_ja: "シャビ　セラ、ペドロ　フォルテス、ダヴィド　バヤラ"
 
 instructor_ca: "Xavi Serra, Pedro Fortes, i David Ballara"
 instructor_en: "Xavi Serra, Pedro Fortes, and David Ballara"
 instructor_es: "Xavi Serra, Pedro Fortes, y David Ballara"
-instructor_ja: "チャビ セッラ、ペドロ フォルテス、ダヴィド バヤラ"
+instructor_ja: "シャビ　セラ、ペドロ　フォルテス、ダヴィド　バヤラ"
 
 desc_ca: >-
   El proper dissabte 29 de febrer tenim el plaer d'acollir en el nostre dojo la molt esperada classe especial a càrrec de Xavi Serra (5è dan Aikikai), Pedro Fortes (3r dan Aikikai), i David Ballara (3r dan Aikikai).
@@ -17,7 +17,7 @@ desc_en: >-
 desc_es: >-
   El próximo sábado 29 de febrero tenemos el placer de acoger en nuestro dojo la muy esperada clase especial a cargo de Xavi Serra (5.º dan Aikikai), Pedro Fortes (3.er dan Aikikai), y David Ballara (3.er dan Aikikai).
 desc_ja: >-
-  ２月２９日（土）に合気道産靈の道場でチャビ セッラ（五段）とペドロ フォルテス（参段）とダヴィド バヤラ（参段）の待ちに待った稽古が行われます。
+  ２月２９日（土）に合気道産靈の道場でシャビ　セラ（五段）とペドロ　フォルテス（参段）とダヴィド　バヤラ（参段）の待ちに待った稽古が行われます。
 
 image_ca: "events-hFZ2XXIp-2020-02-29-xavi-serra-pedro-fortes-and-david-ballara-es"
 image_en: "events-hFZ2XXIp-2020-02-29-xavi-serra-pedro-fortes-and-david-ballara-es"

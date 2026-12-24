@@ -9,7 +9,7 @@ date_to: "2025-10-12"
 title_ca: "Peter Bernath Shihan 8è Dan Aikikai"
 title_en: "Peter Bernath Shihan 8th Dan Aikikai"
 title_es: "Peter Bernath Shihan 8.º Dan Aikikai"
-title_ja: "ピーター ベルナート 師範 八段 合気会"
+title_ja: "ピーター　ベルナート 師範 八段 合気会"
 
 place_ca: "Club Natació Terrassa, Terrassa"
 place_en: "Club Natació Terrassa, Terrassa"
@@ -26,7 +26,7 @@ desc_en: >-
 desc_es: >-
   Seminario internacional organizado por Aikidojo Terrassa, con la colaboración de Aikikai Sansuikai Spain y el Ayuntamiento de Terrassa. Tres sesiones con Peter Bernath Shihan entre sábado y domingo, a media hora de Barcelona.
 desc_ja: >-
-  アイキドージョー・タラサが主催し、合気会山水会スペインとタラサ市が協力する国際講習会。ピーター ベルナート師範による稽古を土曜と日曜に三回。バルセロナから三十分ほどの場所です。
+  アイキドージョー・タラサが主催し、合気会山水会スペインとタラサ市が協力する国際講習会。ピーター　ベルナート師範による稽古を土曜と日曜に三回。バルセロナから三十分ほどの場所です。
 
 image_ca: "elsewhere-Kp8vR2Qs-2025-10-11-peter-bernath-shihan-8th-dan-terrassa-es"
 image_en: "elsewhere-Kp8vR2Qs-2025-10-11-peter-bernath-shihan-8th-dan-terrassa-es"
