@@ -24,7 +24,7 @@ import { ACTIONS, ASKS_FIRST, WHOLE, activities, activity, apply, history, previ
 import { total } from '../household.ts';
 import { stripe, subscription } from '../stripe.ts';
 import { checkCode, endSession, isSuper, sameOrigin, sendCode, session, startSession, users, type Session } from './auth.ts';
-import { family, isCurrent, isFormer, linkReturning, recentMarks, tasks, type Family } from './model.ts';
+import { family, isCurrent, isFormer, linkReturning, recentMarks, tasks, toDo, type Family } from './model.ts';
 import { refundFor } from '../refund.ts';
 import { pendingPayment, withdrawalAt } from '../withdraw.ts';
 import { demoLeave, demoRefund } from './demo.ts';
@@ -143,7 +143,7 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   const sheet = isSuper(user) && env.REGISTER_SHEET_ID ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(env.REGISTER_SHEET_ID)}/edit` : null;
   // The menu, the same way on every signed-in page.
   const navOf = async (fams: Family[] | null, review?: number): Promise<Nav> => ({
-    counts: fams ? { pending: tasks(fams).length, members: peopleIn(fams) } : null,
+    counts: fams ? { pending: toDo(tasks(fams)).length, members: peopleIn(fams) } : null,
     review: review ?? (isSuper(user) ? await Reg.waiting(env) : 0),
     transition, sheet
   });

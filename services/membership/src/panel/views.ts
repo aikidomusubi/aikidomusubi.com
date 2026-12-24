@@ -9,7 +9,7 @@ import type Stripe from 'stripe';
 import { KNOT, LANG_LABEL, esc, madrid, money, venueName } from '../data.ts';
 import { UNDO, type ActionKind, type LogEntry } from '../actions.ts';
 import { CSS } from './style.ts';
-import { PERIOD, RECENT_DAYS, UNIT, ago, doneMarks, feeLabel, short, type Family, type Mark, type Person, type Recent, type Task, type TaskKind } from './model.ts';
+import { PERIOD, RECENT_DAYS, UNIT, ago, doneMarks, feeLabel, short, type Family, type Mark, type Person, type Recent, type Task, type TaskKind, toDo } from './model.ts';
 import { isSuper, type Session } from './auth.ts';
 import { cashBy as cashByMs } from '../email/member.ts';
 
@@ -196,7 +196,7 @@ export const GROUPS: Record<TaskKind, GroupDef> = {
   cash: { title: 'Cuotas en efectivo por cobrar', sub: 'Se pagan en el dojo del día 1 al 5; la primera, en los 5 días después de inscribirse. Cuando te paguen, pulsa Cobrado: queda apuntado en Stripe y la familia recibe el recibo por correo.' },
   withdrawal: { title: 'Desistimientos', sub: 'Hay que resolverlos antes de 14 días desde la solicitud. El importe ya está calculado: un botón devuelve el dinero, termina la cuota y escribe a la familia.' },
   paper: { title: 'Hojas de inscripción por recoger', sub: 'En papel y firmadas, una por persona. Las de menores, con la firma de madre, padre o tutor.' },
-  keikogi: { title: 'Keikogi por pedir y entregar', sub: 'Ya se ha cobrado el primer trimestre o año completo y han pasado los 14 días para desistir. Pulsa Pedido cuando lo compres y Entregado cuando se lo des. La altura de cada persona está en el correo de su inscripción.' },
+  keikogi: { title: 'Keikogi por pedir y entregar', sub: 'Uno por persona, de regalo al inscribirse por trimestre o por año. Pulsa Pedido cuando lo compres y Entregado cuando se lo des. La altura de cada persona está en el correo de su inscripción.' },
   sc: { title: 'Abonos municipales por comprobar', sub: 'Pide el carné del polideportivo en su primera clase allí.' },
   age: { title: 'Cumplen 17', sub: 'Pasan a la cuota de 17 años o más desde el próximo cobro. La familia recibe un correo.' },
   money: { title: 'Cobros que no han pasado', sub: 'Stripe lo reintenta solo y la familia ya tiene un correo. Si no se resuelve, habla con ella.' }
@@ -214,16 +214,19 @@ function taskRow(t: Task, c: Ctx): string {
   let btns = '';
   let late = false;
   let ordered = false;
+  let tag = '';
   switch (t.kind) {
     case 'paper':
       what = `${inFamily(f)}${p!.cat === 'youth' ? 'menor de edad · ' : ''}inscripción ${ago(f.created)}`;
       btns = actBtn(c, 'paper', f.id, p!.slot, 'Recibida', '', 'check', `la hoja de ${p!.name}`);
       break;
     case 'keikogi':
-      what = `${inFamily(f)}${PERIOD[f.period]} · inscripción ${ago(f.created)}`;
+      // Three states: to order, ordered, handed over (and off the list).
       ordered = p!.keikogiOrdered;
+      what = `${inFamily(f)}${PERIOD[f.period]} · ${p!.keikogi === 'later' ? `${ordered ? 'se entrega' : 'le toca'} ${f.keikogiFrom ? `desde el ${short(f.keikogiFrom)}` : 'más adelante'}` : 'ya le toca'} · inscripción ${ago(f.created)}`;
+      tag = ordered ? '<span class="late ord">Pedido</span>' : '<span class="late buy">Por pedir</span>';
       btns = (ordered ? '' : actBtn(c, 'keikogi_ordered', f.id, p!.slot, 'Pedido', '', 'check', `el keikogi de ${p!.name}`))
-        + actBtn(c, 'keikogi', f.id, p!.slot, 'Entregado', ordered ? '' : 'alt', 'check', `el keikogi de ${p!.name}`);
+        + (p!.keikogi === 'ready' ? actBtn(c, 'keikogi', f.id, p!.slot, 'Entregado', ordered ? '' : 'alt', 'check', `el keikogi de ${p!.name}`) : '');
       break;
     case 'sc':
       what = `${venueName(p!.venue, 'es')} · ${m(p!.amount)} al mes · inscripción ${ago(f.created)}`;
@@ -260,7 +263,7 @@ function taskRow(t: Task, c: Ctx): string {
       break;
   }
   return `<li class="task"><span class="av" aria-hidden="true">${esc(initials(p ? p.name : f.name))}</span>
-<div class="tx"><b>${famLink(f, who)}</b>${late ? '<span class="late">Con retraso</span>' : ''}${ordered ? '<span class="late ord">Pedido</span>' : ''}<span>${esc(what)}</span></div><div class="btns">${btns}</div></li>`;
+<div class="tx"><b>${famLink(f, who)}</b>${late ? '<span class="late">Con retraso</span>' : ''}${tag}<span>${esc(what)}</span></div><div class="btns">${btns}</div></li>`;
 }
 
 // What was marked in the last two weeks, each with its Deshacer. The message
@@ -289,18 +292,19 @@ export function pendingPage(user: Session, fams: Family[], list: Task[], now: nu
   const { y, m: mo } = madrid(now);
   const thisMonth = fams.filter((f) => { const d = madrid(f.created); return d.y === y && d.m === mo; }).length;
   const ending = fams.filter((f) => f.endsAt).length;
-  const n = list.length;
+  const n = toDo(list).length;
   const groups = ORDER.map((k) => {
     const items = list.filter((t) => t.kind === k);
     if (!items.length) return '';
     const g = GROUPS[k];
+    const due = toDo(items).length;
     return `<section class="group" aria-labelledby="g-${k}"><div class="gh"><span class="ic ${k}">${icon(k)}</span>
-<div><h2 id="g-${k}">${esc(g.title)}</h2><p>${esc(g.sub)}</p></div><span class="cnt" aria-label="${items.length} por hacer">${items.length}</span></div>
+<div><h2 id="g-${k}">${esc(g.title)}</h2><p>${esc(g.sub)}</p></div><span class="cnt" aria-label="${due} por hacer">${due}</span></div>
 <ul class="tasks">${items.map((t) => taskRow(t, c)).join('')}</ul></section>`;
   }).join('');
-  const body = n ? `<div class="cols">${groups}</div>` : `<div class="empty"><div class="okc">${icon('check')}</div><h2>Todo al día</h2>
-<p>No hay nada pendiente. Cuando alguien se inscriba, o haya un keikogi listo o un cumpleaños, aparecerá aquí.</p></div>
-<p class="help">${icon('info')}<span>Cada mañana se revisa a quién le toca ya su keikogi. El día 20 llega además un resumen por correo con lo que siga pendiente.</span></p>`;
+  const body = groups ? `<div class="cols">${groups}</div>` : `<div class="empty"><div class="okc">${icon('check')}</div><h2>Todo al día</h2>
+<p>No hay nada pendiente. Cuando alguien se inscriba, o haya un cumpleaños, aparecerá aquí.</p></div>
+<p class="help">${icon('info')}<span>El día 20 llega además un resumen por correo con lo que siga pendiente.</span></p>`;
   return `${toast(flash, c)}<h1 class="hello">${esc(greeting(now, isSuper(user) ? user.name : ''))}</h1>
 <p class="sub">${n ? `Hay <b>${n} ${n === 1 ? 'cosa' : 'cosas'}</b> por hacer.` : 'Nada por hacer ahora mismo.'}</p>
 <ul class="stats" aria-label="Resumen">
@@ -317,7 +321,7 @@ export type Filter = 'todos' | 'pendiente' | 'cobros' | 'efectivo' | 'bajas' | '
 // people, and a family shows only those of its people a filter keeps.
 export const FILTERS: [Filter, string, (f: Family, p: Person, t: Task[]) => boolean][] = [
   ['todos', 'Todos', () => true],
-  ['pendiente', 'Con algo pendiente', (f, p, t) => t.some((x) => x.fam.id === f.id && (!x.person || x.person.slot === p.slot))],
+  ['pendiente', 'Con algo pendiente', (f, p, t) => toDo(t).some((x) => x.fam.id === f.id && (!x.person || x.person.slot === p.slot))],
   ['cobros', 'Cobros pendientes', (f) => f.status === 'failed' || Boolean(f.cashDue?.late)],
   ['efectivo', 'Pagan en efectivo', (f) => f.cash],
   ['bajas', 'Bajas en curso', (f) => Boolean(f.endsAt)],
@@ -338,7 +342,8 @@ const REASON: Record<string, string> = { withdrawal: 'desistimiento', baja: 'baj
 function personChips(p: Person): string[] {
   const out: string[] = [];
   if (p.paper === 'due') out.push('<li class="chip todo">Hoja por recoger</li>');
-  if (p.keikogi === 'ready') out.push(`<li class="chip todo">Keikogi por ${p.keikogiOrdered ? 'entregar' : 'pedir'}</li>`);
+  if (p.keikogi === 'ready' || (p.keikogi === 'later' && !p.keikogiOrdered)) out.push(`<li class="chip todo">Keikogi por ${p.keikogiOrdered ? 'entregar' : 'pedir'}</li>`);
+  else if (p.keikogi === 'later') out.push('<li class="chip info">Keikogi pedido</li>');
   if (p.sc === 'pending') out.push('<li class="chip todo">Abono por comprobar</li>');
   if (p.ageFrom) out.push('<li class="chip todo">Cumple 17</li>');
   return out;
@@ -443,7 +448,8 @@ function personRow(f: Family, p: Person, c: Ctx): string {
     if (!p.keikogiOrdered) btns.push(actBtn(c, 'keikogi_ordered', f.id, p.slot, 'Keikogi pedido', 'alt', 'keikogi', `para ${p.name}`));
     btns.push(actBtn(c, 'keikogi', f.id, p.slot, 'Keikogi entregado', 'alt', 'keikogi', `a ${p.name}`));
   } else if (p.keikogi === 'later') {
-    chips.push(`<li class="chip wait">Keikogi ${p.keikogiOrdered ? 'pedido, se entrega ' : ''}${f.keikogiFrom ? `desde el ${esc(short(f.keikogiFrom))}` : 'más adelante'}</li>`);
+    const from = f.keikogiFrom ? `desde el ${esc(short(f.keikogiFrom))}` : 'más adelante';
+    chips.push(p.keikogiOrdered ? `<li class="chip info">Keikogi pedido, se entrega ${from}</li>` : `<li class="chip todo">Keikogi por pedir, le toca ${from}</li>`);
     if (!p.keikogiOrdered) btns.push(actBtn(c, 'keikogi_ordered', f.id, p.slot, 'Keikogi pedido', 'alt', 'keikogi', `para ${p.name}`));
   }
   if (p.keikogi === 'delivered') chips.push('<li class="chip ok">Keikogi entregado</li>');
@@ -739,7 +745,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
-  ['24 de diciembre', 'El keikogi tiene dos pasos: <b>Pedido</b> cuando lo compras y <b>Entregado</b> cuando se lo das. Los dos se pueden deshacer.'],
+  ['24 de diciembre', 'El keikogi sale en «Pendiente» <b>desde el día de la inscripción</b>, como «Por pedir». Pasa a <b>Pedido</b> cuando lo compras y a <b>Entregado</b> cuando se lo das. Los dos se pueden deshacer.'],
   ['24 de diciembre', 'Quien se inscribe por trimestre o por año dice cuánto mide. La altura llega en el correo de la inscripción, para pedir la talla, y no se guarda en ningún otro sitio.'],
   ['24 de diciembre', 'En la ficha de cada familia puedes <b>cambiar el idioma de los correos</b>.'],
   ['23 de diciembre', '<b>Deshacer</b> funciona siempre, no solo justo después de pulsar.']
@@ -758,14 +764,14 @@ const FAQ: [string, Faq[]][] = [
     { q: '¿Qué significa cada grupo de «Pendiente»?', a: `<p><b>Desistimientos:</b> alguien ha pedido su dinero dentro de los 14 días. Es lo primero que hay que resolver.</p>
 <p><b>Cuotas en efectivo:</b> familias que pagan en mano y tienen la cuota por pagar. Cuando te paguen, <b>Cobrado</b>.</p>
 <p><b>Hojas de inscripción:</b> cada persona que se inscribe en línea tiene que entregar además la hoja en papel, firmada. Cuando la tengas, pulsa <b>Recibida</b>.</p>
-<p><b>Keikogi:</b> a quien le toca ya el keikogi de regalo. <b>Pedido</b> cuando lo compres, <b>Entregado</b> cuando se lo des.</p>
+<p><b>Keikogi:</b> quien se ha inscrito por trimestre o por año y espera el suyo. Pone <b>Por pedir</b> hasta que lo compres y pulses <b>Pedido</b>; sigue ahí hasta que se lo des y pulses <b>Entregado</b>.</p>
 <p><b>Abonos municipales:</b> quien paga la cuota con abono del polideportivo tiene que enseñar el carné. Si es válido, <b>Comprobado</b>; si no, <b>No es válido</b>, y pasa a la cuota general.</p>
 <p><b>Cumplen 17:</b> aparece antes del cobro en que cambia la cuota. <b>Aplicar y avisar</b> la cambia y avisa a la familia.</p>
 <p><b>Cobros que no han pasado:</b> solo para que lo sepas. Stripe lo vuelve a intentar.</p>` },
     { q: 'Los keikogi: pedir y entregar', a: `<p>Quien se inscribe por primera vez <b>por trimestre o por año</b> recibe un keikogi. Son cuatro pasos:</p>
-<ol><li><b>Se inscribe.</b> Te llega un correo con su nombre y <b>cuánto mide</b>. La altura está solo en ese correo: no la busques aquí ni en la hoja de socios. Si falta, pregúntasela.</li>
+<ol><li><b>Se inscribe.</b> Aparece en «Pendiente» como <b>Por pedir</b>, y te llega un correo con su nombre y <b>cuánto mide</b>. La altura está solo en ese correo: no la busques aquí ni en la hoja de socios. Si falta, pregúntasela.</li>
 <li><b>Lo pides</b> a la tienda y pulsas <b>Pedido</b>, en ese mismo correo, en «Pendiente» o en su ficha. Puedes pedirlo ya o esperar al paso 3. Si lo pides antes y desiste en los 14 días, el keikogi se queda en el dojo.</li>
-<li><b>Le toca</b> cuando se cobra el primer trimestre o año completo y han pasado los 14 días. Entonces aparece en «Pendiente» y la familia recibe un correo.</li>
+<li><b>Le toca</b> cuando se cobra el primer trimestre o año completo y han pasado los 14 días. Hasta entonces pone la fecha desde la que se le puede dar. Ese día te llega un aviso y la familia recibe un correo.</li>
 <li><b>Se lo das</b> y pulsas <b>Entregado</b>. Sale de la lista.</li></ol>
 <p>Es uno por persona, solo en la primera inscripción. Quien ya tuvo el suyo no aparece.</p>` },
     { q: '¿Cómo funciona el pago en efectivo?', a: `<p>Hay familias que pagan la cuota en mano, en el dojo, en lugar de con tarjeta o domiciliación. Pagan <b>del día 1 al 5</b> de cada mes (o trimestre, o año); la primera vez, en los 5 días después de inscribirse.</p>

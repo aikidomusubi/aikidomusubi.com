@@ -47,6 +47,12 @@ export function demoSubscriptions(now: number): Stripe.Subscription[] {
       people: [{ name: 'Laia Puig Soler', cat: 'adult' }], meta: { hello: 'Laia', paper_due: 'm1' } },
     { id: 'sub_demoMas00001', holder: 'Jordi Mas Puig', email: 'jordi.mas@example.com', period: 'monthly', days: 6,
       people: [{ name: 'Jordi Mas Puig', cat: 'adult' }], meta: { hello: 'Jordi', invite_id: 'demo' } },
+    // Signed up this week for a quarter: one keikogi still to order, the other
+    // ordered and waiting for its day.
+    { id: 'sub_demoLlop0001', holder: 'Clara Llop Mir', email: 'clara.llop@example.com', period: 'quarterly', days: 4,
+      people: [{ name: 'Clara Llop Mir', cat: 'adult' }, { name: 'Bru Llop Mir', cat: 'youth', bym: '2016-05' }],
+      meta: { hello: 'Clara', paper_due: '', keikogi: 'due', keikogi_due: 'm1,m2', keikogi_for: 'm1,m2', keikogi_ordered: 'm2',
+        withdraw_by: new Date(now + 10 * 86400000).toISOString().slice(0, 10) } },
     // Asked to withdraw yesterday, within the 14 days.
     { id: 'sub_demoFont0001', holder: 'Laura Font Riera', email: 'laura.font@example.com', period: 'quarterly', days: 5,
       people: [{ name: 'Laura Font Riera', cat: 'adult' }],

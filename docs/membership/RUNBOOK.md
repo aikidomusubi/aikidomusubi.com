@@ -16,7 +16,7 @@ has a button in an email also has one there, and the panel is the easier way.
   at that address. No password. Nobody else can get a code; who can is `PANEL_USERS` in
   `wrangler.toml` (after the colon, the name the panel greets them by).
 - **Pendiente** is the to-do list: cash fees to collect, paper forms to collect,
-  keikogi to hand over, sports-centre cards to check, people turning 17, payments
+  keikogi to order and to hand over, sports-centre cards to check, people turning 17, payments
   that failed.
 - **Miembros**: search by name or email, filter, open a family: each person's status,
   the plan, a short history (with who pressed what), and the actions.
@@ -53,8 +53,11 @@ The notice says who, which plan, the first charge, and what is left:
   **Pedido** button for when it is ordered. The height is asked on the signup form to buy
   the right size and exists only in that email: not in Stripe, the panel or the register.
   A second email arrives once the first full period is paid and the 14 days are over:
-  that is when it can be handed over. The panel has both marks, **Pedido** and
-  **Entregado**, and the person stays in Pendiente until the second.
+  that is when it can be handed over. In Pendiente each keikogi has three steps:
+  **Por pedir** from the day somebody signs up (yellow, it counts in the badge and the
+  daily summary of the 20th repeats it), **Pedido** once it is bought (listed with the
+  date from which it can be handed over, not counted until then), and **Entregado**,
+  which takes it off the list.
 - **An invited member**: the notice says from which month to leave them out of the bank
   remittance.
 

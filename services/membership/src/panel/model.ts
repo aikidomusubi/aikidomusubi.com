@@ -62,7 +62,10 @@ export interface Family {
 }
 
 export type TaskKind = 'withdrawal' | 'cash' | 'paper' | 'keikogi' | 'sc' | 'age' | 'money';
-export interface Task { kind: TaskKind; fam: Family; person: Person | null; since: number }
+// `wait`: on the list to be seen, with nothing to do yet (a keikogi already
+// bought whose day to hand it over has not come). It is not counted.
+export interface Task { kind: TaskKind; fam: Family; person: Person | null; since: number; wait?: boolean }
+export const toDo = (list: Task[]) => list.filter((t) => !t.wait);
 
 const LIVE: Stripe.Subscription.Status[] = ['active', 'trialing', 'past_due', 'unpaid', 'incomplete'];
 export const isCurrent = (s: Stripe.Subscription) => Boolean(s.metadata?.signup_id) && LIVE.includes(s.status);
@@ -194,7 +197,12 @@ export function tasks(fams: Family[]): Task[] {
     const leaving = f.withdrawalAt != null && f.withdrawalInWindow;
     for (const p of leaving ? [] : f.people) {
       if (p.paper === 'due') out.push({ kind: 'paper', fam: f, person: p, since: f.created });
-      if (p.keikogi === 'ready') out.push({ kind: 'keikogi', fam: f, person: p, since: f.created });
+      // From the day they sign up, not from the day it is due: until 24 December
+      // 2026 nobody was told it still had to be bought. Out of the list once
+      // handed over; a membership on its way out has none to buy.
+      if (p.keikogi === 'ready' || (p.keikogi === 'later' && !f.endsAt)) {
+        out.push({ kind: 'keikogi', fam: f, person: p, since: f.created, ...(p.keikogi === 'later' && p.keikogiOrdered ? { wait: true } : {}) });
+      }
       if (p.sc === 'pending') out.push({ kind: 'sc', fam: f, person: p, since: f.created });
       if (p.ageFrom) out.push({ kind: 'age', fam: f, person: p, since: p.ageFrom });
     }

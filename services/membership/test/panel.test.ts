@@ -6,7 +6,7 @@ import { testEnv } from './helpers.ts';
 import { outbox } from '../src/email/send.ts';
 import { sign } from '../src/crypto.ts';
 import { demoSubscriptions } from '../src/panel/demo.ts';
-import { doneMarks, family, recentMarks, tasks } from '../src/panel/model.ts';
+import { doneMarks, family, recentMarks, tasks, toDo } from '../src/panel/model.ts';
 import { activities, apply, type ActionKind } from '../src/actions.ts';
 import { members as metaMembers } from '../src/meta.ts';
 import { greeting } from '../src/panel/views.ts';
@@ -221,7 +221,20 @@ describe('undoing a mark, whenever', () => {
     expect('keikogi_ordered' in t.sub.metadata).toBe(false);
     expect(outbox).toHaveLength(0);
   });
-  it('can be ordered before it is due, and is not then a task', async () => {
+  it('is on the list from the day somebody signs up, to order; and ordered it stays, uncounted, until its day', async () => {
+    const t = setup('sub_demoLlop0001');
+    const of = () => tasks([family(t.sub)]).filter((x) => x.kind === 'keikogi').map((x) => [x.person!.slot, Boolean(x.wait)]);
+    expect(of()).toEqual([[1, false], [2, true]]);
+    await t.press('keikogi_ordered', 1);
+    expect(of()).toEqual([[1, true], [2, true]]);
+    expect(toDo(tasks([family(t.sub)]))).toEqual([]);
+    await t.press('keikogi_ordered_undo', 1);
+    expect(of()).toEqual([[1, false], [2, true]]);
+    // Leaving before it is due: nothing to buy.
+    t.sub.cancel_at_period_end = true;
+    expect(of()).toEqual([]);
+  });
+  it('can be ordered before it is due', async () => {
     const t = setup('sub_demoFont0001');
     expect(t.person(1).keikogi).toBe('later');
     await t.press('keikogi_ordered', 1);
@@ -331,7 +344,7 @@ describe('the menu', () => {
     const cookie = await signIn(env, 'info@aikidomusubi.com');
     const fams = demoSubscriptions(Date.now()).map((s) => family(s)).filter((f) => !f.ended);
     const people = fams.reduce((n, f) => n + f.people.length, 0);
-    const pending = tasks(fams).length;
+    const pending = toDo(tasks(fams)).length;
     for (const path of ['/panel/', '/panel/miembros', '/panel/miembros?id=sub_demoGarcia01', '/panel/ayuda', '/panel/transicion',
       '/panel/registro', '/panel/confirmar?a=cancel&s=sub_demoGarcia01&back=m', '/panel/no-existe']) {
       const page = await (await worker.fetch(get(path, cookie), env)).text();
@@ -406,7 +419,7 @@ describe('the to-do list', () => {
   const count = (k: string) => list.filter((t) => t.kind === k).length;
   it('finds what each demo family needs', () => {
     expect(count('paper')).toBe(4);
-    expect(count('keikogi')).toBe(2);
+    expect(count('keikogi')).toBe(4);
     expect(count('sc')).toBe(1);
     expect(count('age')).toBe(1);
     expect(count('money')).toBe(1);

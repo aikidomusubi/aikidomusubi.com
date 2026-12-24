@@ -190,6 +190,15 @@ async function digest(env: Env, st: Stripe, now: number) {
         items.push({ title: `${m.name}: falta la hoja de inscripción en papel`, sub: `Inscripción del ${date(s.created * 1000, 'es')}.`,
           action: { label: 'Recibida', href: await actionUrl(env, 'paper', s.id, m.slot) } });
       }
+      // Still to buy, or bought and due: a reminder every month until it is handed over.
+      if (slots(s.metadata.keikogi_due).includes(`m${m.slot}`) && !s.cancel_at && !s.cancel_at_period_end) {
+        const ordered = slots(s.metadata.keikogi_ordered).includes(`m${m.slot}`);
+        if (!ordered || s.metadata.keikogi === 'ready') {
+          const a = ordered ? 'keikogi' : 'keikogi_ordered';
+          items.push({ title: `${m.name}: keikogi por ${ordered ? 'entregar' : 'pedir'}`, sub: `Inscripción del ${date(s.created * 1000, 'es')}.${ordered ? '' : ' La altura está en el correo de su inscripción.'}`,
+            action: { label: ordered ? 'Entregado' : 'Pedido', href: await actionUrl(env, a, s.id, m.slot) } });
+        }
+      }
       if (m.sc === 'pending' && now - s.created * 1000 > 30 * 86400000) {
         items.push({ title: `${m.name}: abono de ${venueName(m.venue, 'es')} sin comprobar`, sub: `Desde el ${date(s.created * 1000, 'es')}.`,
           action: { label: 'Comprobado', href: await actionUrl(env, 'sc_ok', s.id, m.slot) } });
