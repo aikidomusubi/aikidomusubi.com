@@ -102,6 +102,18 @@ describe('tampering', () => {
 });
 
 describe('metadata', () => {
+  it('writes to them in the language they chose, else in the page\u2019s', () => {
+    const lang = (over: Record<string, string>) => {
+      const r = validate({ ...FAMILY, ...over }, NOW);
+      if (!r.ok) throw new Error('refused');
+      const priced = Pricing.price({ period: r.value.period, members: r.value.members }, CATALOG);
+      return [r.value.lang, metadata(r.value, priced.perMember, 'sid_0123456789abcdef', NOW, null).lang];
+    };
+    expect(lang({ mail_lang: 'ca' })).toEqual(['es', 'ca']);
+    expect(lang({ lang: 'en' })).toEqual(['en', 'en']);
+    expect(lang({ lang: 'ja', mail_lang: 'xx' })).toEqual(['ja', 'ja']);
+    expect(unknownFields({ mail_lang: 'ca' })).toEqual([]);
+  });
   it('fits Stripe’s limits with six people and reads back', () => {
     const six: Record<string, string> = { ...FAMILY, period: 'monthly' };
     for (let n = 4; n <= 6; n++) Object.assign(six, { [`p${n}_given`]: 'Nombre', [`p${n}_family`]: 'Apellido Apellido', [`p${n}_cat`]: 'adult', [`p${n}_rate`]: 'general' });

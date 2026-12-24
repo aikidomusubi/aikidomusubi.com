@@ -6,7 +6,7 @@
 // a family pays go through a confirmation page first. /panel/app.js only adds
 // filtering the member list as you type.
 import type Stripe from 'stripe';
-import { KNOT, esc, madrid, money, venueName } from '../data.ts';
+import { KNOT, LANG_LABEL, esc, madrid, money, venueName } from '../data.ts';
 import { UNDO, type ActionKind, type LogEntry } from '../actions.ts';
 import { CSS } from './style.ts';
 import { PERIOD, RECENT_DAYS, UNIT, ago, doneMarks, feeLabel, short, type Family, type Mark, type Person, type Recent, type Task, type TaskKind } from './model.ts';
@@ -168,7 +168,8 @@ export function toast(f: Flash | null, c: Ctx): string {
     cash_receipt: 'Recibo enviado otra vez a la familia.',
     to_cash: 'Hecho: pasa a pagar en efectivo desde el próximo día 1. La familia recibirá el aviso de renovación con las fechas.',
     to_card: 'Enlace enviado. Cuando la familia dé la tarjeta o la cuenta en Stripe, pasa a cobro automático el día 5 siguiente.',
-    method_keep: 'Cambio de forma de pago anulado: sigue como estaba.'
+    method_keep: 'Cambio de forma de pago anulado: sigue como estaba.',
+    lang: `Hecho: los correos a la familia van desde ahora en ${LANG_LABEL[fam?.lang ?? 'es']}.`
   };
   if (!(f.a in text)) return '';
   const undo = UNDO[f.a as ActionKind];
@@ -472,7 +473,8 @@ const ACT_TEXT: Record<ActionKind, (who: string) => string> = {
   cash_receipt: () => 'Recibo reenviado',
   to_cash: () => 'Pasará a efectivo el día 1',
   to_card: () => 'Enlace enviado para pasar a tarjeta o domiciliación',
-  method_keep: () => 'Cambio de forma de pago anulado'
+  method_keep: () => 'Cambio de forma de pago anulado',
+  lang: () => 'Idioma de los correos cambiado'
 };
 
 interface Event { t: number; html: string; cls: string }
@@ -544,11 +546,20 @@ function detailPanel(d: Detail, c: Ctx, filter: Filter, q: string): string {
 <div class="ph"><a class="back" href="/panel/miembros${backQs ? '?' + esc(backQs) : ''}">${icon('left')}Volver a la lista</a>
 <h2 id="fam-h">${esc(f.name)}</h2><p>${contact}</p></div>
 ${banner(f)}<div class="pb"><h3>${f.ended ? 'Quién entrenaba' : 'Quién entrena'}</h3><ul class="people">${f.people.map((p) => personRow(f, p, c)).join('')}</ul>
-<h3>Cuota</h3><dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Estado</dt><dd>${statusChip(f)}</dd></dl>
-<h3>Historia, lo último arriba</h3><ul class="tl">${hist}</ul></div>
+<h3>Cuota</h3><dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Correos en</dt><dd lang="${f.lang}">${esc(LANG_LABEL[f.lang])}</dd><dt>Estado</dt><dd>${statusChip(f)}</dd></dl>
+${f.ended ? '' : langForm(f, c)}<h3>Historia, lo último arriba</h3><ul class="tl">${hist}</ul></div>
 <div class="actions">${pay}${leave}${stripeLink(stripeUrl(f.id), 'Pagos y recibos en Stripe')}
 ${f.ended ? '<p>Si vuelve, se inscribe en la web con el mismo correo, y su historia sigue en Stripe.</p>' : '<p>Añadir o quitar personas, o cambiar de periodo, recalcula la cuota de toda la familia: de momento lo hace quien mantiene la web. Pásale el nombre de la familia y lo que piden.</p>'}</div>
 </section>`;
+}
+
+// The language our emails go in: what they chose when signing up, or what they
+// have asked for since.
+function langForm(f: Family, c: Ctx): string {
+  return `<details class="fix"><summary>Cambiar el idioma de los correos</summary><form method="post" action="/panel/accion">
+<input type="hidden" name="csrf" value="${esc(c.csrf)}"><input type="hidden" name="a" value="lang"><input type="hidden" name="s" value="${esc(f.id)}"><input type="hidden" name="back" value="${c.back}">
+<label>Idioma <select class="tin" name="v">${Object.entries(LANG_LABEL).map(([k, l]) => `<option value="${k}" lang="${k}"${k === f.lang ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button class="btn" type="submit">Guardar</button>
+</form></details>\n`;
 }
 
 // The one thing to know about a family before anything else, said at the top.
@@ -797,7 +808,7 @@ const TR_TEXT: Record<string, string> = {
   tr_back: 'Transición: sí sigue', tr_settled: 'Transición: deuda saldada', tr_date: 'Transición: fecha corregida',
   reg_sheet: 'Registro: como en la hoja', reg_panel: 'Registro: como en el panel', reg_edit: 'Registro: corregido a mano',
   reg_link: 'Registro: persona enlazada a su fila', reg_ignore: 'Registro: diferencia ignorada', reg_restore: 'Registro: diferencia vuelta a mostrar',
-  reg_all_fees: 'Registro: cuota 2027 escrita en la hoja', signed_in: 'Entrada en el panel'
+  reg_all_fees: 'Registro: cuota 2027 escrita en la hoja', reg_all_langs: 'Registro: idiomas que faltaban, escritos en la hoja', signed_in: 'Entrada en el panel'
 };
 
 const when = (t: number, now: number) => {
@@ -873,8 +884,12 @@ export function registerPage(v: RegisterView): string {
     if (!ds.length) return '';
     const all = g.kinds.includes('fee') && ds.length > 1
       ? `<div class="pb">${form('-', 'all_fees', `Escribir las ${ds.length} en la hoja`, '')}</div>` : '';
+    // The sheet's language is empty for most: one press fills those in. Where
+    // the sheet says a different language, that is a decision, line by line.
+    const blank = ds.filter((d) => d.kind === 'lang' && !d.sheet).length;
+    const langs = blank > 1 ? `<div class="pb">${form('-', 'all_langs', `Escribir en la hoja los ${blank} idiomas que le faltan`)}</div>` : '';
     return `<section class="group" aria-labelledby="rg-d${i}"><div class="gh"><span class="ic paper">${icon('swap')}</span><div><h2 id="rg-d${i}">${esc(g.title)}</h2><p>${esc(g.sub)}</p></div><span class="cnt">${ds.length}</span></div>
-${all}<ul class="tasks tr">${ds.map(row).join('')}</ul></section>`;
+${all}${langs}<ul class="tasks tr">${ds.map(row).join('')}</ul></section>`;
   }).join('');
   const none = st && !rv.diffs.length
     ? `<div class="empty"><div class="okc">${icon('check')}</div><h2>La hoja y el panel dicen lo mismo</h2><p>No hay nada que revisar.</p></div>` : '';

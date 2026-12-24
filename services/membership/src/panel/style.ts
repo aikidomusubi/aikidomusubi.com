@@ -185,6 +185,8 @@ code{font:.86em ui-monospace,Menlo,monospace;background:var(--greybg);border-rad
 .done-list{margin:0;padding:.9rem 1.1rem;font-size:.9rem;color:var(--ink)}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:sticky;top:1rem}
+/* Taller than the window it stuck there, its last buttons only in reach at the end of the whole list. */
+@media (min-width:1100px){.panel{max-height:calc(100vh - 2rem);overflow-y:auto}}
 .back{display:inline-flex;align-items:center;gap:.3rem;margin:0 0 .8rem;font-weight:700;min-height:40px}
 .back svg{width:18px;height:18px;flex:none}
 .ph{padding:1.1rem 1.3rem;border-bottom:1px solid var(--line2)}
@@ -193,6 +195,7 @@ code{font:.86em ui-monospace,Menlo,monospace;background:var(--greybg);border-rad
 .ph .tel{white-space:nowrap}
 .person .fee{font-size:.86rem;color:var(--ink)}
 .pb{padding:1rem 1.3rem}
+.pb>form .btn{white-space:normal}
 .pb h3{font:700 .74rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:1.1rem 0 .6rem}
 .pb h3:first-child{margin-top:0}
 .people{list-style:none;margin:0;padding:0}

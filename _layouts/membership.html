@@ -82,7 +82,10 @@
   {%- comment -%} Where Stripe brings a cash family back after giving a card (src/cardlink.ts). {%- endcomment %}
   <p class="mb-card-ok" id="tarjeta">{{ MM.card_ok[L] }}</p>
   {%- if portal and portal != '' %}
-  <p class="mb-cta"><a class="mb-btn" href="{{ portal }}" rel="noopener">{{ MM.go[L] }}</a></p>
+  <p class="mb-cta"><a class="mb-btn" href="{{ portal }}?locale={{ MS.stripe_locale[L] }}" rel="noopener">{{ MM.go[L] }}</a></p>
+  {%- if MM.go_note[L] %}
+  <p class="mb-small">{{ MM.go_note[L] }}</p>
+  {%- endif %}
   {%- else %}
   <p class="mb-soon">{{ MM.soon[L] }}</p>
   {%- endif %}

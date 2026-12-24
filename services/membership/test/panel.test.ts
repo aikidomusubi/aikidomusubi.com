@@ -166,16 +166,21 @@ describe('changes', () => {
 });
 
 describe('undoing a mark, whenever', () => {
-  // Stripe, as far as these marks need it: metadata that is merged on update.
+  // Stripe, as far as these marks need it: metadata that is merged on update,
+  // and a key set to an empty string is DELETED. A fake that kept it hid a bug:
+  // once the last form was in, live had no paper_due and so no mark to undo.
   const setup = (id: string) => {
     const env = testEnv();
     const sub = demoSubscriptions(Date.now()).find((s) => s.id === id)!;
-    const st = { subscriptions: { update: async (_: string, o: { metadata: Record<string, string> }) => Object.assign(sub.metadata, o.metadata) } };
-    const press = (a: ActionKind, slot: number, by = 'admin@aikidomusubi.com') =>
-      apply(env, st as never, sub, metaMembers(sub.metadata).find((x) => x.slot === slot)!, a, by);
+    const st = { subscriptions: { update: async (_: string, o: { metadata: Record<string, string> }) => {
+      for (const [k, v] of Object.entries(o.metadata)) { if (v === '') delete sub.metadata[k]; else sub.metadata[k] = v; }
+    } }, customers: { update: async (id: string, o: object) => { customer.push([id, o]); } } };
+    const customer: [string, object][] = [];
+    const press = (a: ActionKind, slot: number, by = 'admin@aikidomusubi.com', v = '') =>
+      apply(env, st as never, sub, metaMembers(sub.metadata).find((x) => x.slot === slot) ?? null, a, by, v);
     const person = (slot: number) => family(sub).people.find((x) => x.slot === slot)!;
     const waiting = () => tasks([family(sub)]).map((t) => `${t.kind}:${t.person?.slot}`).sort();
-    return { env, sub, press, person, waiting };
+    return { env, sub, press, person, waiting, customer };
   };
 
   it('puts each everyday mark back on the to-do list, exactly as it was', async () => {
@@ -209,13 +214,36 @@ describe('undoing a mark, whenever', () => {
     await t.press('paper', 2);
     expect(await recent()).toEqual(['paper:2:admin@aikidomusubi.com', 'keikogi:1:admin@aikidomusubi.com']);
   });
+  it('still offers it once the last form is in, when Stripe has dropped the field', async () => {
+    const t = setup('sub_demoPuig0001');
+    await t.press('paper', 1);
+    expect('paper_due' in t.sub.metadata).toBe(false);
+    expect(t.person(1).paper).toBe('done');
+    expect(recentMarks(await activities(t.env), [family(t.sub)], Date.now()).map((r) => r.mark)).toEqual(['paper']);
+    await t.press('paper_undo', 1);
+    expect(t.person(1).paper).toBe('due');
+  });
+  it('an invited member has no form to mark: the dojo has theirs', () => {
+    expect(setup('sub_demoMas00001').person(1).paper).toBe('none');
+  });
+  it('changes the language of the emails, and Stripe\u2019s own to the nearest it has', async () => {
+    const t = setup('sub_demoPuig0001');
+    expect(family(t.sub).lang).toBe('es');
+    await t.press('lang', 0, 'info@aikidomusubi.com', 'ca');
+    expect(family(t.sub).lang).toBe('ca');
+    expect(t.customer).toEqual([['cus_demoPuig0001', { preferred_locales: ['es'], metadata: { lang: 'ca' } }]]);
+    await t.press('lang', 0, 'info@aikidomusubi.com', 'ja');
+    expect(t.customer[1][1]).toEqual({ preferred_locales: ['ja'], metadata: { lang: 'ja' } });
+    await expect(t.press('lang', 0, 'info@aikidomusubi.com', 'fr')).rejects.toThrow();
+    expect(family(t.sub).lang).toBe('ja');
+  });
   it('does not promise a second keikogi to somebody who had theirs before', async () => {
     const t = setup('sub_demoSoler001');
     Object.assign(t.sub.metadata, { keikogi: 'delivered', keikogi_due: '', keikogi_for: '' });
     expect(t.person(1).keikogi).toBe('delivered');
     expect(doneMarks(t.person(1))).not.toContain('keikogi');
     await expect(t.press('keikogi_undo', 1)).rejects.toThrow();
-    expect(t.sub.metadata.keikogi_due).toBe('');
+    expect(t.sub.metadata.keikogi_due ?? '').toBe('');
   });
   it('is offered in the person\u2019s file, and not on a membership that has ended', async () => {
     const env = testEnv();

@@ -48,6 +48,9 @@ portal_url:
 # says so in one line (ui.ca_note).
 stripe_locale: { es: es, ca: es, en: en, ja: ja }
 
+# The languages our own emails come in, each by its own name.
+languages: { es: "Español", ca: "Català", en: "English", ja: "日本語" }
+
 # What we write on Stripe's own pages. Catalan readers see Stripe in Spanish,
 # so these follow `stripe_locale` rather than the page language.
 stripe:
@@ -256,6 +259,12 @@ ui:
     ja: "会員ページへのログインに使います。パスワードはありません。"
   phone:       { es: "Teléfono", ca: "Telèfon", en: "Phone", ja: "電話番号" }
   phone_hint:  { es: "Solo por si hay que avisarte de algo.", ca: "Només per si cal avisar-te d'alguna cosa.", en: "Only in case we need to reach you.", ja: "ご連絡が必要な場合のみ使います。" }
+  mail_lang:   { es: "Idioma de nuestros correos", ca: "Idioma dels nostres correus", en: "Language for our emails", ja: "メールの言語" }
+  mail_lang_hint:
+    es: "Los avisos y las confirmaciones te llegarán en este idioma."
+    ca: "Els avisos i les confirmacions t'arribaran en aquest idioma."
+    en: "Notices and confirmations will reach you in this language."
+    ja: "お知らせや確認メールをこの言語でお送りします。"
   declare:     { es: "Lo declara quien rellena este formulario:", ca: "Ho declara qui omple aquest formulari:", en: "Declared by the person filling in this form:", ja: "このフォームに記入している方の申告：" }
   adult_cb:    { es: "Soy mayor de edad.", ca: "Soc major d'edat.", en: "I am 18 or over.", ja: "私は18歳以上です。" }
   guardian_cb:
@@ -274,7 +283,7 @@ ui:
     en: "Stripe asks for the name on the card or bank account at the last step. It may be a different name: an account held by someone else in the family is fine."
     ja: "カードや口座の名義は、最後のステップでStripeが確認します。ご家族名義の口座でもかまいません。"
   ca_note:
-    ca: "Stripe no té català: la pàgina de pagament i els seus rebuts seran en castellà. Els nostres correus, en català."
+    ca: "Stripe no té català: la pàgina de pagament i els seus rebuts seran en castellà. Els nostres correus, en l'idioma que triïs aquí."
 
   # Step 4
   s4_review:  { es: "Revisa antes de pagar", ca: "Revisa abans de pagar", en: "Check before you pay", ja: "お支払い前の確認" }
@@ -485,6 +494,11 @@ members:
     en: "Your membership is managed on a secure Stripe page. You sign in with the email you signed up with and a code sent to it there and then. There is no password to remember."
     ja: "会費の管理はStripeの安全なページで行います。お申し込み時のメールアドレスと、その場で届く確認コードでログインします。パスワードはありません。"
   go:         { es: "Ir a mi cuota", ca: "Anar a la meva quota", en: "Go to my membership", ja: "会費の管理へ" }
+  # Stripe's sign-in page follows the reader's browser unless the link says
+  # otherwise, so the button says it (?locale=, tried in Chrome 24 December
+  # 2026). There is no Catalan: a Catalan browser got English.
+  go_note:
+    ca: "Stripe no té català: la pàgina s'obre en castellà."
   soon:
     es: "El área de miembros se abre con el pago en línea, en enero de 2027."
     ca: "L'àrea de membres s'obre amb el pagament en línia, el gener de 2027."

@@ -32,6 +32,7 @@ Worker's side) and `docs/membership/registro-sync.gs` (the sheet's side).
 | a person's name | `nombre` + `apellidos` | the name on the membership (and the Stripe customer, if it was the same name) | both |
 | payer's email | `email_de_quien_paga` | the Stripe customer's email: where receipts go, and the portal sign-in | both |
 | payer's phone | `telefono` of the payer's row, or `tutor_telefono` of the children's when the payer does not train. Any number of the family's counts as a match, and a cell may hold two | the Stripe customer's phone | both |
+| the language of our emails to them | `idioma`, on the payer's row (castellano · català · english · 日本語) | `lang` on the membership and the Stripe customer: chosen at signup, or changed on the family's page. Stripe's own receipts follow it too, in Spanish for a Catalan family | both; **Escribir en la hoja los N idiomas que le faltan** fills in the empty ones, and never one that disagrees |
 | where they train | `centro` | the venue on the membership. Never moves a price; for a municipal-pass member only the panel's can go to the sheet | both |
 | birth month (minors) | `nacimiento` | the year and month on the membership, which decide when the fee changes | sheet → panel, or edit |
 | the 2027 fee and its state | `cuota_2027` (mes · trimestre · año · efectivo mes/trimestre/año), `estado_2027` (pendiente · enlace enviado · inscrito · no sigue) | Stripe, and the transition for families not yet moved over | panel → sheet; **Escribir las N en la hoja** does them all |
@@ -114,7 +115,7 @@ script's properties, nowhere else, and nobody needs to read it.
    editor, delete it, paste the whole of `docs/membership/registro-sync.gs`, and
    press the disk icon to save. Name the project «Registro ⇄ panel» if it asks.
 3. The gear on the left (**Configuración del proyecto**) → scroll down to
-   **Propiedades del secuencia de comandos** → **Añadir propiedad**.
+   **Propiedades de la secuencia de comandos** → **Añadir propiedad**.
    Propiedad: `REGISTER_SYNC_KEY`. Valor: paste (⌘V). **Guardar propiedades**.
 4. Back in the editor (`< >` on the left): in the function menu at the top
    choose `preview` and press **Ejecutar**. Google asks for permission:
@@ -128,6 +129,40 @@ script's properties, nowhere else, and nobody needs to read it.
 6. Back in Apps Script: choose `setup` and **Ejecutar**. It installs the two
    triggers (every five minutes, and on edits). **Activadores** (the clock on
    the left) should list them.
+
+## The reduced copy, once a day
+
+A second spreadsheet, also called «Registro de socios», holds the Socios tab
+with only some of its columns. The same script brings it up to date once a day,
+between 4 and 5, **one way**, from the register to the copy:
+
+- only the columns **the copy already has**, found by the name in its header row.
+  It never adds a column. Delete one from the copy and it stops being copied;
+- people are matched by `id`: somebody new is added at the end, somebody who is
+  no longer in the register is taken out;
+- a column that exists only in the copy is left alone, each cell with its person;
+- **anything typed in the copy in one of the copied columns is overwritten the
+  next morning.** Correct it in the register;
+- `edad` and `menor` stay formulas;
+- if the register looks wrong (no headers, a repeated `id`, more than a few
+  people missing at once) it changes nothing, and Google emails the script's owner.
+
+It runs from the register's script and not from the copy because a script or an
+`IMPORTRANGE` in the copy would let anyone able to edit it read the whole register.
+
+To set it up, or after changing the script:
+
+1. Paste the whole of `registro-sync.gs` into Apps Script, as in step 2 above, and save.
+2. **Configuración del proyecto** → **Propiedades de la secuencia de comandos** →
+   **Añadir propiedad**. Propiedad: `COPIA_ID`. Valor: the copy's id, the long
+   piece of its address between `/d/` and `/edit`. Save.
+3. Run `copiaPreview`. The log lists the columns, who would be added or taken out
+   (by `id`) and how many cells would change. It writes nothing.
+4. Run `setupCopia`. It does the first update and installs the daily trigger,
+   without touching the other two.
+
+To stop it, delete the `copia` trigger in **Activadores**. The code is tested in
+`services/membership/test/registro-copia.test.ts`, against a stand-in for Sheets.
 
 ## Day to day
 

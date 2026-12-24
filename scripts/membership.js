@@ -590,7 +590,11 @@
     function serialize() {
       var o = {};
       $$('input, select, textarea', form).forEach(function (el) {
-        if (!el.name || el.name === 'website') return;
+        // `lang` is the page's, never remembered: kept, it came back on the next
+        // language's page and that signup was written to in the wrong one. The
+        // language of our emails is remembered only once it was chosen.
+        if (!el.name || el.name === 'website' || el.name === 'lang') return;
+        if (el.name === 'mail_lang' && el.value === data.lang) return;
         if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; }
         else if (el.type === 'checkbox') { if (el.checked) o[el.name] = 'on'; }
         else if (el.value !== '') o[el.name] = el.value;
@@ -601,7 +605,7 @@
     function restore(o) {
       Object.keys(o).forEach(function (k) {
         var el = form.elements[k];
-        if (!el || k === 'website') return;
+        if (!el || k === 'website' || k === 'lang') return;
         if (el.length !== undefined && !el.tagName) {
           for (var i = 0; i < el.length; i++) el[i].checked = el[i].value === o[k];
         } else if (el.type === 'checkbox') {

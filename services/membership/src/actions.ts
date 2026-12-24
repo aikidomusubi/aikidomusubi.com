@@ -17,7 +17,7 @@
 import type Stripe from 'stripe';
 import type { Env } from './env.ts';
 import { flag } from './env.ts';
-import { CATALOG, date, esc, money, periodUnit, venueName } from './data.ts';
+import { CATALOG, LANG_LABEL, M, date, esc, isLang, money, periodUnit, t, venueName, type Lang } from './data.ts';
 import { randomId, sign, verify } from './crypto.ts';
 import { page } from './http.ts';
 import { members as metaMembers, encodeMember, slots, type MetaMember, type Meta } from './meta.ts';
@@ -39,14 +39,15 @@ export type ActionKind =
   | 'withdraw' | 'withdraw_dismiss'                           // settle a withdrawal, or drop it
   | 'leave'                                                   // end now, months not started refunded
   | 'cash_paid' | 'cash_receipt'                              // cash: Cobrado, and the receipt again
-  | 'to_cash' | 'to_card' | 'method_keep';                    // change how a family pays, or not
+  | 'to_cash' | 'to_card' | 'method_keep'                     // change how a family pays, or not
+  | 'lang';                                                   // the language of our emails to them
 export const ACTIONS: ActionKind[] = ['paper', 'keikogi', 'sc_ok', 'sc_no', 'age', 'paper_undo', 'keikogi_undo', 'sc_undo', 'cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave',
-  'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep'];
+  'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep', 'lang'];
 // The ones that change what a family pays, or whether it stays, or record
 // money: the panel asks before doing them, and they cannot be undone with one
 // press. A cash payment marked in Stripe cannot be unmarked at all.
 export const ASKS_FIRST: ActionKind[] = ['sc_no', 'age', 'cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'to_cash', 'to_card'];
-export const WHOLE: ActionKind[] = ['cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep'];
+export const WHOLE: ActionKind[] = ['cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep', 'lang'];
 // The everyday marks and what takes each one back.
 export const UNDO: Partial<Record<ActionKind, ActionKind>> = { paper: 'paper_undo', keikogi: 'keikogi_undo', sc_ok: 'sc_undo' };
 interface ActionPayload { a: ActionKind; s: string; n: number; x: number; id: string }
@@ -148,15 +149,27 @@ const dropSlot = (list: string | undefined, slot: number) =>
 
 // `who` is the person the change is about; null for the two that are about
 // the whole membership. `by` is the mailbox that made it, for the history.
-export async function apply(env: Env, st: Stripe, sub: Stripe.Subscription, who: MetaMember | null, a: ActionKind, by = 'email'): Promise<string> {
+export async function apply(env: Env, st: Stripe, sub: Stripe.Subscription, who: MetaMember | null, a: ActionKind, by = 'email', v = ''): Promise<string> {
   if (a === 'cash_paid') {
     const r = await collect(env, st, sub, by);
     await record(env, sub.id, { t: Date.now(), a, by, amt: r.total });
     return `Cobro en efectivo apuntado: ${money(r.total, 'es')}. La familia tiene el recibo.`;
   }
-  const done = await change(env, st, sub, who, a);
+  if (a === 'lang' && !isLang(v)) throw new Error('no such language');
+  const done = a === 'lang' ? await setLang(st, sub, v as Lang) : await change(env, st, sub, who, a);
   await record(env, sub.id, { t: Date.now(), a, ...(who ? { n: who.slot } : {}), by });
   return done;
+}
+
+// The language a family is written to in. Every email of ours reads the
+// membership's `lang` (src/context.ts); Stripe's own receipts and the page
+// where they manage the fee read the customer's `preferred_locales`, which has
+// no Catalan, so those are in Spanish for a Catalan family.
+export async function setLang(st: Stripe, sub: Stripe.Subscription, lang: Lang): Promise<string> {
+  await st.subscriptions.update(sub.id, { metadata: { lang } });
+  const cust = typeof sub.customer === 'string' ? sub.customer : sub.customer.id;
+  await st.customers.update(cust, { preferred_locales: [t(M.stripe_locale, lang)], metadata: { lang } });
+  return `Correos en ${LANG_LABEL[lang]} desde ahora.`;
 }
 
 async function change(env: Env, st: Stripe, sub: Stripe.Subscription, who: MetaMember | null, a: ActionKind): Promise<string> {

@@ -153,7 +153,7 @@ export function parseCsv(src: string): string[][] {
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 // The sheet's dropdown says the language in its own name; a code works too.
-function language(s: string): Lang | '' {
+export function language(s: string): Lang | '' {
   const f = fold(s);
   if (!f) return '';
   if (f === 'es' || f.startsWith('castell') || f.startsWith('espan') || f.startsWith('spanish')) return 'es';

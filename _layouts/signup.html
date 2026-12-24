@@ -214,6 +214,17 @@
             <p class="su-err" id="su-phone-err" hidden></p>
           </div>
         </div>
+        <div class="su-row">
+          <div class="su-fld">
+            <label for="su-mail-lang">{{ MU.mail_lang[L] }}</label>
+            <select class="su-in su-sel" id="su-mail-lang" name="mail_lang" aria-describedby="su-mail-lang-hint">
+              {%- for o in MS.languages %}
+              <option value="{{ o[0] }}" lang="{{ o[0] }}"{% if o[0] == L %} selected{% endif %}>{{ o[1] }}</option>
+              {%- endfor %}
+            </select>
+            <p class="su-hint" id="su-mail-lang-hint">{{ MU.mail_lang_hint[L] }}</p>
+          </div>
+        </div>
         <fieldset class="su-declare">
           <legend class="su-mini">{{ MU.declare[L] }}</legend>
           <label class="su-check"><input type="checkbox" name="adult" id="su-adult" aria-describedby="su-adult-err"><span>{{ MU.adult_cb[L] }}</span></label>

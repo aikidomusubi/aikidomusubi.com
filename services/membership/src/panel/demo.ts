@@ -73,6 +73,8 @@ export function demoSubscriptions(now: number): Stripe.Subscription[] {
       slot: i + 1, name: p.name, cat: p.cat, rate: members[i].rate, kind: res.perMember[i].kind,
       venue: p.venue ?? null, sc: p.sc ?? null, bym: p.bym ?? null
     } satisfies MetaMember)));
+    // As Stripe keeps it: a key set to an empty string does not exist.
+    for (const k of Object.keys(meta)) if (meta[k] === '') delete meta[k];
     const created = Math.floor((now - f.days * 86400000) / 1000);
     return {
       id: f.id, object: 'subscription', status: f.endedDaysAgo ? 'canceled' : f.failed ? 'past_due' : 'active', created,

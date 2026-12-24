@@ -20,7 +20,8 @@ export interface Person {
 }
 
 export interface Signup {
-  lang: Lang;
+  lang: Lang;                 // the page they signed up on
+  mailLang: Lang;             // the language they want our emails in
   period: PeriodId;
   members: Person[];
   holder: { slot: number | null; given: string; family: string };
@@ -38,7 +39,7 @@ export interface FieldError { field: string; code: string }
 
 const MAX = Number(M.max_people) || 6;
 const PERSON_KEYS = ['given', 'family', 'cat', 'bm', 'by', 'rate', 'venue'];
-const TOP_KEYS = ['lang', 'period', 'holder', 'h_given', 'h_family', 'email', 'phone',
+const TOP_KEYS = ['lang', 'period', 'holder', 'h_given', 'h_family', 'email', 'phone', 'mail_lang',
   'adult', 'guardian', 'terms', 'early', 'website', 'invite', 'sid', 'step', 'method'];
 
 export const KNOWN = new Set<string>([
@@ -186,7 +187,8 @@ export function validate(body: Record<string, string>, nowMs: number):
   const invite = clean(body.invite) || null;
   return {
     ok: true,
-    value: { lang, period, members, holder, email, phone, minors, invite, sid, method: method as 'stripe' | 'cash' }
+    // The language they want our emails in; the page's own when they did not say.
+    value: { lang, mailLang: isLang(body.mail_lang) ? body.mail_lang : lang, period, members, holder, email, phone, minors, invite, sid, method: method as 'stripe' | 'cash' }
   };
 }
 

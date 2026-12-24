@@ -2,7 +2,7 @@
 // of the subscription and the date, so the tests can run them on fixtures and
 // the pages never have to know Stripe's shapes.
 import type Stripe from 'stripe';
-import { CATALOG, date, venueName } from '../data.ts';
+import { CATALOG, date, isLang, venueName, type Lang } from '../data.ts';
 import { members as metaMembers, slots, type MetaMember } from '../meta.ts';
 import { itemAmounts, priced, total } from '../household.ts';
 import { Pricing, type PeriodId } from '../pricing.ts';
@@ -33,6 +33,7 @@ export interface Family {
   holderSlot: number | null;          // the person who pays, when they train too; null when they do not
   email: string;
   phone: string;
+  lang: Lang;                 // our emails to them go in this language
   period: PeriodId;
   total: number;
   next: number;                       // next charge, ms
@@ -91,7 +92,6 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
   const paperDue = slots(meta.paper_due);
   const kDue = slots(meta.keikogi_due);
   const k = meta.keikogi ?? '';
-  const hasPaper = 'paper_due' in meta;
   const people: Person[] = metaMembers(meta).map((m, i) => {
     let ageFrom: number | null = null;
     if (m.bym && m.cat === 'youth') {
@@ -106,7 +106,10 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
       : kDue.includes(`m${m.slot}`) ? 'ready' : 'delivered';
     return {
       ...m, first: m.name.split(' ')[0], amount: amounts[i]?.amount ?? NaN,
-      paper: !hasPaper || meta.invite_id ? 'none' : paperDue.includes(`m${m.slot}`) ? 'due' : 'done',
+      // Stripe DELETES a metadata key set to an empty string. When the last form
+      // comes in, paper_due is gone, not empty: absent means nobody owes one. Read
+      // as "no forms here" until 24 December 2026, it hid the mark and its Deshacer.
+      paper: meta.invite_id ? 'none' : paperDue.includes(`m${m.slot}`) ? 'due' : 'done',
       keikogi, keikogiHere: !('keikogi_for' in meta) || slots(meta.keikogi_for).includes(`m${m.slot}`), ageFrom
     };
   });
@@ -144,6 +147,7 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
     holderSlot,
     email: cust?.email ?? '',
     phone: cust?.phone ?? '',
+    lang: isLang(meta.lang) ? meta.lang : 'es',
     period: (meta.period as PeriodId) || 'monthly',
     total: total(amounts),
     next,

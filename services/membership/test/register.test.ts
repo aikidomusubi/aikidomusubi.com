@@ -197,6 +197,34 @@ describe('the differences', () => {
     expect((await ops(e)).filter((o) => o.op === 'set' && o.col === 'estado_2027').length).toBeGreaterThan(0);
   });
 
+  it('the language of the emails: the sheet\u2019s, the panel\u2019s, or all the empty ones at once', async () => {
+    const e = env();
+    const H = [...HEADER, 'idioma'];
+    const rows = (a: string, b = '') => ROWS.map((r, i) => [...r, i === 0 ? a : i === 1 ? b : '']);
+    await post(e, { header: H, rows: rows('català'), applied: [] });
+    const d = (await find(e, 'lang'))!;
+    expect([d.sheet, d.panel, d.row]).toEqual(['català', 'castellano', 'A-0001']);
+    expect(d.can).toEqual(['sheet', 'panel', 'edit', 'ignore']);
+    // Filling in the empty ones never decides a disagreement.
+    expect(await decide(e, SUPER, { d: '-', choice: 'all_langs' }, NOW, subs())).toBe('ok');
+    expect(await ops(e)).toEqual([]);
+    expect(await decide(e, SUPER, { d: d.id, choice: 'edit', v: 'fr' }, NOW, subs())).toBe('bad');
+    expect(await decide(e, SUPER, { d: d.id, choice: 'edit', v: 'ja' }, NOW, subs())).toBe('ok');
+    expect((await ops(e)).map((o) => o.op === 'set' && [o.id, o.col, o.value])).toEqual([['A-0001', 'idioma', '日本語']]);
+
+    const f = env();
+    await post(f, { header: H, rows: rows(''), applied: [] });
+    expect((await find(f, 'lang'))!.can).toEqual(['panel', 'edit', 'ignore']);
+    await decide(f, SUPER, { d: '-', choice: 'all_langs' }, NOW, subs());
+    expect((await ops(f)).map((o) => o.op === 'set' && [o.id, o.col, o.value])).toEqual([['A-0001', 'idioma', 'castellano']]);
+    expect(await find(f, 'lang')).toBeUndefined();
+
+    // Agreeing, in any spelling the sheet has used, is no difference.
+    const g = env();
+    await post(g, { header: H, rows: rows('Español'), applied: [] });
+    expect(await find(g, 'lang')).toBeUndefined();
+  });
+
   it('writes the queue for the sheet once per click, however many cells (KV takes ~1 write/s per key)', async () => {
     const e = env();
     await post(e, { header: HEADER, rows: ROWS, applied: [] });

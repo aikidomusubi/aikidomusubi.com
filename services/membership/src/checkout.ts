@@ -104,8 +104,8 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
       name: holderName,
       email: s.email,
       ...(s.phone ? { phone: s.phone } : {}),
-      preferred_locales: [stripeLocale],
-      metadata: { source: 'signup', signup_id: sid, lang }
+      preferred_locales: [t(M.stripe_locale, s.mailLang)],
+      metadata: { source: 'signup', signup_id: sid, lang: s.mailLang }
     };
     // A test clock lets the whole year of a membership be run in minutes
     // (docs/membership/SETUP.md, step 5). Never in live mode.
@@ -278,7 +278,7 @@ export function metadata(s: Signup, priced: { slot: number; kind: 'full' | 'fami
   const meta: Meta = {
     catalog_version: CATALOG.version,
     period: s.period,
-    lang: s.lang,
+    lang: s.mailLang,
     signup_id: sid,
     holder: s.holder.slot ? `m${s.holder.slot}` : 'other',
     hello: s.holder.given.slice(0, 100),

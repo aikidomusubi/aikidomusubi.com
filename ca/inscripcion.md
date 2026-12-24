@@ -6,6 +6,6 @@ description: "Inscriu-te en línia després de les dues classes de prova: sense 
 permalink: /ca/inscripcio/
 lang: ca
 i18n-ref: signup-Zq8mB3nR
-last_modified: 2026-10-24
+last_modified: 2026-12-24
 no_analytics: true
 ---

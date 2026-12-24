@@ -27,6 +27,7 @@
 //     payer's phone         telefono             both
 //     where they train      centro               both, but never moves a price
 //     birth month (minors)  nacimiento           both (the panel keeps only the month)
+//     language of emails    idioma               both
 //     2027 fee and state    cuota_2027, estado_2027   panel -> sheet
 //     membership ended      estado = baja        panel -> sheet
 //     a person with no row  a new row            panel -> sheet, or link to a row
@@ -42,7 +43,8 @@ import { family, isCurrent, isFormer, type Family } from './panel/model.ts';
 import { sha256 } from './crypto.ts';
 import { demoSubscriptions } from './panel/demo.ts';
 import { members as metaMembers, memberUpdate } from './meta.ts';
-import { activity } from './actions.ts';
+import { activity, setLang } from './actions.ts';
+import { LANG_LABEL, isLang } from './data.ts';
 import { phoneFormat } from './phone.ts';
 
 const SNAP = 'reg:snap';      // the sheet as last sent
@@ -135,7 +137,7 @@ function ymOf(s: string): string | null {
 export const VENUE_CODE: Record<string, string> = { badalona: 'BDN-MUS', espronceda: 'BCN-CEM', 'sant-adria': 'SAB-MAR', ub: 'BCN-UB' };
 const VENUE_OF: Record<string, string> = Object.fromEntries(Object.entries(VENUE_CODE).map(([k, v]) => [v.toLowerCase(), k]));
 export const VENUE_LABEL: Record<string, string> = { badalona: 'Badalona (BDN-MUS)', espronceda: 'Espronceda (BCN-CEM)', 'sant-adria': 'Marina-Besòs (SAB-MAR)', ub: 'Universitat (BCN-UB)' };
-export const LANG_LABEL: Record<string, string> = { es: 'castellano', ca: 'català', en: 'english', ja: '日本語' };
+export { LANG_LABEL };
 const PERIOD: Record<string, string> = { monthly: 'mensual', quarterly: 'trimestral', annual: 'anual' };
 const euros = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')} €`;
 
@@ -203,7 +205,7 @@ export function match(rows: MRow[], name: string, viaHousehold: string[], email:
 // ---------------------------------------------------------------------------
 // The differences
 // ---------------------------------------------------------------------------
-export type Kind = 'name' | 'email' | 'phone' | 'venue' | 'birth' | 'fee' | 'ended' | 'active' | 'no_row'
+export type Kind = 'name' | 'email' | 'phone' | 'lang' | 'venue' | 'birth' | 'fee' | 'ended' | 'active' | 'no_row'
   | 'tr_new' | 'tr_gone' | 'tr_email' | 'tr_until' | 'tr_owes' | 'tr_sigue' | 'tr_lang' | 'tr_people' | 'tr_state';
 export type Choice = 'sheet' | 'panel' | 'edit' | 'link' | 'ignore';
 
@@ -228,7 +230,7 @@ export interface Diff {
 }
 
 export const GROUPS: { title: string; sub: string; kinds: Kind[] }[] = [
-  { title: 'Personas con cuota', sub: 'Stripe frente a la hoja: nombre, correo y teléfono de quien paga, centro, nacimiento.', kinds: ['name', 'email', 'phone', 'venue', 'birth', 'no_row'] },
+  { title: 'Personas con cuota', sub: 'Stripe frente a la hoja: nombre, correo, teléfono e idioma de quien paga, centro, nacimiento.', kinds: ['name', 'email', 'phone', 'lang', 'venue', 'birth', 'no_row'] },
   { title: 'Altas y bajas', sub: 'Lo que la hoja dice de quién está de alta frente a las cuotas de Stripe.', kinds: ['ended', 'active'] },
   { title: 'Transición', sub: 'Familias que aún no han pasado al sistema nuevo: lo que tiene el panel frente a la hoja.', kinds: ['tr_new', 'tr_gone', 'tr_email', 'tr_until', 'tr_owes', 'tr_sigue', 'tr_lang', 'tr_people'] },
   { title: 'Cuota 2027 en la hoja', sub: 'Las columnas cuota_2027 y estado_2027, con las palabras de sus desplegables, a partir de Stripe y de la transición. Solo van del panel a la hoja.', kinds: ['fee', 'tr_state'] }
@@ -317,6 +319,16 @@ export function differences(x: Inputs): Diff[] {
       out.push(mk({ who: f.name, href: subLink(sub.id), sub: sub.id, cust: cust.id, row: payerRow, kind: 'email', label: 'Correo de quien paga',
         sheet: pr.email_de_quien_paga ?? '', panel: panelEmail, can: pr.email_de_quien_paga ? ['sheet', 'panel', 'edit', 'ignore'] : ['panel', 'edit', 'ignore'], edit: 'email',
         note: 'El de Stripe es al que llegan los recibos y con el que entra en su portal.' }));
+    }
+    // The language our emails to them go in, on the payer's row; any row of
+    // theirs that says one counts, as when the transition is read (roster.ts).
+    if (x.header.includes('idioma')) {
+      const said = [payerRow, ...real].map((id) => byId.get(id)!.idioma ?? '').find((s) => R.language(s)) ?? '';
+      if (R.language(said) !== f.lang) {
+        out.push(mk({ who: f.name, href: subLink(sub.id), sub: sub.id, row: payerRow, kind: 'lang', label: 'Idioma de los correos',
+          sheet: said ? LANG_LABEL[R.language(said)] : '', panel: LANG_LABEL[f.lang], can: said ? ['sheet', 'panel', 'edit', 'ignore'] : ['panel', 'edit', 'ignore'], edit: 'lang',
+          note: said ? undefined : 'La hoja no dice ninguno. El del panel es el que eligió al inscribirse, o el de la página en que lo hizo.' }));
+      }
     }
     // The payer's phone. Whoever pays may not train (a parent paying for the
     // children), so the number can be on their own row or in the children's
@@ -438,7 +450,7 @@ export async function review(env: Env, subs?: Stripe.Subscription[], now = Date.
 // ---------------------------------------------------------------------------
 // Deciding
 // ---------------------------------------------------------------------------
-export interface Decision { d: string; choice: Choice | 'restore' | 'all_fees'; v?: string; nombre?: string; apellidos?: string; row?: string }
+export interface Decision { d: string; choice: Choice | 'restore' | 'all_fees' | 'all_langs'; v?: string; nombre?: string; apellidos?: string; row?: string }
 export type Outcome = 'ok' | 'gone' | 'bad';
 
 export async function decide(env: Env, by: { email: string; name: string }, x: Decision, now = Date.now(), subsIn?: Stripe.Subscription[]): Promise<Outcome> {
@@ -449,6 +461,13 @@ export async function decide(env: Env, by: { email: string; name: string }, x: D
     for (const d of rv.diffs.filter((y) => y.kind === 'fee' || y.kind === 'tr_state')) await apply(env, d, 'panel', {}, subs, by, now, out);
     await closeOut(env, out);
     await activity(env, { t: now, a: 'reg_all_fees', by: by.email, who: 'cuota_2027 y estado_2027' });
+    return 'ok';
+  }
+  if (x.choice === 'all_langs') {
+    const out = await openOut(env);
+    for (const d of rv.diffs.filter((y) => y.kind === 'lang' && !y.sheet)) await apply(env, d, 'panel', {}, subs, by, now, out);
+    await closeOut(env, out);
+    await activity(env, { t: now, a: 'reg_all_langs', by: by.email, who: 'idioma' });
     return 'ok';
   }
   const d = [...rv.diffs, ...rv.hidden].find((y) => y.id === x.d);
@@ -542,7 +561,7 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
       if (choice === 'edit') await meta((m) => { m.name = `${name.nombre} ${name.apellidos}`; });
       push(out, { op: 'add', what, familia_de: f.email, row: {
         nombre: name.nombre, apellidos: name.apellidos, email_de_quien_paga: p.slot === 1 || f.people.length === 1 ? f.email : '',
-        centro: VENUE_CODE[p.venue ?? 'badalona'] ?? 'BDN-MUS', cuota_2027: cuota(f), estado_2027: estado(f)
+        centro: VENUE_CODE[p.venue ?? 'badalona'] ?? 'BDN-MUS', cuota_2027: cuota(f), estado_2027: estado(f), idioma: LANG_LABEL[f.lang]
       } });
       return true;
     }
@@ -554,6 +573,13 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
       if (toPanel != null) await customer({ phone: phoneFormat(toPanel) });
       if (toSheet != null) for (const r of d.rows ?? [d.row!]) setCell(out, r, d.col ?? 'telefono', toSheet, what);
       return true;
+    case 'lang': {
+      const p = choice === 'edit' ? v : choice === 'sheet' ? R.language(d.sheet) : null;
+      const s = choice === 'edit' ? v : choice === 'panel' ? R.language(d.panel) : null;
+      if (p && isLang(p) && sub && !demo) await setLang(st(), sub, p);
+      if (s) setCell(out, d.row!, 'idioma', LANG_LABEL[s], what);
+      return true;
+    }
     case 'venue': {
       const code = (s: string) => VENUE_OF[fold(s.match(/\(([^)]+)\)/)?.[1] ?? '')] ?? '';
       const panelVenue = choice === 'edit' ? v : choice === 'sheet' ? code(d.sheet) : null;

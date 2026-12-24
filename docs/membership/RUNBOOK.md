@@ -27,6 +27,10 @@ has a button in an email also has one there, and the panel is the easier way.
   gets no email.
 - The ones that change what a family pays, or end a membership, ask first and show the
   amounts. They have no Deshacer.
+- **The language of our emails** to a family: what they chose when signing up, or the
+  page's own language. Change it on their page in Miembros. Stripe's receipts and
+  the page where they manage the fee follow it too, except that Stripe has no Catalan:
+  those come in Spanish.
 - **Ayuda** answers the usual questions in the volunteer's own words.
 
 Money (payments, refunds, the card or account) stays in Stripe: every family has a

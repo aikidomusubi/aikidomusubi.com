@@ -6,6 +6,6 @@ description: "Inscríbete en línea después de tus dos clases de prueba: sin ma
 permalink: /inscripcion/
 lang: es
 i18n-ref: signup-Zq8mB3nR
-last_modified: 2026-10-24
+last_modified: 2026-12-24
 no_analytics: true
 ---

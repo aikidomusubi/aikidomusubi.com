@@ -176,6 +176,10 @@ async function panel(page, width) {
   await submit(page, '.fam a.open');
   await expectText(page, '#fam-h', '', 'opening a family');
   await stop(page, 'familia', width);
+  await page.click('details.fix:has(input[name=a][value=lang]) summary');
+  await stop(page, 'familia-idioma', width);
+  await submit(page, 'form:has(input[name=a][value=lang]) button');
+  await expectText(page, '.toast', 'los correos a la familia', 'changing the language of the emails');
   await page.goto(`${PANEL}/panel/confirmar?a=age&s=sub_demoSerra001&n=2&back=p`, { waitUntil: 'networkidle0' });
   await expectText(page, 'h1', '17 o más', 'the confirmation');
   await stop(page, 'confirmar', width);
@@ -231,6 +235,7 @@ async function panel(page, width) {
   // Every editor and "Ya tiene fila" open, as Juanma would see them.
   await page.$$eval('details.fix', (ds) => ds.forEach((d) => { d.open = true; }));
   await stop(page, 'registro', width);
+  await expectText(page, '.group .tasks', 'Idioma de los correos', 'the language is compared');
   // Decide one difference and take it back: Ignorar, then Volver a mostrar.
   // (The writes themselves are in test/register.test.ts; this leaves the
   // demo as it found it for the next width.)
@@ -306,6 +311,8 @@ async function signup(page, lang, path) {
   await audit(page, `${path} step 3`);
   await click(page, 'input[name="holder"][value="p1"]');
   await page.type('#su-email', 'ana@example.com');
+  if ((await page.$eval('#su-mail-lang', (e) => e.value)) !== lang) throw new Error('the email language does not start as the page\'s');
+  await page.select('#su-mail-lang', lang === 'ca' ? 'es' : 'ca');
   await click(page, '#su-adult');
   await click(page, '#su-guardian');
   await next(page, 3);

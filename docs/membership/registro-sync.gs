@@ -62,11 +62,16 @@ const FORMULA_COLS = ['edad', 'menor'];
 
 // Run once by hand: installs the two triggers (and asks Google for permission).
 function setup() {
-  ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
+  off_(['sync', 'changed']);
   ScriptApp.newTrigger('sync').timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger('changed').forSpreadsheet(SpreadsheetApp.getActive()).onChange().create();
   layout_();
   sync();
+}
+
+// Removes this script's triggers for these functions, and no others.
+function off_(names) {
+  ScriptApp.getProjectTriggers().forEach((t) => { if (names.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
 }
 
 function layout_() {
@@ -433,4 +438,130 @@ function newRow_(s, row, payer, id) {
   Object.keys(row).forEach((k) => { if (WRITABLE.indexOf(k) >= 0) v[k] = row[k]; });
   if (row.email_de_quien_paga && col('email') >= 0) v.email = row.email_de_quien_paga;
   return v;
+}
+
+// ---- the reduced copy ----------------------------------------------------
+// A second spreadsheet with some of the Socios columns, for whoever needs a
+// list of members and not the whole register. Once a day this brings it up to
+// date FROM HERE, one way: only the columns the copy already has, found by
+// their name in its header row. It never adds a column, and a column that
+// exists only in the copy is left alone, each cell with its person.
+//
+// It lives here and not in the copy on purpose: a script or an IMPORTRANGE in
+// the copy would let anyone who can edit it read the whole register.
+//
+// The copy's id is the script property COPIA_ID, set by hand.
+//   copiaPreview()  says in the log what it would change; writes nothing
+//   setupCopia()    does it once and then every day between 4 and 5
+const COPIA_COLS = ['id', 'nombre', 'apellidos'];   // a sheet without these is not the copy
+
+function setupCopia() {
+  copia();   // first, so that a problem shows before anything is scheduled
+  off_(['copia']);
+  ScriptApp.newTrigger('copia').timeBased().atHour(4).everyDays(1).inTimezone('Europe/Madrid').create();
+}
+function copiaPreview() { copia_(false); }
+function copia() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error('Hay una sincronizaci\u00f3n en marcha: vuelve a probar en un minuto.');
+  try { copia_(true); } finally { lock.releaseLock(); }
+}
+
+function table_(sh) {
+  const range = sh.getDataRange(), shown = range.getDisplayValues();
+  const hr = shown.findIndex((r) => COPIA_COLS.every((k) => r.indexOf(k) >= 0));
+  if (hr < 0) throw new Error('No encuentro la fila de cabeceras (id, nombre, apellidos) en ' + TAB);
+  const head = shown[hr], col = (k) => head.indexOf(k);
+  const from = hr + 1;
+  // Where each person is, by id; and how far down the sheet anybody is.
+  const at = {}, twice = [];
+  let last = hr;
+  for (let i = from; i < shown.length; i++) {
+    const id = shown[i][col('id')];
+    if (id || shown[i][col('nombre')]) last = i;
+    if (!id) continue;
+    if (id in at) twice.push(id); else at[id] = i;
+  }
+  return { sh: sh, head: head, col: col, shown: shown, val: range.getValues(), fmt: range.getNumberFormats(), fx: range.getFormulas(), at: at, twice: twice, last: last, from: from };
+}
+
+function copia_(write) {
+  const id = PropertiesService.getScriptProperties().getProperty('COPIA_ID');
+  if (!id) throw new Error('Falta la propiedad del script COPIA_ID (Configuraci\u00f3n del proyecto).');
+  const here = SpreadsheetApp.getActive();
+  if (id === here.getId()) throw new Error('COPIA_ID es el id de esta misma hoja, no el de la copia.');
+  const other = SpreadsheetApp.openById(id).getSheetByName(TAB);
+  if (!other) throw new Error('La copia no tiene la pesta\u00f1a ' + TAB);
+  const a = table_(here.getSheetByName(TAB)), b = table_(other);
+  if (a.twice.length || b.twice.length) throw new Error('Hay ids repetidos: ' + a.twice.concat(b.twice).join(', '));
+
+  const cols = b.head.map((k, j) => ({ k: k, j: j, i: k ? a.col(k) : -1 }))
+    .filter((c) => c.i >= 0 && b.head.indexOf(c.k) === c.j);
+  const ids = Object.keys(a.at), had = Object.keys(b.at);
+  const gone = had.filter((x) => !(x in a.at)), added = ids.filter((x) => !(x in b.at));
+  // People leave one at a time. Many missing at once means this sheet was read
+  // wrong or is being worked on, and the copy is better left as it was.
+  if (!ids.length || gone.length > Math.max(3, had.length * 0.1)) {
+    throw new Error('Faltan ' + gone.length + ' de las ' + had.length + ' personas de la copia: no se toca. Rev\u00edsalo.');
+  }
+
+  // A person's own row in the copy, or the first free one for somebody new.
+  const rowOf = {};
+  had.forEach((x) => { rowOf[x] = b.at[x]; });
+  added.forEach((x, n) => { rowOf[x] = b.last + 1 + n; });
+  const cells = [];
+  ids.forEach((x) => {
+    const i = a.at[x], r = rowOf[x], isNew = !(x in b.at);
+    cols.forEach((c) => {
+      // edad and menor work themselves out in the copy too: a formula stays,
+      // and somebody new gets the one the others have.
+      if (FORMULA_COLS.indexOf(c.k) >= 0) {
+        if (!isNew && b.fx[r][c.j]) return;
+        const like = had.find((y) => b.fx[b.at[y]][c.j]);
+        if (like) { cells.push({ r: r, c: c.j, like: b.at[like], k: c.k }); return; }
+      }
+      const v = a.val[i][c.i], shown = a.shown[i][c.i];
+      const now = r < b.shown.length ? b.val[r][c.j] : '', nowShown = r < b.shown.length ? b.shown[r][c.j] : '';
+      if (shown === nowShown && typeof v === typeof now) return;
+      cells.push({ r: r, c: c.j, v: v, shown: shown, fmt: a.fmt[i][c.i], k: c.k });
+    });
+  });
+  // Only ids and column names in the log: it is kept by Google for days.
+  Logger.log('Columnas que se copian: ' + cols.map((c) => c.k).join(', '));
+  Logger.log('Solo en la copia, no se tocan: ' + (b.head.filter((k) => k && a.col(k) < 0).join(', ') || 'ninguna'));
+  Logger.log('Nuevas: ' + (added.join(', ') || 'ninguna') + '. Se quitan: ' + (gone.join(', ') || 'ninguna') + '.');
+  const per = {};
+  cells.forEach((c) => { per[c.k] = (per[c.k] || 0) + 1; });
+  Logger.log((write ? 'Celdas escritas: ' : 'Celdas que se escribir\u00edan: ') + cells.length + ' ' + JSON.stringify(per));
+  if (!write) return;
+
+  const need = Math.max(0, ...ids.map((x) => rowOf[x] + 1)) - other.getMaxRows();
+  if (need > 0) other.insertRowsAfter(other.getMaxRows(), need);
+  cells.forEach((c) => {
+    const cell = other.getRange(c.r + 1, c.c + 1);
+    if (c.like != null) { cell.setFormulaR1C1(other.getRange(c.like + 1, c.c + 1).getFormulaR1C1()); return; }
+    // The format first, then the value: a text cell takes "+34 600..." as text
+    // and "08911" with its 0. A date is written as it reads, in a date format.
+    const text = typeof c.v === 'string';
+    cell.setNumberFormat(text && /^[\s\d+=(.\/'-]/.test(c.v) ? '@' : c.fmt);
+    const value = c.v instanceof Date && /^\d{4}-\d{2}-\d{2}$/.test(c.shown) ? c.shown : c.v;
+    try { cell.setValue(value); } catch (e) {
+      // The copy's dropdown lacks this word: let it in, marked, as here.
+      const rule = cell.getDataValidation();
+      if (!rule) throw e;
+      cell.setDataValidation(rule.copy().setAllowInvalid(true).build());
+      cell.setValue(value);
+    }
+  });
+  // Bottom up, so that taking one out does not move the others.
+  gone.map((x) => b.at[x]).sort((x, y) => y - x).forEach((r) => other.deleteRow(r + 1));
+  SpreadsheetApp.flush();
+
+  // Read it back: whatever Sheets understood differently is named, not assumed.
+  const c = table_(other), bad = [];
+  ids.forEach((x) => cols.forEach((k) => {
+    if (FORMULA_COLS.indexOf(k.k) >= 0) return;
+    if (!(x in c.at) || c.shown[c.at[x]][k.j] !== a.shown[a.at[x]][k.i]) bad.push(x + ' ' + k.k);
+  }));
+  if (bad.length) throw new Error('La copia no ha quedado igual en: ' + bad.slice(0, 20).join(', '));
 }

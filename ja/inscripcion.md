@@ -6,6 +6,6 @@ description: "2回の体験稽古のあと、オンラインでお申し込み�
 permalink: /ja/sign-up/
 lang: ja
 i18n-ref: signup-Zq8mB3nR
-last_modified: 2026-10-24
+last_modified: 2026-12-24
 no_analytics: true
 ---

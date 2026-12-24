@@ -6,6 +6,8 @@ import { Pricing, type Catalog } from './pricing.ts';
 export type Lang = 'es' | 'ca' | 'en' | 'ja';
 export const LANGS: Lang[] = ['es', 'ca', 'en', 'ja'];
 export const isLang = (x: unknown): x is Lang => typeof x === 'string' && (LANGS as string[]).includes(x);
+// As the register sheet's `idioma` dropdown says them.
+export const LANG_LABEL: Record<string, string> = { es: 'castellano', ca: 'català', en: 'english', ja: '日本語' };
 
 type I18n = Partial<Record<Lang, string>>;
 // The data files are loosely typed by nature; these are the shapes read here.

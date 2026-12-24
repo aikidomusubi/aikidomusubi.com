@@ -6,6 +6,6 @@ description: "Sign up online after your two trial classes: no registration fee, 
 permalink: /en/sign-up/
 lang: en
 i18n-ref: signup-Zq8mB3nR
-last_modified: 2026-10-24
+last_modified: 2026-12-24
 no_analytics: true
 ---
