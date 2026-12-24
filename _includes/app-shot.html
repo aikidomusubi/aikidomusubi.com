@@ -1,0 +1,3 @@
+{%- comment -%} One phone screenshot, with the srcset the images tool generated. TEMPORARY, with /app/instructores/. {%- endcomment -%}
+{%- assign ss = site.data.imgw[include.id] -%}
+<picture><source type="image/webp" srcset="{% if ss %}{{ ss }}{% else %}/images/{{ include.id }}.webp{% endif %}"{% if ss %} sizes="{{ include.sizes }}"{% endif %}><img src="/images/{{ include.id }}.jpg" alt="{{ include.alt }}" width="600" height="1298"{% if include.lazy %} loading="lazy"{% endif %}></picture>

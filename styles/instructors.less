@@ -1,0 +1,66 @@
+// TEMPORARY: /app/instructores/, the tutorial of the app for the instructors.
+// One prefix, `.page main`, as everywhere else.
+.page main .ig-go{display:grid;justify-items:center;gap:.8rem;margin:-1rem 0 3.5rem;text-align:center}
+.page main .ig-go p{margin:0;padding:0;font-size:.95rem;color:#4C585D}
+.page main a.ig-btn{.Futura;font-weight:700;display:inline-flex;align-items:center;min-height:3.4rem;padding:.85rem 2rem;background:@Yellow;color:@Black;text-decoration:none;font-size:1.1rem;border-radius:.25rem}
+.page main a.ig-btn:hover{background:@Black;color:#fff}
+.page main a.ig-btn:focus-visible{outline:3px solid @Blue;outline-offset:2px}
+.page main .ig-sec{margin:0 0 4.5rem}
+.page main .ig-sec>h2,.page main .ig-end>h2{margin:0 0 1.4rem;text-wrap:balance}
+.page main .ig-sub{max-width:@measure;margin:-.6rem 0 1.8rem;padding:0;color:#3D4A50}
+.page main .ig-steps{display:grid;grid-template-columns:1fr;gap:1.8rem;max-width:none;margin:0;padding:0;list-style:none;counter-reset:ig}
+.page main .ig-steps>li{display:grid;grid-template-columns:46% 1fr;gap:1.1rem;align-items:center;margin:0;padding:0;counter-increment:ig}
+.page main .ig-steps>li::before{content:none}
+.page main .ig-ph{position:relative;border:5px solid @Black;border-radius:26px;overflow:hidden;background:#fff}
+.page main .ig-ph picture{display:block;margin:0;padding:0}
+.page main .ig-ph img{display:block;width:100%;height:auto;margin:0;padding:0;max-width:none}
+.page main .ig-ph i{position:absolute;width:17%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;border:4px solid #E5483A;box-shadow:0 0 0 2px #fff}
+.page main .ig-ph i.w{aspect-ratio:auto;border-radius:14px}
+.page main .ig-t{display:grid;align-content:start;gap:.35rem}
+.page main .ig-t b{.Futura;font-size:1.2rem;line-height:1.25;color:@Black}
+.page main .ig-t b::before{content:counter(ig) ". "}
+.page main [aria-labelledby=ig-ven] .ig-t b::before{content:none}
+.page main .ig-t span{font-size:1rem;line-height:1.5;color:#3D4A50}
+.page main .ig-note{max-width:none;margin:2rem 0 0;padding:1rem 1.2rem;background:#FFFBC2;color:@Black;font-size:1.02rem}
+.page main .ig-band{background:@Black;color:#fff;padding:2.2rem 1.6rem}
+.page main .ig-band h2,.page main .ig-band p,.page main .ig-band b,.page main .ig-band li{color:#fff}
+.page main .ig-band p{margin:0 0 .8rem;padding:0;max-width:none;font-size:1.05rem;text-align:left}
+.page main .ig-two{display:grid;gap:1.2rem}
+.page main .ig-ol{margin:0;padding:0 0 0 1.4rem;list-style:decimal;max-width:none}
+.page main .ig-ol li{margin:0 0 .5rem;padding:0;font-size:1.05rem}
+.page main .ig-dates{display:grid;max-width:none;margin:0;padding:0;list-style:none}
+.page main .ig-dates li{display:grid;grid-template-columns:1fr;gap:.2rem;margin:0;padding:1rem 0 1rem 1.6rem;border-left:3px solid @Black;position:relative}
+.page main .ig-dates li::before{content:"";position:absolute;left:-9.5px;top:1.35rem;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:#fff;border:3px solid @Black}
+.page main .ig-dates .ig-key::before{background:@Yellow}
+.page main .ig-dates b{.Futura;font-size:1.15rem;color:@Black}
+.page main .ig-dates span{font-size:1.02rem;line-height:1.5;color:#3D4A50}
+.page main .ig-cases{display:grid;gap:1.8rem;margin:0 0 2.4rem}
+.page main .ig-pic{display:grid;grid-template-columns:46% 1fr;gap:1.1rem;align-items:center}
+.page main .ig-case h3{margin:0 0 .4rem;font-size:1.2rem;line-height:1.25;text-align:left}
+.page main .ig-case p{margin:0;padding:0;font-size:1rem;line-height:1.5;color:#3D4A50}
+.page main .ig-faq{display:grid;gap:1.5rem 3rem;max-width:none;margin:0;padding:0}
+.page main .ig-faq div{border-top:2px solid @Black;padding:.8rem 0 0}
+.page main .ig-faq dt{.Futura;font-weight:700;font-size:1.08rem;line-height:1.3;color:@Black;margin:0 0 .3rem}
+.page main .ig-faq dd{margin:0;font-size:1rem;line-height:1.5;color:#3D4A50}
+.page main .ig-end{background:@Yellow;padding:2.2rem 1.6rem;margin:0 0 1.5rem}
+.page main .ig-end h2,.page main .ig-end p{color:@Black}
+.page main .ig-end h2{margin-bottom:.6rem}
+.page main .ig-end p{margin:0;padding:0;max-width:none;font-size:1.1rem;text-align:left}
+.page main .ig-small{margin:0 0 3rem;padding:0;max-width:none;font-size:.88rem;color:#4C585D}
+@media(max-width:(@bp-md - 1)){
+ .page main .ig-big{gap:2.6rem}
+ .page main .ig-big>li{grid-template-columns:1fr;gap:1rem}
+ .page main .ig-big .ig-t{order:-1}
+ .page main .ig-big .ig-ph{width:min(76%,20rem);justify-self:center}
+ .page main .ig-big .ig-t b{font-size:1.35rem}
+}
+@media(min-width:@bp-md){
+ .page main .ig-three{grid-template-columns:repeat(3,1fr);gap:2.4rem}
+ .page main .ig-four{grid-template-columns:repeat(4,1fr);gap:1.6rem}
+ .page main .ig-steps>li{grid-template-columns:1fr;align-items:start;align-content:start}
+ .page main .ig-two{grid-template-columns:1fr 1fr;gap:3rem}
+ .page main .ig-band,.page main .ig-end{padding:2.6rem}
+ .page main .ig-dates li{grid-template-columns:13rem 1fr;gap:1.5rem;align-items:baseline}
+ .page main .ig-cases{grid-template-columns:1fr 1fr;gap:3rem}
+ .page main .ig-faq{grid-template-columns:1fr 1fr}
+}

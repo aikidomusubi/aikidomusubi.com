@@ -304,6 +304,10 @@
     {% if page.i18n-ref == 'fee-change-Q7mVt3Lk' %}
       <link href="/styles/fees.min.css?v={{ site.data.assets["fees.min.css"] }}" rel="stylesheet">
     {% endif %}
+    {%- comment -%} TEMPORARY: the app's tutorial for the instructors, /app/instructores/. {%- endcomment -%}
+    {% if page.i18n-ref == 'app-instructors-Vd3kR8sN' %}
+      <link href="/styles/instructors.min.css?v={{ site.data.assets["instructors.min.css"] }}" rel="stylesheet">
+    {% endif %}
     {%- comment -%}
       The glossary ships whole and filters in the browser, so the script only
       reveals the bar and hides rows. Without it the page still reads.
