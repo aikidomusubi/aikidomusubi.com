@@ -341,6 +341,7 @@
       });
       $('#su-why', root).hidden = !anyOff;
       $('#su-keikogi', root).hidden = !!form.elements.invite.value;
+      renderHeights();
 
       var period = selectedPeriod() || 'monthly';
       var res = cmp[period] && cmp[period].available ? cmp[period].result : null;
@@ -363,6 +364,31 @@
       var base = cmp[period].base;
       $('#su-baseline', root).textContent = periods[period].months > 1 && base ? fill(U.base_line, { amount: F.money(base) }) : '';
       how.hidden = false;
+    }
+
+    // How tall each person is, for the size of the keikogi: asked only of a
+    // quarter or a year, and on an invite only when it says there is one.
+    var inviteKeikogi = false;
+    function asksHeight() {
+      var p = selectedPeriod();
+      return !!p && p !== 'monthly' && (!form.elements.invite.value || inviteKeikogi);
+    }
+    function renderHeights() {
+      var box = $('#su-heights', root);
+      box.hidden = !asksHeight();
+      if (box.hidden) return;
+      var ps = people();
+      $$('.su-fld', box).forEach(function (f) {
+        var p = ps.filter(function (x) { return String(x.slot) === f.getAttribute('data-slot'); })[0];
+        f.hidden = !p;
+        if (p) $('label', f).textContent = p.given || nameOf(p);
+      });
+    }
+    function height(v) {
+      v = v.trim().replace(/\s*cm\.?$/i, '');
+      var m = /^([12])[.,](\d{2})$/.exec(v);
+      var n = m ? +(m[1] + m[2]) : /^\d+$/.test(v) ? +v : NaN;
+      return n >= 80 && n <= 220 ? n : 0;
     }
 
     // ---- step 3: who pays ---------------------------------------------------
@@ -518,6 +544,13 @@
         var period = selectedPeriod();
         if (!period) errs.push(err('period', 'period_required'));
         else if (period !== 'monthly' && ps.some(function (p) { return p.rate === 'sc'; })) errs.push(err('period', 'sc_monthly_only'));
+        if (asksHeight()) {
+          ps.forEach(function (p) {
+            var f = 'p' + p.slot + '_height', v = val(p.slot, 'height');
+            if (!v) { if (!form.elements.invite.value) errs.push(err(f, 'height_required')); }
+            else if (!height(v)) errs.push(err(f, 'height_invalid'));
+          });
+        }
       }
       if (n === 3) {
         var h = $('input[name=holder]:checked', form);
@@ -595,6 +628,8 @@
         // language of our emails is remembered only once it was chosen.
         if (!el.name || el.name === 'website' || el.name === 'lang') return;
         if (el.name === 'mail_lang' && el.value === data.lang) return;
+        // Not asked, not sent: typed for a quarter and then changed to monthly.
+        if (/_height$/.test(el.name) && !asksHeight()) return;
         if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; }
         else if (el.type === 'checkbox') { if (el.checked) o[el.name] = 'on'; }
         else if (el.value !== '') o[el.name] = el.value;
@@ -701,6 +736,7 @@
             b.textContent = fill(b.getAttribute('data-named'), { until: F.date(until, true), month: month }) + ' ' +
               b.getAttribute(v.keikogi ? 'data-kk-yes' : 'data-kk-no');
           }
+          inviteKeikogi = !!v.keikogi;
           if (!form.elements.email.value) form.elements.email.value = v.email;
           var empty = true;
           for (var s = 1; s <= data.maxPeople; s++) if (visible(s) && hasData(s)) empty = false;

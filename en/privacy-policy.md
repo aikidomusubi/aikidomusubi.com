@@ -5,7 +5,7 @@ description: What personal data we process, for what purpose and legal basis, fo
 permalink: /en/privacy-policy/
 lang: en
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-22
+last_modified: 2026-12-24
 ---
 
 # Privacy Policy
@@ -53,7 +53,7 @@ We process personal data according to your relationship with the Association:
 - **Technical data:** IP address and browser, in the logs of the service that receives the signup, for at most 30 days and only for the security of the service.
 - **Purpose:** to handle the signup, collect the fee, send receipts, renewal notices and confirmations, handle cancellations and withdrawals, and apply the change of fee at 17.
 - **Legal basis:** the membership contract to which you are a party (Art. 6(1)(b) GDPR); compliance with consumer and tax obligations (Art. 6(1)(c) GDPR) for evidence of acceptance and keeping receipts; and the legitimate interest in the security of the service (Art. 6(1)(f) GDPR) for the technical data.
-- **Where it is kept:** at Stripe, which processes the payments. The month and year of birth are deleted as soon as the 17-and-over fee applies.
+- **Where it is kept:** at Stripe, which processes the payments. The month and year of birth are deleted as soon as the 17-and-over fee applies. For the quarterly or annual fee we also ask how tall each person is, only to order a keikogi of the right size: it reaches the Association in the notice of the signup and is not kept in any record.
 
 ### d) Data of minors
 For the registration of minors under 14 years of age, the **consent of the parents or legal guardians is required**. They must provide their own identification and contact details in addition to those of the minor. The Association will process the minor's data exclusively to manage their participation in the activities, and will not process more data than is strictly necessary.

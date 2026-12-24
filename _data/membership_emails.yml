@@ -96,13 +96,13 @@ confirmation:
 
 keikogi:
   kind:    { es: "Keikogi", ca: "Keikogi", en: "Keikogi", ja: "稽古着" }
-  subject: { es: "Tu keikogi te espera en el dojo", ca: "El teu keikogi t'espera al dojo", en: "Your keikogi is waiting at the dojo", ja: "稽古着を道場でお渡しします" }
-  heading: { es: "Ya puedes recoger los keikogi", ca: "Ja pots recollir els keikogi", en: "Your keikogi are ready", ja: "稽古着をお受け取りいただけます" }
+  subject: { es: "Ya toca tu keikogi", ca: "Ja toca el teu keikogi", en: "Time for your keikogi", ja: "稽古着をお渡しします" }
+  heading: { es: "Ya toca el keikogi de regalo", ca: "Ja toca el keikogi de regal", en: "It is time for your free keikogi", ja: "稽古着を差し上げます" }
   body:
-    es: "Se ha cobrado tu primera cuota completa, así que los keikogi de regalo te esperan en el dojo: uno para {names}. Dinos las tallas en la próxima clase o respondiendo a este correo."
-    ca: "S'ha cobrat la teva primera quota completa, així que els keikogi de regal t'esperen al dojo: un per a {names}. Digues-nos les talles a la propera classe o responent aquest correu."
-    en: "Your first full fee has been paid, so your free keikogi are waiting at the dojo: one each for {names}. Tell us the sizes at your next class or by replying to this email."
-    ja: "初回の全額のお支払いが確認できましたので、{names}の方へ稽古着をお渡しします。サイズは次回の稽古の際、またはこのメールへの返信でお知らせください。"
+    es: "Se ha cobrado tu primera cuota completa, así que ya toca el keikogi de regalo: uno para {names}. Lo pedimos con la altura que nos diste al inscribirte y te lo damos en el dojo en cuanto llegue. Si no nos la diste, o ha cambiado, responde a este correo."
+    ca: "S'ha cobrat la teva primera quota completa, així que ja toca el keikogi de regal: un per a {names}. El demanem amb l'alçada que ens vas dir en inscriure't i te'l donem al dojo quan arribi. Si no ens la vas dir, o ha canviat, respon aquest correu."
+    en: "Your first full fee has been paid, so it is time for your free keikogi: one each for {names}. We order it with the height you gave when signing up and hand it to you at the dojo as soon as it arrives. If you did not give it, or it has changed, reply to this email."
+    ja: "初回の全額のお支払いが確認できましたので、{names}の方に稽古着を差し上げます。お申し込み時の身長に合わせて注文し、届きしだい道場でお渡しします。身長をまだお知らせいただいていない場合や、変わった場合は、このメールにご返信ください。"
 
 renewal:
   kind:    { es: "Aviso de renovación", ca: "Avís de renovació", en: "Renewal notice", ja: "更新のお知らせ" }

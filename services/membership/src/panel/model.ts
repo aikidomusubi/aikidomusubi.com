@@ -18,6 +18,7 @@ export interface Person extends MetaMember {
   amount: number;
   paper: 'due' | 'done' | 'none';     // none: moved over by invite, the dojo has it
   keikogi: Keikogi;
+  keikogiOrdered: boolean;            // bought from the shop; still theirs to receive until 'delivered'
   keikogiHere: boolean;               // this membership gives them one; false when they had theirs before
   ageFrom: number | null;             // the charge from which the 17+ fee applies, when it is due now
 }
@@ -110,7 +111,7 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
       // comes in, paper_due is gone, not empty: absent means nobody owes one. Read
       // as "no forms here" until 24 December 2026, it hid the mark and its Deshacer.
       paper: meta.invite_id ? 'none' : paperDue.includes(`m${m.slot}`) ? 'due' : 'done',
-      keikogi, keikogiHere: !('keikogi_for' in meta) || slots(meta.keikogi_for).includes(`m${m.slot}`), ageFrom
+      keikogi, keikogiOrdered: slots(meta.keikogi_ordered).includes(`m${m.slot}`), keikogiHere: !('keikogi_for' in meta) || slots(meta.keikogi_for).includes(`m${m.slot}`), ageFrom
     };
   });
   // Whoever pays comes first, as the family is read: "María José and Laura",
@@ -204,10 +205,12 @@ export function tasks(fams: Family[]): Task[] {
 }
 
 // The everyday marks that are done for a person, and so can be undone.
-export type Mark = 'paper' | 'keikogi' | 'sc_ok';
+export type Mark = 'paper' | 'keikogi_ordered' | 'keikogi' | 'sc_ok';
+const MARKS: string[] = ['paper', 'keikogi_ordered', 'keikogi', 'sc_ok'] satisfies Mark[];
 export function doneMarks(p: Person): Mark[] {
   const out: Mark[] = [];
   if (p.paper === 'done') out.push('paper');
+  if (p.keikogiOrdered && (p.keikogi === 'later' || p.keikogi === 'ready')) out.push('keikogi_ordered');
   if (p.keikogi === 'delivered' && p.keikogiHere) out.push('keikogi');
   if (p.sc === 'verified') out.push('sc_ok');
   return out;
@@ -223,13 +226,14 @@ export function recentMarks(acts: Activity[], fams: Family[], now = Date.now()):
   const seen = new Set<string>();
   for (const e of [...acts].reverse()) {
     if (now - e.t > RECENT_DAYS * 86400000) break;
-    if (e.a !== 'paper' && e.a !== 'keikogi' && e.a !== 'sc_ok') continue;
+    if (!MARKS.includes(e.a)) continue;
+    const mark = e.a as Mark;
     const key = `${e.s}|${e.n}|${e.a}`;
     if (seen.has(key)) continue;
     seen.add(key);
     const fam = fams.find((f) => f.id === e.s);
     const person = fam?.people.find((p) => p.slot === e.n);
-    if (fam && person && doneMarks(person).includes(e.a)) out.push({ mark: e.a, fam, person, t: e.t, by: e.by });
+    if (fam && person && doneMarks(person).includes(mark)) out.push({ mark, fam, person, t: e.t, by: e.by });
   }
   return out;
 }

@@ -13,6 +13,9 @@ place_ca: "Poliesportiu Municipal Antoni Servera, Palma"
 place_en: "Poliesportiu Municipal Antoni Servera, Palma de Mallorca"
 place_es: "Polideportivo Municipal Antoni Servera, Palma de Mallorca"
 place_ja: "アントニ・セルベラ市立体育館（パルマ・デ・マヨルカ）"
+city: "Palma de Mallorca"
+city_ja: "パルマ・デ・マヨルカ"
+country: "España"
 
 desc_ca: >-
   Seminari internacional del Mallorca Aikido Club amb Hayato Osawa Shihan. Tres sessions entre dissabte i diumenge al poliesportiu Antoni Servera de Palma.

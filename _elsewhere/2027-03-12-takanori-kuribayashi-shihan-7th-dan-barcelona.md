@@ -17,6 +17,9 @@ place_ca: "Escola Jesuïtes Sarrià - Sant Ignasi, Barcelona"
 place_en: "Jesuïtes Sarrià - Sant Ignasi school, Barcelona"
 place_es: "Escuela Jesuïtes Sarrià - Sant Ignasi, Barcelona"
 place_ja: "ジェズイタス・サリア＝サン・イグナシ校（バルセロナ）"
+city: "Barcelona"
+city_ja: "バルセロナ"
+country: "España"
 
 desc_ca: >-
   Quarta edició del seminari d'aikido de Barcelona que organitza el Dojo Feilen Meishūkan amb Takanori Kuribayashi Shihan, a l'Escola Jesuïtes Sarrià - Sant Ignasi. Quatre sessions: divendres a la tarda, dissabte al matí i a la tarda i diumenge al migdia.

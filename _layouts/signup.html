@@ -153,6 +153,26 @@
         </fieldset>
         <p class="su-why" id="su-why" hidden>{{ MU.why_sc[L] }}</p>
         <p class="su-cond" id="su-keikogi">{{ MU.keikogi_cond[L] }}</p>
+        {%- comment -%}
+          How tall each person is, to order the keikogi of a quarter or a year.
+          Here and not in step 1 because only now is it known that there is
+          one. The script shows it for those two periods only and names each
+          person; without it, the six are here and the hint says when to fill
+          them in. Never kept: services/membership/src/height.ts.
+        {%- endcomment %}
+        <fieldset class="su-heights" id="su-heights" aria-describedby="su-heights-hint">
+          <legend class="su-legend">{{ MU.height[L] }}</legend>
+          <p class="su-hint" id="su-heights-hint">{{ MU.height_hint[L] }}</p>
+          <div class="su-heights-in">
+            {%- for n in (1..6) %}
+            <div class="su-fld" data-slot="{{ n }}">
+              <label for="su-p{{ n }}-height">{{ MU.person[L] | replace: PH_N, n }}</label>
+              <span class="su-cm"><input class="su-in" id="su-p{{ n }}-height" name="p{{ n }}_height" type="text" inputmode="numeric" autocomplete="off" maxlength="7" aria-describedby="su-p{{ n }}-height-err"><span aria-hidden="true">cm</span></span>
+              <p class="su-err" id="su-p{{ n }}-height-err" hidden></p>
+            </div>
+            {%- endfor %}
+          </div>
+        </fieldset>
         <details class="su-more" id="su-howprice" hidden>
           <summary>{{ MU.how_price[L] }}</summary>
           <table class="su-mini-t"><tbody></tbody></table>

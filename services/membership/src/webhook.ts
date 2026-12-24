@@ -19,6 +19,7 @@ import { actionUrl, notifyKeikogiReady } from './actions.ts';
 import * as member from './email/member.ts';
 import { isCash, payByMs } from './cash.ts';
 import { cardGiven } from './cardlink.ts';
+import { dropHeights, readHeights } from './height.ts';
 import { admin, todo, dashboard, B, type Todo } from './email/admin.ts';
 
 export async function webhook(req: Request, env: Env): Promise<Response> {
@@ -136,8 +137,12 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
     items.push({ title: `Si el abono de ${m.name} no es válido`, sub: 'Pasa a la cuota general desde el próximo cobro y se avisa a la familia.',
       action: { label: 'No válido', href: await actionUrl(env, 'sc_no', sub.id, m.slot) } });
   }
-  if (keikogi) {
-    items.push({ title: `${keikogi} keikogi`, sub: `Cuando se cobre la primera cuota completa (${date(anchor, 'es')}) y pasen los 14 días. Ese día llega otro aviso con los botones.` });
+  const heights = keikogi ? await readHeights(env, meta.signup_id) : {};
+  for (const m of metaMembers(meta).filter((x) => slots(meta.keikogi_due).includes(`m${x.slot}`))) {
+    const cm = heights[`m${m.slot}`];
+    items.push({ title: `Pedir el keikogi de ${m.name}: ${cm ? `mide ${cm} cm` : 'pregúntale la altura'}`,
+      sub: `Se entrega cuando se cobre la primera cuota completa (${date(anchor, 'es')}) y pasen los 14 días para desistir; ese día llega otro aviso.${cm ? ' La altura solo está en este correo: no se guarda en ningún otro sitio.' : ''}`,
+      action: { label: 'Pedido', href: await actionUrl(env, 'keikogi_ordered', sub.id, m.slot) } });
   }
   if (meta.invite_id) {
     items.push({ title: `Remesa del banco: no incluyas a ${customerOf(sub)?.name ?? 'esta familia'} desde ${date(anchor, 'es').replace(/^\d+ de /, '')}`,
@@ -158,6 +163,8 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
       B.button('Abrir en el panel', `${env.API_ORIGIN}/panel/miembros?id=${sub.id}`),
       B.small(`O <a href="${dashboard(env, `subscriptions/${sub.id}`)}">en Stripe</a>, para los pagos.`)
     ], 'signup');
+  // Sent: the heights have done their job.
+  if (keikogi) await dropHeights(env, meta.signup_id).catch(() => {});
 }
 
 async function asyncFailed(env: Env, st: Stripe, session: Stripe.Checkout.Session) {

@@ -871,6 +871,24 @@ html:has(.su), html:has(.mb-form) {
     ul { margin: .35rem 0 0; padding-left: 1.1rem; max-width: none; }
     li { margin: .2rem 0; }
   }
+  // How tall each person is, on a quarter or a year (step 2).
+  .su-heights {
+    margin: 1.1rem 0 0;
+    &[hidden] { display: none; }
+    .su-hint { margin: 0 0 .7rem; }
+  }
+  .su-heights-in {
+    display: grid;
+    gap: .75rem 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    [hidden] { display: none; }
+  }
+  .su-cm {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    .su-in { max-width: 6.5rem; }
+  }
   .su-cashbox-h { font-weight: 700; margin: 0; max-width: none; }
 
   .mb-cash { display: none; }

@@ -15,6 +15,9 @@ place_ca: "Estocolm i Uppsala"
 place_en: "Stockholm and Uppsala"
 place_es: "Estocolmo y Uppsala"
 place_ja: "ストックホルムおよびウプサラ"
+city: "Estocolmo"
+city_ja: "ストックホルム"
+country: "Suecia"
 
 desc_ca: >-
   Stockholm Aikikai, Ikigai Gubbängen i KFUM Uppsala conviden Kumazawa Sensei per a quatre dies de pràctica: dijous a Uppsala i de divendres a diumenge a Estocolm. La pràctica és oberta a tothom, sigui quin sigui l'estil o el nivell.

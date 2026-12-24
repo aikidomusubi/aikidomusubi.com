@@ -13,6 +13,9 @@ place_ca: "Centre Esportiu S. Pertini, Cornaredo (Milà)"
 place_en: "Centro Sportivo S. Pertini, Cornaredo (Milan)"
 place_es: "Centro Sportivo S. Pertini, Cornaredo (Milán)"
 place_ja: "S・ペルティーニ・スポーツセンター（コルナレード／ミラノ近郊）"
+city: "Milán"
+city_ja: "ミラノ"
+country: "Italia"
 
 desc_ca: >-
   Aikikai Milano convida Toshio Suzuki Shihan per a un cap de setmana de pràctica a Cornaredo, a quinze minuts de Milà. El seminari és obert a practicants de qualsevol grau i federació.

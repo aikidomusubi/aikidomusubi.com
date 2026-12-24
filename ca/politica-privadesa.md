@@ -5,7 +5,7 @@ description: Quines dades personals tractem, amb quina finalitat i base legal, d
 permalink: /ca/politica-privadesa/
 lang: ca
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-22
+last_modified: 2026-12-24
 ---
 
 # Política de Privadesa
@@ -51,7 +51,7 @@ Tractem les dades personals segons la relació que mantingueu amb l'Associació:
 - **Dades tècniques:** adreça IP i navegador, als registres del servei que rep la inscripció, durant un màxim de 30 dies, només per a la seguretat del servei.
 - **Finalitat:** gestionar la inscripció, cobrar la quota, enviar els rebuts, els avisos de renovació i les confirmacions, atendre les baixes i els desistiments, i aplicar el canvi de quota als 17 anys.
 - **Base jurídica:** el contracte de quota del qual sou part (art. 6.1.b RGPD); el compliment d'obligacions legals de consum i fiscals (art. 6.1.c RGPD) per a la prova de l'acceptació i la conservació dels rebuts; i l'interès legítim en la seguretat del servei (art. 6.1.f RGPD) per a les dades tècniques.
-- **On es guarden:** a Stripe, que processa els pagaments. El mes i l'any de naixement s'esborren tan bon punt s'aplica la quota de 17 anys o més.
+- **On es guarden:** a Stripe, que processa els pagaments. El mes i l'any de naixement s'esborren tan bon punt s'aplica la quota de 17 anys o més. En la quota trimestral o anual demanem a més l'alçada de cada persona, només per encarregar el keikogi de la seva talla: arriba a l'Associació en l'avís de la inscripció i no es guarda en cap registre.
 
 ### d) Dades de menors d'edat
 Per a la inscripció de menors de 14 anys, és imprescindible el **consentiment dels pares, mares o tutors legals**, que hauran d'aportar les seves pròpies dades identificatives i de contacte a més de les del menor. L'Associació tractarà les dades del menor exclusivament per a la finalitat de gestionar la seva participació en les activitats. No es tractaran més dades de les estrictament necessàries.

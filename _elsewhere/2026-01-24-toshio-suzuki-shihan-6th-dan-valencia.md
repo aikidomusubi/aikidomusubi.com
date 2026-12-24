@@ -15,6 +15,9 @@ place_ca: "Club Esportiu Valencia Grau, València"
 place_en: "Club Esportiu Valencia Grau, Valencia"
 place_es: "Club Esportiu Valencia Grau, Valencia"
 place_ja: "クラブ・エスポルティウ・バレンシア・グラウ（バレンシア）"
+city: "Valencia"
+city_ja: "バレンシア"
+country: "España"
 
 desc_ca: >-
   Memorial Yamada Yoshimitsu Sensei 2026, dirigit per Toshio Suzuki Shihan. Organitza Aikido Nintai València amb la col·laboració d'Aikikai Sansuikai Spain. Tres sessions entre dissabte i diumenge.

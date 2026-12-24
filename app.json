@@ -44,6 +44,20 @@ reader (src/lib/server/feed.ts in the app's repository) follows, so bump `v` wit
   }{% unless forloop.last %},{% endunless %}
 {%- endfor -%}
 ],
+"elsewhere": [
+{%- assign away = site.elsewhere | where: "category", "seminar" -%}
+{%- for e in away -%}
+  {%- assign slug = e.path | split: '/' | last | replace: '.md', '' -%}
+  {
+    "id": {{ slug | jsonify }},
+    "from": {{ e.date_from | default: e.date | date: "%Y-%m-%d" | jsonify }},
+    "to": {% if e.date_to and e.date_to != 'blank' and e.date_to != '' %}{{ e.date_to | date: "%Y-%m-%d" | jsonify }}{% else %}null{% endif %},
+    "title": { "es": {{ e.title_es | jsonify }}, "ja": {{ e.title_ja | jsonify }} },
+    "place": {{ e.place_es | jsonify }},
+    "city": {{ e.city | jsonify }}, "city_ja": {{ e.city_ja | jsonify }}, "country": {{ e.country | jsonify }}
+  }{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+],
 "venues": [
 {%- for v in site.data.venues.venues -%}
   { "id": {{ v.id | jsonify }}, "name": {{ v.name | jsonify }}, "town": {{ v.town | jsonify }}, "facility": {{ v.facility | jsonify }}, "postal": {{ v.postal | jsonify }},

@@ -202,6 +202,34 @@ describe('undoing a mark, whenever', () => {
       expect(outbox).toHaveLength(0);
     }
   });
+  it('takes a keikogi through ordered and handed over, and back', async () => {
+    const t = setup('sub_demoGarcia01');
+    expect(t.waiting()).toContain('keikogi:1');
+    await t.press('keikogi_ordered', 1);
+    // Ordered is not finished: it waits until it is handed over.
+    expect(t.waiting()).toContain('keikogi:1');
+    expect(t.person(1)).toMatchObject({ keikogi: 'ready', keikogiOrdered: true });
+    expect(doneMarks(t.person(1))).toContain('keikogi_ordered');
+    await t.press('keikogi', 1);
+    expect(t.waiting()).not.toContain('keikogi:1');
+    expect(doneMarks(t.person(1)).filter((m) => m.startsWith('keikogi'))).toEqual(['keikogi']);
+    // Undoing the handover brings back "ordered", not "to be ordered".
+    await t.press('keikogi_undo', 1);
+    expect(t.person(1)).toMatchObject({ keikogi: 'ready', keikogiOrdered: true });
+    await t.press('keikogi_ordered_undo', 1);
+    expect(t.person(1)).toMatchObject({ keikogi: 'ready', keikogiOrdered: false });
+    expect('keikogi_ordered' in t.sub.metadata).toBe(false);
+    expect(outbox).toHaveLength(0);
+  });
+  it('can be ordered before it is due, and is not then a task', async () => {
+    const t = setup('sub_demoFont0001');
+    expect(t.person(1).keikogi).toBe('later');
+    await t.press('keikogi_ordered', 1);
+    expect(t.person(1)).toMatchObject({ keikogi: 'later', keikogiOrdered: true });
+    expect(t.waiting().some((x) => x.startsWith('keikogi'))).toBe(false);
+    // Somebody who is not getting one has nothing to order.
+    await expect(setup('sub_demoPuig0001').press('keikogi_ordered', 1)).rejects.toThrow();
+  });
   it('lists what was marked lately, from an email too, until it is undone', async () => {
     const t = setup('sub_demoGarcia01');
     await t.press('paper', 2, 'email');

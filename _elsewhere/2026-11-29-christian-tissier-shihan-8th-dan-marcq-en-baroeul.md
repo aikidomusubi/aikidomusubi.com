@@ -15,6 +15,9 @@ place_ca: "Espace Maurice Herzog, Marcq-en-Barœul (Lilla)"
 place_en: "Espace Maurice Herzog, Marcq-en-Barœul (Lille)"
 place_es: "Espace Maurice Herzog, Marcq-en-Barœul (Lille)"
 place_ja: "エスパス・モーリス・エルゾーグ（マルク＝アン＝バルール／リール近郊）"
+city: "Lille"
+city_ja: "リール"
+country: "Francia"
 
 desc_ca: >-
   Seminari de la Ligue Hauts-de-France, dedicat als quaranta anys de Marcq Aïkido. Dues sessions el diumenge al matí, de 9.30 a 10.45 i d'11.00 a 12.30. Cal portar les armes i tenir la llicència federativa.

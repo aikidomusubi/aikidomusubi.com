@@ -5,7 +5,7 @@ description: Qué datos personales tratamos, con qué finalidad y base legal, du
 permalink: /politica-privacidad/
 lang: es
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-22
+last_modified: 2026-12-24
 ---
 
 # Política de Privacidad
@@ -51,7 +51,7 @@ Tratamos los datos personales según la relación que usted mantenga con la Asoc
 - **Datos técnicos:** dirección IP y navegador, en los registros del servicio que recibe la inscripción, durante un máximo de 30 días, solo para la seguridad del servicio.
 - **Finalidad:** gestionar la inscripción, cobrar la cuota, enviar los recibos, los avisos de renovación y las confirmaciones, atender las bajas y los desistimientos, y aplicar el cambio de cuota a los 17 años.
 - **Base jurídica:** el contrato de cuota del que usted es parte (art. 6.1.b RGPD); el cumplimiento de obligaciones legales de consumo y fiscales (art. 6.1.c RGPD) para la prueba de la aceptación y la conservación de los recibos; y el interés legítimo en la seguridad del servicio (art. 6.1.f RGPD) para los datos técnicos.
-- **Dónde se guardan:** en Stripe, que procesa los pagos. El mes y el año de nacimiento se borran en cuanto se aplica la cuota de 17 años o más.
+- **Dónde se guardan:** en Stripe, que procesa los pagos. El mes y el año de nacimiento se borran en cuanto se aplica la cuota de 17 años o más. En la cuota trimestral o anual pedimos además la altura de cada persona, solo para encargar el keikogi de su talla: llega a la Asociación en el aviso de la inscripción y no se guarda en ningún registro.
 
 ### d) Datos de menores de edad
 Para la inscripción de menores de 14 años, es imprescindible el **consentimiento de los padres, madres o tutores legales**, que deberán aportar sus propios datos identificativos y de contacto además de los del menor. La Asociación tratará los datos del menor exclusivamente para la finalidad de gestionar su participación en las actividades. No se tratarán más datos de los estrictamente necesarios.

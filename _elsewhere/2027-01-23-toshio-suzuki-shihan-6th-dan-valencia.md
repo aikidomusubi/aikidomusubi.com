@@ -15,6 +15,9 @@ place_ca: "Club Esportiu Valencia Grau, València"
 place_en: "Club Esportiu Valencia Grau, Valencia"
 place_es: "Club Esportiu Valencia Grau, Valencia"
 place_ja: "クラブ・エスポルティウ・バレンシア・グラウ（バレンシア）"
+city: "Valencia"
+city_ja: "バレンシア"
+country: "España"
 
 desc_ca: >-
   Aikido Nintai Dojo torna a portar Toshio Suzuki Shihan a València. Tres sessions entre dissabte i diumenge, amb places limitades i inscripció prèvia.

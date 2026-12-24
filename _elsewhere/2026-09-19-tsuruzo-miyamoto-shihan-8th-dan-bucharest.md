@@ -16,6 +16,9 @@ place_ca: "Arena Politehnica, Bucarest"
 place_en: "Arena Politehnica, Bucharest"
 place_es: "Arena Politehnica, Bucarest"
 place_ja: "アレナ・ポリテフニカ（ブカレスト）"
+city: "Bucarest"
+city_ja: "ブカレスト"
+country: "Rumanía"
 
 desc_ca: >-
   38è Seminari Internacional d'Aikido d'Aikikai Romania, dirigit per Tsuruzo Miyamoto Shihan. Dues jornades de dues sessions cadascuna, dissabte i diumenge, a l'Arena Politehnica de Bucarest.

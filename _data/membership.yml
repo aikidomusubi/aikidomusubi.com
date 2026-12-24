@@ -207,6 +207,14 @@ ui:
     ca: "Amb trimestral o anual, cada persona rep un keikogi en la seva primera inscripció. El donem al dojo quan s'ha cobrat el primer trimestre o any complet i han passat els 14 dies per desistir."
     en: "On a quarterly or annual plan, each person receives a keikogi on their first enrolment. We hand it over at the dojo once the first full quarter or year has been paid and the 14 days to withdraw are over."
     ja: "3か月払い・年払いでは、初回入会時にお一人ずつ稽古着を差し上げます。最初の3か月分・1年分のお支払いが済み、14日間のクーリングオフ期間が過ぎたあと、道場でお渡しします。"
+  # Asked in step 2 of a quarter or a year, to order the right size. It reaches
+  # the dojo in one email and is not kept: services/membership/src/height.ts.
+  height: { es: "Altura, para la talla del keikogi", ca: "Alçada, per a la talla del keikogi", en: "Height, for the keikogi size", ja: "身長（稽古着のサイズ用）" }
+  height_hint:
+    es: "En centímetros, solo si eliges trimestral o anual. La usamos para pedir el keikogi de tu talla y no la guardamos."
+    ca: "En centímetres, només si tries trimestral o anual. La fem servir per demanar el keikogi de la teva talla i no la guardem."
+    en: "In centimetres, only if you choose quarterly or annual. We use it to order a keikogi your size and do not keep it."
+    ja: "センチメートルで入力してください（3か月払い・年払いの場合のみ）。サイズに合った稽古着を注文するためだけに使い、保存しません。"
   how_price: { es: "Cómo sale este precio", ca: "Com surt aquest preu", en: "How this price is worked out", ja: "料金の内訳" }
   kind_full:   { es: "cuota completa", ca: "quota completa", en: "full fee", ja: "通常料金" }
   kind_family: { es: "familia (−{amount})", ca: "família (−{amount})", en: "family (−{amount})", ja: "家族割（−{amount}）" }
@@ -399,6 +407,8 @@ errors:
   sc_min_age:       { es: "La clase del CxEM Espronceda es a partir de 12 años.", ca: "La classe del CxEM Espronceda és a partir de 12 anys.", en: "The class at CxEM Espronceda is from age 12.", ja: "エスプロンセダの稽古は12歳からです。" }
   sc_monthly_only:  { es: "Con abono municipal la cuota es mes a mes: elige «Mensual».", ca: "Amb abonament municipal la quota és mes a mes: tria «Mensual».", en: "The sports-centre rate is monthly: choose \"Monthly\".", ja: "市立施設の会員料金は月払いのみです。「月額」を選んでください。" }
   period_required:  { es: "Elige cómo pagas.", ca: "Tria com pagues.", en: "Choose a billing period.", ja: "支払い期間を選んでください。" }
+  height_required:  { es: "Escribe la altura en centímetros: es para la talla del keikogi.", ca: "Escriu l'alçada en centímetres: és per a la talla del keikogi.", en: "Enter the height in centimetres: it is for the keikogi size.", ja: "身長をセンチメートルで入力してください（稽古着のサイズ用）。" }
+  height_invalid:   { es: "Escribe la altura en centímetros, por ejemplo 172.", ca: "Escriu l'alçada en centímetres, per exemple 172.", en: "Enter the height in centimetres, for example 172.", ja: "身長をセンチメートルで入力してください（例：172）。" }
   method_required:  { es: "Elige la forma de pago.", ca: "Tria la forma de pagament.", en: "Choose how you will pay.", ja: "お支払い方法を選んでください。" }
   holder_required:  { es: "Elige quién es titular.", ca: "Tria qui és titular.", en: "Choose the account holder.", ja: "名義人を選んでください。" }
   holder_minor:     { es: "Quien paga tiene que tener 17 años o más.", ca: "Qui paga ha de tenir 17 anys o més.", en: "The account holder must be 17 or over.", ja: "名義人は17歳以上である必要があります。" }

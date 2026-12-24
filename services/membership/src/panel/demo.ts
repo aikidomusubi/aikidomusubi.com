@@ -33,7 +33,7 @@ export function demoSubscriptions(now: number): Stripe.Subscription[] {
       people: [{ name: 'Pere Roca Serra', cat: 'adult' }, { name: 'Laia Roca Vidal', cat: 'adult' }, { name: 'Bru Roca Vidal', cat: 'youth', bym: '2016-05' }],
       meta: { hello: 'Pere', paper_due: '' } },
     { id: 'sub_demoSoler001', holder: 'Nil Soler Vidal', email: 'nil.soler@example.com', period: 'annual', days: 40,
-      people: [{ name: 'Nil Soler Vidal', cat: 'adult' }], meta: { hello: 'Nil', paper_due: '', keikogi: 'ready', keikogi_due: 'm1' } },
+      people: [{ name: 'Nil Soler Vidal', cat: 'adult' }], meta: { hello: 'Nil', paper_due: '', keikogi: 'ready', keikogi_due: 'm1', keikogi_ordered: 'm1' } },
     { id: 'sub_demoVidal001', holder: 'Carla Vidal Puig', email: 'carla.vidal@example.com', period: 'monthly', days: 200, ending: true,
       people: [{ name: 'Carla Vidal Puig', cat: 'adult' }], meta: { hello: 'Carla', paper_due: '' } },
     { id: 'sub_demoSerra001', holder: 'Marta Serra Mas', email: 'marta.serra@example.com', period: 'monthly', days: 300, cash: {},

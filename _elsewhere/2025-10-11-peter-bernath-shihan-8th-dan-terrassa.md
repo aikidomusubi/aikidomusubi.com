@@ -15,6 +15,9 @@ place_ca: "Club Natació Terrassa, Terrassa"
 place_en: "Club Natació Terrassa, Terrassa"
 place_es: "Club Natació Terrassa, Terrassa"
 place_ja: "クラブ・ナタシオ・タラサ（タラサ）"
+city: "Terrassa"
+city_ja: "タラサ"
+country: "España"
 
 desc_ca: >-
   Seminari internacional organitzat per Aikidojo Terrassa, amb la col·laboració d'Aikikai Sansuikai Spain i l'Ajuntament de Terrassa. Tres sessions amb Peter Bernath Shihan entre dissabte i diumenge, a mitja hora de Barcelona.

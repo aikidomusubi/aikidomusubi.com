@@ -5,7 +5,8 @@ import { keikogiGiven, metadata } from '../src/checkout.ts';
 import { members } from '../src/meta.ts';
 import { CATALOG } from '../src/data.ts';
 import { Pricing } from '../src/pricing.ts';
-import { FAMILY } from './helpers.ts';
+import { FAMILY, testEnv } from './helpers.ts';
+import { dropHeights, heightsOf, keepHeights, readHeights } from '../src/height.ts';
 
 const NOW = Date.parse('2027-01-20T18:04:00Z');
 const codes = (body: Record<string, string>) => {
@@ -30,6 +31,43 @@ describe('a valid household', () => {
   });
   it('ignores empty person blocks from the no-JavaScript form', () => {
     expect(codes({ ...FAMILY, p4_given: '', p4_family: '', p4_cat: '' })).toEqual([]);
+  });
+});
+
+describe('the height, for the keikogi', () => {
+  const TALL = { ...FAMILY, p1_height: '172', p2_height: '1,80', p3_height: '141 cm' };
+  const ok = (body: Record<string, string>) => {
+    const r = validate(body, NOW);
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    return r.value;
+  };
+  it('reads it the ways people write it', () => {
+    expect(codes(TALL)).toEqual([]);
+    expect(ok(TALL).members.map((m) => m.height)).toEqual([172, 180, 141]);
+  });
+  it('is asked on a quarter or a year, and only there', () => {
+    expect(codes({ ...TALL, p2_height: '' })).toEqual(['p2_height:height_required']);
+    expect(codes({ ...TALL, p2_height: '17' })).toEqual(['p2_height:height_invalid']);
+    expect(codes({ ...TALL, p2_height: 'alto' })).toEqual(['p2_height:height_invalid']);
+    expect(ok({ ...TALL, period: 'monthly' }).members.map((m) => m.height)).toEqual([null, null, null]);
+    // A page from before the question existed sends nothing at all.
+    expect(codes(FAMILY)).toEqual([]);
+    // An invited member may not be getting one.
+    expect(codes({ ...TALL, p1_height: '', invite: 'x' })).toEqual([]);
+  });
+  it('never reaches Stripe, and is gone once the notice is sent', async () => {
+    const s = ok(TALL);
+    const priced = Pricing.price({ period: s.period, members: s.members.map((m) => ({ cat: m.cat, rate: m.rate, venue: m.venue })) }, CATALOG).perMember;
+    const meta = metadata(s, priced, 'x'.repeat(24), NOW, null, new Set(['marc garcia lopez']));
+    expect(JSON.stringify(meta)).not.toMatch(/172|180|141|height/);
+    // Marc had a keikogi before: nothing to order, so his is not even kept.
+    const h = heightsOf(s, meta.keikogi_due);
+    expect(h).toEqual({ m1: 172, m3: 141 });
+    const env = testEnv();
+    await keepHeights(env, 'sid', h);
+    expect(await readHeights(env, 'sid')).toEqual(h);
+    await dropHeights(env, 'sid');
+    expect(await readHeights(env, 'sid')).toEqual({});
   });
 });
 

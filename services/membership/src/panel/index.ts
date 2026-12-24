@@ -206,7 +206,7 @@ export async function panel(req: Request, env: Env): Promise<Response> {
     const recent = recentMarks(await activities(env), fams);
     return page('Pendiente', 'p', pendingPage(user, fams, list, Date.now(), flashFrom(u, all), recent, users(env)));
   }
-  if (path === '/panel/ayuda') return page('Ayuda', 'h', helpPage());
+  if (path === '/panel/ayuda') return page('Ayuda', 'h', helpPage(isSuper(user)));
   if (path === '/panel/miembros') {
     const f = (u.searchParams.get('f') ?? 'todos') as Filter;
     const filter: Filter = FILTERS.some(([k]) => k === f) ? f : 'todos';

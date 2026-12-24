@@ -15,6 +15,9 @@ place_ca: "València"
 place_en: "Valencia"
 place_es: "Valencia"
 place_ja: "バレンシア"
+city: "Valencia"
+city_ja: "バレンシア"
+country: "España"
 
 desc_ca: >-
   Isshin Kai porta Yoko Okamoto Shihan a València. Un cap de setmana de pràctica, dissabte i diumenge.

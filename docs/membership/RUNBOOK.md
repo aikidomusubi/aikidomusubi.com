@@ -20,7 +20,7 @@ has a button in an email also has one there, and the panel is the easier way.
   that failed.
 - **Miembros**: search by name or email, filter, open a family: each person's status,
   the plan, a short history (with who pressed what), and the actions.
-- Everyday buttons (form received, keikogi handed over, card checked) work at once and can
+- Everyday buttons (form received, keikogi ordered or handed over, card checked) work at once and can
   be undone at any time with **Deshacer**: in the message right after, for two weeks at the
   foot of Pendiente (**Hecho hace poco**), and always on the person's page in Miembros. That
   includes the ones pressed from an email. The item goes back to Pendiente and the family
@@ -49,8 +49,12 @@ The notice says who, which plan, the first charge, and what is left:
   class, then press **Comprobado** in the email. If it is not valid, press **No válido**:
   that person moves to the general fee from the next charge, the family discount is
   recalculated and the family is told.
-- **Keikogi** (quarterly and annual): nothing yet. A second email arrives once the first
-  full period is paid and the 14 days are over, with an **Entregado** button per person.
+- **Keikogi** (quarterly and annual): the notice says how tall each person is, with a
+  **Pedido** button for when it is ordered. The height is asked on the signup form to buy
+  the right size and exists only in that email: not in Stripe, the panel or the register.
+  A second email arrives once the first full period is paid and the 14 days are over:
+  that is when it can be handed over. The panel has both marks, **Pedido** and
+  **Entregado**, and the person stays in Pendiente until the second.
 - **An invited member**: the notice says from which month to leave them out of the bank
   remittance.
 
@@ -201,6 +205,7 @@ When a button has expired. Dashboard → Subscriptions → the subscription → 
 | `m1_name` … | the person's name |
 | `keikogi` | `due` → `paid` → `ready` → `delivered` |
 | `keikogi_due` | who has not had theirs yet: `m1,m3` |
+| `keikogi_ordered` | whose has been bought: `m1`. It stays after the handover |
 | `paper_due` | whose paper form is still to collect: `m2,m3`. Absent for an invited member |
 | `period`, `catalog_version`, `terms_version` | the plan, the price list, the terms accepted |
 

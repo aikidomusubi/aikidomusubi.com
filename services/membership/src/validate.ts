@@ -17,6 +17,9 @@ export interface Person {
   rate: Rate;
   venue: string | null;
   birth: { y: number; m: number } | null;
+  // In centimetres, only to order the keikogi of a quarterly or annual signup.
+  // It goes in the notice to the dojo and nowhere else: see src/height.ts.
+  height: number | null;
 }
 
 export interface Signup {
@@ -38,7 +41,7 @@ export interface Signup {
 export interface FieldError { field: string; code: string }
 
 const MAX = Number(M.max_people) || 6;
-const PERSON_KEYS = ['given', 'family', 'cat', 'bm', 'by', 'rate', 'venue'];
+const PERSON_KEYS = ['given', 'family', 'cat', 'bm', 'by', 'rate', 'venue', 'height'];
 const TOP_KEYS = ['lang', 'period', 'holder', 'h_given', 'h_family', 'email', 'phone', 'mail_lang',
   'adult', 'guardian', 'terms', 'early', 'website', 'invite', 'sid', 'step', 'method'];
 
@@ -119,7 +122,7 @@ export function validate(body: Record<string, string>, nowMs: number):
         if (older < row.minAge) err(id('venue'), 'sc_min_age');
       }
     }
-    members.push({ slot: n, given, family, cat, rate, venue, birth });
+    members.push({ slot: n, given, family, cat, rate, venue, birth, height: null });
   }
   if (Object.keys(body).some((k) => /^p(\d+)_/.test(k) && Number(k.slice(1).split('_')[0]) > MAX)) {
     err('p1_given', 'too_many');
@@ -128,6 +131,24 @@ export function validate(body: Record<string, string>, nowMs: number):
   // How they pay.
   const period = body.period as PeriodId;
   if (!CATALOG.periods[period]) err('period', 'period_required');
+
+  // A quarter or a year brings a keikogi, and it is ordered by height. Asked
+  // of everybody on a first enrolment; an invited member may not be getting
+  // one, so there it may be left empty.
+  if (CATALOG.periods[period] && period !== 'monthly') {
+    for (const p of members) {
+      const raw = body[`p${p.slot}_height`];
+      const v = clean(raw).replace(/\s*cm\.?$/i, '');
+      // Sent empty is a person who missed it. Not sent at all is a page from
+      // before the question existed, still in somebody's browser: let it by,
+      // and the notice says to ask.
+      if (!v) { if (raw !== undefined && !clean(body.invite)) err(`p${p.slot}_height`, 'height_required'); continue; }
+      const m = /^([12])[.,](\d{2})$/.exec(v);           // "1,72", as many people write it
+      const cm = m ? Number(m[1] + m[2]) : Number(v);
+      if (!Number.isInteger(cm) || cm < 80 || cm > 220) err(`p${p.slot}_height`, 'height_invalid');
+      else p.height = cm;
+    }
+  }
 
   // Who pays. A listed person aged 17 or over, or somebody else.
   const holderRaw = clean(body.holder);

@@ -11,7 +11,7 @@
 // subscription id and a slot, nothing about the person.
 //
 // The panel (src/panel/) calls the same apply() for the same changes, plus the
-// ones only it offers: undo for the three everyday marks, at any time, and a cancellation
+// ones only it offers: undo for the everyday marks, at any time, and a cancellation
 // at the end of the paid period. Every change is written to a short history
 // in KV, with which mailbox made it, so the panel can say who did what.
 import type Stripe from 'stripe';
@@ -34,14 +34,15 @@ import { admin, B } from './email/admin.ts';
 
 export type ActionKind =
   | 'paper' | 'keikogi' | 'sc_ok' | 'sc_no' | 'age'          // the email buttons and the panel
-  | 'paper_undo' | 'keikogi_undo' | 'sc_undo'                 // the panel's Deshacer
+  | 'keikogi_ordered'                                         // bought, not handed over yet
+  | 'paper_undo' | 'keikogi_undo' | 'keikogi_ordered_undo' | 'sc_undo'  // the panel's Deshacer
   | 'cancel' | 'resume'                                       // the panel only; no person
   | 'withdraw' | 'withdraw_dismiss'                           // settle a withdrawal, or drop it
   | 'leave'                                                   // end now, months not started refunded
   | 'cash_paid' | 'cash_receipt'                              // cash: Cobrado, and the receipt again
   | 'to_cash' | 'to_card' | 'method_keep'                     // change how a family pays, or not
   | 'lang';                                                   // the language of our emails to them
-export const ACTIONS: ActionKind[] = ['paper', 'keikogi', 'sc_ok', 'sc_no', 'age', 'paper_undo', 'keikogi_undo', 'sc_undo', 'cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave',
+export const ACTIONS: ActionKind[] = ['paper', 'keikogi_ordered', 'keikogi', 'sc_ok', 'sc_no', 'age', 'paper_undo', 'keikogi_ordered_undo', 'keikogi_undo', 'sc_undo', 'cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave',
   'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep', 'lang'];
 // The ones that change what a family pays, or whether it stays, or record
 // money: the panel asks before doing them, and they cannot be undone with one
@@ -49,11 +50,12 @@ export const ACTIONS: ActionKind[] = ['paper', 'keikogi', 'sc_ok', 'sc_no', 'age
 export const ASKS_FIRST: ActionKind[] = ['sc_no', 'age', 'cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'to_cash', 'to_card'];
 export const WHOLE: ActionKind[] = ['cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep', 'lang'];
 // The everyday marks and what takes each one back.
-export const UNDO: Partial<Record<ActionKind, ActionKind>> = { paper: 'paper_undo', keikogi: 'keikogi_undo', sc_ok: 'sc_undo' };
+export const UNDO: Partial<Record<ActionKind, ActionKind>> = { paper: 'paper_undo', keikogi_ordered: 'keikogi_ordered_undo', keikogi: 'keikogi_undo', sc_ok: 'sc_undo' };
 interface ActionPayload { a: ActionKind; s: string; n: number; x: number; id: string }
 
 const LABEL: Partial<Record<ActionKind, string>> = {
   paper: 'Hoja de inscripción recibida',
+  keikogi_ordered: 'Keikogi pedido',
   keikogi: 'Keikogi entregado',
   sc_ok: 'Abono comprobado',
   sc_no: 'Abono no válido: pasar a la cuota general',
@@ -102,6 +104,7 @@ export async function actionPage(req: Request, env: Env): Promise<Response> {
 function explain(a: ActionKind): string {
   switch (a) {
     case 'paper': return 'Marca la hoja de inscripción en papel de esta persona como recibida y firmada.';
+    case 'keikogi_ordered': return 'Marca el keikogi de esta persona como pedido a la tienda. Sigue en Pendiente hasta que se le entregue.';
     case 'keikogi': return 'Marca el keikogi de esta persona como entregado.';
     case 'sc_ok': return 'Marca el abono municipal como comprobado. La cuota no cambia.';
     case 'sc_no': return 'Pasa a esta persona a la cuota general desde el próximo cobro, recalcula el descuento familiar y avisa a la familia por correo.';
@@ -217,6 +220,14 @@ async function change(env: Env, st: Stripe, sub: Stripe.Subscription, who: MetaM
     await st.subscriptions.update(sub.id, { metadata: { paper_due: list } });
     return a === 'paper' ? `Hoja de ${who.name}: recibida.` : `Hoja de ${who.name}: otra vez por recoger.`;
   }
+  // Bought from the shop, still to be handed over. Kept in its own list, which
+  // handing it over leaves alone: undoing the handover brings back "ordered".
+  if (a === 'keikogi_ordered' || a === 'keikogi_ordered_undo') {
+    if (!slots(meta.keikogi_due).includes(`m${who.slot}`)) throw new Error('no keikogi due');
+    const list = a === 'keikogi_ordered' ? addSlot(meta.keikogi_ordered, who.slot) : dropSlot(meta.keikogi_ordered, who.slot);
+    await st.subscriptions.update(sub.id, { metadata: { keikogi_ordered: list } });
+    return a === 'keikogi_ordered' ? `Keikogi de ${who.name}: pedido.` : `Keikogi de ${who.name}: otra vez por pedir.`;
+  }
   if (a === 'keikogi_undo') {
     // Somebody this membership gives none to (they had theirs before) reads as
     // delivered; undoing that would promise them a second one.
@@ -315,16 +326,20 @@ export async function notifyKeikogiReady(env: Env, st: Stripe, sub: Stripe.Subsc
   if (!who.length) return;
   const ctx = ctxFor(env, sub);
   if (ctx) await member.keikogiReady(ctx, who.map((p) => p.name.split(' ')[0]));
-  const items = await Promise.all(who.map(async (p) => ({
-    title: `Keikogi para ${p.name}`,
-    action: { label: 'Entregado', href: await actionUrl(env, 'keikogi', sub.id, p.slot) }
-  })));
+  // Each one's next step: to be ordered, or ordered already and to be handed over.
+  const ordered = slots(sub.metadata.keikogi_ordered);
+  const items = await Promise.all(who.map(async (p) => {
+    const a: ActionKind = ordered.includes(`m${p.slot}`) ? 'keikogi' : 'keikogi_ordered';
+    return { title: `Keikogi para ${p.name}`, sub: a === 'keikogi' ? 'Ya está pedido: dáselo cuando llegue.' : 'Por pedir. La altura está en el correo de su inscripción.',
+      action: { label: a === 'keikogi' ? 'Entregado' : 'Pedido', href: await actionUrl(env, a, sub.id, p.slot) } };
+  }));
   const { todo, dashboard } = await import('./email/admin.ts');
-  await admin(env, `Keikogi listos para entregar: ${who.map((p) => p.name.split(' ')[0]).join(', ')}`, 'Keikogi', [
-    B.h('Keikogi listos para entregar'),
-    B.p('Se ha cobrado el primer periodo completo y han pasado los 14 días para desistir. La familia ya tiene un correo que le pide las tallas.'),
+  await admin(env, `Keikogi: ya toca el de ${who.map((p) => p.name.split(' ')[0]).join(', ')}`, 'Keikogi', [
+    B.h('Ya toca el keikogi'),
+    B.p('Se ha cobrado el primer periodo completo y han pasado los 14 días para desistir. La familia ya tiene un correo que lo dice. Cuando lo pidas, pulsa Pedido; cuando se lo des, márcalo en el panel como Entregado.'),
     todo(items),
-    B.button('Abrir en Stripe', dashboard(env, `subscriptions/${sub.id}`))
+    B.button('Abrir en el panel', `${env.API_ORIGIN}/panel/miembros?id=${sub.id}`),
+    B.small(`O <a href="${dashboard(env, `subscriptions/${sub.id}`)}">en Stripe</a>.`)
   ], 'keikogi');
   await st.subscriptions.update(sub.id, { metadata: { keikogi: 'ready' } });
 }

@@ -13,6 +13,9 @@ place_ca: "Grand Dojo Gérard Bailo, Sainte-Geneviève-des-Bois"
 place_en: "Grand Dojo Gérard Bailo, Sainte-Geneviève-des-Bois"
 place_es: "Grand Dojo Gérard Bailo, Sainte-Geneviève-des-Bois"
 place_ja: "グラン・ドージョー・ジェラール・バイヨ（サント＝ジュヌヴィエーヴ＝デ＝ボワ）"
+city: "Sainte-Geneviève-des-Bois"
+city_ja: "サント＝ジュヌヴィエーヴ＝デ＝ボワ"
+country: "Francia"
 
 desc_ca: >-
   Estada internacional de la lliga Illa de França de la FFAAA, dirigida per Miyuki Kumazawa, al Complexe Nicolas Copernic. Dues jornades de matí i tarda, i estada validant per als graus.

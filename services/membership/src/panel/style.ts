@@ -104,7 +104,7 @@ h1.hello{font:700 1.6rem/1.2 var(--display);margin:0 0 .25rem}
 .banner.done{background:var(--greybg);color:var(--grey)}
 .ic.withdrawal{background:var(--redbg);color:var(--red)}
 .ic.cash{background:var(--greenbg);color:var(--green)}
-.tx span.late{display:inline-block;margin:.15rem 0 .1rem;font-size:.74rem;font-weight:700;color:var(--red);background:var(--redbg);border-radius:1rem;padding:.05rem .5rem}
+.tx span.late.ord{color:var(--blue);background:var(--bluebg)}.tx span.late{display:inline-block;margin:.15rem 0 .1rem;font-size:.74rem;font-weight:700;color:var(--red);background:var(--redbg);border-radius:1rem;padding:.05rem .5rem}
 .stat a{display:block;text-decoration:none;color:inherit;margin:-.8rem -1rem;padding:.8rem 1rem;border-radius:10px}
 .stat a:hover{background:#FCFBF8}
 .sheet .sum .tot{border-top:1px solid var(--line);margin-top:.3rem;padding-top:.45rem;font-weight:700}
@@ -244,6 +244,15 @@ code{font:.86em ui-monospace,Menlo,monospace;background:var(--greybg);border-rad
 .faq summary{cursor:pointer;padding:.9rem 1.1rem;font-weight:700;min-height:44px}
 .faq details>div{padding:0 1.1rem 1rem;color:var(--ink)}
 .faq details>div p{margin:0 0 .6rem}
+.faq details>div ul,.faq details>div ol{margin:0 0 .6rem;padding-left:1.2rem}
+.faq details>div li{margin:0 0 .35rem}
+.faqh{font:700 1.1rem/1.3 var(--display);margin:1.6rem 0 .7rem}
+.news{max-width:46rem;background:var(--bluebg);border-radius:12px;padding:.9rem 1.1rem}
+.news .faqh{margin:0 0 .5rem}
+.news ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.news li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 .8rem}
+.news time{color:var(--mute);font-size:.86rem;padding-top:.1rem}
+@media (max-width:599px){.news li{grid-template-columns:minmax(0,1fr)}}
 h1.page{font:700 1.5rem/1.2 var(--display);margin:0 0 1rem}
 
 @media (max-width:1099px){

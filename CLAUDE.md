@@ -802,6 +802,16 @@ because the panel shipped with a sign-in form that refused itself: under
 said no, and all 89 unit tests passed because they wrote the Origin header by hand.
 **A test that sets the headers a browser would set is not testing the browser.**
 
+**The keikogi has two steps, and the height is never kept.** Pedido (`keikogi_ordered`)
+when the treasurer buys it, Entregado when it is handed over; both can be undone. A
+quarterly or annual signup asks each person's height, which goes in the admin's welcome
+email and nowhere else: not Stripe, not the register. It waits in KV for at most three
+days, until that email goes out (`src/height.ts`). **A field added to the signup form
+means the Worker is deployed before the site**: the old Worker refuses unknown fields.
+
+**The panel's Ayuda is part of any change to the panel**: update the answer it touches
+and add a dated line to `NEWS` in `src/panel/views.ts`.
+
 **Cash is a fourth way to pay, and Stripe is still the record** (decided 23 October
 2026). A cash membership is an ordinary subscription with `metadata.method = cash` and
 `collection_method: send_invoice`, renewing on the **1st** instead of the 5th so its
@@ -1526,6 +1536,11 @@ members' app (a separate, private repository) reads it every few minutes and has
 timetable of its own, so **a class moved in `_data/schedule.yml` or a substitution
 written in `_data/calendar.yml` is corrected here and nowhere else**.
 
+`elsewhere` is the seminars of `_elsewhere/`. **Give each one `city`, `city_ja` and
+`country` in its front matter**: the app makes a pending seal for a master it has not
+seen and a pending stamp for a city it has not seen, and the superadmin validates both.
+Without `city` there is no stamp.
+
 Adding a field is safe. Renaming or removing one breaks the app: bump `v` and change its
 reader first. Everything in it is already on a public page; keep it that way.
 
@@ -1695,12 +1710,12 @@ indexed.
 `aikidomusubi.github.io`, and GitHub Pages holds its own Let's Encrypt
 certificate. **Do not turn the orange cloud back on.**
 
-**"Enforce HTTPS" is NOT on, and the certificate does not cover `www`** (found
-2026-12-22). GitHub has said `dns_changed`, "Requesting a new certificate",
-since the `www` CNAME changed, and refuses to enforce until that finishes; setting
-the same domain again does not restart it. Check with
-`gh api repos/aikidomusubi/aikidomusubi.com/pages`, and correct this paragraph
-once `https_enforced` is true.
+**"Enforce HTTPS" is on, and the certificate covers the apex and `www`** (since
+2026-12-24). It had been stuck on `dns_changed` since the `www` CNAME changed;
+saving the same domain again did not restart it. What did: removing the custom
+domain, waiting five minutes and adding it back. The site answered throughout and
+the certificate took three and a half hours. Check with
+`gh api repos/aikidomusubi/aikidomusubi.com/pages`.
 
 The reason is LaLiga. During matches, Spanish ISPs block whole Cloudflare IP
 addresses that carry pirate streams, and every site sharing them disappears
@@ -1712,7 +1727,7 @@ What the proxy used to do and nobody does now, decided rather than forgotten:
 
 - **Cache TTL**: GitHub's `max-age=600` reaches the browser untouched.
 - **HSTS header**: GitHub sends none. The domain is not on the preload list.
-  HTTP to HTTPS is GitHub's 301, once "Enforce HTTPS" is on.
+  HTTP to HTTPS is GitHub's 301.
 - **Redirect rules**: gone, so the old `courses-*.pdf` names 404.
 - **Crawler Hints / IndexNow**: Cloudflare no longer submits anything.
 

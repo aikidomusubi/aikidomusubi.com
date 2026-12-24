@@ -159,6 +159,12 @@ async function panel(page, width) {
   await submit(page, '.task form button[type=submit]');
   await expectText(page, '.toast', 'recibida', 'pressing Recibida');
   await stop(page, 'pendiente-hecho', width);
+  // The keikogi's two steps: ordered keeps it on the list, with a mark.
+  await submit(page, 'form:has(input[name=a][value=keikogi_ordered]) button');
+  await expectText(page, '.toast', 'pedido. Sigue aquí', 'pressing Pedido');
+  await submit(page, '.toast form button');
+  await expectText(page, '.toast', 'vuelve a estar por pedir', 'undoing Pedido');
+  await submit(page, '.task form button[type=submit]');
   await submit(page, '.toast form button');
   await expectText(page, '.toast', 'Deshecho', 'pressing Deshacer');
   // Undoing later, with the message long gone: from "Hecho hace poco", and
@@ -206,6 +212,7 @@ async function panel(page, width) {
   await expectText(page, '.banner', 'terminó', 'a former membership');
   await stop(page, 'antiguo', width);
   await page.goto(`${PANEL}/panel/ayuda`, { waitUntil: 'networkidle0' });
+  await page.$$eval('.faq details', (ds) => ds.forEach((d) => { d.open = true; }));
   await stop(page, 'ayuda', width);
   // Transición, with the invented register panel-serve loaded through the
   // real sync endpoint; "Corregir fecha" open, since that is what overlapped.
@@ -330,6 +337,26 @@ async function signup(page, lang, path) {
   if (btn[0] !== btn[1]) throw new Error(`step 4 with cash still says "${btn[0]}"`);
   await click(page, '.su-rv-edit [data-go="2"]');
   await click(page, 'input[name="method"][value="stripe"]');
+  // A quarter brings a keikogi, and asks how tall each person is; a month
+  // does not. Lía first leaves the sports-centre rate, which is monthly only.
+  if (!(await page.$eval('#su-heights', (e) => e.hidden))) throw new Error('monthly asks for the height');
+  await click(page, '.su-step[data-step="2"] .su-back');
+  await click(page, '#su-p2 input[name="p2_rate"][value="general"]');
+  await next(page, 1);
+  await click(page, 'input[name="period"][value="quarterly"]');
+  const asked = await page.$$eval('#su-heights .su-fld', (fs) => fs.filter((f) => f.checkVisibility()).length);
+  if (asked !== 2) throw new Error(`a quarter asks ${asked} heights of 2 people`);
+  await click(page, '.su-step[data-step="2"] .su-next');
+  const missing = await state(page);
+  if (missing.step !== '2' || missing.errors.length !== 2) throw new Error('the missing heights were not asked for');
+  await audit(page, `${path} step 2 heights`);
+  if (process.env.A11Y_SHOTS) {
+    mkdirSync(process.env.A11Y_SHOTS, { recursive: true });
+    await page.screenshot({ path: join(process.env.A11Y_SHOTS, `alturas-${lang}-${page.viewport().width}.png`), fullPage: true });
+  }
+  await page.type('#su-p1-height', '172');
+  await page.type('#su-p2-height', '1,41');
+  await next(page, 2);
 }
 
 for (const width of [1280, 375]) {

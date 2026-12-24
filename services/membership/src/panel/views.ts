@@ -138,6 +138,7 @@ export interface Flash { a: string; fam?: Family; person?: Person | null; error?
 // A done mark in words, and the button that takes it back.
 const DONE: Record<Mark, { text: string; what: string; ic: string }> = {
   paper: { text: 'Hoja recibida', what: 'la hoja recibida', ic: 'paper' },
+  keikogi_ordered: { text: 'Keikogi pedido', what: 'el keikogi pedido', ic: 'keikogi' },
   keikogi: { text: 'Keikogi entregado', what: 'el keikogi entregado', ic: 'keikogi' },
   sc_ok: { text: 'Abono comprobado', what: 'el abono comprobado', ic: 'sc' }
 };
@@ -152,9 +153,11 @@ export function toast(f: Flash | null, c: Ctx): string {
   const who = p?.first ?? '';
   const text: Record<string, string> = {
     paper: `Hoja de ${who}: recibida.`,
+    keikogi_ordered: `Keikogi de ${who}: pedido. Sigue aquí hasta que se lo entregues.`,
     keikogi: `Keikogi de ${who}: entregado.`,
     sc_ok: `Abono de ${who}: comprobado.`,
     paper_undo: 'Deshecho: la hoja vuelve a estar por recoger.',
+    keikogi_ordered_undo: 'Deshecho: el keikogi vuelve a estar por pedir.',
     keikogi_undo: 'Deshecho: el keikogi vuelve a estar por entregar.',
     sc_undo: 'Deshecho: el abono vuelve a estar por comprobar.',
     sc_no: `${who} pasa a la cuota general desde el próximo cobro. La familia ya tiene el correo.`,
@@ -193,7 +196,7 @@ export const GROUPS: Record<TaskKind, GroupDef> = {
   cash: { title: 'Cuotas en efectivo por cobrar', sub: 'Se pagan en el dojo del día 1 al 5; la primera, en los 5 días después de inscribirse. Cuando te paguen, pulsa Cobrado: queda apuntado en Stripe y la familia recibe el recibo por correo.' },
   withdrawal: { title: 'Desistimientos', sub: 'Hay que resolverlos antes de 14 días desde la solicitud. El importe ya está calculado: un botón devuelve el dinero, termina la cuota y escribe a la familia.' },
   paper: { title: 'Hojas de inscripción por recoger', sub: 'En papel y firmadas, una por persona. Las de menores, con la firma de madre, padre o tutor.' },
-  keikogi: { title: 'Keikogi para entregar', sub: 'Ya se ha cobrado el primer trimestre o año completo y han pasado los 14 días para desistir.' },
+  keikogi: { title: 'Keikogi por pedir y entregar', sub: 'Ya se ha cobrado el primer trimestre o año completo y han pasado los 14 días para desistir. Pulsa Pedido cuando lo compres y Entregado cuando se lo des. La altura de cada persona está en el correo de su inscripción.' },
   sc: { title: 'Abonos municipales por comprobar', sub: 'Pide el carné del polideportivo en su primera clase allí.' },
   age: { title: 'Cumplen 17', sub: 'Pasan a la cuota de 17 años o más desde el próximo cobro. La familia recibe un correo.' },
   money: { title: 'Cobros que no han pasado', sub: 'Stripe lo reintenta solo y la familia ya tiene un correo. Si no se resuelve, habla con ella.' }
@@ -210,6 +213,7 @@ function taskRow(t: Task, c: Ctx): string {
   let what = '';
   let btns = '';
   let late = false;
+  let ordered = false;
   switch (t.kind) {
     case 'paper':
       what = `${inFamily(f)}${p!.cat === 'youth' ? 'menor de edad · ' : ''}inscripción ${ago(f.created)}`;
@@ -217,7 +221,9 @@ function taskRow(t: Task, c: Ctx): string {
       break;
     case 'keikogi':
       what = `${inFamily(f)}${PERIOD[f.period]} · inscripción ${ago(f.created)}`;
-      btns = actBtn(c, 'keikogi', f.id, p!.slot, 'Entregado', '', 'check', `el keikogi de ${p!.name}`);
+      ordered = p!.keikogiOrdered;
+      btns = (ordered ? '' : actBtn(c, 'keikogi_ordered', f.id, p!.slot, 'Pedido', '', 'check', `el keikogi de ${p!.name}`))
+        + actBtn(c, 'keikogi', f.id, p!.slot, 'Entregado', ordered ? '' : 'alt', 'check', `el keikogi de ${p!.name}`);
       break;
     case 'sc':
       what = `${venueName(p!.venue, 'es')} · ${m(p!.amount)} al mes · inscripción ${ago(f.created)}`;
@@ -254,7 +260,7 @@ function taskRow(t: Task, c: Ctx): string {
       break;
   }
   return `<li class="task"><span class="av" aria-hidden="true">${esc(initials(p ? p.name : f.name))}</span>
-<div class="tx"><b>${famLink(f, who)}</b>${late ? '<span class="late">Con retraso</span>' : ''}<span>${esc(what)}</span></div><div class="btns">${btns}</div></li>`;
+<div class="tx"><b>${famLink(f, who)}</b>${late ? '<span class="late">Con retraso</span>' : ''}${ordered ? '<span class="late ord">Pedido</span>' : ''}<span>${esc(what)}</span></div><div class="btns">${btns}</div></li>`;
 }
 
 // What was marked in the last two weeks, each with its Deshacer. The message
@@ -294,7 +300,7 @@ export function pendingPage(user: Session, fams: Family[], list: Task[], now: nu
   }).join('');
   const body = n ? `<div class="cols">${groups}</div>` : `<div class="empty"><div class="okc">${icon('check')}</div><h2>Todo al día</h2>
 <p>No hay nada pendiente. Cuando alguien se inscriba, o haya un keikogi listo o un cumpleaños, aparecerá aquí.</p></div>
-<p class="help">${icon('info')}<span>Cada mañana se revisan los keikogi listos para entregar. El día 20 llega además un resumen por correo con lo que siga pendiente.</span></p>`;
+<p class="help">${icon('info')}<span>Cada mañana se revisa a quién le toca ya su keikogi. El día 20 llega además un resumen por correo con lo que siga pendiente.</span></p>`;
   return `${toast(flash, c)}<h1 class="hello">${esc(greeting(now, isSuper(user) ? user.name : ''))}</h1>
 <p class="sub">${n ? `Hay <b>${n} ${n === 1 ? 'cosa' : 'cosas'}</b> por hacer.` : 'Nada por hacer ahora mismo.'}</p>
 <ul class="stats" aria-label="Resumen">
@@ -332,7 +338,7 @@ const REASON: Record<string, string> = { withdrawal: 'desistimiento', baja: 'baj
 function personChips(p: Person): string[] {
   const out: string[] = [];
   if (p.paper === 'due') out.push('<li class="chip todo">Hoja por recoger</li>');
-  if (p.keikogi === 'ready') out.push('<li class="chip todo">Keikogi por entregar</li>');
+  if (p.keikogi === 'ready') out.push(`<li class="chip todo">Keikogi por ${p.keikogiOrdered ? 'entregar' : 'pedir'}</li>`);
   if (p.sc === 'pending') out.push('<li class="chip todo">Abono por comprobar</li>');
   if (p.ageFrom) out.push('<li class="chip todo">Cumple 17</li>');
   return out;
@@ -433,10 +439,14 @@ function personRow(f: Family, p: Person, c: Ctx): string {
     btns.push(actBtn(c, 'paper', f.id, p.slot, 'Hoja recibida', 'alt', 'paper', `de ${p.name}`));
   } else if (p.paper === 'done') chips.push('<li class="chip ok">Hoja recibida</li>');
   if (p.keikogi === 'ready') {
-    chips.push('<li class="chip todo">Keikogi por entregar</li>');
+    chips.push(p.keikogiOrdered ? '<li class="chip todo">Keikogi pedido, por entregar</li>' : '<li class="chip todo">Keikogi por pedir</li>');
+    if (!p.keikogiOrdered) btns.push(actBtn(c, 'keikogi_ordered', f.id, p.slot, 'Keikogi pedido', 'alt', 'keikogi', `para ${p.name}`));
     btns.push(actBtn(c, 'keikogi', f.id, p.slot, 'Keikogi entregado', 'alt', 'keikogi', `a ${p.name}`));
-  } else if (p.keikogi === 'later') chips.push(`<li class="chip wait">Keikogi ${f.keikogiFrom ? `desde el ${esc(short(f.keikogiFrom))}` : 'más adelante'}</li>`);
-  else if (p.keikogi === 'delivered') chips.push('<li class="chip ok">Keikogi entregado</li>');
+  } else if (p.keikogi === 'later') {
+    chips.push(`<li class="chip wait">Keikogi ${p.keikogiOrdered ? 'pedido, se entrega ' : ''}${f.keikogiFrom ? `desde el ${esc(short(f.keikogiFrom))}` : 'más adelante'}</li>`);
+    if (!p.keikogiOrdered) btns.push(actBtn(c, 'keikogi_ordered', f.id, p.slot, 'Keikogi pedido', 'alt', 'keikogi', `para ${p.name}`));
+  }
+  if (p.keikogi === 'delivered') chips.push('<li class="chip ok">Keikogi entregado</li>');
   if (p.sc === 'pending') {
     chips.push(`<li class="chip todo">Abono por comprobar</li>`);
     btns.push(actBtn(c, 'sc_ok', f.id, p.slot, 'Abono comprobado', 'alt', 'sc', `de ${p.name}`));
@@ -458,6 +468,8 @@ ${chips.length ? `<ul class="chips">${chips.join('')}</ul>` : ''}${btns.length ?
 const ACT_TEXT: Record<ActionKind, (who: string) => string> = {
   paper: (w) => `Hoja de ${w} recibida`,
   paper_undo: (w) => `Hoja de ${w}: deshecho, otra vez por recoger`,
+  keikogi_ordered: (w) => `Keikogi de ${w} pedido`,
+  keikogi_ordered_undo: (w) => `Keikogi de ${w}: deshecho, otra vez por pedir`,
   keikogi: (w) => `Keikogi de ${w} entregado`,
   keikogi_undo: (w) => `Keikogi de ${w}: deshecho, otra vez por entregar`,
   sc_ok: (w) => `Abono de ${w} comprobado`,
@@ -723,51 +735,94 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 }
 
 // ---------------------------------------------------------------------------
-const FAQ: [string, string][] = [
-  ['¿Cómo funciona el pago en efectivo?',
-    `<p>Hay familias que pagan la cuota en mano, en el dojo, en lugar de con tarjeta o domiciliación. Pagan <b>del día 1 al 5</b> de cada mes (o trimestre, o año); la primera vez, en los 5 días después de inscribirse.</p>
-<p>Cuando alguien te pague, cuenta el dinero con la persona delante y pulsa <b>Cobrado…</b>: en «Pendiente», grupo «Cuotas en efectivo por cobrar», o en su ficha. Te enseña el importe, que sale de Stripe. Al confirmar queda apuntado y la familia recibe el recibo por correo. <b>No se puede deshacer desde aquí</b>: si te equivocas, avisa a info@.</p>
-<p>Si alguien te paga <b>antes del día 1</b>, guarda el dinero y apúntalo a partir del día 1, cuando la cuota ya exista.</p>
-<p>Si pasa el día 5 sin pagar, la familia recibe un recordatorio el día 6 y sale como <b>Con retraso</b>. No se da de baja a nadie sola: habla con la familia.</p>
-<p>Para cambiar de efectivo a tarjeta o domiciliación, o al revés, abre la familia y usa el botón de abajo. El cambio se aplica el día 1 (a efectivo) o el día 5 (a tarjeta), y lo ya pagado se descuenta.</p>`],
-  ['¿Qué significa cada grupo de «Pendiente»?',
-    `<p><b>Cuotas en efectivo:</b> familias que pagan en mano y tienen la cuota por pagar. Cuando te paguen, <b>Cobrado</b>.</p>
+// Kept up to date with the panel: whoever adds or changes a button changes its
+// answer here in the same commit, and says so under Novedades. Newest first,
+// and the oldest go when there are more than six or so.
+const NEWS: [string, string][] = [
+  ['24 de diciembre', 'El keikogi tiene dos pasos: <b>Pedido</b> cuando lo compras y <b>Entregado</b> cuando se lo das. Los dos se pueden deshacer.'],
+  ['24 de diciembre', 'Quien se inscribe por trimestre o por año dice cuánto mide. La altura llega en el correo de la inscripción, para pedir la talla, y no se guarda en ningún otro sitio.'],
+  ['24 de diciembre', 'En la ficha de cada familia puedes <b>cambiar el idioma de los correos</b>.'],
+  ['23 de diciembre', '<b>Deshacer</b> funciona siempre, no solo justo después de pulsar.']
+];
+
+// `sup`: only for the maintainer, whose panel has one more page.
+interface Faq { q: string; a: string; sup?: boolean }
+const FAQ: [string, Faq[]][] = [
+  ['El día a día', [
+    { q: '¿Qué tengo que hacer, y cuándo?', a: `<ul>
+<li><b>Una o dos veces por semana:</b> abre «Pendiente» y haz lo que salga. Si pone «Todo al día», has terminado.</li>
+<li><b>Del día 1 al 5:</b> cobra las cuotas en efectivo en el dojo y márcalas con <b>Cobrado</b> en el momento.</li>
+<li><b>Día 5:</b> Stripe cobra solo las tarjetas y domiciliaciones. No tienes que hacer nada.</li>
+<li><b>Día 6:</b> quien paga en efectivo y no ha pagado recibe un recordatorio y sale aquí como «Con retraso».</li>
+<li><b>Día 20:</b> te llega un resumen por correo con lo que siga pendiente.</li></ul>` },
+    { q: '¿Qué significa cada grupo de «Pendiente»?', a: `<p><b>Desistimientos:</b> alguien ha pedido su dinero dentro de los 14 días. Es lo primero que hay que resolver.</p>
+<p><b>Cuotas en efectivo:</b> familias que pagan en mano y tienen la cuota por pagar. Cuando te paguen, <b>Cobrado</b>.</p>
 <p><b>Hojas de inscripción:</b> cada persona que se inscribe en línea tiene que entregar además la hoja en papel, firmada. Cuando la tengas, pulsa <b>Recibida</b>.</p>
-<p><b>Keikogi:</b> quien se inscribe por trimestre o por año tiene keikogi, una vez cobrado el primer periodo completo y pasados los 14 días para desistir. La familia ya ha recibido un correo que le pide las tallas. Cuando se lo des, pulsa <b>Entregado</b>.</p>
+<p><b>Keikogi:</b> a quien le toca ya el keikogi de regalo. <b>Pedido</b> cuando lo compres, <b>Entregado</b> cuando se lo des.</p>
 <p><b>Abonos municipales:</b> quien paga la cuota con abono del polideportivo tiene que enseñar el carné. Si es válido, <b>Comprobado</b>; si no, <b>No es válido</b>, y pasa a la cuota general.</p>
 <p><b>Cumplen 17:</b> aparece antes del cobro en que cambia la cuota. <b>Aplicar y avisar</b> la cambia y avisa a la familia.</p>
-<p><b>Cobros que no han pasado:</b> solo para que lo sepas. Stripe lo vuelve a intentar.</p>`],
-  ['Me he equivocado al pulsar un botón',
-    `<p>Una hoja recibida, un keikogi entregado o un abono comprobado se pueden <b>deshacer siempre</b>, aunque los marcaras desde un correo:</p>
+<p><b>Cobros que no han pasado:</b> solo para que lo sepas. Stripe lo vuelve a intentar.</p>` },
+    { q: 'Los keikogi: pedir y entregar', a: `<p>Quien se inscribe por primera vez <b>por trimestre o por año</b> recibe un keikogi. Son cuatro pasos:</p>
+<ol><li><b>Se inscribe.</b> Te llega un correo con su nombre y <b>cuánto mide</b>. La altura está solo en ese correo: no la busques aquí ni en la hoja de socios. Si falta, pregúntasela.</li>
+<li><b>Lo pides</b> a la tienda y pulsas <b>Pedido</b>, en ese mismo correo, en «Pendiente» o en su ficha. Puedes pedirlo ya o esperar al paso 3. Si lo pides antes y desiste en los 14 días, el keikogi se queda en el dojo.</li>
+<li><b>Le toca</b> cuando se cobra el primer trimestre o año completo y han pasado los 14 días. Entonces aparece en «Pendiente» y la familia recibe un correo.</li>
+<li><b>Se lo das</b> y pulsas <b>Entregado</b>. Sale de la lista.</li></ol>
+<p>Es uno por persona, solo en la primera inscripción. Quien ya tuvo el suyo no aparece.</p>` },
+    { q: '¿Cómo funciona el pago en efectivo?', a: `<p>Hay familias que pagan la cuota en mano, en el dojo, en lugar de con tarjeta o domiciliación. Pagan <b>del día 1 al 5</b> de cada mes (o trimestre, o año); la primera vez, en los 5 días después de inscribirse.</p>
+<p>Cuando alguien te pague, cuenta el dinero con la persona delante y pulsa <b>Cobrado…</b>: en «Pendiente», grupo «Cuotas en efectivo por cobrar», o en su ficha. Te enseña el importe, que sale de Stripe. Al confirmar queda apuntado y la familia recibe el recibo por correo. <b>No se puede deshacer desde aquí</b>: si te equivocas, avisa a info@.</p>
+<p>Si pierden el recibo, abre su ficha y pulsa <b>Reenviar el último recibo</b>.</p>
+<p>Si alguien te paga <b>antes del día 1</b>, guarda el dinero y apúntalo a partir del día 1, cuando la cuota ya exista.</p>
+<p>Si pasa el día 5 sin pagar, la familia recibe un recordatorio el día 6 y sale como <b>Con retraso</b>. No se da de baja a nadie automáticamente: habla con la familia.</p>` },
+    { q: 'Me he equivocado al pulsar un botón', a: `<p>Una hoja recibida, un keikogi pedido o entregado, o un abono comprobado se pueden <b>deshacer siempre</b>, aunque los marcaras desde un correo:</p>
 <ul><li>justo después, en el aviso de arriba: <b>Deshacer</b>;</li>
 <li>durante dos semanas, al final de <b>Pendiente</b>, en «Hecho hace poco»;</li>
 <li>en cualquier momento, en <b>Miembros</b>: abre a la persona y pulsa <b>Deshacer</b> debajo de su nombre.</li></ul>
 <p>Vuelve a salir en Pendiente, la familia no recibe ningún correo, y en la historia queda apuntado quién lo hizo.</p>
-<p>Los botones que cambian lo que paga una familia (abono no válido, 17 o más, baja) siempre piden confirmación antes, con los importes. Un cobro en efectivo o una devolución no se pueden deshacer desde aquí: avisa a info@.</p>`],
-  ['Una familia quiere darse de baja',
-    `<p>Pueden hacerlo ellos mismos desde <b>Mi cuota</b>; el enlace está en todos sus correos. Si te lo piden a ti, abre la familia en <b>Miembros</b> y pulsa <b>Dar de baja al final del periodo</b>. Siguen entrenando hasta esa fecha y no se cobra nada más.</p>
+<p>Los botones que cambian lo que paga una familia (abono no válido, 17 o más, baja) siempre piden confirmación antes, con los importes. Un cobro en efectivo o una devolución no se pueden deshacer desde aquí: avisa a info@.</p>` }
+  ]],
+  ['Las familias', [
+    { q: '¿Cómo busco a alguien?', a: `<p>En <b>Miembros</b>, escribe parte del nombre, del apellido o del correo; no importan los acentos. Los botones de debajo filtran: con algo pendiente, cobros pendientes, efectivo, bajas, abono, antiguos.</p>
+<p>Cada línea es una persona. Las que comparten una cuota salen juntas en un recuadro, con quien paga primero. Toca un nombre para abrir su ficha: cuota, teléfono, historia y todos los botones.</p>` },
+    { q: 'Cambiar el idioma de los correos de una familia', a: `<p>Abre su ficha en <b>Miembros</b> y pulsa <b>Cambiar el idioma de los correos</b>. Desde ese momento les escribimos en el idioma nuevo.</p>
+<p>Los recibos los envía Stripe, que no tiene catalán: a las familias en catalán les llegan en castellano.</p>` },
+    { q: 'Quieren pasar de efectivo a tarjeta, o al revés', a: `<p>Abre la familia en <b>Miembros</b> y usa el botón de abajo.</p>
+<ul><li><b>A efectivo:</b> empieza el próximo día 1.</li>
+<li><b>A tarjeta o domiciliación:</b> la familia recibe un enlace para dar sus datos en la página de Stripe; tú no los ves. Empieza el día 5 siguiente.</li></ul>
+<p>Lo que ya hayan pagado se descuenta. Si cambian de idea antes de ese día, pulsa <b>Anular el cambio de forma de pago</b>.</p>` },
+    { q: 'Una familia quiere darse de baja', a: `<p>Pueden hacerlo ellos mismos desde <b>Mi cuota</b>; el enlace está en todos sus correos. Si te lo piden a ti, abre la familia en <b>Miembros</b> y pulsa <b>Dar de baja al final del periodo</b>. Siguen entrenando hasta esa fecha y no se cobra nada más. Mientras no llegue, puedes <b>Anular la baja</b>.</p>
 <p>Si tienen cuota <b>trimestral o anual</b> y piden que les devolvamos los meses que no han empezado, pulsa en cambio <b>Baja ahora, devolviendo los meses no empezados</b>. El panel lo calcula como si hubieran pagado mes a mes, descuenta los keikogi que ya se les entregaron (a lo que costaron), te enseña el importe antes de confirmar, devuelve el dinero y les escribe. No hace falta que den explicaciones.</p>
-<p>Si quieren <b>desistir</b> dentro de los 14 días y recuperar el dinero, es otra cosa: que usen el formulario de desistimiento de la web.</p>`],
-  ['Ha llegado un desistimiento',
-    `<p>Aparece el primero en <b>Pendiente</b>. Pulsa <b>Resolver…</b>: verás lo que se devuelve, ya calculado. Al confirmar se devuelve el dinero por el mismo medio de pago, la cuota termina y la familia recibe un correo con el importe. No hace falta entrar en Stripe.</p>
+<p>Si quieren <b>desistir</b> dentro de los 14 días y recuperar el dinero, es otra cosa: que usen el formulario de desistimiento de la web.</p>` },
+    { q: 'Ha llegado un desistimiento', a: `<p>Aparece el primero en <b>Pendiente</b>. Pulsa <b>Resolver…</b>: verás lo que se devuelve, ya calculado. Al confirmar se devuelve el dinero por el mismo medio de pago, la cuota termina y la familia recibe un correo con el importe. No hace falta entrar en Stripe.</p>
 <p>El importe se calcula a la hora en que lo pidieron, así que no cambia aunque lo resuelvas otro día. Eso sí, hay que hacerlo antes de 14 días desde la solicitud.</p>
-<p>Si llega pasados los 14 días, ya no es un desistimiento sino una baja: el panel te lo dice y te ofrece darles de baja al final del periodo.</p>`],
-  ['Alguien que se dio de baja quiere volver',
-    `<p>Que se inscriba otra vez en la web, con el mismo correo. Su historia sigue junta, y en su ficha verás «Ya fue miembro». No recibe otro keikogi si ya tuvo uno. Las cuotas que terminaron están en <b>Miembros → Antiguos miembros</b>.</p>`],
-  ['Alguien dice que ha pagado dos veces, o pide una devolución',
-    `<p>Los pagos y las devoluciones se miran en Stripe: abre la familia y pulsa <b>Pagos y recibos en Stripe</b>. Si no lo ves claro, no toques nada y pregunta.</p>`],
-  ['Quieren añadir o quitar a alguien, o cambiar a trimestral o anual',
-    `<p>Hay que recalcular la cuota de toda la familia, y de momento lo hace quien mantiene la web. Pásale el nombre de la familia y lo que piden.</p>`],
-  ['Un cobro no ha pasado',
-    `<p>Stripe lo reintenta varias veces durante unos días, y la familia recibe un correo. Si al final no pasa, la cuota no se cancela sola: queda pendiente de pago. Si ves a la familia en el dojo, coméntaselo.</p>`],
-  ['¿Qué correos me llegan?',
-    `<p>Uno por cada inscripción, otro cuando hay keikogi listos, uno por cada cobro fallido o baja, y un resumen el día 20 de cada mes con lo que siga pendiente. Todo lo que dicen está también aquí.</p>`],
-  ['¿Quién puede entrar en el panel?',
-    `<p>Solo los correos autorizados de la asociación, con un código que llega por correo. Si usas un ordenador compartido, pulsa <b>Salir</b> al terminar.</p>`]
+<p>Si llega pasados los 14 días, ya no es un desistimiento sino una baja: el panel te lo dice y te ofrece darles de baja al final del periodo.</p>` },
+    { q: 'Alguien que se dio de baja quiere volver', a: `<p>Que se inscriba otra vez en la web, con el mismo correo. Su historia sigue junta, y en su ficha verás «Ya fue miembro». No recibe otro keikogi si ya tuvo uno. Las cuotas que terminaron están en <b>Miembros → Antiguos miembros</b>.</p>` },
+    { q: 'Quieren añadir o quitar a alguien, o cambiar a trimestral o anual', a: `<p>Hay que recalcular la cuota de toda la familia, y de momento lo hace quien mantiene la web. Pásale el nombre de la familia y lo que piden.</p>` },
+    { q: 'Los miembros de antes de 2027', a: `<p>Se pasan al sistema nuevo con un enlace personal que reciben por correo. En <b>Transición</b> ves quién lo ha hecho ya, a quién le falta y hasta cuándo tiene pagado cada uno; desde ahí puedes reenviar el enlace o marcar que alguien no sigue. La pestaña desaparece cuando hayan pasado todos.</p>` }
+  ]],
+  ['El dinero', [
+    { q: 'Un cobro no ha pasado', a: `<p>Stripe lo reintenta varias veces durante unos días, y la familia recibe un correo. Si al final no pasa, la cuota no se cancela sola: queda pendiente de pago. Si ves a la familia en el dojo, coméntaselo.</p>` },
+    { q: 'Alguien dice que ha pagado dos veces, o pide una devolución', a: `<p>Los pagos y las devoluciones se miran en Stripe: abre la familia y pulsa <b>Pagos y recibos en Stripe</b>. Si no lo ves claro, no toques nada y pregunta.</p>` }
+  ]],
+  ['El panel', [
+    { q: '¿Qué correos me llegan?', a: `<p>Uno por cada inscripción (con la altura de quien recibe keikogi), otro cuando a alguien le toca ya el keikogi, uno por cada cobro fallido o baja, y un resumen el día 20 de cada mes con lo que siga pendiente.</p>
+<p>Los botones de esos correos hacen lo mismo que los del panel y valen 45 días. Si uno ha caducado, hazlo desde aquí.</p>` },
+    { q: 'El código para entrar no llega', a: `<p>Mira en spam y espera un minuto antes de pedir otro. El código dura 10 minutos y solo llega a los correos autorizados de la asociación. Con cualquier otro la página dice lo mismo, pero no envía nada.</p>` },
+    { q: 'El panel no se abre', a: `<p>Durante los partidos de LaLiga algunas compañías de internet bloquean direcciones que no tienen nada que ver con el fútbol, y a veces la nuestra. Prueba con los datos del móvil en lugar del wifi, o espera a que termine el partido. Los cobros siguen funcionando: no pasan por tu conexión.</p>` },
+    { q: 'Tenerlo a mano en el móvil', a: `<p>En iPhone, abre el panel en Safari, toca <b>Compartir</b> y <b>Añadir a pantalla de inicio</b>. En Android, en Chrome, menú de los tres puntos y <b>Añadir a pantalla de inicio</b>.</p>` },
+    { q: '¿Quién puede entrar en el panel?', a: `<p>Solo los correos autorizados de la asociación, con un código que llega por correo. Si usas un ordenador compartido, pulsa <b>Salir</b> al terminar.</p>` },
+    { q: 'La página «Registro»', sup: true, a: `<p>Solo la ves tú. Compara la hoja «Registro de socios» con el panel cada pocos minutos y enseña lo que no coincide. <b>Nada cambia solo:</b> en cada diferencia eliges si vale la hoja, si vale el panel, corriges a mano o la ignoras.</p>
+<p>Lo que va a la hoja se escribe en su próxima vuelta, en unos minutos. Al final de la página está la <b>Actividad</b>: todo lo que se ha pulsado, cuándo y quién.</p>
+<p>Si dice «Sin noticias de la hoja», revisa los activadores del script en Google.</p>` }
+  ]]
 ];
 
-export function helpPage(): string {
-  return `<h1 class="page">Ayuda</h1><div class="faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${a}</div></details>`).join('')}</div>`;
+export function helpPage(sup = false): string {
+  const groups = FAQ.map(([title, items], i) => `<section aria-labelledby="h-${i}"><h2 class="faqh" id="h-${i}">${esc(title)}</h2>
+<div class="faq">${items.filter((x) => sup || !x.sup).map((x) => `<details><summary>${esc(x.q)}</summary><div>${x.a}</div></details>`).join('')}</div></section>`).join('');
+  return `<h1 class="page">Ayuda</h1>
+<section class="news" aria-labelledby="h-news"><h2 class="faqh" id="h-news">Novedades</h2>
+<ul>${NEWS.map(([d, text]) => `<li><time>${esc(d)}</time><span>${text}</span></li>`).join('')}</ul></section>
+${groups}`;
 }
 
 export const APP_JS = `(function(){

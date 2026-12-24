@@ -14,6 +14,7 @@ import { errorPage, fromSite, json, limited, log, readBody, redirect, wantsJson 
 import { stripe, priceIds, paymentConfig } from './stripe.ts';
 import { toMember, unknownFields, validate, type FieldError, type Signup } from './validate.ts';
 import { welcome } from './webhook.ts';
+import { heightsOf, keepHeights } from './height.ts';
 
 const LIVE_STATUSES = new Set(['active', 'trialing', 'past_due', 'unpaid', 'incomplete']);
 
@@ -123,6 +124,9 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     // its monthly fee, so the receipt reads as a fee and not as something else.
     const whole = lateMonth ? await wholeMonth(st, s.members.map(toMember)) : null;
     const meta = metadata(s, result.perMember, sid, now, inviteId, hadKeikogi, inviteKeikogi);
+    // Not in the metadata, which stays: see src/height.ts. Losing it must not
+    // lose a signup; the notice then says to ask.
+    await keepHeights(env, sid, heightsOf(s, meta.keikogi_due)).catch((e) => log({ route: 'checkout', sid, outcome: 'height_error', error: (e as Error).message?.slice(0, 200) }));
     const total = result.total;
     const unit = periodUnit(s.period, stripeLocale);
     const withdrawBy = Pricing.withdrawalDeadline(now);
