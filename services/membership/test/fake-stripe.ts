@@ -22,6 +22,7 @@ export function fakeStripe(subs: Stripe.Subscription[], NOW: number) {
       },
       cancel: async (id: string) => { told.push(`cancel ${id}`); const s = by.get(id)!; Object.assign(s, { status: 'canceled', ended_at: Math.floor(NOW / 1000) }); return s; }
     },
+    customers: { update: async (id: string, p: Stripe.CustomerUpdateParams) => { told.push(`customer ${id} ${JSON.stringify(p)}`); return { id }; } },
     invoices: {
       list: (q: { subscription?: string; status?: string }) => list(invoices.filter((i) => (!q.subscription || i.id === `in_${q.subscription.slice(4)}`) && (!q.status || i.status === q.status))),
       update: async (id: string, p: { metadata: Record<string, string> }) => { const i = invoices.find((x) => x.id === id)!; i.metadata = { ...i.metadata, ...p.metadata }; return i; },

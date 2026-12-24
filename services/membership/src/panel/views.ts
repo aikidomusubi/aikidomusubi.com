@@ -748,6 +748,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['24 de diciembre', 'Cuando alguien elige <b>su idioma en la app del dojo</b>, los correos de su cuota pasan a ese idioma y queda escrito en el Registro de socios. No hace falta preguntarlo.'],
   ['24 de diciembre', 'Lo que se marca en la <b>app del dojo</b> también sale aquí, con el nombre de quien lo hizo y «en la app». Las dos listas son la misma: da igual dónde lo hagas.'],
   ['24 de diciembre', 'El keikogi sale en «Pendiente» <b>desde el día de la inscripción</b>, como «Por pedir». Pasa a <b>Pedido</b> cuando lo compras y a <b>Entregado</b> cuando se lo das. Los dos se pueden deshacer.'],
   ['24 de diciembre', 'Quien se inscribe por trimestre o por año dice cuánto mide. La altura llega en el correo de la inscripción, para pedir la talla, y no se guarda en ningún otro sitio.'],
@@ -794,6 +795,7 @@ const FAQ: [string, Faq[]][] = [
     { q: '¿Cómo busco a alguien?', a: `<p>En <b>Miembros</b>, escribe parte del nombre, del apellido o del correo; no importan los acentos. Los botones de debajo filtran: con algo pendiente, cobros pendientes, efectivo, bajas, abono, antiguos.</p>
 <p>Cada línea es una persona. Las que comparten una cuota salen juntas en un recuadro, con quien paga primero. Toca un nombre para abrir su ficha: cuota, teléfono, historia y todos los botones.</p>` },
     { q: 'Cambiar el idioma de los correos de una familia', a: `<p>Abre su ficha en <b>Miembros</b> y pulsa <b>Cambiar el idioma de los correos</b>. Desde ese momento les escribimos en el idioma nuevo.</p>
+<p>También cambia solo cuando quien paga elige otro idioma en la app del dojo.</p>
 <p>Los recibos los envía Stripe, que no tiene catalán: a las familias en catalán les llegan en castellano.</p>` },
     { q: 'Quieren pasar de efectivo a tarjeta, o al revés', a: `<p>Abre la familia en <b>Miembros</b> y usa el botón de abajo.</p>
 <ul><li><b>A efectivo:</b> empieza el próximo día 1.</li>
@@ -821,6 +823,7 @@ const FAQ: [string, Faq[]][] = [
     { q: 'Tenerlo a mano en el móvil', a: `<p>En iPhone, abre el panel en Safari, toca <b>Compartir</b> y <b>Añadir a pantalla de inicio</b>. En Android, en Chrome, menú de los tres puntos y <b>Añadir a pantalla de inicio</b>.</p>` },
     { q: '¿Quién puede entrar en el panel?', a: `<p>Solo los correos autorizados de la asociación, con un código que llega por correo. Si usas un ordenador compartido, pulsa <b>Salir</b> al terminar.</p>` },
     { q: 'La página «Registro»', sup: true, a: `<p>Solo la ves tú. Compara la hoja «Registro de socios» con el panel cada pocos minutos y enseña lo que no coincide. <b>Nada cambia solo:</b> en cada diferencia eliges si vale la hoja, si vale el panel, corriges a mano o la ignoras.</p>
+<p>La única excepción es el <b>idioma</b>: el que alguien elige en la app se escribe en su fila sin preguntar, y el de la página de inscripción, solo si la celda estaba vacía. En la Actividad queda apuntado.</p>
 <p>Lo que va a la hoja se escribe en su próxima vuelta, en unos minutos. Al final de la página está la <b>Actividad</b>: todo lo que se ha pulsado, cuándo y quién.</p>
 <p>Si dice «Sin noticias de la hoja», revisa los activadores del script en Google.</p>` }
   ]]
@@ -873,7 +876,7 @@ const TR_TEXT: Record<string, string> = {
   tr_back: 'Transición: sí sigue', tr_settled: 'Transición: deuda saldada', tr_date: 'Transición: fecha corregida',
   reg_sheet: 'Registro: como en la hoja', reg_panel: 'Registro: como en el panel', reg_edit: 'Registro: corregido a mano',
   reg_link: 'Registro: persona enlazada a su fila', reg_ignore: 'Registro: diferencia ignorada', reg_restore: 'Registro: diferencia vuelta a mostrar',
-  reg_all_fees: 'Registro: cuota 2027 escrita en la hoja', reg_all_langs: 'Registro: idiomas que faltaban, escritos en la hoja', signed_in: 'Entrada en el panel'
+  reg_all_fees: 'Registro: cuota 2027 escrita en la hoja', reg_all_langs: 'Registro: idiomas que faltaban, escritos en la hoja', reg_app_lang: 'Registro: idioma elegido en la app', reg_web_lang: 'Registro: idioma de la inscripción', signed_in: 'Entrada en el panel'
 };
 
 const when = (t: number, now: number) => {
@@ -981,7 +984,7 @@ ${all}${langs}<ul class="tasks tr">${ds.map(row).join('')}</ul></section>`;
   }).join('');
   const fl = v.flash ? REG_FLASH[v.flash] : null;
   return `<h1 class="hello">Registro</h1>
-<p class="sub">La hoja «Registro de socios» y el panel se comparan cada pocos minutos. Nada cambia solo: cada diferencia espera aquí a que decidas qué vale, y entonces se escribe donde haga falta, en la hoja o en el panel.</p>
+<p class="sub">La hoja «Registro de socios» y el panel se comparan cada pocos minutos. Salvo el idioma que cada persona elige en la app o al inscribirse, nada cambia solo: cada diferencia espera aquí a que decidas qué vale, y entonces se escribe donde haga falta, en la hoja o en el panel.</p>
 ${fl ? `<div class="toast ${fl[0]}" role="status">${icon(fl[0] ? 'alert' : 'check')}<span>${esc(fl[1])}</span></div>` : ''}
 ${v.sheet ? `<p><a class="btn alt" href="${esc(v.sheet)}" target="_blank" rel="noopener noreferrer">${icon('sheet')}Abrir el Registro de socios<span class="sr"> (Google Sheets, en otra pestaña)</span></a></p>` : ''}
 <section class="group" aria-labelledby="rg-sync"><div class="gh"><span class="ic sc">${icon('sync')}</span><div><h2 id="rg-sync">Por revisar</h2><p>Lo que la hoja y el panel no dicen igual.</p></div><span class="cnt">${rv.diffs.length}</span></div>${status}</section>

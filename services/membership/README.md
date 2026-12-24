@@ -92,5 +92,7 @@ test/               vitest
 service binding to it, so nothing outside Cloudflare can call it. It answers with the households, applies the
 same `apply()` as the panel and the emails, and sends the app's emails with this service's Brevo key. What
 comes from the app is written in the panel's activity as done "in the app". `test/app-api.test.ts` covers it;
-`test/stand-in/` runs it on the Mac with a pretend Stripe. Publish this Worker before an app that needs
+`lang()` is the one
+call that writes in the member register without waiting for the Registro page: the language somebody picks
+in the app (`pickLang` in `src/register.ts`). `test/stand-in/` runs it on the Mac with a pretend Stripe. Publish this Worker before an app that needs
 something new from it.

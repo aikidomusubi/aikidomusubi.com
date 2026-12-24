@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import worker from '../src/index.ts';
 import { testEnv } from './helpers.ts';
 import * as R from '../src/roster.ts';
-import { cuota, decide, estado, match, ops, review, snapshot, split, sync, waiting } from '../src/register.ts';
+import { cuota, decide, estado, fillLang, match, ops, review, snapshot, split, sync, waiting } from '../src/register.ts';
 import { demoSubscriptions } from '../src/panel/demo.ts';
 import { family } from '../src/panel/model.ts';
 import type { Env } from '../src/env.ts';
@@ -223,6 +223,19 @@ describe('the differences', () => {
     const g = env();
     await post(g, { header: H, rows: rows('Español'), applied: [] });
     expect(await find(g, 'lang')).toBeUndefined();
+  });
+
+  it('a signup fills an empty language by itself, and never one that says something else', async () => {
+    const jordi = subs().find((s) => family(s, NOW).people.some((p) => p.name === 'Jordi Mas Puig'))!;
+    const go = async (said: string) => {
+      const e = env();
+      await post(e, { header: [...HEADER, 'idioma'], rows: ROWS.map((r, i) => [...r, i === 0 ? said : '']), applied: [] });
+      return [await fillLang(e, jordi, NOW), (await ops(e)).map((o) => o.op === 'set' && [o.id, o.col, o.value])];
+    };
+    expect(await go('')).toEqual([true, [['A-0001', 'idioma', 'castellano']]]);
+    expect(await go('catal\u00e0')).toEqual([false, []]);
+    expect(await go('castellano')).toEqual([false, []]);
+    expect(await fillLang(env(), jordi, NOW)).toBe(false);   // no sheet yet
   });
 
   it('writes the queue for the sheet once per click, however many cells (KV takes ~1 write/s per key)', async () => {

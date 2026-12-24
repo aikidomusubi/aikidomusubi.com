@@ -14,7 +14,7 @@
 // Dates leave here as Madrid dates (YYYY-MM-DD), never as clock times.
 import type Stripe from 'stripe';
 import type { Env } from './env.ts';
-import { isoDay, type Lang } from './data.ts';
+import { isLang, isoDay, type Lang } from './data.ts';
 import { ACTIONS, WHOLE, activities, apply, history, preview, type ActionKind } from './actions.ts';
 import { invoicePeriod, openInvoices, payBy } from './cash.ts';
 import { total } from './household.ts';
@@ -23,6 +23,7 @@ import { log } from './http.ts';
 import { members as metaMembers } from './meta.ts';
 import { family, isCurrent, isFormer, recentMarks, type Family, type Mark } from './panel/model.ts';
 import { refundFor } from './refund.ts';
+import { pickLang } from './register.ts';
 import { subId, subscription } from './stripe.ts';
 import { pendingPayment, withdrawalAt } from './withdraw.ts';
 import { send } from './email/send.ts';
@@ -151,6 +152,27 @@ export async function act(env: Env, st: Stripe, ref: string, a: string, slot: nu
     log({ route: 'app/act', action: a, sub: ref, outcome: 'error', error: (e as Error).message?.slice(0, 200) });
     return { ok: false, why: 'error' };
   }
+}
+
+// Somebody chose their language in the app. Their row in the member register
+// takes it, and if the membership is theirs (`ref`: they pay it) so do the
+// emails about it. Each half is tried whatever happened to the other; false
+// asks the app to try again later.
+export async function lang(env: Env, st: Stripe, x: { name: string; email: string; lang: string; by: string; ref?: string | null }, now = Date.now()): Promise<boolean> {
+  if (!isLang(x.lang) || !x.name.trim()) return true;   // nothing that trying again would mend
+  const by = `app:${x.by.replace(/[^\p{L}\p{M} .'-]/gu, '').slice(0, 40)}`;
+  let ok = true;
+  const half = async (part: string, fn: () => Promise<unknown>) => {
+    try { await fn(); } catch (e) { ok = false; log({ route: 'app/lang', part, outcome: 'error', error: (e as Error).message?.slice(0, 200) }); }
+  };
+  if (x.ref) {
+    await half('membership', async () => {
+      const sub = await load(st, x.ref!);
+      if (sub.status !== 'canceled' && family(sub, now).lang !== x.lang) await apply(env, st, sub, null, 'lang', by, x.lang);
+    });
+  }
+  await half('register', () => pickLang(env, { name: x.name, email: x.email }, x.lang, by, now));
+  return ok;
 }
 
 export interface AppQuote { back?: number; keep?: number; pending?: boolean; collect?: number; before?: number; after?: number }

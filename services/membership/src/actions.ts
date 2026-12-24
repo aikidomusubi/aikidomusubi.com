@@ -169,9 +169,11 @@ export async function apply(env: Env, st: Stripe, sub: Stripe.Subscription, who:
 // where they manage the fee read the customer's `preferred_locales`, which has
 // no Catalan, so those are in Spanish for a Catalan family.
 export async function setLang(st: Stripe, sub: Stripe.Subscription, lang: Lang): Promise<string> {
-  await st.subscriptions.update(sub.id, { metadata: { lang } });
+  // The membership last: it is the one read to know whether this was done, so
+  // a failure half way is mended by asking again.
   const cust = typeof sub.customer === 'string' ? sub.customer : sub.customer.id;
   await st.customers.update(cust, { preferred_locales: [t(M.stripe_locale, lang)], metadata: { lang } });
+  await st.subscriptions.update(sub.id, { metadata: { lang } });
   return `Correos en ${LANG_LABEL[lang]} desde ahora.`;
 }
 

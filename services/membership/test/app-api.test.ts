@@ -2,10 +2,12 @@
 // the panel's own demo families.
 import { describe, expect, it } from 'vitest';
 import type Stripe from 'stripe';
-import { act, events, mail, one, quote, snapshot, toFamily, toInvoice } from '../src/app-api.ts';
+import { act, events, lang, mail, one, quote, snapshot, toFamily, toInvoice } from '../src/app-api.ts';
 import { demoSubscriptions } from '../src/panel/demo.ts';
 import { family, isCurrent, tasks } from '../src/panel/model.ts';
 import { outbox } from '../src/email/send.ts';
+import { ops } from '../src/register.ts';
+import * as R from '../src/roster.ts';
 import { testEnv } from './helpers.ts';
 import { fakeStripe } from './fake-stripe.ts';
 
@@ -38,6 +40,60 @@ describe('what the app reads', () => {
     expect(toInvoice({ ...i, amount_remaining: 0 } as Stripe.Invoice, true)).toBeNull();
   });
   it('refuses a date that is not one', async () => { await expect(snapshot(testEnv(), fake().st, 'ayer', NOW)).rejects.toThrow(); });
+});
+
+describe('the language somebody picks in the app', () => {
+  const HEADER = ['id', 'estado', 'nombre', 'apellidos', 'familia', 'email_de_quien_paga', 'idioma'];
+  const sheet = async (rows: string[][]) => {
+    const env = testEnv();
+    await env.KV.put('reg:snap', JSON.stringify({ at: NOW, header: HEADER, problems: [], rows: rows.map((r) => Object.fromEntries(HEADER.map((h, i) => [h, r[i] ?? '']))) }));
+    return env;
+  };
+  const cells = async (env: ReturnType<typeof testEnv>) => (await ops(env)).map((o) => o.op === 'set' && [o.id, o.col, o.value]);
+  const ROWS = [['A-0001', 'activo', 'Marta', 'Vidal Serra', 'F1', 'marta@example.com', 'castellano'], ['A-0002', 'activo', 'J\u00falia', 'Coll Vidal', 'F1', '', ''],
+    ['A-0003', 'baja', 'Marta', 'Vidal Serra', 'F9', '', '']];
+  const marta = { name: 'marta vidal  serra', email: 'Marta@example.com', by: 'Marta' };
+
+  it('goes on their own row at once, and their membership\u2019s emails follow', async () => {
+    const env = await sheet(ROWS), { st, told } = fake();
+    expect(await lang(env, st, { ...marta, lang: 'ca', ref: GARCIA }, NOW)).toBe(true);
+    // Stripe's own pages have no Catalan
+    expect(told.find((x) => x.startsWith('customer'))).toContain('"preferred_locales":["es"]');
+    expect(await cells(env)).toEqual([['A-0001', 'idioma', 'catal\u00e0']]);
+    expect((await one(env, st, GARCIA, NOW)).families[0].lang).toBe('ca');
+    expect(await events(env, GARCIA)).toMatchObject([{ a: 'lang', by: 'Marta' }]);
+    // the same again writes nothing; another one replaces what the sheet has not yet taken
+    const before = await env.KV.get('reg:out');
+    await lang(env, st, { ...marta, lang: 'ca', ref: GARCIA }, NOW);
+    expect(await env.KV.get('reg:out')).toBe(before);
+    expect(await events(env, GARCIA)).toHaveLength(1);
+    await lang(env, st, { ...marta, lang: 'en' }, NOW);
+    expect(await cells(env)).toEqual([['A-0001', 'idioma', 'english']]);
+  });
+  it('somebody who does not pay changes their own row and nobody\u2019s emails', async () => {
+    const env = await sheet(ROWS), { st } = fake(), was = (await one(env, st, GARCIA, NOW)).families[0].lang;
+    expect(await lang(env, st, { name: 'J\u00falia Coll Vidal', email: '', by: 'J\u00falia', lang: 'ja' }, NOW)).toBe(true);
+    expect(await cells(env)).toEqual([['A-0002', 'idioma', '\u65e5\u672c\u8a9e']]);
+    expect((await one(env, st, GARCIA, NOW)).families[0].lang).toBe(was);
+  });
+  it('a family still in the transition is written to in it, only when it is the payer\u2019s choice', async () => {
+    for (const [who, want] of [[marta, 'en'], [{ name: 'J\u00falia Coll Vidal', email: '', by: 'J\u00falia' }, 'es']] as const) {
+      const env = await sheet(ROWS), { st } = fake();
+      await R.put(env, { id: 'house1', key: 'F1', status: 'pending', email: 'marta@example.com', name: 'Marta', lang: 'es', people: [], notes: [], log: [], sent: {}, old: {} } as unknown as R.Household);
+      await env.KV.put('roster:index', JSON.stringify(['house1']));
+      await lang(env, st, { ...who, lang: 'en' }, NOW);
+      expect((await R.get(env, 'house1'))?.lang).toBe(want);
+    }
+  });
+  it('guesses nobody, refuses what is not a language, and says when to try again', async () => {
+    const env = await sheet(ROWS), { st } = fake();
+    expect(await lang(env, st, { name: 'Marta Vidal', email: '', by: 'x', lang: 'ca' }, NOW)).toBe(true);
+    expect(await lang(env, st, { ...marta, lang: 'fr' }, NOW)).toBe(true);
+    expect(await cells(env)).toEqual([]);
+    // a membership that cannot be read does not stop the sheet
+    expect(await lang(env, st, { ...marta, lang: 'ca', ref: 'nonsense' }, NOW)).toBe(false);
+    expect(await cells(env)).toHaveLength(1);
+  });
 });
 
 describe('what the app changes', () => {

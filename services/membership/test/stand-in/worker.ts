@@ -35,6 +35,7 @@ export class AppApi extends WorkerEntrypoint {
   act(ref: string, a: string, slot: number | null, by: string, v?: string) { return api.act(env, stripe(), ref, a, slot, by, v); }
   quote(ref: string, a: string, slot: number | null) { return api.quote(stripe(), ref, a, slot); }
   events(ref: string) { return api.events(env, ref); }
+  lang(x: { name: string; email: string; lang: string; by: string; ref?: string | null }) { return api.lang(env, stripe(), x); }
   mail(m: { to: string; subject: string; html: string }) { return api.mail(env, m); }
   reset() { st = undefined; }
 }

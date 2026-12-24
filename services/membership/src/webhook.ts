@@ -19,6 +19,7 @@ import { actionUrl, notifyKeikogiReady } from './actions.ts';
 import * as member from './email/member.ts';
 import { isCash, payByMs } from './cash.ts';
 import { cardGiven } from './cardlink.ts';
+import { fillLang } from './register.ts';
 import { dropHeights, readHeights } from './height.ts';
 import { admin, todo, dashboard, B, type Todo } from './email/admin.ts';
 
@@ -163,6 +164,8 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
       B.button('Abrir en el panel', `${env.API_ORIGIN}/panel/miembros?id=${sub.id}`),
       B.small(`O <a href="${dashboard(env, `subscriptions/${sub.id}`)}">en Stripe</a>, para los pagos.`)
     ], 'signup');
+  // The register's empty `idioma` takes the language they signed up in.
+  await fillLang(env, sub, now).catch((e) => log({ route: 'welcome', outcome: 'lang_error', error: (e as Error).message?.slice(0, 200) }));
   // Sent: the heights have done their job.
   if (keikogi) await dropHeights(env, meta.signup_id).catch(() => {});
 }

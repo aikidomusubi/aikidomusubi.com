@@ -274,6 +274,12 @@ instructors:
   # named in _data/calendar.yml when they take a class (November 2026).
   - { id: fernandez-j, name: "J. Fernández", ja: "フリオ　フェルナンデス" }
   - { id: lucas,      name: "C. Lucas",   ja: "カルレス　ルカス" }
+  # A guest: a weapons class about once a month, from 2027. Not on the
+  # association's team, so the grade is here, and there is no `rank`. Each class
+  # is an entry in _data/calendar.yml with `instructors: [reboll]`. The
+  # members' app is not for guests: the director or superadmin takes the list.
+  - { id: reboll,     name: "A. Reboll",
+      grade: { es: "5.º dan", ca: "5è dan", en: "5th dan", ja: "五段" } }
   # `grade` ON AN INSTRUCTOR, AND WHY IT IS HERE RATHER THAN IN about.yml.
   #
   # The aikido instructors carry their grade in _data/about.yml, because they

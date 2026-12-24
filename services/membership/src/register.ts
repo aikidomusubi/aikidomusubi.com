@@ -6,6 +6,12 @@
 // panel's, type a third, or ignore it. Only then does anything move, either
 // way.
 //
+// One exception, also his (24 December 2026): the column `idioma`. Nobody asks
+// members for their language, so what they pick themselves is written without
+// waiting for him: the language chosen in the members' app (pickLang, always,
+// because it is their latest word) and the one of the signup page (fillLang,
+// only into an empty cell).
+//
 // The sheet's script (docs/membership/registro-sync.gs) sends a snapshot of
 // the Socios tab every few minutes and on edits:
 //
@@ -434,6 +440,58 @@ async function loadSubs(env: Env): Promise<Stripe.Subscription[]> {
     if (isCurrent(s) || isFormer(s)) out.push(s);
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// The language people choose themselves: the one thing written unasked
+// ---------------------------------------------------------------------------
+export interface Picked { row: string | null; wrote: boolean; family: boolean }
+
+// Somebody chose a language in the members' app. It goes on their own row, and
+// on their family's emails if they pay and are still in the transition; a
+// family already on Stripe is changed by the caller (src/app-api.ts).
+export async function pickLang(env: Env, who: { name: string; email: string }, lang: string, by: string, now = Date.now()): Promise<Picked> {
+  const none: Picked = { row: null, wrote: false, family: false };
+  const snap = await snapshot(env);
+  if (!snap || !snap.header.includes('idioma') || !isLang(lang)) return none;
+  const out = await openOut(env);
+  // Somebody who left may share a name with somebody who is here.
+  const rows = overlay(snap.rows, out.list).filter((r) => r.id && !r.id.startsWith('+') && active(r));
+  const email = who.email.trim().toLowerCase();
+  const id = match(rows.map((r) => ({ id: r.id, nombre: r.nombre ?? '', apellidos: r.apellidos ?? '', familia: r.familia ?? '', payer: (r.email_de_quien_paga ?? '').toLowerCase() })), who.name, [], email);
+  const r = id ? rows.find((x) => x.id === id) : undefined;
+  if (!r) return none;
+  const wrote = R.language(r.idioma ?? '') !== lang;
+  if (wrote) {
+    setCell(out, r.id, 'idioma', LANG_LABEL[lang], 'Idioma elegido en la app');
+    await closeOut(env, out);
+    await activity(env, { t: now, a: 'reg_app_lang', by, who: `${full(r)} · ${LANG_LABEL[lang]}` });
+  }
+  const h = r.familia && email && (r.email_de_quien_paga ?? '').toLowerCase() === email
+    ? (await R.all(env)).find((x) => x.key === r.familia && x.status !== 'signed' && x.lang !== lang) : undefined;
+  if (h) {
+    h.lang = lang;
+    R.note(h, `${by.replace(/^app:/, '')}, en la app`, `Idioma: ${LANG_LABEL[lang]}`, now);
+    await R.put(env, h);
+  }
+  return { row: r.id, wrote, family: !!h };
+}
+
+// A signup has finished: if the sheet says no language for the family, it
+// takes the one of the page they signed up on. One that disagrees waits on the
+// Registro page like everything else.
+export async function fillLang(env: Env, sub: Stripe.Subscription, now = Date.now()): Promise<boolean> {
+  const snap = await snapshot(env);
+  if (!snap) return false;
+  const [out, lk, hs] = await Promise.all([openOut(env), links(env), R.all(env)]);
+  const d = differences({ header: snap.header, rows: overlay(snap.rows, out.list), subs: [sub], hs, links: lk, now })
+    .find((x) => x.kind === 'lang' && x.sub === sub.id && !x.sheet);
+  const lang = d && R.language(d.panel);
+  if (!d?.row || !lang) return false;
+  setCell(out, d.row, 'idioma', LANG_LABEL[lang], 'Idioma de la inscripción');
+  await closeOut(env, out);
+  await activity(env, { t: now, a: 'reg_web_lang', by: 'la web', who: `${d.who} · ${LANG_LABEL[lang]}`, s: sub.id });
+  return true;
 }
 
 export interface Review { snap: Snapshot | null; diffs: Diff[]; hidden: Diff[]; ops: Op[] }

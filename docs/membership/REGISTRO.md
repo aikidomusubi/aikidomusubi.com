@@ -3,7 +3,8 @@
 The Google Sheet «Registro de socios» says **who is a member**. Stripe says
 **who pays what**, and the transition roster says what each family that has
 not moved over yet will be asked for. Since 20 December 2026 the three are
-compared every few minutes, and **nothing changes by itself**: every
+compared every few minutes, and **nothing changes by itself** (except the
+language people pick for themselves; see `idioma` below): every
 difference waits on the panel's **Registro** page (Juanma's account only) until
 it has been decided there. Code: `services/membership/src/register.ts` (the
 Worker's side) and `docs/membership/registro-sync.gs` (the sheet's side).
@@ -32,7 +33,7 @@ Worker's side) and `docs/membership/registro-sync.gs` (the sheet's side).
 | a person's name | `nombre` + `apellidos` | the name on the membership (and the Stripe customer, if it was the same name) | both |
 | payer's email | `email_de_quien_paga` | the Stripe customer's email: where receipts go, and the portal sign-in | both |
 | payer's phone | `telefono` of the payer's row, or `tutor_telefono` of the children's when the payer does not train. Any number of the family's counts as a match, and a cell may hold two | the Stripe customer's phone | both |
-| the language of our emails to them | `idioma`, on the payer's row (castellano · català · english · 日本語) | `lang` on the membership and the Stripe customer: chosen at signup, or changed on the family's page. Stripe's own receipts follow it too, in Spanish for a Catalan family | both; **Escribir en la hoja los N idiomas que le faltan** fills in the empty ones, and never one that disagrees |
+| the language of our emails to them | `idioma`, on the payer's row (castellano · català · english · 日本語) | `lang` on the membership and the Stripe customer: chosen at signup, or changed on the family's page. Stripe's own receipts follow it too, in Spanish for a Catalan family | both; **Escribir en la hoja los N idiomas que le faltan** fills in the empty ones, and never one that disagrees. **The one column written without asking** (Juanma, 24 December 2026): the language somebody picks in the members' app goes on their own row and, if they pay, on their emails; the language of the signup page fills an empty cell |
 | where they train | `centro` | the venue on the membership. Never moves a price; for a municipal-pass member only the panel's can go to the sheet | both |
 | birth month (minors) | `nacimiento` | the year and month on the membership, which decide when the fee changes | sheet → panel, or edit |
 | the 2027 fee and its state | `cuota_2027` (mes · trimestre · año · efectivo mes/trimestre/año), `estado_2027` (pendiente · enlace enviado · inscrito · no sigue) | Stripe, and the transition for families not yet moved over | panel → sheet; **Escribir las N en la hoja** does them all |

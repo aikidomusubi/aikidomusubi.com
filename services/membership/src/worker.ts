@@ -16,5 +16,6 @@ export class AppApi extends WorkerEntrypoint<Env> {
   act(ref: string, a: string, slot: number | null, by: string, v?: string) { return api.act(this.env, stripe(this.env), ref, a, slot, by, v); }
   quote(ref: string, a: string, slot: number | null) { return api.quote(stripe(this.env), ref, a, slot); }
   events(ref: string) { return api.events(this.env, ref); }
+  lang(x: { name: string; email: string; lang: string; by: string; ref?: string | null }) { return api.lang(this.env, stripe(this.env), x); }
   mail(m: { to: string; subject: string; html: string }) { return api.mail(this.env, m); }
 }
