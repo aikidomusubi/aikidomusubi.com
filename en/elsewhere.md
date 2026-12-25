@@ -6,7 +6,7 @@ description: "The aikido seminars we travel to at other dojos and in other citie
 permalink: /en/elsewhere/
 lang: en
 i18n-ref: elsewhere-Kp8vR2Qs
-last_modified: 2026-09-17
+last_modified: 2026-12-25
 ---
 
 # Elsewhere

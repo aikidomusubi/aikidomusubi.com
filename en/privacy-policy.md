@@ -5,7 +5,7 @@ description: What personal data we process, for what purpose and legal basis, fo
 permalink: /en/privacy-policy/
 lang: en
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-24
+last_modified: 2026-12-26
 ---
 
 # Privacy Policy
@@ -15,7 +15,7 @@ What personal data we process, for what purpose and legal basis, for how long, a
 {% include legal-summary.html %}
 
 
-**Last updated: 24 December 2026**
+**Last updated: 26 December 2026**
 
 This English version is provided for convenience. In the event of any discrepancy, the Spanish version prevails, as this website is operated under Spanish law.
 
@@ -76,6 +76,7 @@ For the registration of minors under 14 years of age, the **consent of the paren
 - **Who sees it:** you; the instructors, your photo, grade and attendance; the management of the dojo, your full profile; and the treasurer, your fee. Other members see nothing of yours. No automated decisions are made: the instructor decides who takes an examination.
 - **Minors:** their profile is kept by their parent or guardian. From the age of 12, that person can open them access of their own on their phone, which does not show the fee, the receipts or the contact details, and can close it at any time.
 - **Where it is kept:** in a Cloudflare database located in the European Union. Notifications reach your phone encrypted, through the service of your phone or browser (Apple, Google or Mozilla). A backup is saved every day in the same private Google Drive folder as the member register.
+- **If you come on trial or on a visit:** the instructor writes down on the register your name, the classes you come to and, if anybody did, who invited you, to know who is on the mat and to recognise you when you come back (legitimate interest, Art. 6.1.f GDPR). Only the instructors and the management of the dojo see it. It is deleted five years after your last visit, or sooner if you ask.
 - **For how long:** while you are a member. When you leave, your profile is archived for the periods in section 3, or deleted sooner if you ask. Notices, about 200 days; a device that is not used, 90 days; the IP address, 2 days at most in the app and 7 in the service logs. Backups, 60 days at most. In the app you can download a copy of your data and delete your account.
 
 ## 3. How long do we keep the data?

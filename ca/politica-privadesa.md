@@ -5,7 +5,7 @@ description: Quines dades personals tractem, amb quina finalitat i base legal, d
 permalink: /ca/politica-privadesa/
 lang: ca
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-24
+last_modified: 2026-12-26
 ---
 
 # Política de Privadesa
@@ -15,7 +15,7 @@ Quines dades personals tractem, amb quina finalitat i base legal, durant quant t
 {% include legal-summary.html %}
 
 
-**Última actualització: 24 de desembre de 2026**
+**Última actualització: 26 de desembre de 2026**
 
 Aikido Musubi es compromet a protegir la privadesa dels usuaris del seu lloc web, dels seus socis, alumnes i de qualsevol persona les dades personals de la qual tracti. Aquesta Política de Privadesa s'ha redactat de conformitat amb el Reglament (UE) 2016/679 (Reglament General de Protecció de Dades, "RGPD") i la Llei Orgànica 3/2018, de 5 de desembre, de Protecció de Dades Personals i garantia dels drets digitals (LOPDGDD).
 
@@ -74,6 +74,7 @@ Per a la inscripció de menors de 14 anys, és imprescindible el **consentiment 
 - **Qui les veu:** vós; els instructors, la foto, el grau i l'assistència; la direcció del dojo, la fitxa completa; i tresoreria, la quota. Els altres membres no veuen res vostre. No es prenen decisions automatitzades: qui es presenta a un examen ho decideix l'instructor.
 - **Menors:** el seu perfil el porta el pare, la mare o el tutor. A partir dels 12 anys, qui el porta pot obrir-li un accés propi al seu mòbil, que no mostra la quota, els rebuts ni les dades de contacte, i pot tancar-lo en qualsevol moment.
 - **On es guarden:** en una base de dades de Cloudflare situada a la Unió Europea. Els avisos al mòbil arriben xifrats a través del servei del vostre telèfon o navegador (Apple, Google o Mozilla). Cada dia es desa una còpia de seguretat a la mateixa carpeta privada de Google Drive que el registre de socis.
+- **Si veniu de prova o de visita:** l'instructor apunta a la llista el vostre nom, les classes a què veniu i, si n'hi ha, qui us ha convidat, per saber qui hi ha al tatami i reconèixer-vos quan torneu (interès legítim, art. 6.1.f RGPD). Només ho veuen els instructors i la direcció del dojo. S'esborra cinc anys després de l'última visita, o abans si ho demaneu.
 - **Durant quant de temps:** mentre sigueu membres. Quan us doneu de baixa, la fitxa s'arxiva durant els terminis de l'apartat 3, o s'esborra abans si ho demaneu. Els avisos, uns 200 dies; un dispositiu sense fer servir, 90 dies; l'adreça IP, 2 dies com a màxim a l'app i 7 als registres del servei. Les còpies de seguretat, 60 dies com a màxim. A l'app podeu descarregar una còpia de les vostres dades i esborrar el vostre compte.
 
 ## 3. Durant quant de temps conservem les dades?

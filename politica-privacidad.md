@@ -5,7 +5,7 @@ description: Qué datos personales tratamos, con qué finalidad y base legal, du
 permalink: /politica-privacidad/
 lang: es
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-24
+last_modified: 2026-12-26
 ---
 
 # Política de Privacidad
@@ -15,7 +15,7 @@ Qué datos personales tratamos, con qué finalidad y base legal, durante cuánto
 {% include legal-summary.html %}
 
 
-**Última actualización: 24 de diciembre de 2026**
+**Última actualización: 26 de diciembre de 2026**
 
 Aikido Musubi se compromete a proteger la privacidad de los usuarios de su sitio web, de sus socios, alumnos y de cualquier persona cuyos datos personales trate. La presente Política de Privacidad se ha redactado de conformidad con el Reglamento (UE) 2016/679 (Reglamento General de Protección de Datos, "RGPD") y la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD).
 
@@ -74,6 +74,7 @@ Para la inscripción de menores de 14 años, es imprescindible el **consentimien
 - **Quién los ve:** usted; los instructores, la foto, el grado y la asistencia; la dirección del dojo, la ficha completa; y tesorería, la cuota. Los demás miembros no ven nada suyo. No se toman decisiones automatizadas: quién se presenta a un examen lo decide el instructor.
 - **Menores:** su perfil lo lleva su padre, madre o tutor. A partir de los 12 años, quien lo lleva puede abrirle un acceso propio en su móvil, que no muestra la cuota, los recibos ni los datos de contacto, y puede cerrarlo en cualquier momento.
 - **Dónde se guardan:** en una base de datos de Cloudflare situada en la Unión Europea. Los avisos en el móvil llegan cifrados a través del servicio de su teléfono o navegador (Apple, Google o Mozilla). Cada día se guarda una copia de seguridad en la misma carpeta privada de Google Drive que el registro de socios.
+- **Si viene de prueba o de visita:** el instructor apunta en la lista su nombre, las clases a las que viene y, si lo hay, quién le ha invitado, para saber quién está en el tatami y reconocerle cuando vuelva (interés legítimo, art. 6.1.f RGPD). Solo lo ven los instructores y la dirección del dojo. Se borra a los cinco años de su última visita, o antes si lo pide.
 - **Durante cuánto tiempo:** mientras sea miembro. Al darse de baja, la ficha se archiva durante los plazos del apartado 3, o se borra antes si lo pide. Los avisos, unos 200 días; un dispositivo sin usar, 90 días; la dirección IP, 2 días como máximo en la app y 7 en los registros del servicio. Las copias de seguridad, 60 días como máximo. En la app puede descargar una copia de sus datos y borrar su cuenta.
 
 ## 3. ¿Durante cuánto tiempo conservamos los datos?

@@ -6,7 +6,7 @@ description: "Los seminarios de aikido a los que vamos en otros dojos y ciudades
 permalink: /fuera-del-dojo/
 lang: es
 i18n-ref: elsewhere-Kp8vR2Qs
-last_modified: 2026-09-17
+last_modified: 2026-12-25
 ---
 
 # Fuera del dojo

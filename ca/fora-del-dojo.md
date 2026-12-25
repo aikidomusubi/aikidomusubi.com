@@ -6,7 +6,7 @@ description: "Els seminaris d'aikido on anem en altres dojos i ciutats, de Barce
 permalink: /ca/fora-del-dojo/
 lang: ca
 i18n-ref: elsewhere-Kp8vR2Qs
-last_modified: 2026-09-17
+last_modified: 2026-12-25
 ---
 
 # Fora del dojo

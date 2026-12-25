@@ -6,7 +6,7 @@ description: "他道場や他都市で参加する合気道講習会。バルセ
 permalink: /ja/elsewhere/
 lang: ja
 i18n-ref: elsewhere-Kp8vR2Qs
-last_modified: 2026-09-17
+last_modified: 2026-12-25
 ---
 
 # 出稽古
