@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Christian Morgenstern 5è Dan Aikikai"
 title_en: "Christian Morgenstern 5th Dan Aikikai"
 title_es: "Christian Morgenstern 5.º Dan Aikikai"
-title_ja: "クリスティアン　モルゲンシュテルン 五段 合気会"
+title_ja: "クリスティアン モルゲンシュテルン 五段 合気会"
 
 instructor_ca: "Christian Morgenstern"
 grade_ca: "5è dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Christian Morgenstern"
 grade_en: "5th dan Aikikai"
 instructor_es: "Christian Morgenstern"
 grade_es: "5.º dan Aikikai"
-instructor_ja: "クリスティアン　モルゲンシュテルン"
+instructor_ja: "クリスティアン モルゲンシュテルン"
 grade_ja: "五段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
   El próximo sábado 24 de febrero tenemos el placer de acoger en nuestro dojo las tan esperadas clases especiales de Aikido a cargo de Christian Morgenstern, 5.º dan Aikikai.
 desc_ja: >-
-  ２月２４日（土）に私たちの道場で、待ちに待ったクリスティアン　モルゲンシュテルン（五段）による特別稽古が行われます。
+  ２月２４日（土）に私たちの道場で、待ちに待ったクリスティアン モルゲンシュテルン（五段）による特別稽古が行われます。
 
 image_ca: "events-hFZ2XXIp-2024-02-24-christian-morgenstern-5th-dan-ca"
 image_en: "events-hFZ2XXIp-2024-02-24-christian-morgenstern-5th-dan-ca"

@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Emilio Cardia Shihan 6è Dan Aikikai"
 title_en: "Emilio Cardia Shihan 6th Dan Aikikai"
 title_es: "Emilio Cardia Shihan 6.º Dan Aikikai"
-title_ja: "エミリオ　カルディア 師範 六段 合気会"
+title_ja: "エミリオ カルディア 師範 六段 合気会"
 
 instructor_ca: "Emilio Cardia Shihan"
 grade_ca: "6è dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Emilio Cardia Shihan"
 grade_en: "6th dan Aikikai"
 instructor_es: "Emilio Cardia Shihan"
 grade_es: "6.º dan Aikikai"
-instructor_ja: "エミリオ　カルディア 師範"
+instructor_ja: "エミリオ カルディア 師範"
 grade_ja: "六段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
  ¡Estamos muy emocionados de presentar una masterclass de Aikido única con Emilio Cardia Sensei de Aikikai Corsico, previa al seminario en Badalona los días 19 y 20 de octubre! No te pierdas este evento especial el viernes 18 de octubre en Aikido Musubi (Av. d'Alfons XIII, 351 08918 Badalona, Barcelona).
 desc_ja: >-
- アイキカイ・コルシコのエミリオ　カルディア先生を迎え、１０月１９日・２０日のバダロナでのセミナーに先立ち、特別合気道マスタークラスを開催することをお知らせします！ １０月１８日（金）に合気道産靈（バルセロナ、バダロナのアルフォンソ１３世通り３５１番地）でお会いしましょう。
+ アイキカイ・コルシコのエミリオ カルディア先生を迎え、１０月１９日・２０日のバダロナでのセミナーに先立ち、特別合気道マスタークラスを開催することをお知らせします！ １０月１８日（金）に合気道産靈（バルセロナ、バダロナのアルフォンソ１３世通り３５１番地）でお会いしましょう。
 
 image_ca: "events-hFZ2XXIp-2024-10-18-emilio-cardia-shihan-6th-dan-ca"
 image_en: "events-hFZ2XXIp-2024-10-18-emilio-cardia-shihan-6th-dan-en"

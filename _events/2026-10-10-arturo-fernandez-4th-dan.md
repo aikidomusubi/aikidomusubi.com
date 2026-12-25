@@ -5,7 +5,7 @@ category: masterclass
 title_ca: "Arturo Fernández 4t Dan Aikikai"
 title_en: "Arturo Fernández 4th Dan Aikikai"
 title_es: "Arturo Fernández 4.º Dan Aikikai"
-title_ja: "アルトゥーロ　フェルナンデス 四段 合気会"
+title_ja: "アルトゥーロ フェルナンデス 四段 合気会"
 
 instructor_ca: "Arturo Fernández"
 grade_ca: "4t dan Aikikai"
@@ -13,7 +13,7 @@ instructor_en: "Arturo Fernández"
 grade_en: "4th dan Aikikai"
 instructor_es: "Arturo Fernández"
 grade_es: "4.º dan Aikikai"
-instructor_ja: "アルトゥーロ　フェルナンデス"
+instructor_ja: "アルトゥーロ フェルナンデス"
 grade_ja: "四段 合気会"
 
 desc_ca: >-
@@ -23,7 +23,7 @@ desc_en: >-
 desc_es: >-
   Sábado 10 de octubre, de 12:00 a 13:00, masterclass con Arturo Fernández en Aikido Musubi. Entrada libre: ¡te esperamos!
 desc_ja: >-
-  １０月１０日（土）12:00～13:00に、合気道産靈でアルトゥーロ　フェルナンデスによるマスタークラスを開催します。参加無料、どなたでもご参加いただけます！
+  １０月１０日（土）12:00～13:00に、合気道産靈でアルトゥーロ フェルナンデスによるマスタークラスを開催します。参加無料、どなたでもご参加いただけます！
 
 # One poster, in Catalan, shown in all four languages — same as Pedro
 # Fortes and Pablo Martín. A per-language set exists only where one

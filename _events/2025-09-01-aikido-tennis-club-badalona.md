@@ -14,7 +14,7 @@ instructor_en: "Joan Manel Molina Caler"
 grade_en: "3rd dan Aikikai"
 instructor_es: "Joan Manel Molina Caler"
 grade_es: "3.er dan Aikikai"
-instructor_ja: "ジョアン・マネル　モリナ・カレー"
+instructor_ja: "ジョアン・マネル モリナ・カレー"
 grade_ja: "参段 合気会"
 
 desc_ca: >-
@@ -24,7 +24,7 @@ desc_en: >-
 desc_es: >-
   Clase regular en el Tennis Club Badalona, lunes y viernes de 20:00 a 21:00, con Joan Manel Molina Caler. Un arte marcial japonés que combina defensa personal y armonía: movimientos fluidos para redirigir el ataque sin oponer fuerza. Mejora el equilibrio, la concentración y la confianza, y es apto para todas las edades. La primera clase es gratuita.
 desc_ja: >-
-  テニスクラブ・バダロナでの定期稽古。月曜と金曜の20:00～21:00、ジョアン・マネル　モリナ・カレー（参段）が指導します。合気道は護身と和を同じ動きの中に置く武道です。力で受けず、流れで導きます。均衡・集中・自信を養い、年齢を問いません。初回の稽古は無料です。
+  テニスクラブ・バダロナでの定期稽古。月曜と金曜の20:00～21:00、ジョアン・マネル モリナ・カレー（参段）が指導します。合気道は護身と和を同じ動きの中に置く武道です。力で受けず、流れで導きます。均衡・集中・自信を養い、年齢を問いません。初回の稽古は無料です。
 
 image_ca: "events-hFZ2XXIp-2025-09-01-aikido-tennis-club-badalona-es"
 image_en: "events-hFZ2XXIp-2025-09-01-aikido-tennis-club-badalona-es"

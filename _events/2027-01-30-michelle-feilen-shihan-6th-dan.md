@@ -5,7 +5,7 @@ category: masterclass
 title_ca: "Michelle Feilen Shihan 6è Dan Aikikai"
 title_en: "Michelle Feilen Shihan 6th Dan Aikikai"
 title_es: "Michelle Feilen Shihan 6.º Dan Aikikai"
-title_ja: "ミシェル　フェイレン 師範 六段 合気会"
+title_ja: "ミシェル フェイレン 師範 六段 合気会"
 
 instructor_ca: "Michelle Feilen Shihan"
 grade_ca: "6è dan Aikikai"
@@ -13,7 +13,7 @@ instructor_en: "Michelle Feilen Shihan"
 grade_en: "6th dan Aikikai"
 instructor_es: "Michelle Feilen Shihan"
 grade_es: "6.º dan Aikikai"
-instructor_ja: "ミシェル　フェイレン 師範"
+instructor_ja: "ミシェル フェイレン 師範"
 grade_ja: "六段 合気会"
 
 desc_ca: >-
@@ -23,7 +23,7 @@ desc_en: >-
 desc_es: >-
   Sábado 30 de enero, de 12:00 a 13:00, masterclass con Michelle Feilen en Aikido Musubi. Entrada libre: ¡te esperamos!
 desc_ja: >-
-  １月３０日（土）12:00～13:00に、合気道産靈でミシェル　フェイレンによるマスタークラスを開催します。参加無料、どなたでもご参加いただけます！
+  １月３０日（土）12:00～13:00に、合気道産靈でミシェル フェイレンによるマスタークラスを開催します。参加無料、どなたでもご参加いただけます！
 
 image_ca: "events-hFZ2XXIp-2027-01-30-michelle-feilen-shihan-6th-dan-ca"
 image_en: "events-hFZ2XXIp-2027-01-30-michelle-feilen-shihan-6th-dan-ca"

@@ -309,6 +309,24 @@ describe('the panel tab', () => {
     expect(s.page).toContain('href="/panel/transicion"');
   });
 
+  it('tells a paused fee from somebody who is not coming back, by the register', async () => {
+    const env = testEnv();
+    await R.load(env, R.fromSheet(SHEET, NOW).households, 'test', NOW);
+    const { worker, cookie, csrf } = await signIn(env);
+    const h = (await R.all(env)).find((x) => x.key === '1')!;
+    h.people[0].row = 'A-0001';
+    await R.put(env, h);
+    await worker.fetch(form('/panel/transicion', { csrf, a: 'leaving', h: h.id }, cookie), env);
+    const page = async (estado: string) => {
+      await env.KV.put('reg:snap', JSON.stringify({ at: NOW, header: ['id', 'estado'], problems: [], rows: [{ id: 'A-0001', estado }] }));
+      return (await worker.fetch(get('/panel/transicion', cookie), env)).text();
+    };
+    expect(await page('baja')).not.toMatch(/en pausa/);
+    const ice = await page('pausado');
+    expect(ice).toContain('Cuota en pausa: sigue siendo miembro');
+    expect(ice).toContain('<b>1</b><span>cuota en pausa</span>');
+  });
+
   it('marks, settles, corrects and opens an assisted signup', async () => {
     const env = testEnv();
     await R.load(env, R.fromSheet(SHEET, NOW).households, 'test', NOW);

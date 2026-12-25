@@ -474,11 +474,11 @@ counting as a violation of itself. Everything it prints should be spaced;
 Two conventions it deliberately does NOT touch. **A country abbreviation stays
 closed up** — `EU-U.S. Data Privacy Framework` on `/politica-privacidad/` is
 the framework's own name and `U.S.` is not somebody's initials. And **the
-Japanese readings have their own rule** (Juanma's, 24 December 2026): the
-wide Japanese space (U+3000) between given name and surname, never the
-ordinary one, and a katakana middle dot inside a compound given name and
-between two surnames: `ジョアン・マネル　モリナ`, `ジョアン・マネル　モリナ・カレー`. Places and facilities keep
-their dots. The members' app and the register follow the same rule.
+Japanese readings have their own rule** (Juanma's, 25 December 2026): an
+ordinary space between given name and surname, and a katakana middle dot inside a compound given name and
+between two surnames: `ジョアン・マネル モリナ`, `ジョアン・マネル モリナ・カレー`. Places and facilities keep
+their dots. The wide Japanese space (U+3000) is for one thing only: a member's
+own name on their card in the members' app.
 
 ### Grades in Japanese follow the Aikikai's own page
 
@@ -641,7 +641,8 @@ teacher), and that the substitute is linked in the app. That link is
 "instructor de la web" in the member's edit page there, against an `id` of
 `instructors` in `schedule.yml`, so a yudansha who has never taught needs a line
 in that list first, without a `rank`. The reason for a substitution is never
-written anywhere.
+written anywhere. When its end is not known, the note says "temporalmente" and
+no month, so that extending or ending it never leaves a wrong promise online.
 
 **Saturday karate is cancelled by hand on the Saturdays something else has the
 mat.** The overlap is derivable in principle — a Saturday `_events/` entry

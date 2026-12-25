@@ -148,6 +148,13 @@ less what any keikogi already handed over cost (`offer.cost` in `_data/fees.yml`
 ends the membership at once and emails the family the amount. No reason is needed, and
 no health or other evidence should be asked for. A monthly plan has nothing to refund.
 
+**Someone goes away for a while and will be back:** their fee is paused. They stay a
+member, keep the members' app and pay nothing. If a fee is running, end it at the end of
+its period first. Then put `pausado` in the register's `estado` column and press
+**Poner su cuota en pausa** on their page in the app. For everything that charges or emails,
+`pausado` counts as not active. When they come back they sign up again with the same
+email: the app ends the pause by itself, and the panel's Registro page proposes `activo`.
+
 **Cancel by email or in person:** in the panel, open the family →
 **Dar de baja al final del periodo**. (Or Dashboard → Subscriptions → Cancel → **At the
 end of the period**.) The family gets the confirmation email by itself either way, and

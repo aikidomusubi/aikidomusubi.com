@@ -17,6 +17,7 @@ import type { Env } from '../env.ts';
 import { esc, madrid, money } from '../data.ts';
 import { log, readBody } from '../http.ts';
 import * as R from '../roster.ts';
+import { paused, snapshot } from '../register.ts';
 import { issueLink, step } from '../transition.ts';
 import { situationLink, turn, deliver } from '../email/transition.ts';
 import { icon, initials } from './views.ts';
@@ -36,10 +37,10 @@ function form(csrf: string, a: string, h: string, label: string, cls = 'alt', ic
 <button class="btn ${cls}" type="submit">${ic ? icon(ic) : ''}${esc(label)}</button></form>`;
 }
 
-function line(h: R.Household): string {
+function line(h: R.Household, ice: boolean): string {
   const bits: string[] = [];
   if (h.status === 'held') bits.push(`Debe ${money(h.owes, 'es')} · enlace retenido`);
-  if (h.status === 'leaving') bits.push('No sigue');
+  if (h.status === 'leaving') bits.push(ice ? 'Cuota en pausa: sigue siendo miembro y no paga mientras esté fuera' : 'No sigue');
   if (!h.email) bits.push('Sin correo');
   if (h.sent.link) bits.push(`enlace el ${dShort(h.sent.link)}`);
   else if (h.sent.situation) bits.push(`avisado el ${dShort(h.sent.situation)}`);
@@ -52,7 +53,7 @@ function line(h: R.Household): string {
   return bits.join(' · ');
 }
 
-function row(h: R.Household, csrf: string, now: number): string {
+function row(h: R.Household, csrf: string, now: number, ice: boolean): string {
   const names = h.people.map((p) => p.given).join(', ');
   const btns: string[] = [];
   const soon = h.switchMonth && now >= R.linkDay(h.switchMonth) - 40 * 86400000;
@@ -69,7 +70,7 @@ function row(h: R.Household, csrf: string, now: number): string {
       `<label for="d-${esc(h.id)}">Pagado hasta</label><input id="d-${esc(h.id)}" class="tin" type="date" name="until" value="${esc(h.old.until ?? '')}" required>`)}</details>`);
   }
   return `<li class="task"><span class="av" aria-hidden="true">${esc(initials(h.name || h.key))}</span>
-<div class="tx"><b>${esc(h.name || h.key)}${h.people.length > 1 ? ` (${h.people.length})` : ''}</b>${h.people.length > 1 ? `<span>${esc(names)}</span>` : ''}<span>${esc(line(h))}</span>${h.notes ? `<span class="note">${esc(h.notes)}</span>` : ''}</div>
+<div class="tx"><b>${esc(h.name || h.key)}${h.people.length > 1 ? ` (${h.people.length})` : ''}</b>${h.people.length > 1 ? `<span>${esc(names)}</span>` : ''}<span>${esc(line(h, ice))}</span>${h.notes ? `<span class="note">${esc(h.notes)}</span>` : ''}</div>
 <div class="btns">${btns.join('')}</div></li>`;
 }
 
@@ -95,6 +96,10 @@ export async function transitionPage(env: Env, user: Session, now: number, flash
     flash = 'error';
   }
   const start = await R.startAt(env);
+  // The register says who is on pause; nothing about it is kept here.
+  const ids = new Set((await snapshot(env))?.rows.filter(paused).map((r) => r.id) ?? []);
+  const ice = (h: R.Household) => h.status === 'leaving' && h.people.some((p) => p.row && ids.has(p.row));
+  const cold = hs.filter(ice).length;
   const n = (s: R.Status) => hs.filter((h) => h.status === s).length;
   const later = hs.filter((h) => h.status === 'pending' && h.switchMonth && h.switchMonth > '2027-01').length;
   const toast = flash && FLASH[flash] ? `<div class="toast${flash === 'error' ? ' err' : ''}" role="${flash === 'error' ? 'alert' : 'status'}">${icon(flash === 'error' ? 'alert' : 'check')}<span>${esc(FLASH[flash])}</span></div>` : '';
@@ -113,7 +118,7 @@ export async function transitionPage(env: Env, user: Session, now: number, flash
     const todo = items.filter((h) => h.status !== 'leaving').length;
     return `<section class="group" aria-labelledby="t-${esc(ym)}"><div class="gh"><span class="ic sc">${icon('people')}</span>
 <div><h2 id="t-${esc(ym)}">${esc(title)}</h2><p>${esc(sub)}</p></div><span class="cnt" aria-label="${todo} sin alta">${todo}</span></div>
-<ul class="tasks tr">${items.map((h) => row(h, user.csrf, now)).join('')}</ul></section>`;
+<ul class="tasks tr">${items.map((h) => row(h, user.csrf, now, ice(h))).join('')}</ul></section>`;
   }).join('');
   const signed = hs.filter((h) => h.status === 'signed');
   const startLine = start
@@ -125,7 +130,7 @@ export async function transitionPage(env: Env, user: Session, now: number, flash
 <li class="stat"><b>${n('signed')}</b><span>ya en el sistema nuevo</span></li>
 <li class="stat"><b>${n('linked')}</b><span>con enlace, sin alta</span></li>
 <li class="stat"><b>${later}</b><span>con periodo pagado en 2027</span></li>
-<li class="stat"><b>${n('leaving')}</b><span>no siguen</span></li></ul>
+<li class="stat"><b>${n('leaving') - cold}</b><span>no siguen</span></li>${cold ? `<li class="stat"><b>${cold}</b><span>${cold === 1 ? 'cuota en pausa' : 'cuotas en pausa'}</span></li>` : ''}</ul>
 <div class="cols">${groups}</div>
 ${signed.length ? `<section class="group"><div class="gh"><span class="ic sc">${icon('check')}</span><div><h2>Ya de alta</h2><p>Están en Miembros como cualquier otra cuota.</p></div><span class="cnt">${signed.length}</span></div>
 <p class="done-list">${esc(signed.map((h) => h.name || h.key).join(' · '))}</p></section>` : ''}

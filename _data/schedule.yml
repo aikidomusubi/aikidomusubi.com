@@ -259,28 +259,28 @@ instructors:
 # the location pages read it from there rather than keeping a second copy that
 # would go out of date the day somebody grades. Only the people who appear in
 # both lists need it.
-  - { id: sancho,     name: "A. Sancho",  ja: "アルベルト　サンチョ",       rank: 4, person: "Alberto Sancho" }
-  - { id: nova,       name: "C. Nova",    ja: "カルロス　ノバ",             rank: 5, person: "Carlos Nova" }
-  - { id: martin,     name: "P. Martín",  ja: "パブロ　マルティン",         rank: 1, person: "Pablo Martín" }
-  - { id: perez,      name: "J. M. Pérez", ja: "フアンマ　ペレス",           rank: 6, person: "Juanma Pérez" }
-  - { id: fortes,     name: "P. Fortes",  ja: "ペドロ　フォルテス",         rank: 2, person: "Pedro Fortes" }
-  - { id: villar,     name: "A. Villar",  ja: "アンドレウ　ビヤル",         rank: 7, person: "Andreu Villar" }
+  - { id: sancho,     name: "A. Sancho",  ja: "アルベルト サンチョ",       rank: 4, person: "Alberto Sancho" }
+  - { id: nova,       name: "C. Nova",    ja: "カルロス ノバ",             rank: 5, person: "Carlos Nova" }
+  - { id: martin,     name: "P. Martín",  ja: "パブロ マルティン",         rank: 1, person: "Pablo Martín" }
+  - { id: perez,      name: "J. M. Pérez", ja: "フアンマ ペレス",           rank: 6, person: "Juanma Pérez" }
+  - { id: fortes,     name: "P. Fortes",  ja: "ペドロ フォルテス",         rank: 2, person: "Pedro Fortes" }
+  - { id: villar,     name: "A. Villar",  ja: "アンドレウ ビヤル",         rank: 7, person: "Andreu Villar" }
   # Joan Manel has no class of his own yet, so he is here without a `rank`:
   # the rank only orders the people who appear in the timetable legend.
-  - { id: molina-jm,  name: "J. M. Molina", ja: "ジョアン・マネル　モリナ", person: "Joan Manel Molina" }
-  - { id: zheng,      name: "G. Zheng",   ja: "グアンロン　ジェン",         rank: 8, person: "Guanlong Zheng" }
-  - { id: mikhaylov,  name: "D. Mikhaylov", ja: "ダニール　ミハイロフ",     rank: 9, person: "Daniil Mikhaylov" }
+  - { id: molina-jm,  name: "J. M. Molina", ja: "ジョアン・マネル モリナ", person: "Joan Manel Molina" }
+  - { id: zheng,      name: "G. Zheng",   ja: "グアンロン ジェン",         rank: 8, person: "Guanlong Zheng" }
+  - { id: mikhaylov,  name: "D. Mikhaylov", ja: "ダニール ミハイロフ",     rank: 9, person: "Daniil Mikhaylov" }
   # Substitutes with no class of their own, so no `rank`, like Joan Manel:
   # named in _data/calendar.yml when they take a class (November 2026).
-  - { id: fernandez-j, name: "J. Fernández", ja: "フリオ　フェルナンデス" }
-  - { id: lucas,      name: "C. Lucas",   ja: "カルレス　ルカス" }
+  - { id: fernandez-j, name: "J. Fernández", ja: "フリオ フェルナンデス" }
+  - { id: lucas,      name: "C. Lucas",   ja: "カルレス ルカス" }
   # A guest: a weapons class about once a month, from 2027. Not on the
   # association's team, so the grade is here, and there is no `rank`. Each class
   # is an entry in _data/calendar.yml with `instructors: [reboll]`. The
   # members' app is not for guests: the director or superadmin takes the list.
   # レボイ: a Catalan surname, final -ll as in リポイ (Ripoll), サバデイ
   # (Sabadell) and ロセイ (Rosell) on the Japanese Wikipedia.
-  - { id: reboll,     name: "A. Reboll",  ja: "アレハンドロ　レボイ",
+  - { id: reboll,     name: "A. Reboll",  ja: "アレハンドロ レボイ",
       grade: { es: "5.º dan", ca: "5è dan", en: "5th dan", ja: "五段" } }
   # `grade` ON AN INSTRUCTOR, AND WHY IT IS HERE RATHER THAN IN about.yml.
   #
@@ -294,7 +294,7 @@ instructors:
   # An instructor with no `grade` and no `person` prints no grade line at all,
   # which is a state and not an omission: P. Llorens's is not recorded, and a
   # blank line is the honest rendering of that.
-  - { id: zafra,      name: "J. L. Zafra", ja: "ホセ・ルイス　サフラ",       rank: 3,
+  - { id: zafra,      name: "J. L. Zafra", ja: "ホセ・ルイス サフラ",       rank: 3,
       grade: { es: "1.er dan", ca: "1r dan", en: "1st dan", ja: "初段" } }
   - { id: serra,      name: "X. Serra" }
   # A different Molina from the aikido one above, and the reason that one is

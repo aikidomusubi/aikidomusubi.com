@@ -70,6 +70,11 @@ describe('the language somebody picks in the app', () => {
     await lang(env, st, { ...marta, lang: 'en' }, NOW);
     expect(await cells(env)).toEqual([['A-0001', 'idioma', 'english']]);
   });
+  it('somebody on pause still has a language', async () => {
+    const env = await sheet([ROWS[2], ['A-0004', 'pausado', 'Pol', 'Riba Soler', 'F4', 'pol@example.com', '']]), { st } = fake();
+    expect(await lang(env, st, { name: 'Pol Riba Soler', email: 'pol@example.com', by: 'Pol', lang: 'en' }, NOW)).toBe(true);
+    expect(await cells(env)).toEqual([['A-0004', 'idioma', 'english']]);
+  });
   it('somebody who does not pay changes their own row and nobody\u2019s emails', async () => {
     const env = await sheet(ROWS), { st } = fake(), was = (await one(env, st, GARCIA, NOW)).families[0].lang;
     expect(await lang(env, st, { name: 'J\u00falia Coll Vidal', email: '', by: 'J\u00falia', lang: 'ja' }, NOW)).toBe(true);

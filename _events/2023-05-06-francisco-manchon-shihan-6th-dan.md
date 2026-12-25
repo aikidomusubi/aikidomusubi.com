@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Francisco Manchón Shihan 6è Dan Aikikai"
 title_en: "Francisco Manchón Shihan 6th Dan Aikikai"
 title_es: "Francisco Manchón Shihan 6.º Dan Aikikai"
-title_ja: "フランシスコ　マンチョン 師範 六段 合気会"
+title_ja: "フランシスコ マンチョン 師範 六段 合気会"
 
 instructor_ca: "Francisco Manchón Shihan"
 grade_ca: "6è dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Francisco Manchón Shihan"
 grade_en: "6th dan Aikikai"
 instructor_es: "Francisco Manchón Shihan"
 grade_es: "6.º dan Aikikai"
-instructor_ja: "フランシスコ　マンチョン 師範"
+instructor_ja: "フランシスコ マンチョン 師範"
 grade_ja: "六段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
   El próximo sábado 6 de mayo tenemos el placer de acoger en nuestro dojo las tan esperadas clases especiales de Aikido a cargo de Francisco Manchón Shihan, 6.º dan Aikikai.
 desc_ja: >-
-  ５月６日（土）に私たちの道場で、待ちに待ったフランシスコ　マンチョン師範（六段）による特別稽古が行われます。
+  ５月６日（土）に私たちの道場で、待ちに待ったフランシスコ マンチョン師範（六段）による特別稽古が行われます。
 
 image_ca: "events-hFZ2XXIp-2023-05-06-francisco-manchon-shihan-6th-dan-ca"
 image_en: "events-hFZ2XXIp-2023-05-06-francisco-manchon-shihan-6th-dan-ca"

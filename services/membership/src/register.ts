@@ -134,6 +134,10 @@ const phoneKey = (s: string) => (s ?? '').replace(/\D/g, '').replace(/^(00)?34(?
 const phones = (s: string) => (s ?? '').split(/[\/,;|\n]| y | o /i).map((x) => x.trim()).filter((x) => phoneKey(x).length >= 9);
 const yes = (s: string) => /^(si|sí|s|yes|y|1|x)$/i.test(fold(s ?? ''));
 const active = (r: Row) => fold(r.estado ?? '') === 'activo';
+// estado = pausado (25 December 2026): still a member, away for a while. They
+// pay nothing and get no email about fees, and they keep the members' app. For
+// everything that charges they are simply not active.
+export const paused = (r: Row) => fold(r.estado ?? '') === 'pausado';
 function ymOf(s: string): string | null {
   const iso = (s ?? '').match(/^(\d{4})-(\d{2})/);
   if (iso) return `${iso[1]}-${iso[2]}`;
@@ -311,7 +315,7 @@ export function differences(x: Inputs): Diff[] {
       }
       if (!active(r)) {
         out.push(mk({ ...at, kind: 'active', label: 'Estado', sheet: r.estado || '', panel: 'activo (tiene cuota)', can: ['panel', 'ignore'],
-          note: 'En la hoja no está activo, pero tiene una cuota en curso. Si debe darse de baja, hazlo desde su ficha.' }));
+          note: paused(r) ? 'Estaba en pausa y ya tiene una cuota en curso: ha vuelto.' : 'En la hoja no está activo, pero tiene una cuota en curso. Si debe darse de baja, hazlo desde su ficha.' }));
       }
     }
     const real = matched.filter((id) => !id.startsWith('+'));
@@ -394,7 +398,7 @@ export function differences(x: Inputs): Diff[] {
     if (famRows(h.key).some((id) => seen.has(id))) continue;   // signed up, the roster not yet told
     const s = sheetBy.get(h.key);
     if (!s) {
-      if (h.status !== 'leaving') out.push(mk({ ...tr(h), kind: 'tr_gone', label: 'Ya no está entre los activos que pagan', sheet: 'baja, exento o sin fila', panel: 'en la transición',
+      if (h.status !== 'leaving') out.push(mk({ ...tr(h), kind: 'tr_gone', label: 'Ya no está entre los activos que pagan', sheet: 'baja, pausado, exento o sin fila', panel: 'en la transición',
         can: ['sheet', 'ignore'], note: 'Ya no está en la hoja como activa que paga. Marcarla «No sigue» le quita los correos de la transición.' }));
       continue;
     }
@@ -456,7 +460,7 @@ export async function pickLang(env: Env, who: { name: string; email: string }, l
   if (!snap || !snap.header.includes('idioma') || !isLang(lang)) return none;
   const out = await openOut(env);
   // Somebody who left may share a name with somebody who is here.
-  const rows = overlay(snap.rows, out.list).filter((r) => r.id && !r.id.startsWith('+') && active(r));
+  const rows = overlay(snap.rows, out.list).filter((r) => r.id && !r.id.startsWith('+') && (active(r) || paused(r)));
   const email = who.email.trim().toLowerCase();
   const id = match(rows.map((r) => ({ id: r.id, nombre: r.nombre ?? '', apellidos: r.apellidos ?? '', familia: r.familia ?? '', payer: (r.email_de_quien_paga ?? '').toLowerCase() })), who.name, [], email);
   const r = id ? rows.find((x) => x.id === id) : undefined;

@@ -3,7 +3,7 @@ category: seminar
 title_ca: "Emilio Cardia Shihan 6è Dan Aikikai"
 title_en: "Emilio Cardia Shihan 6th Dan Aikikai"
 title_es: "Emilio Cardia Shihan 6.º Dan Aikikai"
-title_ja: "エミリオ　カルディア 師範 六段 合気会"
+title_ja: "エミリオ カルディア 師範 六段 合気会"
 
 instructor_ca: "Emilio Cardia Shihan"
 grade_ca: "6è dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Emilio Cardia Shihan"
 grade_en: "6th dan Aikikai"
 instructor_es: "Emilio Cardia Shihan"
 grade_es: "6.º dan Aikikai"
-instructor_ja: "エミリオ　カルディア 師範"
+instructor_ja: "エミリオ カルディア 師範"
 grade_ja: "六段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
  ¡Ya están abiertas las inscripciones para el seminario de Emilio Cardia Sensei en Barcelona los días 24, 25 y 26 de abril de 2026! La sesión del viernes 24 tendrá lugar en <a href="https://maps.app.goo.gl/cHnbqXFki3aCAibj9" target="_blank" rel="noopener">Aikido Musubi</a>, y las sesiones de los días 25 y 26 en el <a href="https://maps.app.goo.gl/P1VC1JDquzXWdgXQ8" target="_blank" rel="noopener">Polideportivo Municipal Marina-Besòs</a>. ¡Las plazas son limitadas, así que reserva tu lugar hoy mismo!
 desc_ja: >-
- エミリオ　カルディア先生（合気会六段）によるセミナーが、２０２６年４月２４日・２５日・２６日にバルセロナで開催されます！ ４月２４日（金）の稽古は<a href="https://maps.app.goo.gl/cHnbqXFki3aCAibj9" target="_blank" rel="noopener">合気道産靈</a>で、２５日（土）と２６日（日）は<a href="https://maps.app.goo.gl/P1VC1JDquzXWdgXQ8" target="_blank" rel="noopener">マリナ・ベソス市立スポーツセンター</a>で行われます。 定員に限りがありますので、お早めにお申し込みください！
+ エミリオ カルディア先生（合気会六段）によるセミナーが、２０２６年４月２４日・２５日・２６日にバルセロナで開催されます！ ４月２４日（金）の稽古は<a href="https://maps.app.goo.gl/cHnbqXFki3aCAibj9" target="_blank" rel="noopener">合気道産靈</a>で、２５日（土）と２６日（日）は<a href="https://maps.app.goo.gl/P1VC1JDquzXWdgXQ8" target="_blank" rel="noopener">マリナ・ベソス市立スポーツセンター</a>で行われます。 定員に限りがありますので、お早めにお申し込みください！
 
 image_ca: "events-hFZ2XXIp-2026-04-24-emilio-cardia-shihan-6th-dan-en"
 image_en: "events-hFZ2XXIp-2026-04-24-emilio-cardia-shihan-6th-dan-en"

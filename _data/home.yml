@@ -170,7 +170,7 @@ sections:
     image: index-8oGCaMDs-pablo-martin-demo
     label: { es: "Dirección técnica", ca: "Direcció tècnica",
              en: "Technical direction", ja: "指導部" }
-    heading: { es: "Pablo Martín", ca: "Pablo Martín", en: "Pablo Martín", ja: "パブロ　マルティン" }
+    heading: { es: "Pablo Martín", ca: "Pablo Martín", en: "Pablo Martín", ja: "パブロ マルティン" }
     role:
       es: "Badalona, 1977 / 4.º dan / <em>shidoin</em>, instructor titulado por la Aikikai / presidente y director técnico"
       ca: "Badalona, 1977 / 4t dan / <em>shidoin</em>, instructor titulat per l'Aikikai / president i director tècnic"
@@ -184,7 +184,7 @@ sections:
       en:
         - "He began practising in Badalona in 1999 with Ricard Coll and founded the association in 2008. He has trained at the Aikido Hombu Dojo in Tokyo with Ueshiba Moriteru Doshu and with several of its shihan."
       ja:
-        - "1999年、バダロナでリカルド　コイに師事して稽古を始め、2008年に協会を設立しました。東京の合気道本部道場で植芝守央道主をはじめ複数の師範の指導を受けています。"
+        - "1999年、バダロナでリカルド コイに師事して稽古を始め、2008年に協会を設立しました。東京の合気道本部道場で植芝守央道主をはじめ複数の師範の指導を受けています。"
     more:
       label: { es: "Su trayectoria", ca: "La seva trajectòria",
                en: "His background", ja: "経歴" }

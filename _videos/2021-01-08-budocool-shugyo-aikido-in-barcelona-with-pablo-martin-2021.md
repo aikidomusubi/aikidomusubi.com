@@ -14,7 +14,7 @@ desc_es: >-
   Aunque la pandemia ha afectado la vida de Pablo Martín, el fundador de Aikido Musubi, su amor y conexión con el Aikido no se puede detener.
 
 desc_ja: >-
-  パンデミックは合気道産靈の創設者パブロ　マルティンの生活に影響を与えましたが、彼の合気道への愛とつながりは止められません。
+  パンデミックは合気道産靈の創設者パブロ マルティンの生活に影響を与えましたが、彼の合気道への愛とつながりは止められません。
 
 date: 2021-01-21
 

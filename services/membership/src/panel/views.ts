@@ -748,6 +748,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['25 de diciembre', 'Quien se va una temporada puede tener la <b>cuota en pausa</b>: sigue siendo miembro y no paga. En el Registro de socios su estado es <b>pausado</b>, y en Transición sale así en vez de «No sigue».'],
   ['24 de diciembre', 'Cuando alguien elige <b>su idioma en la app del dojo</b>, los correos de su cuota pasan a ese idioma y queda escrito en el Registro de socios. No hace falta preguntarlo.'],
   ['24 de diciembre', 'Lo que se marca en la <b>app del dojo</b> también sale aquí, con el nombre de quien lo hizo y «en la app». Las dos listas son la misma: da igual dónde lo hagas.'],
   ['24 de diciembre', 'El keikogi sale en «Pendiente» <b>desde el día de la inscripción</b>, como «Por pedir». Pasa a <b>Pedido</b> cuando lo compras y a <b>Entregado</b> cuando se lo das. Los dos se pueden deshacer.'],
@@ -801,6 +802,9 @@ const FAQ: [string, Faq[]][] = [
 <ul><li><b>A efectivo:</b> empieza el próximo día 1.</li>
 <li><b>A tarjeta o domiciliación:</b> la familia recibe un enlace para dar sus datos en la página de Stripe; tú no los ves. Empieza el día 5 siguiente.</li></ul>
 <p>Lo que ya hayan pagado se descuenta. Si cambian de idea antes de ese día, pulsa <b>Anular el cambio de forma de pago</b>.</p>` },
+    { q: 'Alguien se va una temporada y volverá', a: `<p>Se le pone la <b>cuota en pausa</b>: sigue siendo miembro, conserva la app del dojo y no paga nada mientras esté fuera.</p>
+<ol><li>Si tiene una cuota en curso, abre su ficha en <b>Miembros</b> y pulsa <b>Dar de baja al final del periodo</b>, para que no se le cobre más.</li><li>En el Registro de socios, pon <b>pausado</b> en la columna <code>estado</code>.</li><li>En la app del dojo, abre su ficha en Miembros y pulsa <b>Poner su cuota en pausa</b>.</li></ol>
+<p>Cuando vuelva, se inscribe en la web con el mismo correo. La app le quita la pausa sola, y en Registro solo hay que aceptar que su estado pase a <b>activo</b>.</p>` },
     { q: 'Una familia quiere darse de baja', a: `<p>Pueden hacerlo ellos mismos desde <b>Mi cuota</b>; el enlace está en todos sus correos. Si te lo piden a ti, abre la familia en <b>Miembros</b> y pulsa <b>Dar de baja al final del periodo</b>. Siguen entrenando hasta esa fecha y no se cobra nada más. Mientras no llegue, puedes <b>Anular la baja</b>.</p>
 <p>Si tienen cuota <b>trimestral o anual</b> y piden que les devolvamos los meses que no han empezado, pulsa en cambio <b>Baja ahora, devolviendo los meses no empezados</b>. El panel lo calcula como si hubieran pagado mes a mes, descuenta los keikogi que ya se les entregaron (a lo que costaron), te enseña el importe antes de confirmar, devuelve el dinero y les escribe. No hace falta que den explicaciones.</p>
 <p>Si quieren <b>desistir</b> dentro de los 14 días y recuperar el dinero, es otra cosa: que usen el formulario de desistimiento de la web.</p>` },

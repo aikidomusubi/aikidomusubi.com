@@ -6,7 +6,7 @@ description: "Seminars, examinations, schedule changes and days without class. E
 permalink: /en/calendar/
 lang: en
 i18n-ref: calendar-Qv7mK2xR
-last_modified: 2026-12-24
+last_modified: 2026-12-25
 ---
 
 # Calendar

@@ -38,6 +38,7 @@ Worker's side) and `docs/membership/registro-sync.gs` (the sheet's side).
 | birth month (minors) | `nacimiento` | the year and month on the membership, which decide when the fee changes | sheet → panel, or edit |
 | the 2027 fee and its state | `cuota_2027` (mes · trimestre · año · efectivo mes/trimestre/año), `estado_2027` (pendiente · enlace enviado · inscrito · no sigue) | Stripe, and the transition for families not yet moved over | panel → sheet; **Escribir las N en la hoja** does them all |
 | a membership that ended | `estado` = baja | Stripe | panel → sheet |
+| a paused fee (away for a while, will be back) | `estado` = pausado | the sheet, by hand | never written by the panel; nobody is charged or emailed about fees, and on return the row below proposes `activo` |
 | active in Stripe, not in the sheet | `estado` = activo | Stripe | panel → sheet (to end it, use the family's page) |
 | paid online, no row | a new row | Stripe | panel → sheet, or link to a row |
 | a paying family not in the transition | — | the transition | sheet → panel (it then gets the transition's emails) |

@@ -3,7 +3,7 @@ category: masterclass
 title_ca: "Xavi Serra 5è Dan Aikikai"
 title_en: "Xavi Serra 5th Dan Aikikai"
 title_es: "Xavi Serra 5.º Dan Aikikai"
-title_ja: "シャビ　セラ 五段 合気会"
+title_ja: "シャビ セラ 五段 合気会"
 
 instructor_ca: "Xavi Serra"
 grade_ca: "5è dan Aikikai"
@@ -11,7 +11,7 @@ instructor_en: "Xavi Serra"
 grade_en: "5th dan Aikikai"
 instructor_es: "Xavi Serra"
 grade_es: "5.º dan Aikikai"
-instructor_ja: "シャビ　セラ"
+instructor_ja: "シャビ セラ"
 grade_ja: "五段 合気会"
 
 desc_ca: >-
@@ -21,7 +21,7 @@ desc_en: >-
 desc_es: >-
  Este sábado 26 de abril, no te pierdas esta clase especial en nuestro dojo con Xavi Serra, 5.º Dan Aikikai. Esta sesión está abierta a quien quiera participar. ¡No te lo pierdas! ¡Te esperamos!
 desc_ja: >-
- ４月２６日（土）、私たちの道場でシャビ　セラ（五段）による特別稽古をお見逃しなく！ このセッションは参加希望の方すべてに開放されています。お見逃しなく！ お待ちしています！
+ ４月２６日（土）、私たちの道場でシャビ セラ（五段）による特別稽古をお見逃しなく！ このセッションは参加希望の方すべてに開放されています。お見逃しなく！ お待ちしています！
 
 
 image_ca: "events-hFZ2XXIp-2025-04-26-xavi-serra-5th-dan-ca"
