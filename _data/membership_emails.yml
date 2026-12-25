@@ -471,7 +471,6 @@ transition:
     ja: "月{monthly}、3か月{quarterly}、または年{annual}"
   family:   { es: "El descuento familiar ya está aplicado: no hace falta pedirlo.", ca: "El descompte familiar ja hi és aplicat: no cal demanar-lo.", en: "The family discount is already applied: there is no need to ask for it.", ja: "家族割はすでに適用されています。お申し出は不要です。" }
   halfyear: { es: "El semestre ya no existe: puedes elegir mes, trimestre o año.", ca: "El semestre ja no existeix: pots triar mes, trimestre o any.", en: "The half-year plan no longer exists: you can choose month, quarter or year.", ja: "6か月払いは廃止されました。月払い・3か月払い・年払いからお選びください。" }
-  keikogi:  { es: "Si eliges trimestre o año, el keikogi lo pone el dojo.", ca: "Si tries trimestre o any, el keikogi el posa el dojo.", en: "If you choose a quarter or a year, the dojo provides the keikogi.", ja: "3か月払いまたは年払いを選ぶと、道場から稽古着をお渡しします。" }
   sc:
     es: "Con el abono del polideportivo hay una cuota reducida para las clases de ese espacio: enséñalo en el dojo al darte de alta."
     ca: "Amb l'abonament del poliesportiu hi ha una quota reduïda per a les classes d'aquell espai: ensenya'l al dojo quan et donis d'alta."

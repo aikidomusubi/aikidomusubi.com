@@ -133,16 +133,16 @@ export function validate(body: Record<string, string>, nowMs: number):
   if (!CATALOG.periods[period]) err('period', 'period_required');
 
   // A quarter or a year brings a keikogi, and it is ordered by height. Asked
-  // of everybody on a first enrolment; an invited member may not be getting
-  // one, so there it may be left empty.
-  if (CATALOG.periods[period] && period !== 'monthly') {
+  // of everybody on a first enrolment, and never of an invited member, who
+  // gets none: one sent by an old page is dropped.
+  if (CATALOG.periods[period] && period !== 'monthly' && !clean(body.invite)) {
     for (const p of members) {
       const raw = body[`p${p.slot}_height`];
       const v = clean(raw).replace(/\s*cm\.?$/i, '');
       // Sent empty is a person who missed it. Not sent at all is a page from
       // before the question existed, still in somebody's browser: let it by,
       // and the notice says to ask.
-      if (!v) { if (raw !== undefined && !clean(body.invite)) err(`p${p.slot}_height`, 'height_required'); continue; }
+      if (!v) { if (raw !== undefined) err(`p${p.slot}_height`, 'height_required'); continue; }
       const m = /^([12])[.,](\d{2})$/.exec(v);           // "1,72", as many people write it
       const cm = m ? Number(m[1] + m[2]) : Number(v);
       if (!Number.isInteger(cm) || cm < 80 || cm > 220) err(`p${p.slot}_height`, 'height_invalid');

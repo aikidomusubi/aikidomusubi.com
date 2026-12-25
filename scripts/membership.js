@@ -367,11 +367,10 @@
     }
 
     // How tall each person is, for the size of the keikogi: asked only of a
-    // quarter or a year, and on an invite only when it says there is one.
-    var inviteKeikogi = false;
+    // quarter or a year, and never with an invite: a current member has theirs.
     function asksHeight() {
       var p = selectedPeriod();
-      return !!p && p !== 'monthly' && (!form.elements.invite.value || inviteKeikogi);
+      return !!p && p !== 'monthly' && !form.elements.invite.value;
     }
     function renderHeights() {
       var box = $('#su-heights', root);
@@ -547,7 +546,7 @@
         if (asksHeight()) {
           ps.forEach(function (p) {
             var f = 'p' + p.slot + '_height', v = val(p.slot, 'height');
-            if (!v) { if (!form.elements.invite.value) errs.push(err(f, 'height_required')); }
+            if (!v) errs.push(err(f, 'height_required'));
             else if (!height(v)) errs.push(err(f, 'height_invalid'));
           });
         }
@@ -734,9 +733,8 @@
             var until = Date.parse(v.paidUntil + 'T12:00:00Z');
             var month = U.months[madrid(v.first).m - 1];
             b.textContent = fill(b.getAttribute('data-named'), { until: F.date(until, true), month: month }) + ' ' +
-              b.getAttribute(v.keikogi ? 'data-kk-yes' : 'data-kk-no');
+              b.getAttribute('data-kk-no');
           }
-          inviteKeikogi = !!v.keikogi;
           if (!form.elements.email.value) form.elements.email.value = v.email;
           var empty = true;
           for (var s = 1; s <= data.maxPeople; s++) if (visible(s) && hasData(s)) empty = false;

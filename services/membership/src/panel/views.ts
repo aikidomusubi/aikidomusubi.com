@@ -748,13 +748,13 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['25 de diciembre', 'Quien ya es miembro y se inscribe <b>con su enlace</b> no recibe otro keikogi, elija lo que elija: ya tiene el suyo. Los que ya salen en «Pendiente» sí se piden y se entregan: se les prometió al inscribirse.'],
   ['25 de diciembre', 'Quien se va una temporada puede tener la <b>cuota en pausa</b>: sigue siendo miembro y no paga. En el Registro de socios su estado es <b>pausado</b>, y en Transición sale así en vez de «No sigue».'],
   ['24 de diciembre', 'Cuando alguien elige <b>su idioma en la app del dojo</b>, los correos de su cuota pasan a ese idioma y queda escrito en el Registro de socios. No hace falta preguntarlo.'],
   ['24 de diciembre', 'Lo que se marca en la <b>app del dojo</b> también sale aquí, con el nombre de quien lo hizo y «en la app». Las dos listas son la misma: da igual dónde lo hagas.'],
   ['24 de diciembre', 'El keikogi sale en «Pendiente» <b>desde el día de la inscripción</b>, como «Por pedir». Pasa a <b>Pedido</b> cuando lo compras y a <b>Entregado</b> cuando se lo das. Los dos se pueden deshacer.'],
   ['24 de diciembre', 'Quien se inscribe por trimestre o por año dice cuánto mide. La altura llega en el correo de la inscripción, para pedir la talla, y no se guarda en ningún otro sitio.'],
-  ['24 de diciembre', 'En la ficha de cada familia puedes <b>cambiar el idioma de los correos</b>.'],
-  ['23 de diciembre', '<b>Deshacer</b> funciona siempre, no solo justo después de pulsar.']
+  ['24 de diciembre', 'En la ficha de cada familia puedes <b>cambiar el idioma de los correos</b>.']
 ];
 
 // `sup`: only for the maintainer, whose panel has one more page.
@@ -779,7 +779,7 @@ const FAQ: [string, Faq[]][] = [
 <li><b>Lo pides</b> a la tienda y pulsas <b>Pedido</b>, en ese mismo correo, en «Pendiente» o en su ficha. Puedes pedirlo ya o esperar al paso 3. Si lo pides antes y desiste en los 14 días, el keikogi se queda en el dojo.</li>
 <li><b>Le toca</b> cuando se cobra el primer trimestre o año completo y han pasado los 14 días. Hasta entonces pone la fecha desde la que se le puede dar. Ese día te llega un aviso y la familia recibe un correo.</li>
 <li><b>Se lo das</b> y pulsas <b>Entregado</b>. Sale de la lista.</li></ol>
-<p>Es uno por persona, solo en la primera inscripción. Quien ya tuvo el suyo no aparece.</p>` },
+<p>Es uno por persona, solo en la primera inscripción. Quien ya tuvo el suyo no aparece, ni tampoco quien ya era miembro y se ha inscrito con su enlace.</p>` },
     { q: '¿Cómo funciona el pago en efectivo?', a: `<p>Hay familias que pagan la cuota en mano, en el dojo, en lugar de con tarjeta o domiciliación. Pagan <b>del día 1 al 5</b> de cada mes (o trimestre, o año); la primera vez, en los 5 días después de inscribirse.</p>
 <p>Cuando alguien te pague, cuenta el dinero con la persona delante y pulsa <b>Cobrado…</b>: en «Pendiente», grupo «Cuotas en efectivo por cobrar», o en su ficha. Te enseña el importe, que sale de Stripe. Al confirmar queda apuntado y la familia recibe el recibo por correo. <b>No se puede deshacer desde aquí</b>: si te equivocas, avisa a info@.</p>
 <p>Si pierden el recibo, abre su ficha y pulsa <b>Reenviar el último recibo</b>.</p>

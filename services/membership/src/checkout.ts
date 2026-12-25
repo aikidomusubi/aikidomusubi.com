@@ -56,7 +56,6 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
   let proration: 'none' | 'create_prorations' = env.PUBLIC_PRORATION === 'none' ? 'none' : 'create_prorations';
   let anchor = Pricing.nextAnchor(now);
   let inviteId: string | null = null;
-  let inviteKeikogi: string[] = [];
   let lateMonth: string | null = null;
   if (s.invite) {
     const inv = await checkInvite(env, s.invite, s.email, now);
@@ -64,7 +63,6 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     proration = inv.proration;
     if (inv.anchor) anchor = inv.anchor;
     inviteId = inv.id;
-    inviteKeikogi = inv.record.keikogi ?? [];
     lateMonth = inv.lateMonth;
   }
 
@@ -123,7 +121,7 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     // as a one-off line, at what the household pays a month. Same Product as
     // its monthly fee, so the receipt reads as a fee and not as something else.
     const whole = lateMonth ? await wholeMonth(st, s.members.map(toMember)) : null;
-    const meta = metadata(s, result.perMember, sid, now, inviteId, hadKeikogi, inviteKeikogi);
+    const meta = metadata(s, result.perMember, sid, now, inviteId, hadKeikogi);
     // Not in the metadata, which stays: see src/height.ts. Losing it must not
     // lose a signup; the notice then says to ask.
     await keepHeights(env, sid, heightsOf(s, meta.keikogi_due)).catch((e) => log({ route: 'checkout', sid, outcome: 'height_error', error: (e as Error).message?.slice(0, 200) }));
@@ -270,15 +268,14 @@ export function keikogiGiven(meta: Meta): string[] {
 }
 
 export function metadata(s: Signup, priced: { slot: number; kind: 'full' | 'family' | 'sc' }[], sid: string, now: number, inviteId: string | null,
-  hadKeikogi: Set<string> = new Set(), inviteKeikogi: string[] = []): Meta {
+  hadKeikogi: Set<string> = new Set()): Meta {
   const iso = new Date(now).toISOString();
-  // The keikogi is a gift on a FIRST enrolment: an existing member moving over
-  // by invite has had theirs, so an invited signup carries none, EXCEPT for
-  // the people the invite names: those who joined after the offer appeared on
-  // /cuotas/ on 1 October 2026 and may never have had one (decision 3 of the
-  // transition, 30 October 2026).
-  const quarterlyOrAnnual = s.period !== 'monthly' && (!inviteId || inviteKeikogi.length > 0);
-  const eligible = (name: string) => !inviteId || inviteKeikogi.includes(foldName(name));
+  // The keikogi is a gift on a FIRST enrolment, and whoever comes with an
+  // invite is a member already: they had theirs when they joined. So an
+  // invited signup carries none, with no exceptions (decided 25 December
+  // 2026). There was one, for people who joined from 1 October; a membership
+  // that already carries its keikogi from then keeps it.
+  const gift = s.period !== 'monthly' && !inviteId;
   const meta: Meta = {
     catalog_version: CATALOG.version,
     period: s.period,
@@ -291,7 +288,7 @@ export function metadata(s: Signup, priced: { slot: number; kind: 'full' | 'fami
     early_start_at: iso,
     adult_at: iso,
     withdraw_by: new Date(Pricing.withdrawalDeadline(now)).toISOString().slice(0, 10),
-    keikogi: quarterlyOrAnnual ? 'due' : '',
+    keikogi: gift ? 'due' : '',
     keikogi_due: '',
     // The paper enrolment form, one per person, signed. Not for an existing
     // member moving over by invite: the dojo has theirs.
@@ -310,7 +307,7 @@ export function metadata(s: Signup, priced: { slot: number; kind: 'full' | 'fami
       sc: p.rate === 'sc' ? 'pending' : null,
       bym: p.birth ? `${p.birth.y}-${String(p.birth.m).padStart(2, '0')}` : null
     }));
-    if (quarterlyOrAnnual && eligible(`${p.given} ${p.family}`) && !hadKeikogi.has(foldName(`${p.given} ${p.family}`))) keikogiSlots.push(`m${n}`);
+    if (gift && !hadKeikogi.has(foldName(`${p.given} ${p.family}`))) keikogiSlots.push(`m${n}`);
     if (s.holder.slot === p.slot) meta.holder = `m${n}`;
   });
   meta.keikogi_due = keikogiSlots.join(',');

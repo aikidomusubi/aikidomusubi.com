@@ -65,7 +65,6 @@ function extras(h: Household, lang: Lang): Block[] {
   const out: Block[] = [];
   if (h.people.length > 1) out.push(B.p(esc(t(T().family, lang))));
   if (h.old.plan === 'halfyear') out.push(B.p(esc(t(T().halfyear, lang))));
-  if (h.people.some((p) => p.keikogi)) out.push(B.p(esc(t(T().keikogi, lang))));
   if (h.people.some((p) => p.sc)) out.push(B.p(esc(t(T().sc, lang))));
   return out;
 }

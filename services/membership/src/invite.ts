@@ -15,10 +15,10 @@ import { randomId, sign, verify } from './crypto.ts';
 import { get as rosterGet, put as rosterPut, note } from './roster.ts';
 
 export interface InvitePayload { i: string; p: 'none' | 'create_prorations'; a?: number; x: number }
-// `roster` is the transition household the link was made for (src/roster.ts);
-// `keikogi` the folded names in it who joined after the offer appeared, and so
-// get one with a quarter or a year (decision 3, 30 October 2026).
-export interface InviteRecord { email: string; name?: string; lang?: string; created: number; used?: string; roster?: string; keikogi?: string[] }
+// `roster` is the transition household the link was made for (src/roster.ts).
+// Links made before 25 December 2026 may also carry a `keikogi` list. Nothing
+// reads it: an invited signup gives no keikogi (src/checkout.ts).
+export interface InviteRecord { email: string; name?: string; lang?: string; created: number; used?: string; roster?: string }
 
 export type InviteCheck =
   | { ok: true; id: string; proration: 'none' | 'create_prorations'; anchor: number | null; late: boolean; lateMonth: string | null; record: InviteRecord }
@@ -26,7 +26,7 @@ export type InviteCheck =
 
 export async function createInvite(env: Env, o: {
   email: string; name?: string; lang?: string; proration?: 'none' | 'create_prorations'; anchor?: number | null; days?: number;
-  expires?: number; roster?: string; keikogi?: string[];
+  expires?: number; roster?: string;
 }): Promise<{ token: string; id: string; expires: number }> {
   const id = randomId(9);
   const expires = o.expires ?? Date.now() + (o.days ?? 30) * 86400000;
@@ -34,7 +34,7 @@ export async function createInvite(env: Env, o: {
   const payload: InvitePayload = { i: id, p: o.proration ?? 'none', x: expires };
   if (o.anchor) payload.a = o.anchor;
   const record: InviteRecord = { email: o.email.trim().toLowerCase(), name: o.name, lang: o.lang, created: Date.now(),
-    ...(o.roster ? { roster: o.roster } : {}), ...(o.keikogi?.length ? { keikogi: o.keikogi } : {}) };
+    ...(o.roster ? { roster: o.roster } : {}) };
   await env.KV.put(`invite:${id}`, JSON.stringify(record), { expirationTtl: days * 86400 + 30 * 86400 });
   return { token: await sign(payload, env.INVITE_SIGNING_KEY), id, expires };
 }
@@ -98,7 +98,6 @@ export async function inviteView(env: Env, token: string, now: number) {
     hello: (h?.name || rec.name || '').split(' ')[0],
     first: p.a ?? null,
     paidUntil: h?.old.until ?? null,
-    keikogi: !!rec.keikogi?.length,
     people: (h?.people ?? []).map((x) => ({
       given: x.given, family: x.family, cat: x.cat,
       by: x.bym ? Number(x.bym.slice(0, 4)) : null, bm: x.bym ? Number(x.bym.slice(5, 7)) : null

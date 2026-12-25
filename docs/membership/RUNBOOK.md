@@ -57,7 +57,9 @@ The notice says who, which plan, the first charge, and what is left:
   **Por pedir** from the day somebody signs up (yellow, it counts in the badge and the
   daily summary of the 20th repeats it), **Pedido** once it is bought (listed with the
   date from which it can be handed over, not counted until then), and **Entregado**,
-  which takes it off the list.
+  which takes it off the list. Only first enrolments: whoever signs up with an invite is
+  a member already, had theirs when they joined, and gets none, whatever period they choose. (Until 25 December 2026 some did; those already
+  listed in Pendiente are ordered and handed over as usual.)
 - **An invited member**: the notice says from which month to leave them out of the bank
   remittance.
 

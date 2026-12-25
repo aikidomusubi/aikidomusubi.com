@@ -16,7 +16,6 @@ import type { Env } from './env.ts';
 import { url } from './data.ts';
 import { log } from './http.ts';
 import { createInvite, retire } from './invite.ts';
-import { foldName } from './checkout.ts';
 import * as R from './roster.ts';
 import * as mail from './email/transition.ts';
 
@@ -36,8 +35,7 @@ export async function issueLink(env: Env, h: R.Household, now: number, email?: s
     email: h.email, name: h.name, lang: h.lang, proration: 'none',
     anchor: anchor > now + 3600_000 ? anchor : null,
     expires: Math.max(R.linkEnd(h.switchMonth), now + 14 * 86400000),
-    roster: h.id,
-    keikogi: h.people.filter((p) => p.keikogi).map((p) => foldName(`${p.given} ${p.family}`))
+    roster: h.id
   });
   h.inviteId = id;
   h.linkExpires = expires;

@@ -381,7 +381,6 @@ ui:
     en: "This is your personal link. What you paid up to {until} is already covered: your first new fee is {month}'s, on the 5th by card or from the 1st to the 5th in cash. No paper enrolment form: we already have yours."
     ja: "あなた専用のリンクです。{until}までのお支払い分はそのまま有効です。新しい会費は{month}分からで、カードの場合は5日、現金の場合は1日～5日のお支払いです。紙の入会届は提出済みのため不要です。"
   invite_kk_no:  { es: "El keikogi no se suma, porque ya lo tienes.", ca: "El keikogi no s'hi suma, perquè ja el tens.", en: "No keikogi is added, as you already have one.", ja: "稽古着はお持ちのため、付きません。" }
-  invite_kk_yes: { es: "Si eliges trimestre o año, el keikogi lo pone el dojo.", ca: "Si tries trimestre o any, el keikogi el posa el dojo.", en: "If you choose a quarter or a year, the dojo provides the keikogi.", ja: "3か月払いまたは年払いを選ぶと、道場から稽古着をお渡しします。" }
   errors_h: { es: "Revisa esto antes de seguir:", ca: "Revisa això abans de continuar:", en: "Please check the following:", ja: "次の項目をご確認ください：" }
   no_js:
     es: "Sin JavaScript, los cuatro pasos están en esta misma página y el total lo verás en la página de pago."

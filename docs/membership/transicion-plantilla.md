@@ -13,7 +13,7 @@ que git ignora, y de ahí se carga en el sistema de cuotas.
 | `email_de_quien_paga` | Solo en la fila de quien paga; a ese correo llegan los avisos y el enlace de toda la familia. |
 | `nacimiento_menores` | Solo menores de 17: año y mes, `2015-04`. Decide la cuota hasta 16 años. |
 | `espacio` | `badalona`, `espronceda`, `sant-adria` o `ub`. |
-| `fecha_alta` | Cuándo empezó en el dojo. Quien empezó desde el 1 de octubre de 2026 recibe el keikogi si elige trimestre o año. Si no se sabe, el año basta. |
+| `fecha_alta` | Cuándo empezó en el dojo. Si no se sabe, el año basta. |
 | `cuota_actual` | `mensual`, `trimestral`, `semestral` o `anual`. |
 | `categoria_actual` | Como en la tabla 2024-25: `adulto`, `infantil`, `familiar`, `familia adultos`, `familia infantil`, o lo que se aplique de verdad. |
 | `importe` | Lo que paga la familia por ese periodo, en euros, en la fila de quien paga. |

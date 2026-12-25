@@ -6,7 +6,7 @@ import { run, step } from '../src/transition.ts';
 import * as T from '../src/transition.ts';
 import * as M from '../src/email/transition.ts';
 import { checkInvite, inviteView, markUsed } from '../src/invite.ts';
-import { metadata, foldName } from '../src/checkout.ts';
+import { metadata } from '../src/checkout.ts';
 import { validate } from '../src/validate.ts';
 import { CATALOG } from '../src/data.ts';
 import { Pricing } from '../src/pricing.ts';
@@ -79,14 +79,6 @@ describe('the sheet', () => {
     expect(byKey(households, '4').status).toBe('held');
     expect(byKey(households, '7').status).toBe('leaving');
     expect(byKey(households, '2').status).toBe('pending');
-  });
-  it('offers the keikogi to whoever joined from 1 October 2026 (decision 3)', () => {
-    expect(byKey(households, '1').people[0].keikogi).toBe(true);
-    expect(byKey(households, '6').people[0].keikogi).toBe(true);
-    expect(byKey(households, '2').people.some((p) => p.keikogi)).toBe(false);
-    expect(R.joinedSinceOffer('2026-09-30')).toBe(false);
-    expect(R.joinedSinceOffer('2026-10')).toBe(true);
-    expect(R.joinedSinceOffer('2026')).toBe(false);
   });
   it('writes in the language the register gives, by name or code, and in Spanish otherwise', async () => {
     const H = HEAD + ';idioma';
@@ -220,7 +212,7 @@ describe('running it', () => {
     expect(await checkInvite(env, token, 'laia@example.com', D('2027-01-04T10:00:00Z'))).toMatchObject({ ok: true, late: false, lateMonth: null });
 
     const view = await inviteView(env, token, D('2026-12-10T10:00:00Z'));
-    expect(view).toMatchObject({ email: 'laia@example.com', hello: 'Laia', paidUntil: '2026-12-31', keikogi: false });
+    expect(view).toMatchObject({ email: 'laia@example.com', hello: 'Laia', paidUntil: '2026-12-31' });
     expect(view!.people.map((p) => p.given)).toEqual(['Laia', 'Marc']);
 
     if (!ok.ok) throw new Error('unreachable');
@@ -260,17 +252,48 @@ describe('running it', () => {
   });
 });
 
-describe('the keikogi on an invite', () => {
+// Decided 25 December 2026, after two members who had joined in October were
+// promised a second one: a link is for somebody who is a member already.
+describe('no keikogi on an invite, whoever it is for', () => {
   const NOW2 = Date.parse('2027-01-20T18:04:00Z');
-  it('goes to the people the invite names, with a quarter or a year, and to nobody else', () => {
-    const r = validate(FAMILY, NOW2);
+  const signup = (o: object = {}) => {
+    const r = validate({ ...FAMILY, ...o }, NOW2);
     if (!r.ok) throw new Error('invalid');
-    const priced = Pricing.price({ period: 'quarterly', members: r.value.members.map((m) => ({ cat: m.cat, rate: m.rate, venue: m.venue })) }, CATALOG);
-    const none = metadata(r.value, priced.perMember, 'sid_0123456789abcdef', NOW2, 'inv_1');
-    expect(none.keikogi).toBe('');
-    const some = metadata(r.value, priced.perMember, 'sid_0123456789abcdef', NOW2, 'inv_1', new Set(), [foldName('Marc García López')]);
-    expect(some.keikogi).toBe('due');
-    expect(some.keikogi_due).toBe('m2');
+    return r.value;
+  };
+  it('gives none by the quarter or the year, and one each without an invite', () => {
+    for (const period of ['quarterly', 'annual'] as const) {
+      const s = signup({ period });
+      const priced = Pricing.price({ period, members: s.members.map((m) => ({ cat: m.cat, rate: m.rate, venue: m.venue })) }, CATALOG);
+      const invited = metadata(s, priced.perMember, 'sid_0123456789abcdef', NOW2, 'inv_1');
+      expect([invited.keikogi, invited.keikogi_due, invited.keikogi_for]).toEqual(['', '', '']);
+      expect(metadata(s, priced.perMember, 'sid_0123456789abcdef', NOW2, null).keikogi_due).toBe('m1,m2,m3');
+    }
+  });
+  it('neither asks an invited member how tall they are nor keeps it', () => {
+    const s = signup({ invite: 'x.y', p1_height: '172', p2_height: 'nonsense', p3_height: '' });
+    expect(s.members.some((m) => m.height)).toBe(false);
+  });
+  it('promises none in any email or on the page, even with a link and a record from before', async () => {
+    const env = testEnv();
+    await R.load(env, R.fromSheet(SHEET, NOW).households, 'test', NOW);
+    const h = (await R.all(env)).find((x) => x.key === '6')!;     // joined on 10 November 2026
+    (h.people[0] as { keikogi?: boolean }).keikogi = true;        // as stored until 25 December
+    await R.put(env, h);
+    const link = await T.issueLink(env, h, NOW);
+    const id = h.inviteId!;
+    await env.KV.put(`invite:${id}`, JSON.stringify({ ...JSON.parse((await env.KV.get(`invite:${id}`))!), keikogi: ['joan serra vila'] }));
+    const view = await inviteView(env, decodeURIComponent(link.split('invitacion=')[1]), NOW);
+    expect(view!.email).toBe('joan@example.com');
+    expect(view).not.toHaveProperty('keikogi');
+    for (const lang of ['es', 'ca', 'en', 'ja'] as const) {
+      for (const b of [M.situationLink(h, lang, link), M.turn(h, lang, link), M.reminder(h, lang, link), M.situationLater({ ...h, old: { ...h.old, until: '2027-01-31' } }, lang)]) {
+        expect(M.rendered(env, b, lang).html).not.toMatch(/keikogi|稽古着/i);
+      }
+    }
+    // Losing the mark is not a change in the sheet: no line in the history.
+    await R.put(env, h);
+    expect((await R.load(env, R.fromSheet(SHEET, NOW).households, 'test', NOW)).updated).toBe(0);
   });
 });
 

@@ -42,7 +42,6 @@ export interface RosterPerson {
   venue: string;                // badalona | espronceda | sant-adria | ub
   joined: string | null;        // YYYY-MM-DD, or YYYY-MM / YYYY when that is all that is known
   sc: boolean;                  // holds a sports-centre card
-  keikogi: boolean;             // joined from 1 October 2026: a quarter or year gives one
   row?: string;                 // the register's `id` (A-0001), to write back to that row
 }
 
@@ -65,17 +64,6 @@ export interface Household {
   link?: string;                // the current personal link, for the reminders
   sub?: string;                 // the subscription, once signed
   log: { at: number; by: string; what: string }[];
-}
-
-// The day the keikogi offer appeared on /cuotas/ (decision 3, 30 October 2026).
-export const KEIKOGI_FROM = '2026-10-01';
-
-// Joined on or after that day. A bare year says too little unless it is later
-// than 2026; a month is enough.
-export function joinedSinceOffer(joined: string | null): boolean {
-  if (!joined) return false;
-  if (joined.length === 4) return joined > KEIKOGI_FROM.slice(0, 4);
-  return joined >= KEIKOGI_FROM.slice(0, joined.length);
 }
 
 // ---------------------------------------------------------------------------
@@ -285,7 +273,7 @@ export function fromRows(rowsIn: string[][], now: number): { households: Househo
       const joined = day(joinedRaw) ?? ym(joinedRaw) ?? (/^\d{4}$/.test(joinedRaw) ? joinedRaw : null);
       return {
         given: at(r, 'nombre'), family: at(r, 'apellidos'), cat, bym, venue: VENUE[fold(at(r, 'espacio'))] ?? (fold(at(r, 'espacio')) || 'badalona'),
-        joined, sc: yes(at(r, 'abono_polideportivo')), keikogi: joinedSinceOffer(joined),
+        joined, sc: yes(at(r, 'abono_polideportivo')),
         ...(at(r, 'id') ? { row: at(r, 'id') } : {})
       };
     });
@@ -402,7 +390,9 @@ export interface LoadOpts { hold?: Set<string>; missingLeave?: boolean }
 
 // What the sheet says about a household, without the row ids: those are where
 // it is written, not facts, and are stored silently when they first arrive.
-const facts = (h: Household) => JSON.stringify([h.email, h.name, h.lang, h.people.map(({ row: _r, ...p }) => p), h.old, h.owes, h.continues, h.notes, h.switchMonth]);
+// `keikogi` is on households stored before 25 December 2026 and means nothing
+// now: left in, every one of them would read as changed at the next sync.
+const facts = (h: Household) => JSON.stringify([h.email, h.name, h.lang, h.people.map(({ row: _r, keikogi: _k, ...p }: RosterPerson & { keikogi?: boolean }) => p), h.old, h.owes, h.continues, h.notes, h.switchMonth]);
 const rowsOf = (h: Household) => h.people.map((p) => p.row ?? '').join(',');
 
 export async function load(env: Env, incoming: Household[], by: string, now: number, opts: LoadOpts = {}): Promise<{ added: number; updated: number; left: number }> {
