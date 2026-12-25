@@ -7,5 +7,5 @@ description: "Associació cultural sense ànim de lucre fundada a Badalona el 20
 permalink: /ca/sobre-nosaltres/l-associacio/
 lang: ca
 i18n-ref: about-association-Tz6bR3Xe
-last_modified: 2026-10-06
+last_modified: 2026-12-25
 ---

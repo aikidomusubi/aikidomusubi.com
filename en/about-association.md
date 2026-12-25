@@ -7,5 +7,5 @@ description: "A non-profit cultural association founded in Badalona in 2008, aff
 permalink: /en/about/the-association/
 lang: en
 i18n-ref: about-association-Tz6bR3Xe
-last_modified: 2026-10-06
+last_modified: 2026-12-25
 ---

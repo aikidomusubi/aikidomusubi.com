@@ -390,6 +390,11 @@ topics:
       # still in _data/schedule.yml, which is the timetable and lists whoever
       # takes the class whatever the art.
       #
+      # ONLY PEOPLE WITH A CLASS OF THEIR OWN in _data/schedule.yml (Juanma's rule,
+      # 25 December 2026). Whoever covers a class for a while is not added. The
+      # Badalona page says how many they are in words: `teachers_line` in
+      # _data/locations.yml changes with this list.
+      #
       # `name_ja` is the katakana a Japanese reader should see. It is only on
       # the people who have one; the layout falls back to `name`.
       - heading: { es: "Quién enseña", ca: "Qui ensenya", en: "Who teaches", ja: "指導する人" }
@@ -400,8 +405,6 @@ topics:
           - { name: "Carlos Nova",    name_ja: "カルロス ノバ",           grade: { es: "4.º dan", ca: "4t dan", en: "4th dan", ja: "四段" } }
           - { name: "Juanma Pérez",   name_ja: "フアンマ ペレス",         grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "参段" } }
           - { name: "Andreu Villar",  name_ja: "アンドレウ ビヤル",       grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "参段" } }
-          - { name: "Joan Manel Molina", name_ja: "ジョアン・マネル モリナ", grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "参段" } }
-          - { name: "Guanlong Zheng", name_ja: "グアンロン ジェン",       grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "参段" } }
           - { name: "Daniil Mikhaylov", name_ja: "ダニール ミハイロフ",   grade: { es: "3.er dan", ca: "3r dan", en: "3rd dan", ja: "参段" } }
         more:
           - label: { es: "Quién da cada clase", ca: "Qui fa cada classe",

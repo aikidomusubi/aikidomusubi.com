@@ -1572,6 +1572,13 @@ written in `_data/calendar.yml` is corrected here and nowhere else**.
 seen and a pending stamp for a city it has not seen, and the superadmin validates both.
 Without `city` there is no stamp.
 
+**`city` is a real town, and whether it counts as a bigger city is Juanma's decision,
+never a guess.** Terrassa counts as Barcelona and Sainte-Geneviève-des-Bois as París; the
+Suzuki seminar was in Cornaredo and is listed as Milán. For a town nobody has decided on,
+write the real one, say which big city it seems to belong to and ask him. The app asks him
+too, once per town, at Sellos y diseño › Viajes, and remembers the answer for whatever
+happens there later.
+
 Adding a field is safe. Renaming or removing one breaks the app: bump `v` and change its
 reader first. Everything in it is already on a public page; keep it that way.
 
