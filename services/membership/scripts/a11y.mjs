@@ -139,7 +139,12 @@ async function expectText(page, sel, text, what) {
   if (!got.includes(text)) throw new Error(`${what}: expected "${text}" in ${sel}, got "${got.trim().slice(0, 80)}"`);
 }
 
-const submit = (page, sel) => Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click(sel)]);
+// To the middle of the screen first, as somebody would scroll: at 375 the menu is
+// fixed at the bottom, and a click on what is under it opens the menu instead.
+const submit = async (page, sel) => {
+  await page.$eval(sel, (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click(sel)]);
+};
 
 async function panel(page, width) {
   const client = await page.createCDPSession();
@@ -168,6 +173,17 @@ async function panel(page, width) {
   await submit(page, '[aria-labelledby=g-paper] .task form button[type=submit]');
   await submit(page, '.toast form button');
   await expectText(page, '.toast', 'Deshecho', 'pressing Deshacer');
+  // The cash: what to take to the bank, Ingresado, and back from "Hecho hace poco".
+  const bank = () => page.$$eval('[aria-labelledby=g-bank] .task', (x) => x.length);
+  if ((await bank()) !== 1) throw new Error('Pendiente has no cash to take to the bank');
+  await submit(page, '[aria-labelledby=g-bank] form button');
+  await expectText(page, '.toast', 'Ingreso de', 'pressing Ingresado');
+  if (await bank()) throw new Error('Ingresado left the task on the list');
+  await expectText(page, '[aria-labelledby=g-recent]', 'Efectivo ingresado', 'the deposit in Hecho hace poco');
+  await stop(page, 'efectivo-ingresado', width);
+  await submit(page, '[aria-labelledby=g-recent] form[action="/panel/efectivo"] button');
+  await expectText(page, '.toast', 'vuelve a estar pendiente', 'undoing Ingresado');
+  if ((await bank()) !== 1) throw new Error('Deshacer did not put the cash back');
   // The instructors: the reminder with its amount, Pago enviado, Deshacer; then the
   // page itself, paid and undone again so the next width finds it the same.
   const due = () => page.$$eval('[aria-labelledby=g-ins] .task', (x) => x.length);

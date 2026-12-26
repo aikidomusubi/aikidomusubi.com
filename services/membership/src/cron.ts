@@ -17,6 +17,9 @@
 //   every day   cash: a reminder to each family whose last day to pay has
 //               gone (once per invoice); on the 1st, the families moving to
 //               cash; on the 5th, those moving to card (src/cash.ts)
+//   every day   the cash itself (src/deposit.ts): from the 1st, one email with
+//               who has to pay and how much; from the 5th, one to take what was
+//               received to the bank. Neither in a month without cash
 import type Stripe from 'stripe';
 import type { Env } from './env.ts';
 import { flag } from './env.ts';
@@ -34,6 +37,7 @@ import { ctxFor } from './context.ts';
 import * as member from './email/member.ts';
 import { run as transition } from './transition.ts';
 import { daily as instructors } from './instructors.ts';
+import { daily as cashbox } from './deposit.ts';
 
 export async function daily(env: Env, now = Date.now()) {
   const st = stripe(env);
@@ -41,6 +45,7 @@ export async function daily(env: Env, now = Date.now()) {
   await keikogi(env, st, now);
   await orphans(st, now);
   await cash(env, st, now, day);
+  await cashbox(env, st, now);
   if (day === 1 && flag(env.MIGRATION_REMITTANCE_LIST)) await remittance(env, st, now);
   if (day === 20) await digest(env, st, now);
   await instructors(env, st, now);

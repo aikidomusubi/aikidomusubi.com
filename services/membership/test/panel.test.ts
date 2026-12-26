@@ -344,7 +344,8 @@ describe('the menu', () => {
     const cookie = await signIn(env, 'info@aikidomusubi.com');
     const fams = demoSubscriptions(Date.now()).map((s) => family(s)).filter((f) => !f.ended);
     const people = fams.reduce((n, f) => n + f.people.length, 0);
-    const pending = toDo(tasks(fams)).length;
+    // and the cash waiting to be taken to the bank (test/deposit.test.ts)
+    const pending = toDo(tasks(fams)).length + 1;
     for (const path of ['/panel/', '/panel/miembros', '/panel/miembros?id=sub_demoGarcia01', '/panel/ayuda', '/panel/transicion',
       '/panel/registro', '/panel/confirmar?a=cancel&s=sub_demoGarcia01&back=m', '/panel/no-existe']) {
       const page = await (await worker.fetch(get(path, cookie), env)).text();

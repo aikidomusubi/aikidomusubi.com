@@ -150,11 +150,11 @@ describe('month by month', () => {
 describe('a Stripe key without the permission', () => {
   const no = () => { throw Object.assign(new Error('no'), { type: 'StripePermissionError', statusCode: 403 }); };
   const list = <T,>(data: T[]) => ({ async *[Symbol.asyncIterator]() { yield* data; } });
-  const st = { balanceTransactions: { list: no }, balance: { retrieve: no }, payouts: { list: no }, disputes: { list: no }, balanceSettings: { retrieve: no }, invoices: { list: () => list([]) }, creditNotes: { list: () => list([]) } } as unknown as Stripe;
+  const st = { balanceTransactions: { list: no }, charges: { list: no }, balance: { retrieve: no }, payouts: { list: no }, disputes: { list: no }, balanceSettings: { retrieve: no }, invoices: { list: () => list([]) }, creditNotes: { list: () => list([]) } } as unknown as Stripe;
   it('shows the page and says what is missing, to each in their own words', async () => {
     const r = await read(st, NOW);
     expect(r.rule).toEqual(RULE);
-    expect([...r.missing].sort()).toEqual(['Balance', 'Disputes', 'Payouts']);
+    expect([...r.missing].sort()).toEqual(['Balance', 'Charges and Refunds', 'Disputes', 'Payouts']);
     const v = overview(r, [], null, [], NOW);
     const o = { sup: true, instructors: false, transition: false };
     expect(bankPage(v, o)).toContain('Worker (live)');
@@ -172,13 +172,19 @@ describe('a Stripe key without the permission', () => {
 describe('reading the payouts', () => {
   it('asks what is inside only of those Stripe made itself', async () => {
     const asked: string[] = [];
+    let may = false;
     const list = <T,>(data: T[]) => ({ async *[Symbol.asyncIterator]() { yield* data; } });
     const b = { id: 'txn_1', created: 1, type: 'charge', reporting_category: 'charge', source: 'ch_1', description: null, amount: 3500, fee: 78, net: 3422, available_on: 2, status: 'available', currency: 'eur' };
     const st = {
       balanceTransactions: { list: (q: { payout?: string; expand?: string[] }) => {
         if (q.payout) asked.push(q.payout);
-        else if (q.expand) throw Object.assign(new Error('no'), { type: 'StripePermissionError', statusCode: 403 });
+        // Never: it needs leave to read everything a line can come from.
+        else if (q.expand) throw new Error('expand');
         return list([b]);
+      } },
+      charges: { list: () => {
+        if (!may) throw Object.assign(new Error('no'), { type: 'StripePermissionError', statusCode: 403 });
+        return list([{ id: 'ch_1', created: 1, customer: 'cus_1', billing_details: { name: 'Ana García' }, payment_method_details: { type: 'link' } }, { id: 'ch_failed', created: 1, customer: 'cus_2' }]);
       } },
       balance: { retrieve: async () => ({ available: [{ currency: 'eur', amount: -47 }], pending: [{ currency: 'eur', amount: 1439 }] }) },
       balanceSettings: { retrieve: async () => ({ payments: { payouts: { schedule: { interval: 'monthly', monthly_payout_days: [20, 10] }, minimum_balance_by_currency: { eur: 1000 } } } }) },
@@ -200,7 +206,11 @@ describe('reading the payouts', () => {
     // Without leave to read who paid, the way is told by Stripe's own words.
     expect(r.tx.map((t) => t.how)).toEqual(['card']);
     expect(r.cash.map((c) => c.amount).sort((a, z) => a - z)).toEqual([-10, 40]);
-    expect(r.missing).toEqual(['Balance transaction sources']);
+    expect(r.missing).toEqual(['Charges and Refunds']);
+    may = true;
+    const s = await read(st, NOW);
+    expect(s.missing).toEqual([]);
+    expect(s.tx.map((t) => [t.customer, t.name, t.how])).toEqual([['cus_1', 'Ana García', 'card']]);
   });
 });
 

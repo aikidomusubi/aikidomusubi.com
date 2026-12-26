@@ -23,7 +23,7 @@ import { CATALOG, madrid } from './data.ts';
 import { log } from './http.ts';
 import { Pricing } from './pricing.ts';
 import { billingOf, feeOf, FEE_KINDS, type FeeKind, type How } from './fees.ts';
-import { denied, permit } from './stripe.ts';
+import { permit } from './stripe.ts';
 import { shift, statement, type Move, type PaidStatement, type View as InsView } from './instructors.ts';
 import type { Family } from './panel/model.ts';
 
@@ -121,13 +121,12 @@ export const feeTotal = (f: Fees) => cents(FEE_KINDS.reduce((s, k) => s + f[k].f
 
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === 'string' ? x : x?.id ?? null);
 const CARDS = ['card', 'card_present', 'link'];
-function tx(b: Stripe.BalanceTransaction): Tx {
+type Charges = Map<string, Stripe.Charge>;
+function tx(b: Stripe.BalanceTransaction, charges: Charges = new Map()): Tx {
   // The payment itself, when the key may read it. Without it, Stripe's two
   // names for a payment still tell them apart: a card is a `charge`; what is
   // not is a `payment`, and a direct debit is the one that costs 0,35 €.
-  const src = b.source && typeof b.source === 'object' ? b.source as unknown as { object: string; customer?: string | { id: string } | null;
-    payment_method_details?: { type?: string } | null; billing_details?: { name?: string | null } | null } : null;
-  const charge = src?.object === 'charge' ? src : null;
+  const charge = charges.get(idOf(b.source) ?? '');
   const way = charge?.payment_method_details?.type;
   const how: How | null = !CHARGE.includes(b.type) ? null
     : way ? (CARDS.includes(way) ? 'card' : way === 'sepa_debit' ? 'sepa' : 'other')
@@ -142,22 +141,26 @@ function tx(b: Stripe.BalanceTransaction): Tx {
 // Newest first. Everything the page's months need, and the older ones too
 // while they are few: with all of them the balance can be checked.
 async function ledger(st: Stripe, missing: string[], from: number): Promise<{ tx: Tx[]; whole: boolean } | null> {
-  const get = async (expand: string[]) => {
-    const out: Tx[] = [];
-    for await (const b of st.balanceTransactions.list({ limit: 100, ...(expand.length ? { expand } : {}) })) {
-      if (b.created < from && out.length >= WHOLE) return { tx: out, whole: false };
-      if (b.currency === 'eur') out.push(tx(b));
+  // Two lists, joined here. Asking for each line's source inside the first
+  // needs leave to read every kind of thing a line can come from, and one that
+  // is missing refuses it all: that was the warning of 26 December 2026, which
+  // no single permission could settle. The payments on their own need only
+  // "Charges and Refunds", which the key has for the refunds.
+  const all = async <T extends { created: number }>(l: AsyncIterable<T>) => {
+    const out: T[] = [];
+    for await (const x of l) {
+      if (x.created < from && out.length >= WHOLE) return { out, whole: false };
+      out.push(x);
     }
-    return { tx: out, whole: true };
+    return { out, whole: true };
   };
-  return permit(missing, 'Balance', async () => {
-    try { return await get(['data.source']); } catch (e) {
-      if (!denied(e)) throw e;
-      const plain = await get([]);
-      missing.push('Balance transaction sources');
-      return plain;
-    }
-  });
+  const [lines, paid] = await Promise.all([
+    permit(missing, 'Balance', () => all(st.balanceTransactions.list({ limit: 100 }))),
+    permit(missing, 'Charges and Refunds', () => all(st.charges.list({ limit: 100 })))
+  ]);
+  if (!lines) return null;
+  const charges: Charges = new Map((paid?.out ?? []).map((c) => [c.id, c]));
+  return { tx: lines.out.filter((b) => b.currency === 'eur').map((b) => tx(b, charges)), whole: lines.whole };
 }
 
 // The days it pays out and what it always keeps. Not worth a warning when the

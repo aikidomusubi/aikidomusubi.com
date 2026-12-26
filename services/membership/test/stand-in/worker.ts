@@ -36,6 +36,9 @@ export class AppApi extends WorkerEntrypoint {
   quote(ref: string, a: string, slot: number | null) { return api.quote(stripe(), ref, a, slot); }
   events(ref: string) { return api.events(env, ref); }
   lang(x: { name: string; email: string; lang: string; by: string; ref?: string | null }) { return api.lang(env, stripe(), x); }
+  cashbox() { return api.cashbox(env, stripe()); }
+  banked(amount: number, by: string) { return api.banked(env, stripe(), amount, by); }
+  unbank(id: string, by: string) { return api.unbank(env, id, by); }
   mail(m: { to: string; subject: string; html: string }) { return api.mail(env, m); }
   reset() { st = undefined; }
 }

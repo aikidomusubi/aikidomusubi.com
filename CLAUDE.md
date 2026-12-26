@@ -851,6 +851,8 @@ money and the forecast. The month a fee is paid and the month it reaches the ban
 and stay apart. The Worker's Stripe key is a restricted one, so **a new kind of read needs a new
 permission on the key** (SETUP.md) and goes through `permit()` in `src/stripe.ts`: the page says what is
 missing instead of failing. The unit tests cannot see that; only the live key can.
+**Never expand `data.source` on the balance transactions**: it needs leave to read every kind of thing a line can
+come from, and no single permission settles it. The payments are listed on their own and joined by id.
 Fees shown as paid come from the balance transactions; `src/fees.ts` holds the price list, for the
 forecast and the Comisiones page. A payout carries only what is already released (cards three working
 days, debits six or more), which `free()` works out. Every filter on those pages is a plain link that
@@ -867,7 +869,9 @@ time within 5 days of signing up). The treasurer's **Cobrado** in the panel mark
 open invoice paid outside Stripe and emails the receipt; refunds are credit notes
 "outside Stripe". The dojo's due rule lives in `src/cash.ts` (`payBy`), not in Stripe's
 due date, which is a day later on purpose. Stripe must NOT email sent invoices
-(docs/membership/SETUP.md), or cash families get a "pay online" button. The signup's
+(docs/membership/SETUP.md), or cash families get a "pay online" button. **Ingresar efectivo**
+(`src/deposit.ts`) is the reminder to take the month's cash to the bank, from the 5th until
+somebody presses Ingresado; panel and app share it, and it is kept in KV, not in Stripe. The signup's
 thank-you page shows its cash version by its address, `#efectivo`, with `:target`: no
 script, and nothing in the query string.
 

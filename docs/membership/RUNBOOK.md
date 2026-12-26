@@ -99,7 +99,16 @@ it was paid.
   panel works out the amount as for anyone, records it in Stripe as a credit note, and
   the family's email says it is handed back **in cash at the dojo**. Give it to them
   and keep a note of the date. Any invoice they still owed is cancelled.
-- **The cash box**: in Stripe, Invoices, filter *Paid* and look for "Paid out of band"
+- **On the 1st** an email to admin@ says who has to pay, how much each and the total. It
+  only goes in a month when somebody pays in cash.
+- **Taking it to the bank**: on the 5th if everybody has paid by then, otherwise on the
+  6th, **Ingresar efectivo** appears in Pendiente (and an email says so once), with the
+  amount, whose it is and who has not paid. Pay it into the association's account and
+  press **Ingresado**. It stays until somebody does, into the next month if need be.
+  What is paid later goes with the next month's; cash handed back is already taken off.
+  **Deshacer** is there for two weeks, in "Hecho hace poco". Nothing is written in
+  Stripe: the record of deposits is the panel's own, shared with the dojo app.
+- **What was received in all**: in Stripe, Invoices, filter *Paid* and look for "Paid out of band"
   for a month's total, or open each family in the panel: every cash payment is in its
   history with the receipt number and who took it.
 

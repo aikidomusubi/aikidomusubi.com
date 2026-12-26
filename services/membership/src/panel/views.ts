@@ -276,14 +276,14 @@ function taskRow(t: Task, c: Ctx): string {
 // What was marked in the last two weeks, each with its Deshacer. The message
 // after a button is gone with the next page; a mistake is often seen later.
 const RECENT_MAX = 10;
-function recentGroup(recent: Recent[], c: Ctx, names: Map<string, string>, now: number): string {
-  if (!recent.length) return '';
-  const rows = recent.slice(0, RECENT_MAX).map((r) => {
+function recentGroup(recent: Recent[], c: Ctx, names: Map<string, string>, now: number, more: { t: number; html: string }[]): string {
+  if (!recent.length && !more.length) return '';
+  const rows = [...more, ...recent.slice(0, RECENT_MAX).map((r) => {
     const by = r.by === 'email' ? 'desde el correo' : whoBy(names, r.by);
-    return `<li class="task"><span class="av" aria-hidden="true">${esc(initials(r.person.name))}</span>
+    return { t: r.t, html: `<li class="task"><span class="av" aria-hidden="true">${esc(initials(r.person.name))}</span>
 <div class="tx"><b>${famLink(r.fam, r.person.name)}</b><span>${esc(`${inFamily(r.fam)}${DONE[r.mark].text} · ${ago(r.t, now)} · ${by}`)}</span></div>
-<div class="btns">${actBtn(c, UNDO[r.mark]!, r.fam.id, r.person.slot, 'Deshacer', 'alt', 'undo', `${DONE[r.mark].what} de ${r.person.name}`)}</div></li>`;
-  }).join('');
+<div class="btns">${actBtn(c, UNDO[r.mark]!, r.fam.id, r.person.slot, 'Deshacer', 'alt', 'undo', `${DONE[r.mark].what} de ${r.person.name}`)}</div></li>` };
+  })].sort((a, b) => b.t - a.t).map((r) => r.html).join('');
   return `<section class="group" aria-labelledby="g-recent"><div class="gh"><span class="ic sc">${icon('check')}</span>
 <div><h2 id="g-recent">Hecho hace poco</h2><p>Lo marcado en los últimos ${RECENT_DAYS} días. Si fue un error, Deshacer lo devuelve a la lista. Lo anterior se deshace en la ficha de cada persona, en Miembros.</p></div></div>
 <ul class="tasks">${rows}</ul></section>`;
@@ -296,7 +296,7 @@ const stripeUrl = (id: string) => `${STRIPE_BASE}subscriptions/${id}`;
 // Who pressed it: the panel's name for a mailbox, or a first name when it was done in the members' app.
 export const whoBy = (names: Map<string, string>, by: string) => (by.startsWith('app:') ? `${by.slice(4)}, en la app` : names.get(by) || by.split('@')[0]);
 
-export function pendingPage(user: Session, fams: Family[], list: Task[], now: number, flash: Flash | null, recent: Recent[] = [], names: Map<string, string> = new Map(), ins: { n: number; html: string; toast: string } = { n: 0, html: '', toast: '' }): string {
+export function pendingPage(user: Session, fams: Family[], list: Task[], now: number, flash: Flash | null, recent: Recent[] = [], names: Map<string, string> = new Map(), ins: { n: number; html: string; toast: string; recent?: { t: number; html: string }[] } = { n: 0, html: '', toast: '' }): string {
   const c: Ctx = { csrf: user.csrf, back: 'p' };
   const people = fams.reduce((s, f) => s + f.people.length, 0);
   const { y, m: mo } = madrid(now);
@@ -308,8 +308,10 @@ export function pendingPage(user: Session, fams: Family[], list: Task[], now: nu
     if (!items.length) return '';
     const g = GROUPS[k];
     const due = toDo(items).length;
+    // What the treasurer has to have in hand once everybody has paid.
+    const all = k === 'cash' ? ` <b>En total: ${m(items.reduce((s, t) => s + (t.fam.cashDue?.amount ?? 0), 0))}.</b>` : '';
     return `<section class="group" aria-labelledby="g-${k}"><div class="gh"><span class="ic ${k}">${icon(k)}</span>
-<div><h2 id="g-${k}">${esc(g.title)}</h2><p>${esc(g.sub)}</p></div><span class="cnt" aria-label="${due} por hacer">${due}</span></div>
+<div><h2 id="g-${k}">${esc(g.title)}</h2><p>${esc(g.sub)}${all}</p></div><span class="cnt" aria-label="${due} por hacer">${due}</span></div>
 <ul class="tasks">${items.map((t) => taskRow(t, c)).join('')}</ul></section>`;
   }).join('');
   const body = groups ? `<div class="cols">${groups}</div>` : `<div class="empty"><div class="okc">${icon('check')}</div><h2>Todo al día</h2>
@@ -322,7 +324,7 @@ export function pendingPage(user: Session, fams: Family[], list: Task[], now: nu
 <li class="stat"><a href="/panel/miembros"><b>${people}</b><span>personas entrenando</span></a></li>
 <li class="stat"><b>${thisMonth}</b><span>${thisMonth === 1 ? 'inscripción' : 'inscripciones'} este mes</span></li>
 <li class="stat"><a href="/panel/miembros?f=bajas"><b>${ending}</b><span>${ending === 1 ? 'baja en curso' : 'bajas en curso'}</span></a></li></ul>
-${body}${recentGroup(recent, c, names, now)}`;
+${body}${recentGroup(recent, c, names, now, ins.recent ?? [])}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -755,6 +757,8 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['26 de diciembre', 'Nuevo en «Pendiente»: <b>Ingresar efectivo</b>. Cuando está cobrado el efectivo del mes, desde el <b>día 5</b>, dice cuánto hay que llevar al banco y de quién es, y sigue ahí hasta que pulses <b>Ingresado</b>. Los meses sin efectivo no sale.'],
+  ['26 de diciembre', 'El <b>día 1</b> llega un correo con quién tiene que pagar en efectivo, cuánto y el total. Si alguien debe dos meses, sale la suma de los dos.'],
   ['26 de diciembre', '<b>Dinero</b> tiene más detalle: un gráfico con filtros en el que cada mes se abre, las <b>Comisiones</b> de Stripe una a una, todos los <b>Movimientos</b> con su nombre, y una comprobación de que todo cuadra con Stripe.'],
   ['26 de diciembre', 'El botón <b>Pago enviado</b> está siempre a la vista en Dinero → Instructores. Se puede pulsar desde el día 15, y después descansa hasta el 15 siguiente.'],
   ['26 de diciembre', 'Nueva página <b>Dinero</b>: lo que Stripe ingresa en el banco el <b>día 10</b> de cada mes, lo cobrado mes a mes con tarjeta y en efectivo, y una previsión. Se apunta solo.'],
@@ -774,7 +778,8 @@ const FAQ: [string, Faq[]][] = [
   ['El día a día', [
     { q: '¿Qué tengo que hacer, y cuándo?', a: `<ul>
 <li><b>Una o dos veces por semana:</b> abre «Pendiente» y haz lo que salga. Si pone «Todo al día», has terminado.</li>
-<li><b>Del día 1 al 5:</b> cobra las cuotas en efectivo en el dojo y márcalas con <b>Cobrado</b> en el momento.</li>
+<li><b>Del día 1 al 5:</b> cobra las cuotas en efectivo en el dojo y márcalas con <b>Cobrado</b> en el momento. El día 1 te llega un correo con quién paga así y cuánto.</li>
+<li><b>Desde el día 5:</b> si ha habido efectivo, llévalo al banco y pulsa <b>Ingresado</b>.</li>
 <li><b>Día 5:</b> Stripe cobra solo las tarjetas y domiciliaciones. No tienes que hacer nada.</li>
 <li><b>Día 6:</b> quien paga en efectivo y no ha pagado recibe un recordatorio y sale aquí como «Con retraso».</li>
 <li><b>Día 10:</b> Stripe envía al banco lo cobrado con tarjeta y domiciliación. Lo ves en <b>Dinero</b>; no tienes que hacer nada.</li>
@@ -782,6 +787,7 @@ const FAQ: [string, Faq[]][] = [
 <li><b>Día 20:</b> te llega un resumen por correo con lo que siga pendiente.</li></ul>` },
     { q: '¿Qué significa cada grupo de «Pendiente»?', a: `<p><b>Desistimientos:</b> alguien ha pedido su dinero dentro de los 14 días. Es lo primero que hay que resolver.</p>
 <p><b>Cuotas en efectivo:</b> familias que pagan en mano y tienen la cuota por pagar. Cuando te paguen, <b>Cobrado</b>.</p>
+<p><b>Ingresar efectivo:</b> el dinero en mano de este mes ya está cobrado y hay que llevarlo al banco. Al hacerlo, <b>Ingresado</b>.</p>
 <p><b>Hojas de inscripción:</b> cada persona que se inscribe en línea tiene que entregar además la hoja en papel, firmada. Cuando la tengas, pulsa <b>Recibida</b>.</p>
 <p><b>Keikogi:</b> quien se ha inscrito por trimestre o por año y espera el suyo. Pone <b>Por pedir</b> hasta que lo compres y pulses <b>Pedido</b>; sigue ahí hasta que se lo des y pulses <b>Entregado</b>.</p>
 <p><b>Abonos municipales:</b> quien paga la cuota con abono del polideportivo tiene que enseñar el carné. Si es válido, <b>Comprobado</b>; si no, <b>No es válido</b>, y pasa a la cuota general.</p>
@@ -798,6 +804,10 @@ const FAQ: [string, Faq[]][] = [
 <p>Si pierden el recibo, abre su ficha y pulsa <b>Reenviar el último recibo</b>.</p>
 <p>Si alguien te paga <b>antes del día 1</b>, guarda el dinero y apúntalo a partir del día 1, cuando la cuota ya exista.</p>
 <p>Si pasa el día 5 sin pagar, la familia recibe un recordatorio el día 6 y sale como <b>Con retraso</b>. No se da de baja a nadie automáticamente: habla con la familia.</p>` },
+    { q: 'Llevar el efectivo al banco', a: `<p>Cuando han pagado todos los que pagan en efectivo ese mes, o como tarde el <b>día 6</b>, sale en «Pendiente» <b>Ingresar efectivo</b>, y te llega un correo. Pone el importe exacto, de quién es cada parte y quién falta por pagar.</p>
+<ol><li>Ingresa ese dinero en la cuenta de la asociación.</li><li>Pulsa <b>Ingresado</b>. Desaparece hasta el mes siguiente.</li></ol>
+<p>Si alguien paga después, su dinero queda apuntado y entra en el ingreso del mes que viene. Si se ha devuelto algo en efectivo, ya está descontado. Un mes sin efectivo no sale nada.</p>
+<p>Si lo pulsas por error, <b>Deshacer</b>: arriba, justo después, o durante dos semanas en «Hecho hace poco». También se puede hacer desde la app del dojo: es la misma lista.</p>` },
     { q: 'Me he equivocado al pulsar un botón', a: `<p>Una hoja recibida, un keikogi pedido o entregado, o un abono comprobado se pueden <b>deshacer siempre</b>, aunque los marcaras desde un correo:</p>
 <ul><li>justo después, en el aviso de arriba: <b>Deshacer</b>;</li>
 <li>durante dos semanas, al final de <b>Pendiente</b>, en «Hecho hace poco»;</li>
@@ -850,7 +860,7 @@ const FAQ: [string, Faq[]][] = [
     { q: 'Alguien dice que ha pagado dos veces, o pide una devolución', a: `<p>Los pagos y las devoluciones se miran en Stripe: abre la familia y pulsa <b>Pagos y recibos en Stripe</b>. Si no lo ves claro, no toques nada y pregunta.</p>` }
   ]],
   ['El panel', [
-    { q: '¿Qué correos me llegan?', a: `<p>Uno por cada inscripción (con la altura de quien recibe keikogi), otro cuando a alguien le toca ya el keikogi, uno por cada cobro fallido o baja, uno el día 15 con lo que hay que pagar a los instructores, y un resumen el día 20 con lo que siga pendiente.</p>
+    { q: '¿Qué correos me llegan?', a: `<p>Uno por cada inscripción (con la altura de quien recibe keikogi), otro cuando a alguien le toca ya el keikogi, uno por cada cobro fallido o baja, uno el día 1 con el efectivo por cobrar, otro cuando toca llevarlo al banco, uno el día 15 con lo que hay que pagar a los instructores, y un resumen el día 20 con lo que siga pendiente.</p>
 <p>Los botones de esos correos hacen lo mismo que los del panel y valen 45 días. Si uno ha caducado, hazlo desde aquí.</p>` },
     { q: 'El código para entrar no llega', a: `<p>Mira en spam y espera un minuto antes de pedir otro. El código dura 10 minutos y solo llega a los correos autorizados de la asociación. Con cualquier otro la página dice lo mismo, pero no envía nada.</p>` },
     { q: 'El panel no se abre', a: `<p>Durante los partidos de LaLiga algunas compañías de internet bloquean direcciones que no tienen nada que ver con el fútbol, y a veces la nuestra. Prueba con los datos del móvil en lugar del wifi, o espera a que termine el partido. Los cobros siguen funcionando: no pasan por tu conexión.</p>` },
@@ -918,6 +928,7 @@ const TR_TEXT: Record<string, string> = {
   tr_back: 'Transición: sí sigue', tr_settled: 'Transición: deuda saldada', tr_date: 'Transición: fecha corregida',
   reg_sheet: 'Registro: como en la hoja', reg_panel: 'Registro: como en el panel', reg_edit: 'Registro: corregido a mano',
   reg_link: 'Registro: persona enlazada a su fila', reg_ignore: 'Registro: diferencia ignorada', reg_restore: 'Registro: diferencia vuelta a mostrar',
+  cash_bank: 'Efectivo ingresado en el banco', cash_unbank: 'Efectivo: ingreso deshecho',
   ins_paid: 'Instructores: pago apuntado', ins_undo: 'Instructores: pago deshecho',
   reg_all_fees: 'Registro: cuota 2027 escrita en la hoja', reg_all_langs: 'Registro: idiomas que faltaban, escritos en la hoja', reg_app_lang: 'Registro: idioma elegido en la app', reg_web_lang: 'Registro: idioma de la inscripción', signed_in: 'Entrada en el panel'
 };

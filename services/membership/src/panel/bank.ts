@@ -36,7 +36,7 @@ export function subnav(on: Sub, instructors: boolean): string {
 export function missingBox(list: string[], sup: boolean): string {
   if (!list.length) return '';
   const what = list.map((x) => `<b>${esc(x)}</b>`).join(', ');
-  const LOST: Record<string, string> = { Payouts: 'los ingresos en el banco', Balance: 'el saldo y las comisiones', 'Balance transaction sources': 'quién ha hecho cada pago', Disputes: 'las domiciliaciones que el banco devuelve' };
+  const LOST: Record<string, string> = { Payouts: 'los ingresos en el banco', Balance: 'el saldo y las comisiones', 'Charges and Refunds': 'quién ha hecho cada pago', Disputes: 'las domiciliaciones que el banco devuelve' };
   return `<div class="toast err" role="status">${icon('alert')}<span>${sup
     ? `A la clave de Stripe del panel le falta permiso para leer: ${what}. En Stripe, Developers → API keys → <b>Worker (live)</b> → Edit, ponlo en <b>Read</b> y guarda. No hay que cambiar nada más. Hasta entonces no se ven ${list.map((x) => LOST[x] ?? x).join(', ')}.`
     : `Faltan datos: el panel no puede leer ${list.map((x) => LOST[x] ?? x).join(', ')}. Avisa a info@.`}</span></div>`;

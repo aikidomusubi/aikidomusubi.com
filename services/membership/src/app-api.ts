@@ -14,9 +14,10 @@
 // Dates leave here as Madrid dates (YYYY-MM-DD), never as clock times.
 import type Stripe from 'stripe';
 import type { Env } from './env.ts';
-import { isLang, isoDay, type Lang } from './data.ts';
-import { ACTIONS, WHOLE, activities, apply, history, preview, type ActionKind } from './actions.ts';
-import { invoicePeriod, openInvoices, payBy } from './cash.ts';
+import { isLang, isoDay, money, type Lang } from './data.ts';
+import { ACTIONS, WHOLE, activities, activity, apply, history, preview, type ActionKind } from './actions.ts';
+import { invoicePeriod, invoiceSub, openInvoices, payBy } from './cash.ts';
+import * as Deposit from './deposit.ts';
 import { total } from './household.ts';
 import { leaveQuote } from './leave.ts';
 import { log } from './http.ts';
@@ -24,7 +25,7 @@ import { members as metaMembers } from './meta.ts';
 import { family, isCurrent, isFormer, recentMarks, type Family, type Mark } from './panel/model.ts';
 import { refundFor } from './refund.ts';
 import { pickLang } from './register.ts';
-import { subId, subscription } from './stripe.ts';
+import { subscription } from './stripe.ts';
 import { pendingPayment, withdrawalAt } from './withdraw.ts';
 import { send } from './email/send.ts';
 
@@ -71,12 +72,8 @@ export function toFamily(sub: Stripe.Subscription, now = Date.now()): AppFamily 
   };
 }
 
-// Where an invoice says which subscription it is for has moved between API versions.
-const subOf = (i: Stripe.Invoice) => subId((i as unknown as { parent?: { subscription_details?: { subscription?: string | { id: string } } } }).parent?.subscription_details?.subscription
-  ?? (i as unknown as { subscription?: string | { id: string } }).subscription);
-
 export function toInvoice(i: Stripe.Invoice, cash: boolean): AppInvoice | null {
-  const sub = subOf(i);
+  const sub = invoiceSub(i);
   if (!sub || !i.id || (i.status !== 'paid' && i.status !== 'open')) return null;
   const amount = (i.status === 'paid' ? i.amount_paid : i.amount_remaining) / 100;
   if (amount <= 0) return null;
@@ -106,7 +103,7 @@ export async function snapshot(env: Env, st: Stripe, since: string, now = Date.n
   ]);
   const cash = new Map(subs.map((s) => [s.id, s.metadata.method === 'cash']));
   const seen = new Map<string, AppInvoice>();
-  for (const i of invoices) { const x = toInvoice(i, cash.get(subOf(i) ?? '') ?? false); if (x && cash.has(x.sub)) seen.set(x.ref, x); }
+  for (const i of invoices) { const x = toInvoice(i, cash.get(invoiceSub(i) ?? '') ?? false); if (x && cash.has(x.sub)) seen.set(x.ref, x); }
   return { at: now, families: subs.map((s) => toFamily(s, now)), invoices: [...seen.values()], recent: await marks(env, subs, now) };
 }
 
@@ -194,6 +191,41 @@ export async function quote(st: Stripe, ref: string, a: string, slot: number | n
 export interface AppEvent { at: string; a: string; slot: number | null; by: string; amount: number | null }
 export const events = async (env: Env, ref: string): Promise<AppEvent[]> =>
   (await history(env, ref)).map((e) => ({ at: isoDay(e.t), a: e.a, slot: e.n ?? null, by: e.by.startsWith('app:') ? e.by.slice(4) : e.by.split('@')[0], amount: e.amt ?? null })).reverse();
+
+// The cash in the box: whether it is time to take it to the bank, what is in
+// it and from whom, and who still has to pay. The same answer as the panel's.
+export interface AppCashbox {
+  open: boolean; total: number; items: { name: string; amount: number; at: string }[];
+  due: { ref: string; name: string; amount: number; by: string; late: boolean }[];
+  recent: { id: string; at: string; by: string; amount: number }[];
+}
+const who = (by: string) => (by.startsWith('app:') ? by.slice(4) : by.split('@')[0]);
+async function cashView(env: Env, st: Stripe, now: number) {
+  const subs: Stripe.Subscription[] = [];
+  for await (const s of st.subscriptions.list({ status: 'all', limit: 100, expand: ['data.customer', 'data.latest_invoice'] })) if (isCurrent(s) || isFormer(s)) subs.push(s);
+  return { subs, v: await Deposit.view(env, Deposit.fromStripe(st, subs, now), now) };
+}
+export async function cashbox(env: Env, st: Stripe, now = Date.now()): Promise<AppCashbox> {
+  const { subs, v } = await cashView(env, st, now), name = Deposit.names(subs, now);
+  return {
+    open: v.box.open, total: v.box.total, items: v.box.items.map((x) => ({ name: name(x.customer)?.holder ?? '', amount: x.amount, at: isoDay(x.at) })),
+    due: v.due.map((d) => ({ ref: d.sub, name: d.holder || d.name, amount: d.amount, by: isoDay(d.by), late: d.late })),
+    recent: v.box.deposits.filter((d) => now - d.at < 60 * 86400000).map((d) => ({ id: d.id, at: isoDay(d.at), by: who(d.by), amount: d.amount }))
+  };
+}
+export type AppBanked = 'banked' | 'changed' | 'gone' | 'unbanked';
+export async function banked(env: Env, st: Stripe, amount: number, by: string, now = Date.now()): Promise<AppBanked> {
+  const { v } = await cashView(env, st, now), me = `app:${by.replace(/[^\p{L}\p{M} .'-]/gu, '').slice(0, 40)}`;
+  const r = await Deposit.bank(env, v.box, amount.toFixed(2), me, now);
+  if (r === 'banked') await activity(env, { t: now, a: 'cash_bank', by: me, who: money(v.box.total, 'es') });
+  log({ route: 'app/banked', outcome: r });
+  return r;
+}
+export async function unbank(env: Env, id: string, by: string, now = Date.now()): Promise<AppBanked> {
+  const r = await Deposit.unbank(env, id);
+  if (r === 'unbanked') await activity(env, { t: now, a: 'cash_unbank', by: `app:${by.replace(/[^\p{L}\p{M} .'-]/gu, '').slice(0, 40)}` });
+  return r;
+}
 
 // The app's own emails (sign-in codes, invitations) go out through this
 // service's sender, so the provider's key lives in one place only.

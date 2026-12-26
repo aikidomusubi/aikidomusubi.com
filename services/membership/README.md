@@ -58,6 +58,7 @@ src/bank.ts         the payouts to the bank, each month's money, the forecast an
 src/fees.ts         Stripe's prices, for the forecast and the panel's Comisiones
 src/withdraw.ts     settling it: refunds, cancel, the email with the amount
 src/cash.ts         paying in cash: the dojo's 1st-to-5th rule, Cobrado (paid outside Stripe) and the receipt, cash refunds as credit notes, switching method
+src/deposit.ts      the cash itself: who still has to pay, and what is to be taken to the bank from the 5th (panel, app and two emails a month)
 src/cardlink.ts     /pago/tarjeta: a cash family gives a card or account on Stripe's page to move off cash
 src/invite.ts       invite tokens (signed, single use, no email inside)
 src/meta.ts         the subscription metadata format

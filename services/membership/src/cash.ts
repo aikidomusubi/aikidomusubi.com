@@ -20,7 +20,7 @@ import type { Env } from './env.ts';
 import { isoDay, madrid } from './data.ts';
 import { Pricing } from './pricing.ts';
 import { itemAmounts, priced, total } from './household.ts';
-import { periodEnd } from './stripe.ts';
+import { periodEnd, subId } from './stripe.ts';
 import { ctxFor } from './context.ts';
 import * as member from './email/member.ts';
 
@@ -32,6 +32,10 @@ export function invoicePeriod(inv: Stripe.Invoice): { start: number; end: number
   if (!ps.length) return { start: (inv.created ?? 0) * 1000, end: (inv.created ?? 0) * 1000 };
   return { start: Math.min(...ps.map((p) => p.start)) * 1000, end: Math.max(...ps.map((p) => p.end)) * 1000 };
 }
+
+// Where an invoice says which membership it is for has moved between API versions.
+export const invoiceSub = (i: Stripe.Invoice) => subId((i as unknown as { parent?: { subscription_details?: { subscription?: string | { id: string } } } }).parent?.subscription_details?.subscription
+  ?? (i as unknown as { subscription?: string | { id: string } }).subscription);
 
 // The last day to pay, as a Madrid date (YYYY-MM-DD). The first invoice:
 // five days from signing up. Every other: the 5th of the month its period

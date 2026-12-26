@@ -1,6 +1,7 @@
 // The Stripe client, and the few reads every handler needs.
 import Stripe from 'stripe';
 import type { Env } from './env.ts';
+import { log } from './http.ts';
 
 export function stripe(env: Env): Stripe {
   if (!env.STRIPE_SECRET_KEY) throw new Error('STRIPE_SECRET_KEY is not set');
@@ -24,6 +25,8 @@ export function denied(e: unknown): boolean {
 export async function permit<T>(missing: string[], name: string, read: () => Promise<T>): Promise<T | null> {
   try { return await read(); } catch (e) {
     if (!denied(e)) throw e;
+    // Stripe says which permission it wanted. The message can quote the key.
+    log({ job: 'stripe', outcome: 'denied', read: name, said: (e as Error).message?.replace(/\b[rs]k_\w+/g, '…').slice(0, 300) });
     if (!missing.includes(name)) missing.push(name);
     return null;
   }
