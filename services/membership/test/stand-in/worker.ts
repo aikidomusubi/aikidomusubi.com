@@ -18,12 +18,14 @@ const KNOWN: Record<string, [email: string, holder: string, names: string[]]> = 
   sub_demoFerrer01: ['nil.ferrer@example.com', 'Nil Ferrer', ['Nil Ferrer Mas']],
   sub_demoRoca0001: ['marc.roca@example.com', 'Marc Roca Font', ['Marc Roca Font', 'Laia Roca Vidal', 'Bru Roca Vidal']]
 };
+/** One of them pays as a member of a sports centre, whose classes are the only ones their fee opens. */
+const ABONO = 'sub_demoFerrer01';
 function families() {
   const L = demoSubscriptions(Date.now());
   for (const s of L) {
     const k = KNOWN[s.id]; if (!k) continue;
     Object.assign(s.customer as object, { email: k[0], name: k[1] });
-    for (const m of members(s.metadata)) Object.assign(s.metadata, encodeMember({ ...m, name: k[2][m.slot - 1] ?? m.name }));
+    for (const m of members(s.metadata)) Object.assign(s.metadata, encodeMember({ ...m, name: k[2][m.slot - 1] ?? m.name, ...(s.id === ABONO ? { rate: 'sc' as const, kind: 'sc' as const, venue: 'espronceda', sc: 'verified' as const } : {}) }));
   }
   return L;
 }

@@ -1599,7 +1599,8 @@ written in `_data/calendar.yml` is corrected here and nowhere else**.
 `elsewhere` is the seminars of `_elsewhere/`. **Give each one `city`, `city_ja` and
 `country` in its front matter**: the app makes a pending seal for a master it has not
 seen and a pending stamp for a city it has not seen, and the superadmin validates both.
-Without `city` there is no stamp.
+Without `city` there is no stamp. The app also shows its poster (`image_es`), in the shape `imgdim.yml` gives, and a
+Google Maps link looked up by `place_es`: **write the venue and the town, separated by a comma**, or there is no link.
 
 **`city` is a real town, and whether it counts as a bigger city is Juanma's decision,
 never a guess.** Terrassa counts as Barcelona and Sainte-Geneviève-des-Bois as París; the
