@@ -24,6 +24,7 @@ import { log } from './http.ts';
 import { Pricing } from './pricing.ts';
 import { billingOf, feeOf, FEE_KINDS, type FeeKind, type How } from './fees.ts';
 import { permit } from './stripe.ts';
+import { extraIn } from './debitfee.ts';
 import { shift, statement, type Move, type PaidStatement, type View as InsView } from './instructors.ts';
 import type { Family } from './panel/model.ts';
 
@@ -63,8 +64,8 @@ export interface Raw {
   pending: number;                 // in Stripe, not free yet
   whole: boolean;                  // `tx` reaches back to the first movement there was
   rule: Rule;
-  billed: { at: number; amount: number }[];   // invoices paid by card or direct debit
-  cash: { at: number; amount: number; customer?: string | null }[];   // paid by hand; negative: handed back
+  billed: { at: number; amount: number; extra?: number }[];   // invoices paid by card or direct debit
+  cash: { at: number; amount: number; customer?: string | null; extra?: number }[];   // paid by hand; negative: handed back
   missing: string[];               // permissions the Stripe key lacks
 }
 
@@ -212,7 +213,7 @@ export async function read(st: Stripe, now: number): Promise<Raw> {
       const out: Raw['cash'] = [], billed: Raw['cash'] = [];
       const paid = async () => {
         for await (const i of st.invoices.list({ status: 'paid', created: { gte: from - 60 * 86400 }, limit: 100 })) {
-          if (i.amount_paid > 0) (i.metadata?.cash === 'true' ? out : billed).push({ at: (i.status_transitions?.paid_at ?? i.created) * 1000, amount: i.amount_paid / 100, customer: idOf(i.customer) });
+          if (i.amount_paid > 0) (i.metadata?.cash === 'true' ? out : billed).push({ at: (i.status_transitions?.paid_at ?? i.created) * 1000, amount: i.amount_paid / 100, customer: idOf(i.customer), extra: extraIn(i) });
         }
       };
       const back = async () => {
@@ -365,6 +366,7 @@ export interface Money {
   bank: number;                    // card, direct debit and anything else through Stripe
   card: number; sepa: number; other: number;
   cash: number; returned: number; fees: number; ins: number; left: number;
+  extra: number;                   // of all that, returned debits' cost paid back by the family
   by: Record<FeeKind, number>;     // the fees, by what they were for
 }
 export interface Month {
@@ -404,7 +406,8 @@ export function overview(raw: Raw, fams: Family[], ins: InsView | null, paid: Pa
     const real = m > cur ? null : left({
       card: way('card'), sepa: way('sepa'), other: cents(way('other') + s.other), cash: total(cash.filter((c) => c.amount > 0)),
       returned: cents(s.returned + total(cash.filter((c) => c.amount < 0))), fees: s.fees, by: feesBy(feesOf(list)),
-      ins: total(paid.filter((p) => p.month === m))
+      ins: total(paid.filter((p) => p.month === m)),
+      extra: total([...raw.billed, ...raw.cash].filter((i) => i.extra && monthOf(i.at) === m).map((i) => ({ amount: i.extra! })))
     });
     // A debit on its way from last month is still to come in this one.
     const mine = plan.filter((p) => later(monthOf(p.at), cur) === m);
@@ -413,7 +416,7 @@ export function overview(raw: Raw, fams: Family[], ins: InsView | null, paid: Pa
     for (const p of mine) if (p.how !== 'cash') { by[p.how] = cents(by[p.how] + feeOf(p.how, p.amount)); by.billing = cents(by.billing + billingOf(p.how, p.amount)); }
     const planned = m < cur ? null : left({
       card: total(of('card')), sepa: total(of('sepa')), other: total(of('other')), cash: total(of('cash')), returned: 0,
-      fees: cents(FEE_KINDS.reduce((x, k) => x + by[k], 0)), by, ins: owed(ins, plan, m, cur)
+      fees: cents(FEE_KINDS.reduce((x, k) => x + by[k], 0)), by, ins: owed(ins, plan, m, cur), extra: 0
     });
     const outs = raw.payouts.filter((p) => sent(p) && monthOf(p.at) === m);
     months.push({ month: m, real, plan: planned, payout: total(outs), payouts: outs, soon: cents(soon.filter((c) => monthOf(c.at) === m).reduce((x, c) => x + c.total, 0)) });

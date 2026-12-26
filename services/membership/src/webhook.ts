@@ -19,6 +19,7 @@ import { actionUrl, notifyKeikogiReady } from './actions.ts';
 import * as member from './email/member.ts';
 import { isCash, payByMs } from './cash.ts';
 import { cardGiven } from './cardlink.ts';
+import * as Debit from './debitfee.ts';
 import { fillLang } from './register.ts';
 import { dropHeights, readHeights } from './height.ts';
 import { admin, todo, dashboard, B, type Todo } from './email/admin.ts';
@@ -177,7 +178,7 @@ async function asyncFailed(env: Env, st: Stripe, session: Stripe.Checkout.Sessio
   if (!ours(sub)) return;
   const people = priced(sub.metadata, itemAmounts(sub));
   const ctx = ctxFor(env, sub);
-  if (ctx) await member.paymentFailed(ctx, { amount: (session.amount_total ?? 0) / 100, dueMs: sub.created * 1000, method: method(sub) });
+  if (ctx) await member.paymentFailed(ctx, { amount: (session.amount_total ?? 0) / 100, dueMs: sub.created * 1000, method: method(sub), retry: false, free: false });
   await admin(env, `Primer cargo SEPA devuelto: ${customerOf(sub)?.name ?? sub.id}`, 'Cobro', [
     B.h('El primer cargo por domiciliación no ha pasado'),
     B.p(`${esc(people.map((p) => p.name).join(', '))}. La familia ya tiene un correo con los pasos. Mira en Stripe si hay que hablar con ella.`),
@@ -208,15 +209,23 @@ async function failed(env: Env, st: Stripe, inv: Stripe.Invoice) {
   const sub = await subscription(st, id);
   if (!ours(sub)) return;
   const m = method(sub);
+  // A debit costs the dojo 3,50 € each time one fails: written down, so that the
+  // panel can tell the first in twelve months from the next (src/debitfee.ts).
+  const seen = m?.type === 'sepa_debit' && inv.id ? await Debit.note(st, sub, inv.id) : null;
   // Stripe emails card failures itself. For SEPA it may not, and our email is
   // sent only then, so a member never receives two (spec 8.1, decided).
   if (m?.type === 'sepa_debit' && flag(env.MEMBER_FAILED_EMAIL_SEPA)) {
     const ctx = ctxFor(env, sub);
-    if (ctx) await member.paymentFailed(ctx, { amount: inv.amount_due / 100, dueMs: (inv.created ?? 0) * 1000, method: m });
+    // Said in the first email about each one, not again with every retry.
+    if (ctx) await member.paymentFailed(ctx, { amount: inv.amount_due / 100, dueMs: (inv.created ?? 0) * 1000, method: m,
+      retry: inv.next_payment_attempt != null, free: Boolean(seen?.agreed && !seen.again && seen.n <= Debit.RULE.free) });
   }
+  const choose = seen && seen.agreed && seen.n > Debit.RULE.free && !sub.cancel_at_period_end && !sub.cancel_at;
   await admin(env, `Cobro fallido: ${customerOf(sub)?.name ?? sub.id} · ${money(inv.amount_due / 100, 'es')}`, 'Cobro', [
     B.h('Un cobro no ha pasado'),
-    B.p(`${esc(customerOf(sub)?.name ?? '')}: ${money(inv.amount_due / 100, 'es')}, intento ${inv.attempt_count ?? 1}. Stripe lo reintenta; si el último falla, la cuota queda pendiente de pago y no se cancela sola.`),
+    B.p(`${esc(customerOf(sub)?.name ?? '')}: ${money(inv.amount_due / 100, 'es')}, intento ${inv.attempt_count ?? 1}. ${inv.next_payment_attempt ? `Stripe lo reintenta el ${date(inv.next_payment_attempt * 1000, 'es')}.` : 'Stripe no lo va a reintentar: hay que hablar con la familia.'}`),
+    ...(choose ? [B.p(`Es la ${seen.n}.ª domiciliación devuelta en ${Debit.RULE.months} meses, y nos cuesta ${money(Debit.RULE.amount, 'es')}. En el panel puedes añadírselos a su próximo pago o dejar que los asuma el dojo.`), B.button('Decidirlo en el panel', `${env.API_ORIGIN}/panel/`)]
+      : seen ? [B.p(`La devolución nos cuesta ${money(Debit.RULE.amount, 'es')}, y esta la asume el dojo.`)] : []),
     B.button('Abrir en Stripe', dashboard(env, `invoices/${inv.id}`))
   ], 'payment_failed');
 }
@@ -239,7 +248,7 @@ async function upcoming(env: Env, st: Stripe, inv: Stripe.Invoice) {
   const months = CATALOG.periods[period]?.months ?? 1;
   await member.renewal(ctx, {
     chargeMs: charge, fromMs: charge, toMs: Pricing.addMonths(charge, months) - 86400000,
-    method: isCash(sub) ? { type: 'cash' } : method(sub), people: priced(sub.metadata, itemAmounts(sub)), period
+    method: isCash(sub) ? { type: 'cash' } : method(sub), people: priced(sub.metadata, itemAmounts(sub)), period, extra: Debit.pendingFee(sub)
   });
 }
 
@@ -255,6 +264,7 @@ async function updated(env: Env, sub: Stripe.Subscription, prev: Partial<Stripe.
   const full = await subscription(st, sub.id);
   const name = customerOf(full)?.name ?? sub.id;
   if (now) {
+    await Debit.drop(st, full).catch((e) => log({ route: 'webhook', outcome: 'debit_drop_error', error: (e as Error).message?.slice(0, 200) }));
     const ctx = ctxFor(env, full);
     if (ctx) await member.cancelled(ctx, end);
     await admin(env, `Baja: ${name} · termina el ${date(end, 'es', false)}`, 'Baja', [
@@ -273,6 +283,7 @@ async function updated(env: Env, sub: Stripe.Subscription, prev: Partial<Stripe.
 async function deleted(env: Env, st: Stripe, sub: Stripe.Subscription) {
   if (!ours(sub)) return;
   const full = await st.subscriptions.retrieve(sub.id, { expand: ['customer'] });
+  await Debit.drop(st, full).catch((e) => log({ route: 'webhook', outcome: 'debit_drop_error', error: (e as Error).message?.slice(0, 200) }));
   const name = customerOf(full)?.name ?? sub.id;
   const end = (sub.ended_at ?? Math.floor(Date.now() / 1000)) * 1000;
   // A settled withdrawal has already told the family, with the amount.

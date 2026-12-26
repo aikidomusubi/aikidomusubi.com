@@ -24,6 +24,7 @@ import { log } from './http.ts';
 import { members as metaMembers } from './meta.ts';
 import { family, isCurrent, isFormer, recentMarks, type Family, type Mark } from './panel/model.ts';
 import { refundFor } from './refund.ts';
+import { cost, debit, type DebitState } from './debitfee.ts';
 import { pickLang } from './register.ts';
 import { subscription } from './stripe.ts';
 import { pendingPayment, withdrawalAt } from './withdraw.ts';
@@ -41,6 +42,8 @@ export interface AppFamily {
   methodNext: 'cash' | 'card' | null; canLeaveEarly: boolean;
   withdrawal: { at: string; inWindow: boolean } | null;
   ended: string | null; endReason: string | null; refunded: number | null;
+  // The newest debit the bank refused, and who pays what it cost (src/debitfee.ts).
+  debit: { on: string; n: number; fee: number; state: DebitState } | null;
   people: AppPerson[];
 }
 export interface AppInvoice {
@@ -64,6 +67,7 @@ export function toFamily(sub: Stripe.Subscription, now = Date.now()): AppFamily 
     method: f.cash ? 'cash' : 'card', how, methodNext: f.methodNext, canLeaveEarly: f.canLeaveEarly,
     withdrawal: f.withdrawalAt == null ? null : { at: day(f.withdrawalAt)!, inWindow: f.withdrawalInWindow },
     ended: day(f.ended), endReason: f.endReason, refunded: f.refunded,
+    debit: f.debit && { on: day(f.debit.at)!, n: f.debit.n, fee: f.debit.fee, state: f.debit.state },
     people: f.people.map((p) => ({
       slot: p.slot, name: p.name, cat: p.cat, kind: p.kind ?? '', venue: p.venue ?? null, amount: p.amount,
       paper: p.paper, keikogi: p.keikogi === 'later' && f.endsAt ? 'none' : p.keikogi, keikogiOrdered: p.keikogiOrdered, keikogiHere: p.keikogiHere,
@@ -172,7 +176,7 @@ export async function lang(env: Env, st: Stripe, x: { name: string; email: strin
   return ok;
 }
 
-export interface AppQuote { back?: number; keep?: number; pending?: boolean; collect?: number; before?: number; after?: number }
+export interface AppQuote { fee?: number; back?: number; keep?: number; pending?: boolean; collect?: number; before?: number; after?: number }
 // The amounts shown before a change that costs money, as in the panel's confirmation.
 export async function quote(st: Stripe, ref: string, a: string, slot: number | null): Promise<AppQuote> {
   const sub = await load(st, ref);
@@ -183,6 +187,7 @@ export async function quote(st: Stripe, ref: string, a: string, slot: number | n
     const r = await refundFor(st, ref, at);
     return { back: r.total, pending: Boolean(pendingPayment(sub)) };
   }
+  if (a === 'debit_fee') { const d = debit(sub); return d?.state === 'ask' ? { fee: await cost(st, d.invoice) } : {}; }
   const who = metaMembers(sub.metadata).find((m) => m.slot === slot);
   if (who && (a === 'age' || a === 'sc_no')) { const p = preview(sub, who, a); return { before: total(p.before), after: total(p.after) }; }
   return {};

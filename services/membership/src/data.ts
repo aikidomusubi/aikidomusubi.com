@@ -51,12 +51,14 @@ export function money(euros: number, lang: Lang): string {
   return lang === 'ja' ? `${n}ユーロ` : `${n}${NBSP}€`;
 }
 
+// Made once: building it is what costs, and the Dinero page asks for thousands of dates.
+const MADRID = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hour12: false
+});
 export function madrid(ms: number) {
   const parts: Record<string, string> = {};
-  new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hour12: false
-  }).formatToParts(new Date(ms)).forEach((p) => { parts[p.type] = p.value; });
+  MADRID.formatToParts(new Date(ms)).forEach((p) => { parts[p.type] = p.value; });
   return { y: +parts.year, m: +parts.month, d: +parts.day, time: `${parts.hour}:${parts.minute}` };
 }
 

@@ -17,7 +17,7 @@
 import type Stripe from 'stripe';
 import type { Env } from './env.ts';
 import { flag } from './env.ts';
-import { CATALOG, LANG_LABEL, M, date, esc, isLang, money, periodUnit, t, venueName, type Lang } from './data.ts';
+import { CATALOG, E, LANG_LABEL, M, date, esc, isLang, money, periodUnit, t, venueName, type Lang } from './data.ts';
 import { randomId, sign, verify } from './crypto.ts';
 import { page } from './http.ts';
 import { members as metaMembers, encodeMember, slots, type MetaMember, type Meta } from './meta.ts';
@@ -30,6 +30,7 @@ import { settleLeave } from './leave.ts';
 import * as member from './email/member.ts';
 import { collect, resend } from './cash.ts';
 import { sendCardLink } from './cardlink.ts';
+import * as Debit from './debitfee.ts';
 import { admin, B } from './email/admin.ts';
 
 export type ActionKind =
@@ -41,16 +42,17 @@ export type ActionKind =
   | 'leave'                                                   // end now, months not started refunded
   | 'cash_paid' | 'cash_receipt'                              // cash: Cobrado, and the receipt again
   | 'to_cash' | 'to_card' | 'method_keep'                     // change how a family pays, or not
+  | 'debit_fee' | 'debit_waive' | 'debit_undo'                // a debit the bank refused: who pays its cost
   | 'lang';                                                   // the language of our emails to them
 export const ACTIONS: ActionKind[] = ['paper', 'keikogi_ordered', 'keikogi', 'sc_ok', 'sc_no', 'age', 'paper_undo', 'keikogi_ordered_undo', 'keikogi_undo', 'sc_undo', 'cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave',
-  'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep', 'lang'];
+  'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep', 'debit_fee', 'debit_waive', 'debit_undo', 'lang'];
 // The ones that change what a family pays, or whether it stays, or record
 // money: the panel asks before doing them, and they cannot be undone with one
 // press. A cash payment marked in Stripe cannot be unmarked at all.
-export const ASKS_FIRST: ActionKind[] = ['sc_no', 'age', 'cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'to_cash', 'to_card'];
-export const WHOLE: ActionKind[] = ['cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep', 'lang'];
+export const ASKS_FIRST: ActionKind[] = ['sc_no', 'age', 'cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'to_cash', 'to_card', 'debit_fee'];
+export const WHOLE: ActionKind[] = ['cancel', 'resume', 'withdraw', 'withdraw_dismiss', 'leave', 'cash_paid', 'cash_receipt', 'to_cash', 'to_card', 'method_keep', 'debit_fee', 'debit_waive', 'debit_undo', 'lang'];
 // The everyday marks and what takes each one back.
-export const UNDO: Partial<Record<ActionKind, ActionKind>> = { paper: 'paper_undo', keikogi_ordered: 'keikogi_ordered_undo', keikogi: 'keikogi_undo', sc_ok: 'sc_undo' };
+export const UNDO: Partial<Record<ActionKind, ActionKind>> = { paper: 'paper_undo', keikogi_ordered: 'keikogi_ordered_undo', keikogi: 'keikogi_undo', sc_ok: 'sc_undo', debit_fee: 'debit_undo', debit_waive: 'debit_undo' };
 interface ActionPayload { a: ActionKind; s: string; n: number; x: number; id: string }
 
 const LABEL: Partial<Record<ActionKind, string>> = {
@@ -158,6 +160,18 @@ export async function apply(env: Env, st: Stripe, sub: Stripe.Subscription, who:
     await record(env, sub.id, { t: Date.now(), a, by, amt: r.total });
     return `Cobro en efectivo apuntado: ${money(r.total, 'es')}. La familia tiene el recibo.`;
   }
+  // One press: the 3,50 € in the next payment, and the email that says so.
+  if (a === 'debit_fee' || a === 'debit_undo') {
+    const ctx = ctxFor(env, sub), was = Debit.debit(sub);
+    const fee = a === 'debit_fee' ? await Debit.charge(st, sub, t(E.debit_fee.line, isLang(sub.metadata.lang) ? sub.metadata.lang : 'es')) : await Debit.undo(st, sub);
+    await record(env, sub.id, { t: Date.now(), a, by, ...(fee ? { amt: fee } : {}) });
+    if (ctx && fee && was) {
+      const people = priced(sub.metadata, itemAmounts(sub));
+      await (a === 'debit_fee' ? member.debitFee(ctx, { fee, dueMs: was.at, nextMs: periodEnd(sub), total: total(people) }) : member.debitFeeOff(ctx, { fee, dueMs: was.at }));
+    }
+    return a === 'debit_fee' ? `${money(fee, 'es')} en su próximo pago. La familia ya tiene el correo.`
+      : fee ? `Quitados los ${money(fee, 'es')}. La familia ya tiene el correo.` : 'Deshecho: vuelve a estar por decidir.';
+  }
   if (a === 'lang' && !isLang(v)) throw new Error('no such language');
   const done = a === 'lang' ? await setLang(st, sub, v as Lang) : await change(env, st, sub, who, a);
   await record(env, sub.id, { t: Date.now(), a, ...(who ? { n: who.slot } : {}), by });
@@ -197,6 +211,10 @@ async function change(env: Env, st: Stripe, sub: Stripe.Subscription, who: MetaM
   if (a === 'method_keep') {
     await st.subscriptions.update(sub.id, { metadata: { method_next: '' } });
     return 'Cambio de forma de pago anulado.';
+  }
+  if (a === 'debit_waive') {
+    await Debit.waive(st, sub);
+    return 'Lo asume el dojo. La familia no paga nada de más.';
   }
   if (a === 'withdraw') {
     const r = await settle(env, st, sub);

@@ -113,6 +113,7 @@ renewal:
     ca: "el {date}, pel període del {from} al {to}, amb {method}."
     en: "on {date}, for {from} to {to}, by {method}."
     ja: "{date}にお支払い（対象期間：{from}～{to}、お支払い方法：{method}）"
+  extra: { es: "Incluye {fee} por un recibo devuelto por el banco, como te avisamos.", ca: "Inclou {fee} per un rebut retornat pel banc, com et vam avisar.", en: "This includes {fee} for a debit returned by the bank, as we told you.", ja: "以前お知らせした、口座振替の返却費用{fee}を含みます。" }
   stay:
     es: "<b>Si quieres seguir, no tienes que hacer nada.</b> La cuota continúa y se cobra ese día."
     ca: "<b>Si vols continuar, no has de fer res.</b> La quota continua i es cobra aquell dia."
@@ -232,8 +233,75 @@ payment_failed:
     ca: "<b>Ho tornarem a provar d'aquí a uns dies.</b> Si el compte ha canviat, actualitza'l abans a l'àrea de membres, o paga amb targeta."
     en: "<b>We will try again in a few days.</b> If your account has changed, update it in the members area first, or pay by card."
     ja: "<b>数日後に再度お引き落としを試みます。</b>口座を変更された場合は、それまでに会員ページで更新するか、カード払いに変更してください。"
+  # When Stripe will not try that debit again.
+  again:
+    es: "<b>No lo volveremos a intentar solos.</b> Puedes pagarla en el área de miembros, con otra cuenta o con tarjeta. Si te viene mejor de otra forma, responde a este correo."
+    ca: "<b>No ho tornarem a provar sols.</b> Pots pagar-la a l'àrea de membres, amb un altre compte o amb targeta. Si et va millor d'una altra manera, respon aquest correu."
+    en: "<b>We will not try again by ourselves.</b> You can pay it in the members area, from another account or by card. If another way suits you better, reply to this email."
+    ja: "<b>自動での再引き落としはありません。</b>会員ページで、別の口座またはカードでお支払いいただけます。ほかの方法をご希望の場合は、このメールにご返信ください。"
+  # The first in twelve months, for whoever the rule applies to (the terms, 5).
+  free:
+    es: "Cada recibo devuelto nos cuesta {fee}. Este lo asume el dojo. Si vuelve a pasar en los próximos {months} meses, podríamos añadir ese gasto a tu siguiente pago, avisándote antes."
+    ca: "Cada rebut retornat ens costa {fee}. Aquest l'assumeix el dojo. Si torna a passar en els propers {months} mesos, podríem afegir aquesta despesa al teu pagament següent, avisant-te abans."
+    en: "Each returned debit costs us {fee}. The dojo is paying for this one. If it happens again in the next {months} months, we may add that cost to your next payment, and we would tell you first."
+    ja: "引き落としの返却1回につき、当会に{fee}の費用がかかります。今回は道場が負担します。今後{months}か月以内に再び返却された場合は、事前にお知らせしたうえで、この費用を次回のお支払いに加えることがあります。"
   btn:     { es: "Actualizar el medio de pago", ca: "Actualitzar el mitjà de pagament", en: "Update your payment method", ja: "お支払い方法を更新" }
   still:   { es: "Tu cuota sigue activa. Si hay algún problema, responde y lo hablamos.", ca: "La teva quota segueix activa. Si hi ha cap problema, respon i en parlem.", en: "Your membership is still active. If something is wrong, reply and we will sort it out.", ja: "会費は引き続き有効です。お困りのことがあれば、ご返信ください。" }
+
+# What a returned debit cost, added to the next payment from the panel or the
+# app (services/membership/src/debitfee.ts). `line` is what the invoice says.
+debit_fee:
+  line:    { es: "Gasto del recibo devuelto por el banco", ca: "Despesa del rebut retornat pel banc", en: "Cost of the debit returned by the bank", ja: "口座振替の返却にかかった費用" }
+  kind:    { es: "Recibo devuelto", ca: "Rebut retornat", en: "Returned debit", ja: "口座振替の返却" }
+  subject: { es: "Tu próximo pago lleva {fee} más, por un recibo devuelto", ca: "El teu proper pagament porta {fee} més, per un rebut retornat", en: "Your next payment includes {fee} for a returned debit", ja: "次回のお支払いに、口座振替の返却費用{fee}が加わります" }
+  heading: { es: "{fee} más en tu próximo pago", ca: "{fee} més en el teu proper pagament", en: "{fee} more on your next payment", ja: "次回のお支払いに{fee}が加わります" }
+  body:
+    es: "El banco no pudo cobrar tu cuota del {date}, y eso nos ha costado <b>{fee}</b>. Como no es la primera vez en los últimos {months} meses, lo añadimos a tu próximo pago, en una línea aparte. Es lo que nos han cobrado, sin ningún margen, y está en el <a href=\"{url}\">apartado 5 de las condiciones</a>."
+    ca: "El banc no va poder cobrar la teva quota del {date}, i això ens ha costat <b>{fee}</b>. Com que no és la primera vegada en els últims {months} mesos, ho afegim al teu proper pagament, en una línia a part. És el que ens han cobrat, sense cap marge, i és a l'<a href=\"{url}\">apartat 5 de les condicions</a>."
+    en: "The bank could not collect your fee of {date}, and that cost us <b>{fee}</b>. As it is not the first time in the last {months} months, we are adding it to your next payment, on a line of its own. It is what we were charged, with no margin, and it is in <a href=\"{url}\">section 5 of the terms</a>."
+    ja: "{date}の会費を銀行が引き落とせず、当会に<b>{fee}</b>の費用がかかりました。過去{months}か月以内で初めてではないため、次回のお支払いに別の行として加えます。当会が請求された金額のみで、上乗せはありません。詳しくは<a href=\"{url}\">規約の第5条</a>をご覧ください。"
+  row_fee:   { es: "Tu cuota", ca: "La teva quota", en: "Your fee", ja: "会費" }
+  row_extra: { es: "Recibo devuelto", ca: "Rebut retornat", en: "Returned debit", ja: "口座振替の返却費用" }
+  row_total: { es: "Próximo pago, el {date}", ca: "Proper pagament, el {date}", en: "Next payment, on {date}", ja: "次回のお支払い（{date}）" }
+  apart:
+    es: "Esto es aparte de la cuota que quedó sin cobrar, si todavía no está pagada."
+    ca: "Això és a part de la quota que va quedar sense cobrar, si encara no està pagada."
+    en: "This is separate from the fee that was not collected, if it is still unpaid."
+    ja: "引き落とせなかった会費がまだお支払い済みでない場合、その会費とは別になります。"
+  mistake:
+    es: "Si crees que es un error nuestro o del banco, responde a este correo y lo revisamos: en ese caso no lo pagas. Y si prefieres evitarlo, con tarjeta o en efectivo no pasa."
+    ca: "Si creus que és un error nostre o del banc, respon aquest correu i ho revisem: en aquest cas no ho pagues. I si prefereixes evitar-ho, amb targeta o en efectiu no passa."
+    en: "If you think the mistake is ours or the bank's, reply to this email and we will check: if so, you do not pay it. And if you would rather avoid it, it does not happen with a card or cash."
+    ja: "当会または銀行の誤りと思われる場合は、このメールにご返信ください。確認し、誤りであればお支払いは不要です。カード払いや現金払いでは、この費用は発生しません。"
+  off_subject: { es: "No te cobraremos los {fee} del recibo devuelto", ca: "No et cobrarem els {fee} del rebut retornat", en: "We will not charge you the {fee} for the returned debit", ja: "口座振替の返却費用{fee}は請求しません" }
+  off_heading: { es: "Olvida los {fee}", ca: "Oblida't dels {fee}", en: "Never mind the {fee}", ja: "{fee}の請求を取り消しました" }
+  off_body:
+    es: "Te escribimos que tu próximo pago llevaría {fee} más, por el recibo devuelto del {date}. Lo hemos quitado: pagarás solo tu cuota. No tienes que hacer nada."
+    ca: "Et vam escriure que el teu proper pagament portaria {fee} més, pel rebut retornat del {date}. Ho hem tret: pagaràs només la teva quota. No has de fer res."
+    en: "We wrote that your next payment would include {fee} more, for the debit returned on {date}. We have taken it off: you will pay only your fee. You need do nothing."
+    ja: "{date}の口座振替の返却費用{fee}を次回のお支払いに加えるとお知らせしましたが、取り消しました。お支払いは会費のみです。お手続きは不要です。"
+
+# The notice to whoever joined under older terms, a month before the returned
+# debit rule applies to them (npm run terms-notice).
+terms_notice:
+  kind:    { es: "Cambio en las condiciones", ca: "Canvi en les condicions", en: "Change to the terms", ja: "規約の変更" }
+  subject: { es: "Un cambio en las condiciones de la cuota, desde el {date}", ca: "Un canvi en les condicions de la quota, des del {date}", en: "A change to the membership terms, from {date}", ja: "会費規約の変更のお知らせ（{date}から）" }
+  heading: { es: "Qué cambia desde el {date}", ca: "Què canvia des del {date}", en: "What changes from {date}", ja: "{date}からの変更点" }
+  body:
+    es: "Solo afecta a quien paga con <b>domiciliación</b>. Cuando el banco no puede cobrar un recibo, a la asociación le cuesta {fee}. El primero en {months} meses lo asume el dojo, siempre. Desde el segundo en {months} meses, podremos añadir ese gasto a tu siguiente pago: solo lo que nos cobran, sin ningún margen, y avisándote antes. Si el error es nuestro o del banco, no lo pagas."
+    ca: "Només afecta qui paga amb <b>domiciliació</b>. Quan el banc no pot cobrar un rebut, a l'associació li costa {fee}. El primer en {months} mesos l'assumeix el dojo, sempre. Des del segon en {months} mesos, podrem afegir aquesta despesa al teu pagament següent: només el que ens cobren, sense cap marge, i avisant-te abans. Si l'error és nostre o del banc, no ho pagues."
+    en: "It only affects people who pay by <b>direct debit</b>. When the bank cannot collect a debit, it costs the association {fee}. The dojo always pays for the first in {months} months. From the second in {months} months, we may add that cost to your next payment: only what we are charged, with no margin, and after telling you. If the mistake is ours or the bank's, you do not pay it."
+    ja: "<b>口座振替</b>でお支払いの方のみに関わる変更です。銀行が引き落とせなかった場合、当会に1回{fee}の費用がかかります。{months}か月以内の1回目は、必ず道場が負担します。{months}か月以内の2回目からは、事前にお知らせしたうえで、この費用を次回のお支払いに加えることがあります。請求された金額のみで、上乗せはありません。当会または銀行の誤りによる場合は、お支払いは不要です。"
+  same:
+    es: "Tu cuota no cambia, y no tienes que hacer nada. <a href=\"{url}\">Las condiciones completas están aquí</a>, en el apartado 5."
+    ca: "La teva quota no canvia, i no has de fer res. <a href=\"{url}\">Les condicions completes són aquí</a>, a l'apartat 5."
+    en: "Your fee does not change, and you need do nothing. <a href=\"{url}\">The full terms are here</a>, in section 5."
+    ja: "会費は変わらず、お手続きも不要です。<a href=\"{url}\">規約の全文はこちら</a>（第5条）をご覧ください。"
+  leave:
+    es: "Si no estás de acuerdo, puedes darte de baja antes del {date}, sin coste, en el área de miembros o respondiendo a este correo."
+    ca: "Si no hi estàs d'acord, et pots donar de baixa abans del {date}, sense cost, a l'àrea de membres o responent aquest correu."
+    en: "If you do not agree, you can cancel before {date}, at no cost, in the members area or by replying to this email."
+    ja: "ご同意いただけない場合は、{date}より前に、会員ページまたはこのメールへの返信で、無料で退会できます。"
 
 age_change:
   kind:    { es: "Cambio de cuota", ca: "Canvi de quota", en: "Fee change", ja: "料金の変更" }
@@ -371,6 +439,7 @@ cash:
     via:     { es: "Forma de pago", ca: "Forma de pagament", en: "Payment method", ja: "お支払い方法" }
     via_cash: { es: "Efectivo, en el dojo", ca: "Efectiu, al dojo", en: "Cash, at the dojo", ja: "道場での現金払い" }
     period:  { es: "Del {from} al {to}", ca: "Del {from} al {to}", en: "{from} to {to}", ja: "{from}～{to}" }
+    extra:   { es: "De ello, por un recibo devuelto", ca: "D'això, per un rebut retornat", en: "Of which, for a returned debit", ja: "うち口座振替の返却費用" }
     total:   { es: "Total pagado", ca: "Total pagat", en: "Total paid", ja: "お支払い合計" }
     pdf:
       es: "Cada número abre su factura en PDF. También las tienes todas en el área de miembros."

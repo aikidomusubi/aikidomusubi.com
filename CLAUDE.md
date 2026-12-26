@@ -858,6 +858,15 @@ forecast and the Comisiones page. A payout carries only what is already released
 days, debits six or more), which `free()` works out. Every filter on those pages is a plain link that
 also works without the script.
 
+**A direct debit the bank refuses costs 3,50 €, and the terms say whose it is**
+(`src/debitfee.ts`, section 5 of the terms, `returned_debit` in `_data/fees.yml`). The first
+in twelve months is always the dojo's; from the second the treasurer chooses, in the panel
+or the app, and one press adds it to the next payment **and** sends the email. It is a
+pending invoice item with `returned_debit` in its metadata, and **every sum about fees must
+leave that line out** (`paidForFee()`, `feeLines()`): it is not a fee, so it is neither
+refunded nor shared with an instructor. Members from before terms 2027-01.3 are not asked
+until a month after `npm run terms-notice` has told them.
+
 **The panel's Ayuda is part of any change to the panel**: update the answer it touches
 and add a dated line to `NEWS` in `src/panel/views.ts`.
 

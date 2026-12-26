@@ -22,6 +22,7 @@ import type { Env } from './env.ts';
 import { date, madrid, money } from './data.ts';
 import { log } from './http.ts';
 import { permit } from './stripe.ts';
+import { paidForFee } from './debitfee.ts';
 import { admin, B, todo } from './email/admin.ts';
 import { isCurrent, type Family } from './panel/model.ts';
 import * as R from './roster.ts';
@@ -115,7 +116,9 @@ export async function moves(st: Stripe, subs: string[], missing: string[] = []):
       if (!(i.amount_paid > 0)) continue;
       const at = i.status_transitions?.paid_at ?? i.created ?? 0;
       first = Math.min(first, at);
-      out.push({ sub, at: at * 1000, amount: i.amount_paid / 100 });
+      // Without what a returned debit cost the dojo: that is not their student's fee.
+      const fee = paidForFee(i);
+      if (fee > 0) out.push({ sub, at: at * 1000, amount: fee });
       invoices.set(i.id!, sub);
       for (const p of i.payments?.data ?? []) {
         const id = idOf(p.payment?.payment_intent) ?? idOf(p.payment?.charge);

@@ -38,6 +38,18 @@ catalog_version: "2027b"
 # The last day the current-members band shows on /cuotas/: the transition ends
 # with the last household paid into 2027 (November 2027 at the latest).
 current_until: "2027-12-01"
+
+# WHAT A DIRECT DEBIT THAT THE BANK WILL NOT PAY COSTS (the terms, section 5).
+# `amount` is what Stripe charges the association for each one, with no margin:
+# if Stripe's price moves, this moves with it. The first `free` in any `months`
+# are the dojo's; after that the treasurer may add it to the next payment, from
+# the panel or the app. It applies to whoever accepted the terms from version
+# `terms` on, and to earlier members from the date in their own notice.
+returned_debit:
+  amount: 3.5
+  free: 1
+  months: 12
+  terms: "2027-01.3"
 symbol: "€"
 
 # ---------------------------------------------------------------------------

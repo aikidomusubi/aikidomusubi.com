@@ -7,7 +7,8 @@
 // filtering the member list as you type.
 import type Stripe from 'stripe';
 import { KNOT, LANG_LABEL, esc, madrid, money, venueName } from '../data.ts';
-import { UNDO, type ActionKind, type LogEntry } from '../actions.ts';
+import type { Debit } from '../debitfee.ts';
+import { UNDO, WHOLE, type ActionKind, type LogEntry } from '../actions.ts';
 import { CSS } from './style.ts';
 import { PERIOD, RECENT_DAYS, UNIT, ago, doneMarks, feeLabel, short, type Family, type Mark, type Person, type Recent, type Task, type TaskKind, toDo } from './model.ts';
 import { isSuper, type Session } from './auth.ts';
@@ -22,6 +23,7 @@ const PATHS: Record<string, string> = {
   age: '<path d="M4 21h16v-7H4zM4 17h16M12 14V9M12 5v.01"/>',
   chart: '<path d="M4 4v16h16M8 16v-5M12 16V7M16 16v-3"/>',
   bank: '<path d="M4 9l8-5 8 5zM5 20h14M7 12v5M12 12v5M17 12v5"/>',
+  debit: '<path d="M4 7h11a5 5 0 0 1 0 10H8M8 3 4 7l4 4"/>',
   money: '<path d="M17 6a7 7 0 1 0 0 12M5 10h9M5 14h9"/>',
   check: '<path d="M5 12l4 4 10-10"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
@@ -179,13 +181,16 @@ export function toast(f: Flash | null, c: Ctx): string {
     to_cash: 'Hecho: pasa a pagar en efectivo desde el próximo día 1. La familia recibirá el aviso de renovación con las fechas.',
     to_card: 'Enlace enviado. Cuando la familia dé la tarjeta o la cuenta en Stripe, pasa a cobro automático el día 5 siguiente.',
     method_keep: 'Cambio de forma de pago anulado: sigue como estaba.',
+    debit_fee: `${fam?.debit ? m(fam.debit.fee) : 'El gasto'} en su próximo pago. La familia ya tiene el correo.`,
+    debit_waive: 'Hecho: lo asume el dojo. La familia no paga nada de más.',
+    debit_undo: 'Deshecho: vuelve a estar por decidir. Si se le había escrito, ya tiene otro correo que lo corrige.',
     lang: `Hecho: los correos a la familia van desde ahora en ${LANG_LABEL[fam?.lang ?? 'es']}.`
   };
   if (!(f.a in text)) return '';
   const undo = UNDO[f.a as ActionKind];
-  const undoForm = undo && fam && p ? `<form method="post" action="/panel/accion">
+  const undoForm = undo && fam && (p || WHOLE.includes(undo)) ? `<form method="post" action="/panel/accion">
 <input type="hidden" name="csrf" value="${esc(c.csrf)}"><input type="hidden" name="a" value="${undo}">
-<input type="hidden" name="s" value="${esc(fam.id)}"><input type="hidden" name="n" value="${p.slot}"><input type="hidden" name="back" value="${c.back}">
+<input type="hidden" name="s" value="${esc(fam.id)}">${p ? `<input type="hidden" name="n" value="${p.slot}">` : ''}<input type="hidden" name="back" value="${c.back}">
 <button type="submit">Deshacer</button></form>` : '';
   return `<div class="toast" role="status">${icon('check')}<span>${esc(text[f.a])}</span>${undoForm}</div>`;
 }
@@ -206,12 +211,17 @@ export const GROUPS: Record<TaskKind, GroupDef> = {
   keikogi: { title: 'Keikogi por pedir y entregar', sub: 'Uno por persona, de regalo al inscribirse por trimestre o por año. Pulsa Pedido cuando lo compres y Entregado cuando se lo des. La altura de cada persona está en el correo de su inscripción.' },
   sc: { title: 'Abonos municipales por comprobar', sub: 'Pide el carné del polideportivo en su primera clase allí.' },
   age: { title: 'Cumplen 17', sub: 'Pasan a la cuota de 17 años o más desde el próximo cobro. La familia recibe un correo.' },
-  money: { title: 'Cobros que no han pasado', sub: 'Stripe lo reintenta solo y la familia ya tiene un correo. Si no se resuelve, habla con ella.' }
+  debit: { title: 'Recibos devueltos: quién paga el gasto', sub: 'Cada domiciliación que el banco no paga nos cuesta 3,50 €. La primera en 12 meses la asume siempre el dojo. Desde la segunda decides tú. Con «Añadir», el gasto va en su próximo pago y la familia recibe un correo. Si el error fue nuestro o del banco, lo asume el dojo.' },
+  money: { title: 'Cobros que no han pasado', sub: 'La familia ya tiene un correo. Stripe lo reintenta cuando el banco lo permite. Si no se resuelve, habla con ella.' }
 };
-const ORDER: TaskKind[] = ['withdrawal', 'cash', 'paper', 'keikogi', 'sc', 'age', 'money'];
+const ORDER: TaskKind[] = ['withdrawal', 'cash', 'paper', 'keikogi', 'sc', 'age', 'debit', 'money'];
 
 const famLink = (f: Family, text: string) => `<a href="/panel/miembros?id=${esc(f.id)}">${esc(text)}</a>`;
 const inFamily = (f: Family) => (f.people.length > 1 ? `${f.name} · ` : '');
+
+// Who pays what a returned debit cost, in a few words.
+const debitText = (d: Debit) => (d.state === 'added' ? `gasto de ${m(d.fee)} en su próximo pago`
+  : d.state === 'ask' ? `falta decidir quién paga el gasto de ${m(d.fee)}` : `el gasto de ${m(d.fee)} lo asume el dojo`);
 
 function taskRow(t: Task, c: Ctx): string {
   const f = t.fam;
@@ -263,9 +273,15 @@ function taskRow(t: Task, c: Ctx): string {
       btns = askBtn(c, 'cash_paid', f.id, null, 'Cobrado…', '', 'cash', f.name);
       break;
     }
+    case 'debit':
+      who = f.name;
+      what = `Recibo del ${short(f.debit!.at)} · es el ${f.debit!.n}.º devuelto en 12 meses`;
+      btns = askBtn(c, 'debit_fee', f.id, null, `Añadir ${m(f.debit!.fee)}…`, '', '', `al próximo pago de ${f.name}`)
+        + actBtn(c, 'debit_waive', f.id, null, 'Lo asume el dojo', 'alt', '', `el recibo devuelto de ${f.name}`);
+      break;
     case 'money':
       who = f.name;
-      what = `${f.failedAmount != null ? m(f.failedAmount) : ''}${f.method ? ` · ${f.method}` : ''}`;
+      what = `${f.failedAmount != null ? m(f.failedAmount) : ''}${f.method ? ` · ${f.method}` : ''}${f.debit && f.debit.state !== 'ask' ? ` · ${debitText(f.debit)}` : ''}`;
       btns = stripeLink(stripeUrl(f.id));
       break;
   }
@@ -504,6 +520,9 @@ const ACT_TEXT: Record<ActionKind, (who: string) => string> = {
   to_cash: () => 'Pasará a efectivo el día 1',
   to_card: () => 'Enlace enviado para pasar a tarjeta o domiciliación',
   method_keep: () => 'Cambio de forma de pago anulado',
+  debit_fee: () => 'Gasto del recibo devuelto añadido a su próximo pago, y correo enviado',
+  debit_waive: () => 'Recibo devuelto: lo asume el dojo',
+  debit_undo: () => 'Recibo devuelto: deshecho, otra vez por decidir',
   lang: () => 'Idioma de los correos cambiado'
 };
 
@@ -554,6 +573,7 @@ function detailPanel(d: Detail, c: Ctx, filter: Filter, q: string): string {
     ['Periodo', `${PERIOD[f.period]} · ${m(f.total)}`],
     f.endsAt ? ['Termina', short(f.endsAt)]
       : f.cash ? ['Próxima cuota', `del ${short(f.next)} al ${short(cashByMs(f.next))}`] : ['Próximo cobro', short(f.next)],
+    ...(f.debit ? [[`Recibo devuelto el ${short(f.debit.at)}`, debitText(f.debit)] as [string, string]] : []),
     ...(f.method ? [['Pago', f.method] as [string, string]] : []),
     ...(f.methodNext ? [['Cambio', f.methodNext === 'cash' ? `Pasa a efectivo el día 1` : 'Pasa a tarjeta o domiciliación el día 5'] as [string, string]] : []),
   ];
@@ -568,6 +588,10 @@ function detailPanel(d: Detail, c: Ctx, filter: Filter, q: string): string {
   const pay = f.ended ? '' : [
     f.cashDue ? askBtn(c, 'cash_paid', f.id, null, `Cobrado: ${m(f.cashDue.amount)}…`, '', 'cash') : '',
     hasCashPaid ? actBtn(c, 'cash_receipt', f.id, null, 'Reenviar el último recibo', 'alt', 'mail') : '',
+    // A returned debit: decide it here too, or take the decision back.
+    f.debit?.state === 'ask' ? askBtn(c, 'debit_fee', f.id, null, `Añadir ${m(f.debit.fee)} por el recibo devuelto…`, '', 'money') + actBtn(c, 'debit_waive', f.id, null, 'Lo asume el dojo', 'alt', '')
+      : f.debit?.state === 'added' ? actBtn(c, 'debit_undo', f.id, null, `Deshacer: ${m(f.debit.fee)} por el recibo devuelto`, 'quiet', 'undo')
+      : f.debit?.state === 'waived' ? actBtn(c, 'debit_undo', f.id, null, 'Deshacer: el recibo devuelto lo asume el dojo', 'quiet', 'undo') : '',
     f.methodNext ? actBtn(c, 'method_keep', f.id, null, 'Anular el cambio de forma de pago', 'alt', 'swap')
       : f.cash ? askBtn(c, 'to_card', f.id, null, 'Pasar a tarjeta o domiciliación…', 'alt', 'swap')
       : askBtn(c, 'to_cash', f.id, null, 'Pasar a pago en efectivo…', 'alt', 'swap')
@@ -611,7 +635,7 @@ function banner(f: Family): string {
   if (f.cashDue) items.push([f.cashDue.late ? 'bad' : 'info', f.cashDue.late
     ? `Paga en efectivo y tiene ${m(f.cashDue.amount)} por pagar desde el ${short(f.cashDue.by)}. Ya ha recibido un recordatorio; habla con la familia en su próxima clase.`
     : `Paga en efectivo: ${m(f.cashDue.amount)} por cobrar, hasta el ${short(f.cashDue.by)}. Cuando te paguen, pulsa Cobrado, abajo.`]);
-  if (f.status === 'failed') items.push(['bad', `Cobro pendiente${f.failedAmount != null ? ` de ${m(f.failedAmount)}` : ''}. Stripe lo reintenta; si no pasa, habla con la familia.`]);
+  if (f.status === 'failed') items.push(['bad', `Cobro pendiente${f.failedAmount != null ? ` de ${m(f.failedAmount)}` : ''}. Stripe lo reintenta cuando el banco lo permite; si no pasa, habla con la familia.`]);
   if (f.before.length) items.push(['info', `Ya fue miembro ${f.before.map(span).join(' y ')}. No recibe otro keikogi: es uno por persona.`]);
   return items.map(([k, t]) => `<p class="banner ${k}">${icon(k === 'bad' ? 'alert' : 'info')}<span>${esc(t)}</span></p>`).join('');
 }
@@ -622,7 +646,7 @@ const periodWordOf = (f: Family) => ({ monthly: 'mes', quarterly: 'trimestre', a
 export interface RefundView { lines: { start: number; end: number; paid: number; keep: number; refund: number }[]; total: number; pending: boolean }
 export interface LeaveView { applies: boolean; paid: number; start: number; end: number; months: number; started: number; monthly: number; keikogi: number; keikogiCount: number; keep: number; refund: number }
 export interface CashView { lines: { number: string | null; amount: number; start: number; end: number; first: boolean }[]; total: number }
-export interface Confirm { a: ActionKind; fam: Family; person: Person | null; before?: number; after?: number; totalBefore?: number; totalAfter?: number; refund?: RefundView; leave?: LeaveView; cash?: CashView }
+export interface Confirm { a: ActionKind; fam: Family; person: Person | null; before?: number; after?: number; totalBefore?: number; totalAfter?: number; refund?: RefundView; leave?: LeaveView; cash?: CashView; fee?: number }
 
 export function confirmPage(c: Ctx, x: Confirm): string {
   const f = x.fam;
@@ -681,6 +705,16 @@ ${q.keikogi > 0 ? `<div><span>${q.keikogiCount} ${q.keikogiCount === 1 ? 'keikog
 <div class="tot"><span>Total en efectivo</span><b>${esc(m(v.total))}</b></div></div>
 <p class="note">Cuenta el dinero con la persona delante antes de confirmar. Un cobro apuntado no se borra desde aquí: si te equivocas, avisa a quien mantiene la web.</p>`;
       yes = 'Sí, cobrado: enviar el recibo';
+      break;
+    }
+    case 'debit_fee': {
+      const fee = x.fee ?? f.debit!.fee, first = f.holder.split(' ')[0] || 'la familia';
+      title = `¿Añadir ${m(fee)} al próximo pago de ${f.name}?`;
+      text = `El banco no pagó el recibo del <b>${esc(short(f.debit!.at))}</b>. Es el ${f.debit!.n}.º en 12 meses. Al confirmar, el gasto va en su próximo pago, en una línea aparte, y ${esc(first)} recibe <b>ahora mismo</b> un correo en <b>${esc(f.email)}</b> que se lo explica.`;
+      extra = `<div class="sum"><div><span>Cuota, el ${esc(short(f.next))}</span><b>${esc(m(f.total))}</b></div><div><span>Lo que nos ha costado el recibo devuelto</span><b>${esc(m(fee))}</b></div>
+<div class="tot"><span>Próximo pago</span><b>${esc(m(f.total + fee))}</b></div></div>
+<p class="note">Si el error fue nuestro o del banco, vuelve atrás y pulsa «Lo asume el dojo». Se puede deshacer hasta que se haga ese pago: entonces la familia recibe otro correo que lo corrige.</p>`;
+      yes = `Sí, añadir ${m(fee)} y enviar el correo`;
       break;
     }
     case 'to_cash':
@@ -757,6 +791,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['26 de diciembre', 'Nuevo en «Pendiente»: <b>Recibos devueltos</b>. Cada domiciliación que el banco no paga nos cuesta 3,50 €. La primera en 12 meses la asume el dojo; desde la segunda, un botón los <b>añade a su próximo pago y les escribe el correo</b>, y otro los deja a cargo del dojo. Los dos se pueden deshacer.'],
   ['26 de diciembre', 'Nuevo en «Pendiente»: <b>Ingresar efectivo</b>. Cuando está cobrado el efectivo del mes, desde el <b>día 5</b>, dice cuánto hay que llevar al banco y de quién es, y sigue ahí hasta que pulses <b>Ingresado</b>. Los meses sin efectivo no sale.'],
   ['26 de diciembre', 'El <b>día 1</b> llega un correo con quién tiene que pagar en efectivo, cuánto y el total. Si alguien debe dos meses, sale la suma de los dos.'],
   ['26 de diciembre', '<b>Dinero</b> tiene más detalle: un gráfico con filtros en el que cada mes se abre, las <b>Comisiones</b> de Stripe una a una, todos los <b>Movimientos</b> con su nombre, y una comprobación de que todo cuadra con Stripe.'],
@@ -788,6 +823,7 @@ const FAQ: [string, Faq[]][] = [
     { q: '¿Qué significa cada grupo de «Pendiente»?', a: `<p><b>Desistimientos:</b> alguien ha pedido su dinero dentro de los 14 días. Es lo primero que hay que resolver.</p>
 <p><b>Cuotas en efectivo:</b> familias que pagan en mano y tienen la cuota por pagar. Cuando te paguen, <b>Cobrado</b>.</p>
 <p><b>Ingresar efectivo:</b> el dinero en mano de este mes ya está cobrado y hay que llevarlo al banco. Al hacerlo, <b>Ingresado</b>.</p>
+<p><b>Recibos devueltos:</b> el banco no pagó una domiciliación por segunda vez en 12 meses, y hay que decidir quién paga los 3,50 €: <b>Añadir</b> o <b>Lo asume el dojo</b>.</p>
 <p><b>Hojas de inscripción:</b> cada persona que se inscribe en línea tiene que entregar además la hoja en papel, firmada. Cuando la tengas, pulsa <b>Recibida</b>.</p>
 <p><b>Keikogi:</b> quien se ha inscrito por trimestre o por año y espera el suyo. Pone <b>Por pedir</b> hasta que lo compres y pulses <b>Pedido</b>; sigue ahí hasta que se lo des y pulses <b>Entregado</b>.</p>
 <p><b>Abonos municipales:</b> quien paga la cuota con abono del polideportivo tiene que enseñar el carné. Si es válido, <b>Comprobado</b>; si no, <b>No es válido</b>, y pasa a la cuota general.</p>
@@ -844,7 +880,7 @@ const FAQ: [string, Faq[]][] = [
 <p>Si el día 10 cae en fin de semana o festivo, llega el primer día laborable. En Stripe se queda siempre un mínimo de 10 €, por si hay que devolver algo.</p>
 <p>El <b>efectivo</b> no pasa por ahí. Está en «Cobrado», junto a lo demás.</p>` },
     { q: '¿Cuánto se queda Stripe?', a: `<p>De cada cobro con <b>tarjeta</b>, el 1,5 % y 0,25 €. De cada <b>domiciliación</b>, 0,35 €, sea la cuota que sea. Y aparte, el 0,7 % por gestionar las cuotas. Enviar el dinero al banco no cuesta nada. Lo descuenta solo: no hay que pagar ninguna factura.</p>
-<p>En <b>Dinero → Comisiones</b> está lo pagado de verdad, por tipo y por mes, y la lista de precios, con lo que cuesta una domiciliación devuelta o una tarjeta reclamada.</p>` },
+<p>En <b>Dinero → Comisiones</b> está lo pagado de verdad, por tipo y por mes, y la lista de precios, con lo que cuesta una domiciliación devuelta o una tarjeta reclamada. Lo que una familia paga por un recibo devuelto sale aparte en cada mes, y no cuenta para la parte de los instructores.</p>` },
     { q: '¿Cómo sé que las cifras son las de Stripe?', a: `<p>El panel no guarda ninguna: las lee de Stripe cada vez que abres la página. Abajo, en <b>¿Cuadra con Stripe?</b>, suma todos los movimientos y los compara con el saldo, con cada ingreso y con los recibos de las cuotas. Si algo no cuadra, sale en rojo con la diferencia: avisa a info@.</p>
 <p>Para buscar un pago, usa <b>Dinero → Movimientos</b>: por mes, por tipo y por forma de pago.</p>` },
     { q: '¿De dónde sale la previsión?', a: `<p>De las cuotas que hay hoy: cada una se vuelve a contar en su próxima fecha, sin las que ya tienen fecha de baja. Se le quitan las comisiones, según cómo paga cada uno, y la parte de los instructores.</p>
@@ -856,7 +892,13 @@ const FAQ: [string, Faq[]][] = [
 <p>Una cuota trimestral o anual cuenta entera el mes en que se cobra. Si un pago llega más tarde (una domiciliación lenta, efectivo con retraso), cuenta para el mes siguiente. Si se devuelve dinero, se descuenta. En una familia solo cuenta la parte del alumno.</p>
 <p>Solo cuenta lo que se cobra por el sistema nuevo. Quien todavía tiene pagada la cuota antigua sale en la lista, sin importe.</p>
 <p>Quién es alumno de quién se decide en el Registro de socios, en la columna <code>alumno_de</code>. Un instructor aparece en cuanto tiene un alumno. Los cambios conviene hacerlos antes del día 15: un pago ya marcado no se vuelve a calcular.</p>` },
-    { q: 'Un cobro no ha pasado', a: `<p>Stripe lo reintenta varias veces durante unos días, y la familia recibe un correo. Si al final no pasa, la cuota no se cancela sola: queda pendiente de pago. Si ves a la familia en el dojo, coméntaselo.</p>` },
+    { q: 'Un cobro no ha pasado', a: `<p>La familia recibe un correo, y Stripe lo reintenta unos días después si el banco lo permite. Si al final no pasa, la cuota no se cancela sola: queda pendiente de pago. Si ves a la familia en el dojo, coméntaselo.</p>` },
+    { q: 'El banco ha devuelto un recibo: ¿quién paga los 3,50 €?', a: `<p>Es lo que nos cobra Stripe por cada domiciliación que el banco no paga.</p>
+<ul><li><b>La primera en 12 meses:</b> el dojo, siempre. No tienes que hacer nada.</li>
+<li><b>Desde la segunda:</b> sale en «Pendiente», en <b>Recibos devueltos</b>, y eliges. <b>Añadir 3,50 €</b> los pone en su próximo pago, en una línea aparte, y le envía el correo que lo explica: es un solo botón, después de confirmar. <b>Lo asume el dojo</b> no cobra ni escribe a nadie.</li>
+<li><b>Si el error fue nuestro o del banco,</b> lo asume el dojo. Es lo que dicen las condiciones.</li></ul>
+<p>Los dos se pueden <b>deshacer</b> en la ficha de la familia, en Miembros, hasta su próximo pago. Si ya se le había escrito, recibe otro correo que lo corrige. Si no eliges nada antes de ese pago, lo asume el dojo.</p>
+<p>Quien se da de baja no lo paga. Y a quien se inscribió antes de este cambio no le sale el botón hasta que pase un mes desde que se le avise.</p>` },
     { q: 'Alguien dice que ha pagado dos veces, o pide una devolución', a: `<p>Los pagos y las devoluciones se miran en Stripe: abre la familia y pulsa <b>Pagos y recibos en Stripe</b>. Si no lo ves claro, no toques nada y pregunta.</p>` }
   ]],
   ['El panel', [

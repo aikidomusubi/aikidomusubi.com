@@ -10,6 +10,7 @@ import { customerOf, method, periodEnd } from '../stripe.ts';
 import { inWindow, withdrawalAt } from '../withdraw.ts';
 import { isCash, isLate, payByMs } from '../cash.ts';
 import type { Activity } from '../actions.ts';
+import { debit, type Debit } from '../debitfee.ts';
 
 export type Keikogi = 'none' | 'later' | 'ready' | 'delivered';
 
@@ -59,9 +60,10 @@ export interface Family {
   // is owed. Older unpaid invoices are paid along with it (Cobrado pays all).
   cashDue: { amount: number; by: number; late: boolean; first: boolean } | null;
   methodNext: 'cash' | 'card' | null; // a change of method waiting for its day
+  debit: Debit | null;                // the newest debit the bank refused, and who pays what it cost
 }
 
-export type TaskKind = 'withdrawal' | 'cash' | 'paper' | 'keikogi' | 'sc' | 'age' | 'money';
+export type TaskKind = 'withdrawal' | 'cash' | 'paper' | 'keikogi' | 'sc' | 'age' | 'debit' | 'money';
 // `wait`: on the list to be seen, with nothing to do yet (a keikogi already
 // bought whose day to hand it over has not come). It is not counted.
 export interface Task { kind: TaskKind; fam: Family; person: Person | null; since: number; wait?: boolean }
@@ -172,7 +174,8 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
     people,
     cash,
     cashDue: owes ? { amount: owes.amount_remaining / 100, by: payByMs(owes), late: isLate(owes, now), first: owes.billing_reason === 'subscription_create' } : null,
-    methodNext: meta.method_next === 'cash' || meta.method_next === 'card' ? meta.method_next : null
+    methodNext: meta.method_next === 'cash' || meta.method_next === 'card' ? meta.method_next : null,
+    debit: debit(sub)
   };
 }
 
@@ -206,6 +209,7 @@ export function tasks(fams: Family[]): Task[] {
       if (p.sc === 'pending') out.push({ kind: 'sc', fam: f, person: p, since: f.created });
       if (p.ageFrom) out.push({ kind: 'age', fam: f, person: p, since: p.ageFrom });
     }
+    if (f.debit?.state === 'ask' && !leaving) out.push({ kind: 'debit', fam: f, person: null, since: f.debit.at });
     if (f.status === 'failed') out.push({ kind: 'money', fam: f, person: null, since: f.created });
   }
   // Oldest first within a kind: what has waited longest is the most urgent.

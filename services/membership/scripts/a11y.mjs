@@ -276,6 +276,18 @@ async function panel(page, width) {
   await page.goto(`${PANEL}/panel/miembros?id=sub_demoSerra001`, { waitUntil: 'networkidle0' });
   await expectText(page, '.actions', 'Pasar a tarjeta', 'a cash family');
   await stop(page, 'familia-efectivo', width);
+  // A returned debit: asked about on Pendiente, confirmed with its amounts, and on the family's page.
+  await page.goto(`${PANEL}/panel/`, { waitUntil: 'networkidle0' });
+  await expectText(page, '[aria-labelledby=g-debit]', 'Lo asume el dojo', 'the returned debits');
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('[aria-labelledby=g-debit] a.btn')]);
+  await expectText(page, 'h1', '3,50', 'the returned debit confirmation');
+  await stop(page, 'recibo-devuelto', width);
+  await submit(page, '.sheet form button[type=submit]');
+  await expectText(page, '.toast', 'La familia ya tiene el correo', 'adding what a returned debit cost');
+  await expectText(page, '.toast', 'Deshacer', 'and its Deshacer');
+  await page.goto(`${PANEL}/panel/miembros?id=sub_demoGil00001`, { waitUntil: 'networkidle0' });
+  await expectText(page, '.actions', 'Deshacer', 'a family with it added');
+  await stop(page, 'familia-recibo', width);
   await page.goto(`${PANEL}/panel/confirmar?a=withdraw&s=sub_demoFont0001&back=p`, { waitUntil: 'networkidle0' });
   await expectText(page, 'h1', 'desistimiento', 'the withdrawal confirmation');
   await stop(page, 'desistimiento', width);

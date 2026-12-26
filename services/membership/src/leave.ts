@@ -19,6 +19,7 @@ import { paymentOf, pendingPayment } from './withdraw.ts';
 import { ctxFor } from './context.ts';
 import * as member from './email/member.ts';
 import { creditCash, isCash, voidOpen } from './cash.ts';
+import { feeLines, paidForFee } from './debitfee.ts';
 
 export interface Leave {
   applies: boolean;          // a quarterly or annual period, paid, that has not ended
@@ -72,9 +73,9 @@ export async function leaveQuote(st: Stripe, sub: Stripe.Subscription, now = Dat
   if (months === 1 || sub.status === 'canceled' || pendingPayment(sub) || now >= end) return none;
   // The invoice whose lines cover the current period.
   const invoices = await st.invoices.list({ subscription: sub.id, status: 'paid', limit: 10 });
-  const inv = invoices.data.find((i) => i.lines.data.some((l) => l.period && Math.abs(l.period.start * 1000 - start) < 86400000));
+  const inv = invoices.data.find((i) => feeLines(i).some((l) => l.period && Math.abs(l.period.start * 1000 - start) < 86400000));
   if (!inv) return none;
-  const paid = inv.amount_paid / 100;
+  const paid = paidForFee(inv);
   return { applies: true, invoice: inv.id!, paid, start, end, months, monthly, keikogi: k.cost, keikogiCount: k.count,
     ...leaveMath({ paid, start, months, monthly, now, keikogi: k.cost }) };
 }

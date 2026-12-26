@@ -7,6 +7,7 @@
 // is access to the classes rather than a count of them. The advisor confirms
 // the wording; the arithmetic is this.
 import type Stripe from 'stripe';
+import { feeLines, paidForFee } from './debitfee.ts';
 
 export interface RefundLine { invoice: string; paid: number; start: number; end: number; keep: number; refund: number }
 
@@ -14,9 +15,9 @@ export async function refundFor(st: Stripe, subId: string, atMs: number): Promis
   const invoices = await st.invoices.list({ subscription: subId, status: 'paid', limit: 20 });
   const lines: RefundLine[] = [];
   for (const inv of invoices.data) {
-    const paid = inv.amount_paid / 100;
+    const paid = paidForFee(inv);
     if (paid <= 0) continue;
-    const ps = inv.lines.data.map((l) => l.period).filter(Boolean);
+    const ps = feeLines(inv).map((l) => l.period).filter(Boolean);
     const start = Math.min(...ps.map((p) => p.start)) * 1000;
     const end = Math.max(...ps.map((p) => p.end)) * 1000;
     const span = Math.max(end - start, 1);

@@ -73,7 +73,9 @@ Stripe like any other: paid invoices, marked "paid outside of Stripe".
 - **Upcoming renewal events: 15 days.** This is what sends our legal renewal notice,
   for cash families too.
 - **Smart Retries: on.** If all retries fail: **leave the subscription past due**
-  (do not cancel it). The dojo follows up in person.
+  (do not cancel it). The dojo follows up in person. **Check it with your own eyes**: on
+  26 December 2026 the test account was found cancelling the membership after a single
+  refused direct debit, and this setting cannot be read from outside the Dashboard.
 - **Manage invoices sent to customers** (the section for invoices that are sent, not
   charged: cash): if an invoice is past due, **leave the subscription past due**. Do
   not cancel it and do not mark the invoice uncollectible: the treasurer marks it paid
@@ -83,8 +85,8 @@ Stripe like any other: paid invoices, marked "paid outside of Stripe".
 
 - **Invoice numbering: sequential across the account** ("Account level"), not per
   customer. One series, numbered in order, is what an invoice book is expected to be,
-  and the cash receipts quote the same numbers. Ask the gestoría whether a series per
-  year is wanted (preguntas-gestoria.md, Verifactu).
+  and the cash receipts quote the same numbers. Whether a series per year
+  is wanted is one of the questions in preguntas-gestoria.md (Verifactu).
 - Footer: `Associació Aikido Musubi · CIF G-64799554 · Av. d'Alfons XIII, 351, 08918 Badalona`,
   and the VAT exemption sentence the tax advisor gives you. Until then, leave the
   exemption line out rather than guess it.

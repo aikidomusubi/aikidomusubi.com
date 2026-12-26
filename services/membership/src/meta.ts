@@ -18,6 +18,9 @@
 //   keikogi_due    "m1,m2,m3": who has not had theirs yet
 //   keikogi_ordered "m1": bought from the shop, whether handed over since or not
 //   keikogi_for    who this membership gives one to at all (fixed at signup)
+//   debit_fails    the direct debits the bank refused, and who paid what each cost
+//   debit_from     from when that can be asked of who joined under older terms
+//                  (both in src/debitfee.ts)
 //   first_full     the day the first full period was paid (YYYY-MM-DD)
 //
 // Nothing here is payment data, an ID number, health data or free text the

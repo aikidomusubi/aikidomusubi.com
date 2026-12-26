@@ -57,7 +57,7 @@ h1.hello{font:700 1.6rem/1.2 var(--display);margin:0 0 .25rem}
 .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
 .ic svg{width:19px;height:19px}
 .ic.paper{background:var(--rustbg);color:var(--rust)}.ic.keikogi{background:var(--bluebg);color:var(--blue)}
-.ic.sc{background:var(--greenbg);color:var(--green)}.ic.age{background:var(--olivebg);color:var(--olive)}.ic.money{background:var(--redbg);color:var(--red)}
+.ic.sc{background:var(--greenbg);color:var(--green)}.ic.age{background:var(--olivebg);color:var(--olive)}.ic.debit,.ic.money{background:var(--redbg);color:var(--red)}
 .gh h2{margin:0;font:700 1rem/1.3 var(--display);letter-spacing:.02em}
 .gh p{margin:.1rem 0 0;font-size:.82rem;color:var(--mute)}
 .gh .cnt{margin-left:auto;font:700 .82rem/1 var(--display);border-radius:1rem;padding:.3rem .55rem;background:var(--rustbg);color:var(--rust)}

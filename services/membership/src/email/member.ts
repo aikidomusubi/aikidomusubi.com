@@ -7,6 +7,7 @@ import { peopleRows, total, type Priced } from '../household.ts';
 import { Pricing, type PeriodId } from '../pricing.ts';
 import { B, render, type Block } from './layout.ts';
 import { send } from './send.ts';
+import { RULE } from '../debitfee.ts';
 
 export interface Ctx { env: Env; lang: Lang; to: string; toName: string; hello: string }
 export interface Method { type: 'card' | 'sepa_debit' | string; last4?: string | null }
@@ -102,11 +103,11 @@ export async function keikogiReady(ctx: Ctx, names: string[]) {
 }
 
 export async function renewal(ctx: Ctx, o: {
-  chargeMs: number; fromMs: number; toMs: number; method: Method | null; people: Priced[]; period: PeriodId;
+  chargeMs: number; fromMs: number; toMs: number; method: Method | null; people: Priced[]; period: PeriodId; extra?: number;
 }) {
   const L = ctx.lang;
   const r = E.renewal;
-  const amount = money(total(o.people), L);
+  const amount = money(total(o.people) + (o.extra ?? 0), L);
   const d = date(o.chargeMs, L);
   const cash = o.method?.type === 'cash';
   await deliver(ctx, 'renewal', t(r.kind, L), t(r.subject, L, { date: date(o.chargeMs, L, false), amount }), [
@@ -116,6 +117,7 @@ export async function renewal(ctx: Ctx, o: {
     B.p(esc(cash
       ? t(E.cash.renewal, L, { date: date(o.chargeMs, L, false), by: date(cashBy(o.chargeMs), L), from: date(o.fromMs, L, false), to: date(o.toMs, L) })
       : t(r.charge, L, { date: d, from: date(o.fromMs, L, false), to: date(o.toMs, L), method: methodText(o.method, L) }))),
+    ...(o.extra ? [B.p(esc(t(r.extra, L, { fee: money(o.extra, L) })))] : []),
     B.p(cash ? t(E.cash.stay, L) : t(r.stay, L)),
     B.p(t(r.leave, L, { date: d })),
     membersBtn(ctx),
@@ -184,15 +186,45 @@ export async function earlyLeaveDone(ctx: Ctx, o: { amount: number; paid: number
   ]);
 }
 
-export async function paymentFailed(ctx: Ctx, o: { amount: number; dueMs: number; method: Method | null }) {
+export async function paymentFailed(ctx: Ctx, o: { amount: number; dueMs: number; method: Method | null; retry: boolean; free: boolean }) {
   const L = ctx.lang;
   const f = E.payment_failed;
   await deliver(ctx, 'payment_failed', t(f.kind, L), t(f.subject, L, { date: date(o.dueMs, L, false) }), [
     hello(ctx), B.h(t(f.heading, L)),
     B.p(t(f.body, L, { amount: money(o.amount, L), date: date(o.dueMs, L), method: esc(methodText(o.method, L)) })),
-    B.p(t(f.retry, L)),
+    B.p(t(o.retry ? f.retry : f.again, L)),
     B.button(t(f.btn, L), url('members', L, true, ctx.env.SITE_ORIGIN)),
-    B.p(esc(t(f.still, L)))
+    B.p(esc(t(f.still, L))),
+    ...(o.free ? [B.small(esc(t(f.free, L, { fee: money(RULE.amount, L), months: String(RULE.months) })))] : [])
+  ]);
+}
+
+// What a returned debit cost, on its way to the next payment, and taken off it.
+export async function debitFee(ctx: Ctx, o: { fee: number; dueMs: number; nextMs: number; total: number }) {
+  const L = ctx.lang, d = E.debit_fee, fee = money(o.fee, L);
+  await deliver(ctx, 'debit_fee', t(d.kind, L), t(d.subject, L, { fee }), [
+    hello(ctx), B.h(t(d.heading, L, { fee })),
+    B.p(t(d.body, L, { fee, date: date(o.dueMs, L), months: String(RULE.months), url: link(ctx, 'terms').url })),
+    B.table([
+      [esc(t(d.row_fee, L)), esc(money(o.total, L))], [esc(t(d.row_extra, L)), esc(fee)],
+      [esc(t(d.row_total, L, { date: date(o.nextMs, L, false) })), esc(money(o.total + o.fee, L))]
+    ], true),
+    B.p(esc(t(d.apart, L))), B.p(esc(t(d.mistake, L))), membersBtn(ctx)
+  ]);
+}
+
+export async function debitFeeOff(ctx: Ctx, o: { fee: number; dueMs: number }) {
+  const L = ctx.lang, d = E.debit_fee, fee = money(o.fee, L);
+  await deliver(ctx, 'debit_fee_off', t(d.kind, L), t(d.off_subject, L, { fee }), [
+    hello(ctx), B.h(t(d.off_heading, L, { fee })), B.p(esc(t(d.off_body, L, { fee, date: date(o.dueMs, L) })))
+  ]);
+}
+
+export async function termsNotice(ctx: Ctx, fromMs: number) {
+  const L = ctx.lang, n = E.terms_notice, d = date(fromMs, L), u = link(ctx, 'terms').url;
+  await deliver(ctx, 'terms_notice', t(n.kind, L), t(n.subject, L, { date: d }), [
+    hello(ctx), B.h(t(n.heading, L, { date: d })),
+    B.p(t(n.body, L, { fee: money(RULE.amount, L), months: String(RULE.months) })), B.p(t(n.same, L, { url: u })), B.p(esc(t(n.leave, L, { date: d }))), membersBtn(ctx)
   ]);
 }
 
@@ -247,7 +279,7 @@ export async function priceChange(ctx: Ctx, o: { fromMs: number; now: number; th
 // Cash (src/cash.ts). The last day to pay in a period that starts on `ms`.
 export const cashBy = (ms: number) => { const d = Pricing.madridDate(ms); return Date.UTC(d.y, d.m - 1, Pricing.CASH.by, 12); };
 
-export interface ReceiptLine { number: string; amount: number; start: number; end: number; pdf: string | null }
+export interface ReceiptLine { number: string; amount: number; extra?: number; start: number; end: number; pdf: string | null }
 
 export async function cashReceipt(ctx: Ctx, o: {
   paidMs: number; invoices: ReceiptLine[]; people: Priced[] | null; period: PeriodId; next: { ms: number; amount: number } | null;
@@ -262,6 +294,7 @@ export async function cashReceipt(ctx: Ctx, o: {
     [esc(t(r.paid_on, L)), esc(date(o.paidMs, L))],
     [esc(t(r.via, L)), esc(t(r.via_cash, L))],
     ...o.invoices.map((i): [string, string] => [`${esc(t(r.number, L))} ${num(i)}<br><small>${esc(span(i))}</small>`, esc(money(i.amount, L))]),
+    ...(o.invoices.some((i) => i.extra) ? [[esc(t(r.extra, L)), esc(money(o.invoices.reduce((s, i) => s + (i.extra ?? 0), 0), L))] as [string, string]] : []),
     [esc(t(r.total, L)), esc(amount)]
   ];
   await deliver(ctx, 'cash_receipt', t(r.kind, L), t(r.subject, L, { amount }), [

@@ -26,6 +26,7 @@ export function demoSubscriptions(now: number): Stripe.Subscription[] {
   const bornY = d.m === 1 ? d.y - 18 : d.y - 17;
   const bornM = d.m === 1 ? 12 : d.m - 1;
   const pol = `${bornY}-${String(bornM).padStart(2, '0')}`;
+  const ago = (days: number) => new Date(now - days * 86400000).toISOString().slice(0, 10);
   const fams: F[] = [
     { id: 'sub_demoGarcia01', holder: 'Ana García López', email: 'ana.garcia@example.com', period: 'quarterly', days: 20, sepa: true,
       people: [{ name: 'Ana García López', cat: 'adult' }, { name: 'Marc García López', cat: 'adult' }, { name: 'Lía García Ruiz', cat: 'youth', bym: '2014-03' }],
@@ -34,7 +35,12 @@ export function demoSubscriptions(now: number): Stripe.Subscription[] {
       people: [{ name: 'Joan Puig Ferrer', cat: 'adult', sc: 'pending', venue: 'espronceda' }], meta: { hello: 'Joan', paper_due: 'm1' } },
     { id: 'sub_demoRoca0001', holder: 'Pere Roca Serra', email: 'pere.roca@example.com', period: 'monthly', days: 70, failed: true, sepa: true,
       people: [{ name: 'Pere Roca Serra', cat: 'adult' }, { name: 'Laia Roca Vidal', cat: 'adult' }, { name: 'Bru Roca Vidal', cat: 'youth', bym: '2016-05' }],
-      meta: { hello: 'Pere', paper_due: '' } },
+      meta: { hello: 'Pere', paper_due: '', terms_version: '2027-01.3', debit_fails: `in_demoOld:${ago(80)}::0:,in_demoRoca0001:${ago(3)}::0:` } },
+    // The first in a year: the dojo's, with nothing to decide. And one decided yesterday.
+    { id: 'sub_demoBosch001', holder: 'Teresa Bosch Gil', email: 'teresa.bosch@example.com', period: 'monthly', days: 150, failed: true, sepa: true,
+      people: [{ name: 'Teresa Bosch Gil', cat: 'adult' }], meta: { hello: 'Teresa', paper_due: '', terms_version: '2027-01.3', debit_fails: `in_demoBosch001:${ago(2)}::0:` } },
+    { id: 'sub_demoGil00001', holder: 'Oriol Gil Mas', email: 'oriol.gil@example.com', period: 'monthly', days: 180, failed: true, sepa: true,
+      people: [{ name: 'Oriol Gil Mas', cat: 'adult' }], meta: { hello: 'Oriol', paper_due: '', terms_version: '2027-01.3', debit_fails: `in_demoOlder:${ago(60)}::0:,in_demoGil00001:${ago(4)}:c:0:350` } },
     { id: 'sub_demoSoler001', holder: 'Nil Soler Vidal', email: 'nil.soler@example.com', period: 'annual', days: 40,
       people: [{ name: 'Nil Soler Vidal', cat: 'adult' }], meta: { hello: 'Nil', paper_due: '', keikogi: 'ready', keikogi_due: 'm1', keikogi_ordered: 'm1' } },
     { id: 'sub_demoVidal001', holder: 'Carla Vidal Puig', email: 'carla.vidal@example.com', period: 'monthly', days: 200, ending: true,
@@ -94,7 +100,7 @@ export function demoSubscriptions(now: number): Stripe.Subscription[] {
       customer: { id: f.cus ?? `cus_${f.id.slice(4)}`, object: 'customer', name: f.holder, email: f.email, phone: '600 000 000' },
       default_payment_method: f.cash ? null : f.sepa ? { type: 'sepa_debit', sepa_debit: { last4: '1234' } } : { type: 'card', card: { last4: '4242' } },
       latest_invoice: f.cash?.owes ? cashInvoice(f.id, f.cash.owes, res.total, created, first, now)
-        : f.failed ? { status: 'open', attempt_count: 2, amount_due: Math.round(res.total * 100) } : { status: 'paid', attempt_count: 1, amount_due: Math.round(res.total * 100) },
+        : f.failed ? { id: `in_${f.id.slice(4)}`, status: 'open', attempt_count: 2, amount_due: Math.round(res.total * 100) } : { status: 'paid', attempt_count: 1, amount_due: Math.round(res.total * 100) },
       collection_method: f.cash ? 'send_invoice' : 'charge_automatically',
       items: { data: res.lineItems.map((l) => ({ price: { lookup_key: l.lookupKey, unit_amount: Math.round(l.unitAmount * 100) }, quantity: l.quantity, current_period_end: Math.floor(next / 1000) })) }
     } as unknown as Stripe.Subscription;

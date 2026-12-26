@@ -131,7 +131,7 @@ const row = (dt: string, dd: string, cls = '') => `<dt${cls}>${esc(dt)}</dt><dd$
 const TOT = ' class="tot"', IN = ' class="in"';
 function breakdown(x: Money, plan: boolean): string {
   const by = FEE_KINDS.filter((k) => x.by[k]);
-  return `<dl class="kv inssum">${row('Tarjeta', m(x.card))}${row('Domiciliación', m(x.sepa))}${x.other ? row('Otros cobros', signed(x.other)) : ''}${row('Efectivo', m(x.cash))}
+  return `<dl class="kv inssum">${row('Tarjeta', m(x.card))}${row('Domiciliación', m(x.sepa))}${x.other ? row('Otros cobros', signed(x.other)) : ''}${row('Efectivo', m(x.cash))}${x.extra ? row('De ello, por recibos devueltos', m(x.extra), IN) : ''}
 ${x.returned ? row('Devuelto', minus(-x.returned)) : ''}${row(plan ? 'Comisiones de Stripe (aprox.)' : 'Comisiones de Stripe', minus(x.fees))}${by.length > 1 ? by.map((k) => row(FEE_NAME[k], minus(x.by[k]), IN)).join('') : ''}
 ${x.ins ? row(plan ? 'A instructores (aprox.)' : 'Pagado a instructores', minus(x.ins)) : ''}${row('Queda para el dojo', signed(x.left), TOT)}</dl>`;
 }

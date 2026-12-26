@@ -7,7 +7,7 @@ description: "Las condiciones de la cuota de entrenamiento: qué cubre, cómo y 
 permalink: /condiciones-de-la-cuota/
 lang: es
 i18n-ref: membership-terms-Rb9vF6sJ
-last_modified: 2026-12-18
+last_modified: 2026-12-26
 no_analytics: true
 ---
 {%- assign MS = site.data.membership -%}
@@ -15,10 +15,14 @@ no_analytics: true
 {%- assign fam = site.data.fees.family.amount -%}
 {%- assign kc = site.data.fees.offer.cost -%}
 {%- assign pct = site.data.fees.family.percent -%}
+{%- assign dd = site.data.fees.returned_debit -%}
+{%- assign dd_c = dd.amount | times: 100 | round -%}
+{%- assign dd_r = dd_c | modulo: 100 | plus: 100 | append: '' | slice: 1, 2 -%}
+{%- assign dd_eur = dd_c | divided_by: 100 | append: ',' | append: dd_r -%}
 
 # Condiciones de la cuota
 
-Versión {{ MS.terms_version }}, en vigor desde el 1 de enero de 2027. Son las condiciones que aceptas al inscribirte en línea. Te las enviamos también por correo al inscribirte. Respecto a la versión 2027-01 solo cambia el descuento familiar de las cuotas trimestral y anual (apartado 3), que era de 45 € menos al trimestre y 180 € menos al año.
+Versión {{ MS.terms_version }}, en vigor desde el 1 de enero de 2027. Son las condiciones que aceptas al inscribirte en línea. Te las enviamos también por correo al inscribirte. Respecto a la versión 2027-01 cambian dos cosas: el descuento familiar de las cuotas trimestral y anual (apartado 3), que era de 45 € menos al trimestre y 180 € menos al año, y, desde la versión 2027-01.3, quién paga el gasto de una domiciliación que el banco no puede cobrar (apartado 5). Si te inscribiste con una versión anterior, este segundo cambio no se te aplica hasta que te avisemos por correo, con al menos un mes de antelación (apartado 11).
 
 {% if page.review_pending %}<p class="mb-draft">Borrador pendiente de la revisión del asesor legal.</p>{% endif %}
 
@@ -48,7 +52,7 @@ Los importes de cada cuota, por edad y por periodo, son los publicados en [Cuota
 
 La cuota se cobra el día 5 de cada mes, de cada trimestre o de cada año, según el periodo que elijas. Al inscribirte pagas la parte proporcional de los días que faltan hasta el siguiente día 5; desde ese día, la cuota completa. Si te inscribes con una invitación del dojo, puede que el primer cobro sea directamente el día 5 que se indica en ella.
 
-Pagas exactamente el importe publicado: no hay recargo por el medio de pago.
+Pagas exactamente el importe publicado: no hay recargo por el medio de pago. Si el banco no puede cobrar una domiciliación, mira el apartado 5.
 
 **Si pagas en efectivo**, la cuota se renueva el día 1 y la pagas en el dojo del día 1 al 5 de cada mes, trimestre o año. Al inscribirte, la parte proporcional hasta el día 1 siguiente la pagas en los 5 días posteriores a la inscripción.
 
@@ -58,7 +62,9 @@ Pagas con tarjeta o con domiciliación bancaria SEPA, en una página segura de S
 
 También puedes pagar **en efectivo**, en el dojo, a una persona de la junta. Cada pago queda registrado y te enviamos el recibo por correo; las facturas de todos tus pagos, también de los hechos en efectivo, están en tu área de miembros. Si se pasa el día 5 sin pagar, te enviamos un recordatorio. Puedes pasar de efectivo a tarjeta o domiciliación, o al revés, pidiéndolo en el dojo: el cambio se aplica desde el periodo siguiente.
 
-Si un cobro no puede hacerse, lo reintentamos en los días siguientes y te avisamos. La cuota sigue activa mientras lo resolvemos contigo. Si quedara impagada después de avisarte, podríamos darla por terminada.
+Si un cobro no puede hacerse, te avisamos y, cuando el banco lo permite, lo reintentamos en los días siguientes. La cuota sigue activa mientras lo resolvemos contigo. Si quedara impagada después de avisarte, podríamos darla por terminada.
+
+**Domiciliaciones que el banco no puede cobrar.** Cada una le cuesta a la asociación {{ dd_eur }} €, que nos cobra Stripe. Si ocurre por una causa ajena a la asociación, como falta de saldo o una cuenta cerrada, la primera en {{ dd.months }} meses no tiene ningún coste para ti. Desde la segunda en {{ dd.months }} meses, podemos añadir ese gasto a tu siguiente pago: solo lo que nos han cobrado de verdad, sin ningún margen, en una línea aparte y avisándote antes por correo. No se añade si el error es nuestro, de Stripe o del banco; si crees que es así, dínoslo y lo revisamos. Si te das de baja antes de ese pago, no se cobra. Con tarjeta o en efectivo este gasto no existe.
 
 ## 6. Duración y renovación
 
@@ -88,9 +94,9 @@ Para añadir o quitar personas, o cambiar de periodo, escríbenos. El cambio se 
 
 De quien está en el grupo de hasta 16 años guardamos solo el mes y el año de nacimiento. Pasa a la cuota de 17 años o más desde el primer cobro de un mes posterior al de su cumpleaños número 17. Te avisamos por correo cuando ocurre, y en ese momento borramos su fecha de nacimiento.
 
-## 11. Cambios de precio
+## 11. Cambios de precio y de condiciones
 
-Si la asamblea aprueba nuevas cuotas, te avisamos por escrito **con al menos un mes de antelación**. Si no estás de acuerdo, puedes darte de baja antes de que se apliquen, sin coste.
+Si la asamblea aprueba nuevas cuotas, te avisamos por escrito **con al menos un mes de antelación**. Si no estás de acuerdo, puedes darte de baja antes de que se apliquen, sin coste. Hacemos lo mismo si cambiamos estas condiciones en algo que te afecte.
 
 ## 12. Derecho de desistimiento
 

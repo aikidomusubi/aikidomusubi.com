@@ -34,6 +34,7 @@ import { refundFor } from '../refund.ts';
 import { pendingPayment, withdrawalAt } from '../withdraw.ts';
 import { demoBank, demoLeave, demoMoves, demoRefund } from './demo.ts';
 import { leaveQuote } from '../leave.ts';
+import { cost } from '../debitfee.ts';
 import { invoicePeriod, openInvoices } from '../cash.ts';
 import { APP_JS, FILTERS, peopleIn, type Nav, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
 import { demoSubscriptions } from './demo.ts';
@@ -354,6 +355,10 @@ export async function panel(req: Request, env: Env): Promise<Response> {
         const r = demo(env) ? demoRefund(sub, at) : await refundFor(stripe(env), sub.id, at);
         amounts = { refund: { ...r, pending: pendingPayment(sub) } };
       }
+    }
+    if (a === 'debit_fee') {
+      if (fam.debit?.state !== 'ask') return page('Aviso', null, messagePage('Nada que decidir', 'Este recibo devuelto ya está decidido, o ya se ha hecho el pago siguiente.'));
+      if (!demo(env)) amounts = { fee: await cost(stripe(env), fam.debit.invoice) };
     }
     if (a === 'cash_paid') {
       const sub = subs.find((s) => s.id === fam.id)!;

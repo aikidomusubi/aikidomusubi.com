@@ -423,7 +423,9 @@ describe('the to-do list', () => {
     expect(count('keikogi')).toBe(4);
     expect(count('sc')).toBe(1);
     expect(count('age')).toBe(1);
-    expect(count('money')).toBe(1);
+    expect(count('money')).toBe(3);
+    // Of the three debits the bank refused, only the second in a year is asked about.
+    expect(list.filter((t) => t.kind === 'debit').map((t) => t.fam.name)).toEqual(['Familia Roca']);
     expect(count('cash')).toBe(3);
   });
   it('asks no paper form of a member who moved over by invite', () => {

@@ -179,6 +179,38 @@ morning, once a month.
 - **Paper forms** still missing two weeks after signing up.
 - **Overdue payments**: the subscription stays active and past due; talk to the family.
 
+## A direct debit the bank refuses
+
+Stripe charges the dojo **3,50 €** for each one (0,35 € for the debit and 3,15 € for the
+failure). The family gets an email the same day, and admin@ another. The terms, section 5:
+
+- **The first in twelve months is always the dojo's.** The panel says so and asks nothing.
+- **From the second**, Pendiente shows **Recibos devueltos** with two buttons, here and in
+  the members' app. **Añadir 3,50 €…** puts the cost in their next payment, on a line of
+  its own, and sends the email that explains it: one press, after a confirmation. **Lo
+  asume el dojo** charges nothing and writes to nobody. If the mistake was ours or the
+  bank's, it is always this one.
+- Both can be undone, in the family's page, until their next invoice exists; undoing the
+  first sends a short email that corrects it. Decided by nobody by then, it is the dojo's.
+- Whoever leaves does not pay it: it is taken off by itself.
+
+It is a pending *invoice item* in Stripe (customer → Pending invoice items) with
+`returned_debit` in its metadata. That is how refunds and the instructors' share leave it
+out, and how Dinero shows it apart. **Do not add one by hand in Stripe**: without that
+metadata it would count as a fee.
+
+**Members from before terms 2027-01.3** are not asked until a month after being told. The
+notice, once its text and date are approved:
+
+```bash
+npm run terms-notice -- --mode live --from 2027-02-15
+npm run terms-notice -- --mode live --from 2027-02-15 --apply --notify
+```
+
+The first line only lists who would get it. If Stripe changes its price, change `amount` in
+`returned_debit` (`_data/fees.yml`): the terms, the emails and the panel follow, except the
+sentence in the panel's Ayuda and Comisiones. Never above what Stripe charges.
+
 ## Changes people ask for
 
 **Add or remove someone, or change the period:**
@@ -279,6 +311,8 @@ When a button has expired. Dashboard → Subscriptions → the subscription → 
 | `keikogi_due` | who has not had theirs yet: `m1,m3` |
 | `keikogi_ordered` | whose has been bought: `m1`. It stays after the handover |
 | `paper_due` | whose paper form is still to collect: `m2,m3`. Absent for an invited member |
+| `debit_fails` | direct debits the bank refused: invoice, day, `c` charged to the family or `w` the dojo's. Better changed with the panel's buttons |
+| `debit_from` | for who joined before terms 2027-01.3: from when the cost of a returned debit can be asked of them |
 | `period`, `catalog_version`, `terms_version` | the plan, the price list, the terms accepted |
 
 Change `sc=pending` to `sc=verified` to mark a card checked; remove `mN` from

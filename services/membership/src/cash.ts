@@ -23,12 +23,13 @@ import { itemAmounts, priced, total } from './household.ts';
 import { periodEnd, subId } from './stripe.ts';
 import { ctxFor } from './context.ts';
 import * as member from './email/member.ts';
+import { extraIn, feeLines } from './debitfee.ts';
 
 export const isCash = (sub: Pick<Stripe.Subscription, 'metadata'>) => sub.metadata?.method === 'cash';
 
 // The period an invoice pays for: from its lines, as src/refund.ts reads it.
 export function invoicePeriod(inv: Stripe.Invoice): { start: number; end: number } {
-  const ps = (inv.lines?.data ?? []).map((l) => l.period).filter(Boolean);
+  const ps = feeLines(inv).map((l) => l.period).filter(Boolean);
   if (!ps.length) return { start: (inv.created ?? 0) * 1000, end: (inv.created ?? 0) * 1000 };
   return { start: Math.min(...ps.map((p) => p.start)) * 1000, end: Math.max(...ps.map((p) => p.end)) * 1000 };
 }
@@ -87,8 +88,8 @@ async function receipt(env: Env, sub: Stripe.Subscription, invoices: Stripe.Invo
   const people = priced(sub.metadata, itemAmounts(sub));
   await member.cashReceipt(ctx, {
     paidMs,
-    invoices: invoices.map((i) => ({ number: i.number ?? i.id ?? '', amount: i.amount_paid / 100, ...invoicePeriod(i), pdf: i.invoice_pdf ?? null })),
-    people: invoices.length === 1 && invoices[0].billing_reason === 'subscription_cycle' ? people : null,
+    invoices: invoices.map((i) => ({ number: i.number ?? i.id ?? '', amount: i.amount_paid / 100, extra: extraIn(i), ...invoicePeriod(i), pdf: i.invoice_pdf ?? null })),
+    people: invoices.length === 1 && invoices[0].billing_reason === 'subscription_cycle' && !extraIn(invoices[0]) ? people : null,
     period: sub.metadata.period as never,
     // Nothing more to pay if the membership is ending at this period's end.
     next: sub.cancel_at_period_end || sub.cancel_at ? null : { ms: periodEnd(sub), amount: total(people) }

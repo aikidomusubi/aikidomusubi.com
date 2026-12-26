@@ -7,7 +7,7 @@ description: "Les condicions de la quota d'entrenament: què cobreix, com i quan
 permalink: /ca/condicions-de-la-quota/
 lang: ca
 i18n-ref: membership-terms-Rb9vF6sJ
-last_modified: 2026-12-18
+last_modified: 2026-12-26
 no_analytics: true
 ---
 {%- assign MS = site.data.membership -%}
@@ -15,10 +15,14 @@ no_analytics: true
 {%- assign fam = site.data.fees.family.amount -%}
 {%- assign kc = site.data.fees.offer.cost -%}
 {%- assign pct = site.data.fees.family.percent -%}
+{%- assign dd = site.data.fees.returned_debit -%}
+{%- assign dd_c = dd.amount | times: 100 | round -%}
+{%- assign dd_r = dd_c | modulo: 100 | plus: 100 | append: '' | slice: 1, 2 -%}
+{%- assign dd_eur = dd_c | divided_by: 100 | append: ',' | append: dd_r -%}
 
 # Condicions de la quota
 
-Versió {{ MS.terms_version }}, en vigor des de l'1 de gener de 2027. Són les condicions que acceptes en inscriure't en línia. També te les enviem per correu en inscriure't. Respecte a la versió 2027-01 només canvia el descompte familiar de les quotes trimestral i anual (apartat 3), que era de 45 € menys al trimestre i 180 € menys l'any.
+Versió {{ MS.terms_version }}, en vigor des de l'1 de gener de 2027. Són les condicions que acceptes en inscriure't en línia. També te les enviem per correu en inscriure't. Respecte a la versió 2027-01 canvien dues coses: el descompte familiar de les quotes trimestral i anual (apartat 3), que era de 45 € menys al trimestre i 180 € menys l'any, i, des de la versió 2027-01.3, qui paga la despesa d'una domiciliació que el banc no pot cobrar (apartat 5). Si et vas inscriure amb una versió anterior, aquest segon canvi no se t'aplica fins que t'avisem per correu, amb almenys un mes d'antelació (apartat 11).
 
 {% if page.review_pending %}<p class="mb-draft">Esborrany pendent de la revisió de l'assessor legal.</p>{% endif %}
 
@@ -48,7 +52,7 @@ Els imports de cada quota, per edat i per període, són els publicats a [Quotes
 
 La quota es cobra el dia 5 de cada mes, de cada trimestre o de cada any, segons el període que triïs. En inscriure't pagues la part proporcional dels dies que falten fins al dia 5 següent; des d'aquell dia, la quota completa. Si t'inscrius amb una invitació del dojo, pot ser que el primer cobrament sigui directament el dia 5 que s'hi indica.
 
-Pagues exactament l'import publicat: no hi ha recàrrec pel mitjà de pagament.
+Pagues exactament l'import publicat: no hi ha recàrrec pel mitjà de pagament. Si el banc no pot cobrar una domiciliació, mira l'apartat 5.
 
 **Si pagues en efectiu**, la quota es renova el dia 1 i la pagues al dojo del dia 1 al 5 de cada mes, trimestre o any. En inscriure't, la part proporcional fins al dia 1 següent la pagues en els 5 dies posteriors a la inscripció.
 
@@ -58,7 +62,9 @@ Pagues amb targeta o amb domiciliació bancària SEPA, en una pàgina segura de 
 
 També pots pagar **en efectiu**, al dojo, a una persona de la junta. Cada pagament queda registrat i t'enviem el rebut per correu; les factures de tots els teus pagaments, també dels fets en efectiu, són a la teva àrea de membres. Si passa el dia 5 sense pagar, t'enviem un recordatori. Pots passar d'efectiu a targeta o domiciliació, o al revés, demanant-ho al dojo: el canvi s'aplica des del període següent.
 
-Si un cobrament no es pot fer, el tornem a intentar els dies següents i t'avisem. La quota segueix activa mentre ho resolem amb tu. Si quedés impagada després d'avisar-te, la podríem donar per acabada.
+Si un cobrament no es pot fer, t'avisem i, quan el banc ho permet, el tornem a intentar els dies següents. La quota segueix activa mentre ho resolem amb tu. Si quedés impagada després d'avisar-te, la podríem donar per acabada.
+
+**Domiciliacions que el banc no pot cobrar.** Cadascuna li costa a l'associació {{ dd_eur }} €, que ens cobra Stripe. Si passa per una causa aliena a l'associació, com ara falta de saldo o un compte tancat, la primera en {{ dd.months }} mesos no té cap cost per a tu. Des de la segona en {{ dd.months }} mesos, podem afegir aquesta despesa al teu pagament següent: només el que ens han cobrat de debò, sense cap marge, en una línia a part i avisant-te abans per correu. No s'afegeix si l'error és nostre, de Stripe o del banc; si creus que és així, digue'ns-ho i ho revisem. Si et dones de baixa abans d'aquest pagament, no es cobra. Amb targeta o en efectiu aquesta despesa no existeix.
 
 ## 6. Durada i renovació
 
@@ -88,9 +94,9 @@ Per afegir o treure persones, o canviar de període, escriu-nos. El canvi s'apli
 
 De qui és al grup de fins a 16 anys guardem només el mes i l'any de naixement. Passa a la quota de 17 anys o més des del primer cobrament d'un mes posterior al del seu aniversari número 17. T'avisem per correu quan passa, i en aquell moment esborrem la seva data de naixement.
 
-## 11. Canvis de preu
+## 11. Canvis de preu i de condicions
 
-Si l'assemblea aprova noves quotes, t'avisem per escrit **amb almenys un mes d'antelació**. Si no hi estàs d'acord, et pots donar de baixa abans que s'apliquin, sense cost.
+Si l'assemblea aprova noves quotes, t'avisem per escrit **amb almenys un mes d'antelació**. Si no hi estàs d'acord, et pots donar de baixa abans que s'apliquin, sense cost. Fem el mateix si canviem aquestes condicions en alguna cosa que t'afecti.
 
 ## 12. Dret de desistiment
 

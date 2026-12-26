@@ -9,6 +9,8 @@ export function fakeStripe(subs: Stripe.Subscription[], NOW: number) {
   const invoices = [...by.values()].flatMap((s) => (s.latest_invoice && typeof s.latest_invoice === 'object'
     ? [{ created: NOW / 1000, lines: { data: [] }, amount_remaining: s.latest_invoice.status === 'open' ? s.latest_invoice.amount_due : 0, amount_paid: s.latest_invoice.status === 'paid' ? s.latest_invoice.amount_due : 0, ...(s.latest_invoice as object), id: `in_${s.id.slice(4)}`, metadata: {}, customer: s.customer, parent: { subscription_details: { subscription: s.id } } } as unknown as Stripe.Invoice] : []));
   const told: string[] = [];
+  // Pending invoice items: what the next invoice will carry on top of the fee.
+  const waiting: Stripe.InvoiceItem[] = [], keys = new Set<string>();
   const st = {
     subscriptions: {
       list: () => list([...by.values()]),
@@ -28,7 +30,17 @@ export function fakeStripe(subs: Stripe.Subscription[], NOW: number) {
       update: async (id: string, p: { metadata: Record<string, string> }) => { const i = invoices.find((x) => x.id === id)!; i.metadata = { ...i.metadata, ...p.metadata }; return i; },
       pay: async (id: string) => { told.push(`pay ${id}`); const i = invoices.find((x) => x.id === id)!; Object.assign(i, { status: 'paid', amount_paid: i.amount_remaining, amount_remaining: 0, status_transitions: { paid_at: NOW / 1000 } }); return i; }
     },
-    creditNotes: { list: () => list([]) }
+    creditNotes: { list: () => list([]) },
+    invoiceItems: {
+      list: (q: { customer: string }) => list(waiting.filter((i) => i.customer === q.customer)),
+      create: async (p: Stripe.InvoiceItemCreateParams, o: { idempotencyKey: string }) => {
+        if (keys.has(o.idempotencyKey)) throw new Error('the same key twice'); keys.add(o.idempotencyKey);
+        const i = { id: `ii_${keys.size}`, ...p } as unknown as Stripe.InvoiceItem; waiting.push(i); told.push(`item ${p.amount} ${p.description}`); return i;
+      },
+      del: async (id: string) => { waiting.splice(waiting.findIndex((i) => i.id === id), 1); told.push(`unitem ${id}`); return { id }; }
+    },
+    invoicePayments: { list: () => list([]) },
+    charges: { list: () => list([]) }
   };
-  return { st: st as unknown as Stripe, told, by };
+  return { st: st as unknown as Stripe, told, by, waiting };
 }

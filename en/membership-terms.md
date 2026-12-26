@@ -7,7 +7,7 @@ description: "The terms of the training membership: what it covers, how and when
 permalink: /en/membership-terms/
 lang: en
 i18n-ref: membership-terms-Rb9vF6sJ
-last_modified: 2026-12-18
+last_modified: 2026-12-26
 no_analytics: true
 ---
 {%- assign MS = site.data.membership -%}
@@ -15,10 +15,14 @@ no_analytics: true
 {%- assign fam = site.data.fees.family.amount -%}
 {%- assign kc = site.data.fees.offer.cost -%}
 {%- assign pct = site.data.fees.family.percent -%}
+{%- assign dd = site.data.fees.returned_debit -%}
+{%- assign dd_c = dd.amount | times: 100 | round -%}
+{%- assign dd_r = dd_c | modulo: 100 | plus: 100 | append: '' | slice: 1, 2 -%}
+{%- assign dd_eur = dd_c | divided_by: 100 | append: '.' | append: dd_r -%}
 
 # Membership terms
 
-Version {{ MS.terms_version }}, in force from 1 January 2027. These are the terms you accept when you sign up online. We also email them to you when you sign up. The only change from version 2027-01 is the family discount on the quarterly and annual plans (section 3), which was 45 € less a quarter and 180 € less a year. The Spanish version prevails if the two ever differ.
+Version {{ MS.terms_version }}, in force from 1 January 2027. These are the terms you accept when you sign up online. We also email them to you when you sign up. Two things have changed since version 2027-01: the family discount on the quarterly and annual plans (section 3), which was 45 € less a quarter and 180 € less a year, and, from version 2027-01.3, who pays the cost of a direct debit the bank cannot collect (section 5). If you signed up under an earlier version, that second change does not apply to you until we have told you by email, at least one month ahead (section 11). The Spanish version prevails if the two ever differ.
 
 {% if page.review_pending %}<p class="mb-draft">Draft awaiting the legal advisor's review.</p>{% endif %}
 
@@ -48,7 +52,7 @@ The amount of each fee, by age group and period, is the one published on [Fees](
 
 The fee is charged on the 5th of each month, quarter or year, depending on the period you choose. When you sign up you pay the share for the days up to the next 5th; from that day, the full fee. If you sign up with an invitation from the dojo, your first charge may be directly on the 5th it gives.
 
-You pay exactly the published amount: there is no surcharge for the payment method.
+You pay exactly the published amount: there is no surcharge for the payment method. If the bank cannot collect a direct debit, see section 5.
 
 **If you pay in cash**, your membership renews on the 1st and you pay at the dojo from the 1st to the 5th of each month, quarter or year. When you sign up, the share up to the next 1st is paid within 5 days of signing up.
 
@@ -58,7 +62,9 @@ You pay by card or SEPA direct debit on a secure Stripe page; Stripe processes p
 
 You can also pay **in cash**, at the dojo, to a board member. Every payment is recorded and we email you the receipt; the invoices for all your payments, cash ones included, are in your members area. If the 5th goes by unpaid, we send you a reminder. You can move from cash to card or direct debit, or the other way round, by asking at the dojo: the change applies from the next period.
 
-If a charge fails, we try again over the following days and let you know. Your membership remains active while we sort it out with you. If it remained unpaid after we had told you, we could end it.
+If a charge fails, we let you know and, when the bank allows it, try again over the following days. Your membership remains active while we sort it out with you. If it remained unpaid after we had told you, we could end it.
+
+**Direct debits the bank cannot collect.** Each one costs the association {{ dd_eur }} €, which Stripe charges us. If it happens for a reason outside the association's control, such as too little money in the account or a closed account, the first in {{ dd.months }} months costs you nothing. From the second in {{ dd.months }} months, we may add that cost to your next payment: only what we were actually charged, with no margin, on a line of its own, and after telling you by email. It is not added if the mistake is ours, Stripe's or the bank's; if you think it is, tell us and we will check. If you cancel before that payment, it is not charged. With a card or cash this cost does not exist.
 
 ## 6. Duration and renewal
 
@@ -88,9 +94,9 @@ To add or remove people, or change the billing period, write to us. The change a
 
 For anyone in the up-to-16 group we keep only the month and year of birth. They move to the 17-and-over fee from the first charge in a month after the month of their 17th birthday. We email you when it happens, and at that moment we delete their date of birth.
 
-## 11. Price changes
+## 11. Changes to prices and terms
 
-If the general assembly approves new fees, we tell you in writing **at least one month in advance**. If you do not agree, you can cancel before they apply, at no cost.
+If the general assembly approves new fees, we tell you in writing **at least one month in advance**. If you do not agree, you can cancel before they apply, at no cost. We do the same if we change these terms in a way that affects you.
 
 ## 12. Right of withdrawal
 

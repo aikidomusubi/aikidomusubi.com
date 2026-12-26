@@ -15,7 +15,7 @@
 
 # The membership terms in force. Every signup records it; a new version of the
 # terms page is a new value here AND a new page, with the old one kept.
-terms_version: "2027-01.2"
+terms_version: "2027-01.3"
 
 max_people: 6
 

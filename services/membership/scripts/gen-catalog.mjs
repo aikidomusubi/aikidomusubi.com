@@ -59,7 +59,8 @@ const out = {
     prices: fees.prices,
     family: { amount: fees.family.amount, percent: fees.family.percent },
     members: { rows: fees.members.rows },
-    keikogi_cost: fees.offer.cost
+    keikogi_cost: fees.offer.cost,
+    returned_debit: fees.returned_debit
   },
   site,
   venues: venueNames,
