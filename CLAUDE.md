@@ -851,6 +851,10 @@ money and the forecast. The month a fee is paid and the month it reaches the ban
 and stay apart. The Worker's Stripe key is a restricted one, so **a new kind of read needs a new
 permission on the key** (SETUP.md) and goes through `permit()` in `src/stripe.ts`: the page says what is
 missing instead of failing. The unit tests cannot see that; only the live key can.
+Fees shown as paid come from the balance transactions; `src/fees.ts` holds the price list, for the
+forecast and the Comisiones page. A payout carries only what is already released (cards three working
+days, debits six or more), which `free()` works out. Every filter on those pages is a plain link that
+also works without the script.
 
 **The panel's Ayuda is part of any change to the panel**: update the answer it touches
 and add a dated line to `NEWS` in `src/panel/views.ts`.

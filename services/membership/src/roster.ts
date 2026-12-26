@@ -208,7 +208,12 @@ export function fromSheet(src: string, now: number): { households: Household[]; 
 }
 
 // The same, from rows already split: what the register's own script sends.
-export function fromRows(rowsIn: string[][], now: number): { households: Household[]; problems: Problem[] } {
+//
+// `payers` says who pays in a family already known (its key, the payer's full
+// name). The payer's email may stand on every row of the family, so that each
+// person's row says who pays for them, and then the email alone does not tell
+// which of them it is (26 December 2026).
+export function fromRows(rowsIn: string[][], now: number, payers: Map<string, string> = new Map()): { households: Household[]; problems: Problem[] } {
   const rows = rowsIn.map((r) => r.map((c) => String(c ?? '').trim()));
   const problems: Problem[] = [];
   if (!rows.length) return { households: [], problems: [{ family: '—', level: 'error', text: 'El fichero está vacío.' }] };
@@ -238,9 +243,10 @@ export function fromRows(rowsIn: string[][], now: number): { households: Househo
   const households: Household[] = [];
   for (const [key, rs] of groups) {
     const say = (level: 'error' | 'warn', text: string) => problems.push({ family: key, level, text });
-    const payers = rs.filter((r) => at(r, 'email_de_quien_paga'));
-    const payer = payers[0] ?? rs[0];
-    if (payers.length > 1) say('warn', 'Más de una fila con correo: se usa el primero.');
+    const paying = rs.filter((r) => at(r, 'email_de_quien_paga'));
+    const known = payers.get(key);
+    const payer = (known && paying.find((r) => fold(`${at(r, 'nombre')} ${at(r, 'apellidos')}`) === fold(known))) || paying[0] || rs[0];
+    if (new Set(paying.map((r) => at(r, 'email_de_quien_paga').toLowerCase())).size > 1) say('warn', 'Dos correos distintos de quien paga en la misma familia: se usa el primero.');
     const email = at(payer, 'email_de_quien_paga').toLowerCase();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) say('error', `"${email}" no es un correo.`);
     if (!email) say('warn', 'Sin correo: se le dará de alta en el dojo (alta asistida).');

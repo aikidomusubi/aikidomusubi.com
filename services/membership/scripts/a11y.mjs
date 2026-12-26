@@ -15,6 +15,7 @@
 // Each stop is audited, at the same two widths. A button that does nothing in
 // a real browser fails here even when every unit test passes.
 //
+// A11Y_WIDTH=375 runs one width only, so that two can run side by side.
 // A11Y_SHOTS=<dir> also saves a screenshot of every panel stop at each width.
 //
 //   node scripts/a11y.mjs [path/to/_site]       exit 1 on any violation
@@ -172,23 +173,60 @@ async function panel(page, width) {
   const due = () => page.$$eval('[aria-labelledby=g-ins] .task', (x) => x.length);
   const owed = await due();
   if (!owed) throw new Error('Pendiente has no payment to an instructor');
+  // On its own page the button is always there: live for who is owed, at rest
+  // for the rest, and at rest once pressed.
+  const boxes = () => page.$$eval('.paybox .btn', (x) => x.map((b) => (b.disabled ? 0 : 1)));
+  await page.goto(`${PANEL}/panel/instructores`, { waitUntil: 'networkidle0' });
+  const payBefore = await boxes();
+  if (!payBefore.length || !payBefore.includes(1)) throw new Error('Instructores has no live Pago enviado');
+  await stop(page, 'instructores-por-pagar', width);
+  await page.goto(`${PANEL}/panel/`, { waitUntil: 'networkidle0' });
   await submit(page, '[aria-labelledby=g-ins] .task form button');
   await expectText(page, '.toast', 'Pago a Rosa Duran apuntado', 'pressing Pago enviado');
   if ((await due()) !== owed - 1) throw new Error('Pago enviado left the payment on the list');
   await page.goto(`${PANEL}/panel/instructores`, { waitUntil: 'networkidle0' });
   await expectText(page, 'h1', 'Instructores', 'the instructors page');
+  const payAfter = await boxes();
+  if (payAfter.length !== payBefore.length || payAfter.filter(Boolean).length !== payBefore.filter(Boolean).length - 1) throw new Error('Pago enviado is not at rest payAfter the payment');
   await page.$$eval('details.insd', (ds) => ds.forEach((d) => { d.open = true; }));
   await stop(page, 'instructores', width);
   await submit(page, '[aria-labelledby=ins-done] form button');
   await expectText(page, '.toast', 'vuelve a estar pendiente', 'undoing a payment');
-  if ((await due()) !== owed) throw new Error('Deshacer did not put the payment back');
+  if ((await boxes()).filter(Boolean).length !== payBefore.filter(Boolean).length) throw new Error('Deshacer did not put the payment back');
   await stop(page, 'instructores-pendiente', width);
   // Dinero: every figure open, as somebody checking one would have it.
   await page.goto(`${PANEL}/panel/dinero`, { waitUntil: 'networkidle0' });
   await expectText(page, 'h1', 'Dinero', 'the money page');
   await stop(page, 'dinero', width);
+  // The filters, pressed: the chart and the month change with no new page.
+  const shown = () => page.$$eval('.plotbox', (x) => x.filter((b) => b.offsetParent).map((b) => b.querySelector('.cols12').getAttribute('aria-label')).join('|'));
+  const press = async (g, v, want) => {
+    await page.$$eval(`a[data-g="${g}"][data-v="${v}"]`, (x) => x.find((a) => a.offsetParent).click());
+    if ((await shown()) !== want) throw new Error(`the filter ${g}=${v} shows «${await shown()}»`);
+  };
+  if ((await shown()) !== 'Cobrado cada mes') throw new Error(`Dinero opens on «${await shown()}»`);
+  await press('medio', 'domiciliacion', 'Cobrado cada mes, por domiciliación');
+  await press('ver', 'comisiones', 'Comisiones de cada mes');
+  await stop(page, 'dinero-comisiones', width);
+  await press('ver', 'banco', 'Ingresado en el banco cada mes');
+  const month = await page.$$eval('.cols12 a', (x) => { const l = x.filter((a) => a.offsetParent); const a = l[l.length - 2]; a.click(); return a.getAttribute('data-v'); });
+  if ((await page.$$eval('.month > :not([hidden])', (x) => x.map((d) => d.getAttribute('data-p')).join())) !== month) throw new Error('pressing a month did not open it');
+  await stop(page, 'dinero-banco', width);
+  // The same choice by its address, as with no script.
+  await page.goto(`${PANEL}/panel/dinero?ver=dojo&mes=${month}`, { waitUntil: 'networkidle0' });
+  if ((await shown()) !== 'Queda para el dojo cada mes') throw new Error('the address does not carry the filter');
   await page.$$eval('details.insd', (ds) => ds.forEach((d) => { d.open = true; }));
   await stop(page, 'dinero-abierto', width);
+  await page.goto(`${PANEL}/panel/dinero/comisiones`, { waitUntil: 'networkidle0' });
+  await expectText(page, '#main', 'Qué cobra Stripe, y por qué', 'the fees page');
+  await stop(page, 'comisiones', width);
+  await page.goto(`${PANEL}/panel/dinero/movimientos?mes=todo`, { waitUntil: 'networkidle0' });
+  const many = await page.$$eval('[aria-labelledby=mv] .task', (x) => x.length);
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.select('#mv-tipo', 'comisiones')]);
+  const few = await page.$$eval('[aria-labelledby=mv] .task', (x) => x.length);
+  if (!few || few >= many) throw new Error(`choosing only the fees left ${few} of ${many} movements`);
+  await page.goto(`${PANEL}/panel/dinero/movimientos?mes=todo`, { waitUntil: 'networkidle0' });
+  await stop(page, 'movimientos', width);
   // Undoing later, with the message long gone: from "Hecho hace poco", and
   // from the person's own file.
   await page.goto(`${PANEL}/panel/`, { waitUntil: 'networkidle0' });
@@ -381,7 +419,7 @@ async function signup(page, lang, path) {
   await next(page, 2);
 }
 
-for (const width of [1280, 375]) {
+for (const width of process.env.A11Y_WIDTH ? [Number(process.env.A11Y_WIDTH)] : [1280, 375]) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 900 });
   // A11Y_ONLY=panel skips the signup pages: they call the live Worker, which a

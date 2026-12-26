@@ -5,7 +5,9 @@ import type Stripe from 'stripe';
 import { CATALOG } from '../data.ts';
 import { encodeMember, type Meta, type MetaMember } from '../meta.ts';
 import { Pricing, type Cat, type PeriodId } from '../pricing.ts';
-import { payoutDay, sums, type Raw, type Tx } from '../bank.ts';
+import { free, howOf, sums, type Raw, type Tx } from '../bank.ts';
+import { billingOf, feeOf } from '../fees.ts';
+import { family } from './model.ts';
 import { keikogiGiven, leaveMath, monthlyFee, type Leave } from '../leave.ts';
 
 interface P { name: string; cat: Cat; sc?: 'pending' | 'verified'; venue?: string; bym?: string }
@@ -159,25 +161,43 @@ export function demoMoves(subs: Stripe.Subscription[], now: number): { sub: stri
 export function demoBank(subs: Stripe.Subscription[], now: number): Raw {
   const DAY = 86400000;
   const cents = (n: number) => Math.round(n * 100) / 100;
-  const cash = new Set(subs.filter((s) => s.metadata.method === 'cash').map((s) => s.id));
+  const fams = new Map(subs.map((s) => [s.id, family(s)]));
+  const how = (id: string) => howOf(fams.get(id)!);
   const moves = demoMoves(subs, now);
-  const tx: Tx[] = moves.filter((v) => !cash.has(v.sub)).map((v) => {
-    const fee = cents(v.amount * 0.015 + 0.25);
-    return { at: v.at, type: 'charge', amount: v.amount, fee, net: cents(v.amount - fee), ready: v.at + 4 * DAY, pending: v.at + 4 * DAY > now };
-  });
-  const first = tx.reduce((a, t) => (t.at < a.at ? t : a), tx[0]);
-  if (first) tx.push({ at: first.at + DAY, type: 'refund', amount: -10, fee: 0, net: -10, ready: first.ready, pending: first.pending });
-  const payouts: Raw['payouts'] = [];
-  let end = payoutDay(now);
-  let rest = tx.filter((t) => !t.pending);
-  for (let k = 1; k <= 14; k++) {
-    end = Pricing.addMonths(end, -1);
-    const inside = rest.filter((t) => t.ready <= end && t.ready > Pricing.addMonths(end, -1));
-    if (inside.length) {
-      payouts.push({ id: `po_demo${k}`, at: end, made: end, amount: cents(inside.reduce((s, t) => s + t.net, 0)), status: 'paid', sums: sums(inside) });
-      rest = rest.filter((t) => !inside.includes(t));
-    }
+  const tx: Tx[] = [];
+  const add = (o: Partial<Tx> & { at: number; ready: number }) => tx.push({ id: `txn_demo${tx.length}`, type: 'charge', cat: 'charge', amount: 0, fee: 0,
+    net: 0, how: null, customer: null, name: '', text: '', pending: o.ready > now, ...o });
+  for (const v of moves) {
+    const w = how(v.sub);
+    if (w === 'cash') continue;
+    const fee = feeOf(w, v.amount), ready = free(v.at, w);
+    add({ at: v.at, ready, type: w === 'card' ? 'charge' : 'payment', amount: v.amount, fee, net: cents(v.amount - fee), how: w, customer: fams.get(v.sub)!.customerId, text: 'Subscription update' });
+    const b = billingOf(w, v.amount);
+    if (b && v.at + DAY <= now) add({ at: v.at + DAY, ready: v.at + DAY, type: 'stripe_fee', cat: 'fee', amount: -b, net: -b, text: 'Billing - Usage Fee' });
   }
-  return { tx, payouts, available: cents(rest.reduce((s, t) => s + t.net, 0)), missing: [],
-    cash: moves.filter((v) => cash.has(v.sub)).map((v) => ({ at: v.at, amount: v.amount })) };
+  const first = tx.filter((t) => t.how).reduce((a, t) => (t.at < a.at ? t : a));
+  add({ at: first.at + DAY, ready: first.ready, type: 'refund', cat: 'refund', amount: -10, net: -10, customer: first.customer, text: 'REFUND FOR CHARGE' });
+  tx.sort((a, b) => b.at - a.at);
+  const rule = { days: [10], keep: 10, known: true };
+  const payouts: Raw['payouts'] = [];
+  let rest = tx.filter((t) => !t.pending), kept = 0;
+  const cur = Pricing.madridDate(now);
+  for (let k = 14; k >= 0; k--) {
+    const at = Date.UTC(cur.y, cur.m - 1 - k, 10, 6);
+    if (at > now) continue;
+    const inside = rest.filter((t) => t.ready <= at);
+    const have = cents(kept + inside.reduce((s, t) => s + t.net, 0));
+    if (have <= rule.keep) continue;
+    const amount = cents(have - rule.keep);
+    // The minimum stays behind: in the books it is a line of its own.
+    payouts.unshift({ id: `po_demo${k}`, at: at + DAY, made: at, amount, status: 'paid', sums: sums(inside), auto: true, text: '', tx: inside.map((t) => t.id), gap: 0 });
+    kept = rule.keep;
+    rest = rest.filter((t) => !inside.includes(t));
+  }
+  for (const p of payouts) tx.push({ id: `txn_${p.id}`, at: p.made, ready: p.made, type: 'payout', cat: 'payout', amount: -p.amount, fee: 0, net: -p.amount, pending: false, how: null, customer: null, name: '', text: 'STRIPE PAYOUT' });
+  tx.sort((a, b) => b.at - a.at);
+  const net = (l: Tx[]) => cents(l.reduce((s, t) => s + t.net, 0));
+  return { tx, payouts, available: net(tx.filter((t) => !t.pending)), pending: net(tx.filter((t) => t.pending)), whole: true, rule, missing: [],
+    billed: tx.filter((t) => t.how).map((t) => ({ at: t.at, amount: t.amount })),
+    cash: moves.filter((v) => how(v.sub) === 'cash').map((v) => ({ at: v.at, amount: v.amount, customer: fams.get(v.sub)!.customerId })) };
 }

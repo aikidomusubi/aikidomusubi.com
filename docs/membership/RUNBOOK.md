@@ -115,16 +115,27 @@ Stripe sends what it holds to the association's account on the **10th** of every
 (Stripe → Settings → Payouts, set on 26 December 2026). **Dinero** in the panel reads it from
 Stripe each time it is opened: nobody writes anything down.
 
-- **Ingresos en el banco**: every payout, with what is in it. Stripe can only say what is in the
-  ones it makes itself: one sent by hand is an amount and nothing more. The two of April and May
-  2026 are from before this system and are in no month's sums.
-- **Cobrado**: what came in each month, cash included, less what was given back, Stripe's fees and
-  what was paid to instructors. The month is the day it was paid, by the clock in Madrid.
-- **Previsión**: the memberships of today charged again on their own dates for six months, without
-  those that are ending. No joiners, no leavers, nobody still on the old fee. Fees are taken off at
-  the rate they have really been, once there are five charges to work it out from.
-- **A direct debit of the 5th is often not confirmed by the 10th** and goes in the next payout. That
-  is why the first figure says what is certain, and apart what may arrive in time.
+- **Ingresos hechos**: every payout, with what is in it. Stripe can only say what is in the ones it
+  makes itself: one sent by hand is an amount and nothing more. Those of 28 April and 5 May 2026 are
+  the Emilio Cardia seminar, sent by hand and in no month's sums. **They were two because a payout can only
+  carry what is already released**, not because of a limit: the first took what was free that day, the
+  second the last days' cards. Leaving it to Stripe avoids that.
+- **When money is released**: a card three working days after it is paid, a direct debit six or
+  more (weekends and TARGET holidays do not count). So the cards of the 5th make the payout of the
+  10th and **the debits of the 5th never do**: they wait for the next one. A second payout day, such
+  as the 20th, would bring them the same month (Stripe → Settings → Payouts); the panel reads the
+  days and follows.
+- **Stripe always keeps 10 €** (the minimum balance in the same settings), to cover a refund.
+- **Mes a mes**: what came in, what reached the bank, what is left for the dojo and the fees. The
+  month is the day it was paid, by the clock in Madrid. What is hatched is a forecast: today's
+  memberships charged again on their own dates for six months, no joiners, no leavers, nobody
+  still on the old fee, and the fees by how each one pays (`src/fees.ts`).
+- **Comisiones**: what Stripe has really taken, by kind, beside its price list. The prices are typed
+  in `src/fees.ts` with the date they were read: look at https://stripe.com/es/pricing once a year.
+  Not known until January: whether the 0.7% for Billing counts cash invoices too.
+- **¿Cuadra con Stripe?** adds up every movement and compares it with Stripe's balance, each
+  payout with its own contents, and the paid invoices with the charges. A red difference is a bug or a
+  kind of movement the code does not know: open Movimientos, all months, and look for it.
 - **A message that a permission is missing** means the Stripe key lacks one: SETUP.md, step 1.
 
 ## The 15th of the month: paying the instructors

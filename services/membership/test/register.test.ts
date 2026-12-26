@@ -348,3 +348,36 @@ describe('a membership with prices of two catalogue versions', () => {
     expect(got.map((p) => p.amount)).toEqual([360, 189]);
   });
 });
+
+// The email may stand on the row of everybody the payer pays for, so that each
+// row says who pays (26 December 2026): the payer is the one with their name.
+describe('the payer\'s email on every row of a family', () => {
+  const FAM = [row('A-0008', 'Ada', 'Roca Vidal', 'F02', 'xavier@example.com'), row('A-0002', 'Xavier', 'Roca Pons', 'F02', 'xavier@example.com')];
+  const warns = (rows: string[][], payers?: Map<string, string>) => R.fromRows([HEADER, ...rows], NOW, payers).problems.filter((p) => /quien paga/.test(p.text)).length;
+  it('keeps the payer already known, in whatever order the rows stand', () => {
+    const payers = new Map([['F02', 'Xavier Roca Pons']]);
+    for (const rows of [FAM, [...FAM].reverse()]) {
+      const { households } = R.fromRows([HEADER, ...rows], NOW, payers);
+      expect([households[0].name, households[0].email]).toEqual(['Xavier Roca Pons', 'xavier@example.com']);
+    }
+    expect(R.fromRows([HEADER, ...FAM], NOW).households[0].name).toBe('Ada Roca Vidal');
+  });
+  it('warns only of two different emails', () => {
+    expect(warns(FAM)).toBe(0);
+    expect(warns([FAM[0], row('A-0002', 'Xavier', 'Roca Pons', 'F02', 'other@example.com')])).toBe(1);
+  });
+  it('raises no difference in a family in the transition, and a new email is written on all of them', async () => {
+    const e = env();
+    await post(e, { header: HEADER, rows: ROWS, applied: [] });
+    await decide(e, SUPER, { d: (await find(e, 'tr_new'))!.id, choice: 'sheet' }, NOW, subs());
+    const others = async () => (await review(e, subs(), NOW)).diffs.filter((d) => d.who.includes('Roca') && ['tr_email', 'tr_name', 'tr_lang'].includes(d.kind));
+    await post(e, { header: HEADER, rows: [ROWS[0], ...FAM, ROWS[2]], applied: [] });
+    expect(await others()).toEqual([]);
+    const h = (await R.all(e))[0];
+    await R.put(e, { ...h, email: 'new@example.com' });
+    const d = (await others())[0];
+    expect(d.kind).toBe('tr_email');
+    await decide(e, SUPER, { d: d.id, choice: 'panel' }, NOW, subs());
+    expect((await ops(e)).filter((o) => o.op === 'set' && o.col === 'email_de_quien_paga').map((o) => (o as { id: string }).id).sort()).toEqual(['A-0002', 'A-0008']);
+  });
+});

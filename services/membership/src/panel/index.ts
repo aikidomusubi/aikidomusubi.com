@@ -7,6 +7,7 @@
 //   GET  /panel/miembros      the members, search, filters; ?id= opens one
 //   GET/POST /panel/instructores  what each instructor is paid (../instructors.ts)
 //   GET  /panel/dinero        payouts to the bank, month by month, forecast (../bank.ts)
+//   GET  /panel/dinero/comisiones, /panel/dinero/movimientos   Stripe's fees; every movement
 //   GET  /panel/ayuda         questions and answers
 //   GET  /panel/confirmar     the confirmation for a change that costs money
 //   POST /panel/accion        do it, then back to where it was pressed
@@ -39,7 +40,7 @@ import { ids as rosterIds } from '../roster.ts';
 import * as Reg from '../register.ts';
 import * as Ins from '../instructors.ts';
 import * as Bank from '../bank.ts';
-import { bankPage } from './bank.ts';
+import { bankPage, feesPage, movesPage } from './bank.ts';
 import { dueGroup, insToast, instructorsPage } from './instructors.ts';
 
 const HEADERS = {
@@ -193,7 +194,8 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   // Pendiente its reminder for one load, never the page.
   let ins: Ins.View | null = null;
   const missing: string[] = [];
-  if (path === '/panel' || path === '/panel/instructores' || path === '/panel/dinero') {
+  const dinero = ['/panel/dinero', '/panel/dinero/comisiones', '/panel/dinero/movimientos'].includes(path);
+  if (path === '/panel' || path === '/panel/instructores' || dinero) {
     try { ins = await insView(env, subs, missing); } catch (e) {
       log({ route: path, outcome: 'instructors_error', error: (e as Error).message?.slice(0, 200) });
       if (path !== '/panel') return html(shell({ title: 'Aviso', tab: 'd', user, test, nav,
@@ -246,12 +248,21 @@ export async function panel(req: Request, env: Env): Promise<Response> {
     return page('Instructores', 'd', instructorsPage(user, ins, u, users(env), missing));
   }
 
-  if (path === '/panel/dinero') {
+  if (dinero) {
     const now = Date.now();
     try {
       const raw = demo(env) ? demoBank(subs, now) : await Bank.read(stripe(env), now);
-      const v = Bank.overview(raw, fams, ins, await Ins.paidList(env), now, demo(env) ? '2020-01' : Bank.SINCE);
-      return page('Dinero', 'd', bankPage(v, isSuper(user), nav.instructors, transition));
+      // A direct debit already asked for and not yet confirmed is in no
+      // balance and is no future charge either: its invoice says it.
+      const flying = subs.filter((s) => isCurrent(s) && pendingPayment(s)).flatMap((s): Bank.Planned[] => {
+        const inv = s.latest_invoice as Stripe.Invoice, how = Bank.howOf(family(s));
+        return how === 'sepa' && now - inv.created * 1000 < 20 * 86400000 ? [{ sub: s.id, at: inv.created * 1000, amount: inv.amount_remaining / 100, how, flying: true }] : [];
+      });
+      const v = Bank.overview(raw, fams, ins, await Ins.paidList(env), now, demo(env) ? '2020-01' : Bank.SINCE, flying);
+      const o = { sup: isSuper(user), instructors: nav.instructors, transition };
+      const who = new Map(all.map((f) => [f.customerId, { id: f.id, name: f.name }]));
+      return page('Dinero', 'd', path === '/panel/dinero' ? bankPage(v, o, u.searchParams)
+        : path.endsWith('comisiones') ? feesPage(v, o, u.searchParams) : movesPage(v, o, who, u.searchParams), true);
     } catch (e) {
       log({ route: path, outcome: 'bank_error', error: (e as Error).message?.slice(0, 200) });
       return html(shell({ title: 'Aviso', tab: 'd', user, test, nav,

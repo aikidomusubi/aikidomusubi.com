@@ -755,6 +755,8 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['26 de diciembre', '<b>Dinero</b> tiene más detalle: un gráfico con filtros en el que cada mes se abre, las <b>Comisiones</b> de Stripe una a una, todos los <b>Movimientos</b> con su nombre, y una comprobación de que todo cuadra con Stripe.'],
+  ['26 de diciembre', 'El botón <b>Pago enviado</b> está siempre a la vista en Dinero → Instructores. Se puede pulsar desde el día 15, y después descansa hasta el 15 siguiente.'],
   ['26 de diciembre', 'Nueva página <b>Dinero</b>: lo que Stripe ingresa en el banco el <b>día 10</b> de cada mes, lo cobrado mes a mes con tarjeta y en efectivo, y una previsión. Se apunta solo.'],
   ['26 de diciembre', 'Nueva página <b>Instructores</b>, dentro de Dinero: los alumnos de cada instructor, lo que ha entrado de ellos y lo que le toca. Desde el <b>día 15</b> de cada mes sale en «Pendiente» el importe exacto de cada uno. El primero es el 15 de enero, y ese día llega también un correo.'],
   ['25 de diciembre', 'Quien ya es miembro y se inscribe <b>con su enlace</b> no recibe otro keikogi, elija lo que elija: ya tiene el suyo. Los que ya salen en «Pendiente» sí se piden y se entregan: se les prometió al inscribirse.'],
@@ -827,15 +829,20 @@ const FAQ: [string, Faq[]][] = [
     { q: 'Los miembros de antes de 2027', a: `<p>Se pasan al sistema nuevo con un enlace personal que reciben por correo. En <b>Transición</b> ves quién lo ha hecho ya, a quién le falta y hasta cuándo tiene pagado cada uno; desde ahí puedes reenviar el enlace o marcar que alguien no sigue. La pestaña desaparece cuando hayan pasado todos.</p>` }
   ]],
   ['El dinero', [
-    { q: '¿Cuándo llega el dinero al banco, y cuánto?', a: `<p>Stripe envía el <b>día 10</b> de cada mes a la cuenta de la asociación todo lo que tiene listo de tarjetas y domiciliaciones, ya sin sus comisiones. En <b>Dinero</b> ves cada ingreso, qué incluye, y lo que ya es seguro para el próximo.</p>
-<p>Una domiciliación tarda varios días en confirmarse. Si se cobra el día 5 y no llega a tiempo, entra en el ingreso del mes siguiente: no falta nada.</p>
+    { q: '¿Cuándo llega el dinero al banco, y cuánto?', a: `<p>Stripe envía el <b>día 10</b> de cada mes a la cuenta de la asociación lo que ya está libre de tarjetas y domiciliaciones, sin sus comisiones. En <b>Dinero</b> ves los ingresos hechos, qué incluye cada uno, y los próximos.</p>
+<p>No todo está libre a la vez. Un pago con <b>tarjeta</b> tarda unos 3 días laborables y una <b>domiciliación</b>, 6 o más. Por eso las tarjetas del día 5 suelen entrar en el ingreso del 10, y las domiciliaciones del día 5, en el siguiente. No falta nada.</p>
+<p>Si el día 10 cae en fin de semana o festivo, llega el primer día laborable. En Stripe se queda siempre un mínimo de 10 €, por si hay que devolver algo.</p>
 <p>El <b>efectivo</b> no pasa por ahí. Está en «Cobrado», junto a lo demás.</p>` },
-    { q: '¿De dónde sale la previsión?', a: `<p>De las cuotas que hay hoy: cada una se vuelve a contar en su próxima fecha, sin las que ya tienen fecha de baja. Se le quitan las comisiones, según lo que han sido hasta ahora, y la parte de los instructores.</p>
+    { q: '¿Cuánto se queda Stripe?', a: `<p>De cada cobro con <b>tarjeta</b>, el 1,5 % y 0,25 €. De cada <b>domiciliación</b>, 0,35 €, sea la cuota que sea. Y aparte, el 0,7 % por gestionar las cuotas. Enviar el dinero al banco no cuesta nada. Lo descuenta solo: no hay que pagar ninguna factura.</p>
+<p>En <b>Dinero → Comisiones</b> está lo pagado de verdad, por tipo y por mes, y la lista de precios, con lo que cuesta una domiciliación devuelta o una tarjeta reclamada.</p>` },
+    { q: '¿Cómo sé que las cifras son las de Stripe?', a: `<p>El panel no guarda ninguna: las lee de Stripe cada vez que abres la página. Abajo, en <b>¿Cuadra con Stripe?</b>, suma todos los movimientos y los compara con el saldo, con cada ingreso y con los recibos de las cuotas. Si algo no cuadra, sale en rojo con la diferencia: avisa a info@.</p>
+<p>Para buscar un pago, usa <b>Dinero → Movimientos</b>: por mes, por tipo y por forma de pago.</p>` },
+    { q: '¿De dónde sale la previsión?', a: `<p>De las cuotas que hay hoy: cada una se vuelve a contar en su próxima fecha, sin las que ya tienen fecha de baja. Se le quitan las comisiones, según cómo paga cada uno, y la parte de los instructores.</p>
 <p>No cuenta altas ni bajas futuras, ni a quien todavía paga la cuota antigua. Un mes con varias cuotas anuales sube mucho: no es que haya entrado gente.</p>` },
     { q: 'Cuánto se paga a cada instructor, y cuándo', a: `<p>Algunos instructores tienen <b>alumnos propios</b> y reciben una parte de lo que pagan: el <b>50 %</b>. En <b>Dinero → Instructores</b> ves quiénes son sus alumnos, qué ha pagado cada uno y cuánto suma.</p>
 <ol><li>El <b>día 15</b> te llega un correo, y sale en «Pendiente» una línea por instructor, con el importe exacto. Es la mitad del dinero recibido de sus alumnos desde el día 15 del mes anterior hasta el 14.</li>
 <li>Haz la transferencia desde el banco. El panel no mueve dinero.</li>
-<li>Pulsa <b>Pago enviado</b>. Queda guardado en «Pagos hechos», con el detalle. Si te equivocas, <b>Deshacer</b>.</li></ol>
+<li>Pulsa <b>Pago enviado</b>. Queda guardado en «Pagos hechos», con el detalle, y el botón descansa hasta el 15 siguiente. Si te equivocas, <b>Deshacer</b>.</li></ol>
 <p>Una cuota trimestral o anual cuenta entera el mes en que se cobra. Si un pago llega más tarde (una domiciliación lenta, efectivo con retraso), cuenta para el mes siguiente. Si se devuelve dinero, se descuenta. En una familia solo cuenta la parte del alumno.</p>
 <p>Solo cuenta lo que se cobra por el sistema nuevo. Quien todavía tiene pagada la cuota antigua sale en la lista, sin importe.</p>
 <p>Quién es alumno de quién se decide en el Registro de socios, en la columna <code>alumno_de</code>. Un instructor aparece en cuanto tiene un alumno. Los cambios conviene hacerlos antes del día 15: un pago ya marcado no se vuelve a calcular.</p>` },
@@ -866,6 +873,14 @@ ${groups}`;
 }
 
 export const APP_JS = `(function(){
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-g]');
+if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();var g=a.getAttribute('data-g'),v=a.getAttribute('data-v');
+[].forEach.call(document.querySelectorAll('[data-g="'+g+'"]'),function(x){if(x.hasAttribute('data-p'))x.hidden=x.getAttribute('data-p')!==v;
+else if(x.getAttribute('data-v')===v)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current');});
+var s=new URLSearchParams(location.search);s.set(g,v);history.replaceState(null,'','?'+s);see();});
+function see(){[].forEach.call(document.querySelectorAll('.plotbox'),function(b){var c=b.querySelector('.col.now');
+if(c&&b.scrollWidth>b.clientWidth&&!b.scrollLeft)b.scrollLeft=c.offsetLeft-b.clientWidth/3;});}see();
+[].forEach.call(document.querySelectorAll('form[data-auto]'),function(f){f.addEventListener('change',function(){f.submit();});});
 var q=document.getElementById('q');if(!q)return;
 var rows=[].slice.call(document.querySelectorAll('[data-search]'));
 var groups=[].slice.call(document.querySelectorAll('.fam.group'));

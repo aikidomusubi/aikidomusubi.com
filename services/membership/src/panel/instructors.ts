@@ -35,6 +35,20 @@ function sums(s: Statement): string {
 ${s.carry ? `<dt>Devoluciones del mes anterior</dt><dd>${esc(m(s.carry))}</dd><dt>A pagar</dt><dd>${esc(m(s.amount))}</dd>` : ''}</dl>`;
 }
 
+// Pago enviado, always in its place on the page: it can be pressed from the 15th,
+// when there is something to pay, and rests again until the next one once it
+// has been (Juanma, 26 December 2026).
+function payBox(user: Session, v: View, who: string, k: number): string {
+  const due = v.due.filter((s) => s.who === who);
+  if (due.length) return due.map((s) => `<div class="paybox on"><p><b>Pago del ${esc(payday(s.month))}: ${esc(m(s.amount))}</b>Haz la transferencia desde el banco y pulsa el botón.</p>
+<div class="btns">${btn(user, 'paid', s, 'i', 'Pago enviado', '', 'check', `a ${s.who}, ${m(s.amount)}`)}</div></div>`).join('');
+  const last = v.paid.find((s) => s.who === who);
+  // The month before the one being counted has closed, and nothing is due.
+  const said = last && last.month === shift(v.next, -1) ? `El del ${payday(last.month)} ya está enviado: ${m(last.amount)}. ` : '';
+  return `<div class="paybox"><p id="pb-${k}">${esc(`${said}Se podrá pulsar el ${payday(v.next)}, si hay algo que pagar.`)}</p>
+<div class="btns"><button class="btn" type="button" disabled aria-describedby="pb-${k}">${icon('check')}Pago enviado<span class="sr"> a ${esc(who)}</span></button></div></div>`;
+}
+
 // The reminder: one line an instructor, with the exact amount.
 export function dueGroup(user: Session, due: Statement[], back: 'p' | 'i'): string {
   if (!due.length) return '';
@@ -85,7 +99,7 @@ export function instructorsPage(user: Session, v: View, u: URL, names: Map<strin
 ${shown.length ? `<ul class="tasks">${shown.map((p) => pupilRow(p, g.next)).join('')}</ul>` : '<p class="none">Ningún alumno activo ahora mismo.</p>'}
 <dl class="kv insfoot"><dt>Recibido hasta hoy</dt><dd>${esc(m(g.next.got))}</dd>
 ${g.next.carry ? `<dt>Devoluciones del mes anterior</dt><dd>${esc(m(g.next.carry))}</dd>` : ''}
-<dt>Para ${esc(g.who.split(' ')[0])}, de momento (${esc(pct(g.next.share))})</dt><dd>${esc(m(Math.max(0, g.next.amount)))}</dd></dl></section>`;
+<dt>Para ${esc(g.who.split(' ')[0])}, de momento (${esc(pct(g.next.share))})</dt><dd>${esc(m(Math.max(0, g.next.amount)))}</dd></dl>${payBox(user, v, g.who, i)}</section>`;
   }).join('');
   const done = v.paid.slice(0, 24).map((s) => `<li class="task ins"><span class="av" aria-hidden="true">${esc(initials(s.who))}</span>
 <div class="tx"><b>${esc(s.who)}: ${esc(m(s.amount))}</b><span>${esc(`Pago del ${date(at(s.month, PAY_DAY), 'es')} · apuntado el ${date(s.at, 'es', false)} · ${whoBy(names, s.by)}`)}</span>
@@ -93,7 +107,7 @@ ${g.next.carry ? `<dt>Devoluciones del mes anterior</dt><dd>${esc(m(g.next.carry
 <div class="btns">${btn(user, 'undo', s, 'i', 'Deshacer', 'alt', 'undo', `el pago a ${s.who} del ${payday(s.month)}`)}</div></li>`).join('');
   return `${insToast(user, u, v, 'i')}<h1 class="hello">Instructores</h1>${subnav('i', true)}${missingBox(missing, isSuper(user))}
 <p class="sub">Cada instructor recibe el <b>${esc(pct(SHARE))}</b> de lo que pagan sus propios alumnos. Se les paga el día ${PAY_DAY} de cada mes, por el dinero recibido del ${PAY_DAY} del mes anterior al ${PAY_DAY - 1}.</p>
-${dueGroup(user, v.due, 'i')}<div class="insgrid">${groups}</div>
+${dueGroup(user, v.due.filter((s) => !v.groups.some((g) => g.who === s.who)), 'i')}<div class="insgrid">${groups}</div>
 <p class="help">${icon('info')}<span>Quién es alumno de quién se decide en el Registro de socios, columna <b>alumno_de</b>, y llega aquí en unos minutos. Una cuota trimestral o anual cuenta entera el mes en que se cobra. Lo que llegue después del día ${PAY_DAY - 1} cuenta para el mes siguiente, y lo que se devuelve se descuenta.</span></p>
 ${done ? `<section class="group" aria-labelledby="ins-done"><div class="gh"><span class="ic sc">${icon('check')}</span><div><h2 id="ins-done">Pagos hechos</h2><p>Si te has equivocado, Deshacer lo devuelve a la lista.</p></div></div><ul class="tasks">${done}</ul></section>` : ''}`;
 }

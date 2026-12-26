@@ -347,12 +347,15 @@ export function differences(x: Inputs): Diff[] {
     const real = matched.filter((id) => !id.startsWith('+'));
     if (!real.length || !cust) continue;
     // The payer: the matched row that says who pays, else the first person's.
-    const payerRow = real.find((id) => byId.get(id)!.email_de_quien_paga) ?? real[0];
+    // The email may stand on several rows of a family; the payer's own is the
+    // one with their name.
+    const paying = real.filter((id) => byId.get(id)!.email_de_quien_paga);
+    const payerRow = paying.find((id) => fold(full(byId.get(id)!)) === fold(cust.name ?? '')) ?? paying[0] ?? real[0];
     const pr = byId.get(payerRow)!;
     const sheetEmails = real.map((id) => (byId.get(id)!.email_de_quien_paga ?? '').toLowerCase()).filter(Boolean);
     const panelEmail = (cust.email ?? '').toLowerCase();
     if (panelEmail && !sheetEmails.includes(panelEmail)) {
-      out.push(mk({ who: f.name, href: subLink(sub.id), sub: sub.id, cust: cust.id, row: payerRow, kind: 'email', label: 'Correo de quien paga',
+      out.push(mk({ who: f.name, href: subLink(sub.id), sub: sub.id, cust: cust.id, row: payerRow, rows: paying.length > 1 ? paying : undefined, kind: 'email', label: 'Correo de quien paga',
         sheet: pr.email_de_quien_paga ?? '', panel: panelEmail, can: pr.email_de_quien_paga ? ['sheet', 'panel', 'edit', 'ignore'] : ['panel', 'edit', 'ignore'], edit: 'email',
         note: 'El de Stripe es al que llegan los recibos y con el que entra en su portal.' }));
     }
@@ -411,12 +414,14 @@ export function differences(x: Inputs): Diff[] {
 
   // ---- the transition --------------------------------------------------
   const real = rows.filter((r) => !String(r.id).startsWith('+'));
-  const { households: sheetHs } = R.fromRows([x.header, ...real.map((r) => x.header.map((h) => r[h] ?? ''))], x.now);
+  const named = new Map(x.hs.map((h) => [h.key, h.name]));
+  const { households: sheetHs } = R.fromRows([x.header, ...real.map((r) => x.header.map((h) => r[h] ?? ''))], x.now, named);
   const sheetBy = new Map(sheetHs.map((h) => [h.key, h]));
   const tr = (h: R.Household) => ({ who: h.name || h.key, href: '/panel/transicion', hh: h.id });
   const payerOf = (key: string) => {
     const ids = famRows(key);
-    return ids.find((id) => byId.get(id)!.email_de_quien_paga) ?? ids[0];
+    const paying = ids.filter((id) => byId.get(id)!.email_de_quien_paga);
+    return paying.find((id) => fold(full(byId.get(id)!)) === fold(named.get(key) ?? '')) ?? paying[0] ?? ids[0];
   };
   const people = (h: R.Household) => h.people.map((p) => norm(`${p.given} ${p.family}`)).join(', ');
   for (const h of x.hs) {
@@ -437,7 +442,7 @@ export function differences(x: Inputs): Diff[] {
       out.push(mk({ who: full(r) || h.name, href: '/panel/transicion', hh: h.id, row: id, kind: 'tr_state', label: 'estado_2027',
         sheet: r.estado_2027 ?? '', panel: want, can: ['panel', 'ignore'] }));
     }
-    if (h.email !== s.email) out.push(mk({ ...base, kind: 'tr_email', label: 'Correo de quien paga', sheet: s.email, panel: h.email, can: ['sheet', 'panel', 'edit', 'ignore'], edit: 'email',
+    if (h.email !== s.email) out.push(mk({ ...base, rows: famRows(h.key).filter((id) => id === payer || byId.get(id)!.email_de_quien_paga), kind: 'tr_email', label: 'Correo de quien paga', sheet: s.email, panel: h.email, can: ['sheet', 'panel', 'edit', 'ignore'], edit: 'email',
       note: h.sent.link ? 'Ya tiene enlace: si cambias el correo, reenvíaselo desde Transición.' : undefined }));
     if ((h.old.until ?? '') !== (s.old.until ?? '')) out.push(mk({ ...base, rows: famRows(h.key), kind: 'tr_until', label: 'Pagado hasta', sheet: s.old.until ?? '', panel: h.old.until ?? '', can: ['sheet', 'panel', 'edit', 'ignore'], edit: 'date',
       note: 'De esta fecha depende el mes en que pasa al sistema nuevo y cuándo le llega el enlace.' }));
@@ -498,7 +503,9 @@ export async function pickLang(env: Env, who: { name: string; email: string }, l
     await activity(env, { t: now, a: 'reg_app_lang', by, who: `${full(r)} · ${LANG_LABEL[lang]}` });
   }
   const h = r.familia && email && (r.email_de_quien_paga ?? '').toLowerCase() === email
-    ? (await R.all(env)).find((x) => x.key === r.familia && x.status !== 'signed' && x.lang !== lang) : undefined;
+    ? (await R.all(env)).find((x) => x.key === r.familia && x.status !== 'signed' && x.lang !== lang
+      // the email may be on the row of somebody they pay for
+      && !rows.some((y) => y.familia === r.familia && y.id !== r.id && fold(full(y)) === fold(x.name))) : undefined;
   if (h) {
     h.lang = lang;
     R.note(h, `${by.replace(/^app:/, '')}, en la app`, `Idioma: ${LANG_LABEL[lang]}`, now);
@@ -655,7 +662,7 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
     }
     case 'email':
       if (toPanel != null) await customer({ email: toPanel.toLowerCase() });
-      if (toSheet != null) setCell(out, d.row!, 'email_de_quien_paga', toSheet.toLowerCase(), what);
+      if (toSheet != null) for (const r of d.rows ?? [d.row!]) setCell(out, r, 'email_de_quien_paga', toSheet.toLowerCase(), what);
       return true;
     case 'phone':
       if (toPanel != null) await customer({ phone: phoneFormat(toPanel) });
@@ -716,7 +723,7 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
       return true;
     case 'tr_email':
       if (toPanel != null) await hh((h) => { h.email = toPanel.toLowerCase(); }, `Correo: ${toPanel}`);
-      if (toSheet != null && d.row) setCell(out, d.row, 'email_de_quien_paga', toSheet.toLowerCase(), what);
+      if (toSheet != null) for (const r of d.rows ?? (d.row ? [d.row] : [])) setCell(out, r, 'email_de_quien_paga', toSheet.toLowerCase(), what);
       return true;
     case 'tr_until': {
       if (toPanel != null) {

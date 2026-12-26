@@ -117,14 +117,19 @@ Change nothing else. The setup script configures it.
    | Balance | Read |
    | Payouts | Read |
    | Disputes | Read |
+   | Balance transaction sources | Read |
+   | Balance settings | Read |
 
    Refunds is for the panel's **Resolver el desistimiento**, which gives the money back
    without anybody opening Stripe. Three are for cash (23 October 2026): **Cobrado**
    marks an invoice paid outside Stripe and writes on it who did it (Invoices: Write); a
    refund to a cash family is recorded as a credit note (Credit Notes: Write); and
    "Pasar a tarjeta o domiciliación" reads the card or account the family gave
-   (SetupIntents: Read). Three are for the panel's **Dinero** (26 December 2026): the
-   balance and its fees, the payouts to the bank, and direct debits the bank takes back.
+   (SetupIntents: Read). Five are for the panel's **Dinero** (26 December 2026): the
+   balance and its fees, the payouts to the bank, direct debits the bank takes back, who made
+   each payment and how (Balance transaction sources), and the payout days and the minimum
+   Stripe keeps (Balance settings; without it the page assumes the 10th and 10 €).
+   Stripe's names for them: https://docs.stripe.com/keys/permissions-reference
    Without them the panel still works, and says on that page what it cannot read. A key made before those dates lacks them: edit the key
    (Developers → API keys → the key → ⋯ → Edit) and set them as above. The key's value
    does not change, so nothing has to be put in Cloudflare again.
