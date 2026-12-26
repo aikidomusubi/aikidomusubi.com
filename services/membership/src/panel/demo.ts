@@ -5,6 +5,7 @@ import type Stripe from 'stripe';
 import { CATALOG } from '../data.ts';
 import { encodeMember, type Meta, type MetaMember } from '../meta.ts';
 import { Pricing, type Cat, type PeriodId } from '../pricing.ts';
+import { payoutDay, sums, type Raw, type Tx } from '../bank.ts';
 import { keikogiGiven, leaveMath, monthlyFee, type Leave } from '../leave.ts';
 
 interface P { name: string; cat: Cat; sc?: 'pending' | 'verified'; venue?: string; bym?: string }
@@ -151,4 +152,32 @@ export function demoMoves(subs: Stripe.Subscription[], now: number): { sub: stri
     const days = s.metadata.period === 'monthly' ? fifths.filter((t) => t <= now && t > s.created * 1000) : [];
     return [s.created * 1000, ...days].map((at) => ({ sub: s.id, at, amount }));
   });
+}
+
+// What Stripe would say of the money of the demo families: their payments with
+// Stripe's fee, a payout on each of the last 10ths, and one still in Stripe.
+export function demoBank(subs: Stripe.Subscription[], now: number): Raw {
+  const DAY = 86400000;
+  const cents = (n: number) => Math.round(n * 100) / 100;
+  const cash = new Set(subs.filter((s) => s.metadata.method === 'cash').map((s) => s.id));
+  const moves = demoMoves(subs, now);
+  const tx: Tx[] = moves.filter((v) => !cash.has(v.sub)).map((v) => {
+    const fee = cents(v.amount * 0.015 + 0.25);
+    return { at: v.at, type: 'charge', amount: v.amount, fee, net: cents(v.amount - fee), ready: v.at + 4 * DAY, pending: v.at + 4 * DAY > now };
+  });
+  const first = tx.reduce((a, t) => (t.at < a.at ? t : a), tx[0]);
+  if (first) tx.push({ at: first.at + DAY, type: 'refund', amount: -10, fee: 0, net: -10, ready: first.ready, pending: first.pending });
+  const payouts: Raw['payouts'] = [];
+  let end = payoutDay(now);
+  let rest = tx.filter((t) => !t.pending);
+  for (let k = 1; k <= 14; k++) {
+    end = Pricing.addMonths(end, -1);
+    const inside = rest.filter((t) => t.ready <= end && t.ready > Pricing.addMonths(end, -1));
+    if (inside.length) {
+      payouts.push({ id: `po_demo${k}`, at: end, made: end, amount: cents(inside.reduce((s, t) => s + t.net, 0)), status: 'paid', sums: sums(inside) });
+      rest = rest.filter((t) => !inside.includes(t));
+    }
+  }
+  return { tx, payouts, available: cents(rest.reduce((s, t) => s + t.net, 0)), missing: [],
+    cash: moves.filter((v) => cash.has(v.sub)).map((v) => ({ at: v.at, amount: v.amount })) };
 }

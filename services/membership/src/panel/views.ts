@@ -20,6 +20,8 @@ const PATHS: Record<string, string> = {
   keikogi: '<path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/><path d="M12 6v15"/>',
   sc: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
   age: '<path d="M4 21h16v-7H4zM4 17h16M12 14V9M12 5v.01"/>',
+  chart: '<path d="M4 4v16h16M8 16v-5M12 16V7M16 16v-3"/>',
+  bank: '<path d="M4 9l8-5 8 5zM5 20h14M7 12v5M12 12v5M17 12v5"/>',
   money: '<path d="M17 6a7 7 0 1 0 0 12M5 10h9M5 14h9"/>',
   check: '<path d="M5 12l4 4 10-10"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
@@ -63,8 +65,8 @@ export interface Nav {
   review: number;
   // The Transición tab shows only while there is a transition roster.
   transition: boolean;
-  // The Instructores tab shows only while somebody is an instructor's own
-  // student in the register (src/instructors.ts).
+  // Instructores, under Dinero, shows only while somebody is an instructor's
+  // own student in the register (src/instructors.ts).
   instructors: boolean;
   // The register's address, for the maintainer's link to it.
   sheet: string | null;
@@ -72,7 +74,7 @@ export interface Nav {
 
 interface ShellBase {
   title: string;
-  tab: 'p' | 'm' | 'i' | 'h' | 't' | 'r' | null;
+  tab: 'p' | 'm' | 'd' | 'h' | 't' | 'r' | null;
   test: boolean;
   body: string;
   script?: boolean;
@@ -81,11 +83,11 @@ export type Shell = ShellBase & ({ user: null } | { user: Session; nav: Nav });
 
 export function shell(s: Shell): string {
   const nav = s.user ? s.nav : null;
-  const nTabs = 3 + (nav?.instructors ? 1 : 0) + (nav?.transition ? 1 : 0) + (isSuper(s.user) ? 1 : 0);
+  const nTabs = 4 + (nav?.transition ? 1 : 0) + (isSuper(s.user) ? 1 : 0);
   const tabs = nav ? `<nav class="nav" aria-label="Secciones" style="--tabs:${nTabs}">
 ${navLink('/panel/', 'Pendiente', 'list', s.tab === 'p', nav.counts?.pending)}
 ${navLink('/panel/miembros', 'Miembros', 'people', s.tab === 'm', nav.counts?.members)}
-${nav.instructors ? navLink('/panel/instructores', 'Instructores', 'teach', s.tab === 'i') : ''}
+${navLink('/panel/dinero', 'Dinero', 'bank', s.tab === 'd')}
 ${nav.transition ? navLink('/panel/transicion', 'Transición', 'swap', s.tab === 't') : ''}
 ${isSuper(s.user) ? navLink('/panel/registro', 'Registro', 'sheet', s.tab === 'r', nav.review) : ''}
 ${navLink('/panel/ayuda', 'Ayuda', 'help', s.tab === 'h')}
@@ -753,7 +755,8 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
-  ['26 de diciembre', 'Nueva página <b>Instructores</b>: los alumnos de cada instructor, lo que ha entrado de ellos y lo que le toca. Desde el <b>día 15</b> de cada mes sale en «Pendiente» el importe exacto de cada uno. El primero es el 15 de enero.'],
+  ['26 de diciembre', 'Nueva página <b>Dinero</b>: lo que Stripe ingresa en el banco el <b>día 10</b> de cada mes, lo cobrado mes a mes con tarjeta y en efectivo, y una previsión. Se apunta solo.'],
+  ['26 de diciembre', 'Nueva página <b>Instructores</b>, dentro de Dinero: los alumnos de cada instructor, lo que ha entrado de ellos y lo que le toca. Desde el <b>día 15</b> de cada mes sale en «Pendiente» el importe exacto de cada uno. El primero es el 15 de enero, y ese día llega también un correo.'],
   ['25 de diciembre', 'Quien ya es miembro y se inscribe <b>con su enlace</b> no recibe otro keikogi, elija lo que elija: ya tiene el suyo. Los que ya salen en «Pendiente» sí se piden y se entregan: se les prometió al inscribirse.'],
   ['25 de diciembre', 'Quien se va una temporada puede tener la <b>cuota en pausa</b>: sigue siendo miembro y no paga. En el Registro de socios su estado es <b>pausado</b>, y en Transición sale así en vez de «No sigue».'],
   ['24 de diciembre', 'Cuando alguien elige <b>su idioma en la app del dojo</b>, los correos de su cuota pasan a ese idioma y queda escrito en el Registro de socios. No hace falta preguntarlo.'],
@@ -772,7 +775,8 @@ const FAQ: [string, Faq[]][] = [
 <li><b>Del día 1 al 5:</b> cobra las cuotas en efectivo en el dojo y márcalas con <b>Cobrado</b> en el momento.</li>
 <li><b>Día 5:</b> Stripe cobra solo las tarjetas y domiciliaciones. No tienes que hacer nada.</li>
 <li><b>Día 6:</b> quien paga en efectivo y no ha pagado recibe un recordatorio y sale aquí como «Con retraso».</li>
-<li><b>Día 15:</b> paga a los instructores que tienen alumnos propios. El importe de cada uno sale en «Pendiente»; al hacer la transferencia, pulsa <b>Pagado</b>.</li>
+<li><b>Día 10:</b> Stripe envía al banco lo cobrado con tarjeta y domiciliación. Lo ves en <b>Dinero</b>; no tienes que hacer nada.</li>
+<li><b>Día 15:</b> paga a los instructores que tienen alumnos propios. El importe de cada uno sale en «Pendiente»; al hacer la transferencia, pulsa <b>Pago enviado</b>. El mes siguiente vuelve a salir.</li>
 <li><b>Día 20:</b> te llega un resumen por correo con lo que siga pendiente.</li></ul>` },
     { q: '¿Qué significa cada grupo de «Pendiente»?', a: `<p><b>Desistimientos:</b> alguien ha pedido su dinero dentro de los 14 días. Es lo primero que hay que resolver.</p>
 <p><b>Cuotas en efectivo:</b> familias que pagan en mano y tienen la cuota por pagar. Cuando te paguen, <b>Cobrado</b>.</p>
@@ -804,7 +808,7 @@ const FAQ: [string, Faq[]][] = [
 <p>Cada línea es una persona. Las que comparten una cuota salen juntas en un recuadro, con quien paga primero. Toca un nombre para abrir su ficha: cuota, teléfono, historia y todos los botones.</p>` },
     { q: 'Cambiar el idioma de los correos de una familia', a: `<p>Abre su ficha en <b>Miembros</b> y pulsa <b>Cambiar el idioma de los correos</b>. Desde ese momento les escribimos en el idioma nuevo.</p>
 <p>También cambia solo cuando quien paga elige otro idioma en la app del dojo.</p>
-<p>Los recibos los envía Stripe, que no tiene catalán: a las familias en catalán les llegan en castellano.</p>` },
+<p>Los recibos los envía Stripe, que no tiene catalán: a las familias en catalán les llegan en español.</p>` },
     { q: 'Quieren pasar de efectivo a tarjeta, o al revés', a: `<p>Abre la familia en <b>Miembros</b> y usa el botón de abajo.</p>
 <ul><li><b>A efectivo:</b> empieza el próximo día 1.</li>
 <li><b>A tarjeta o domiciliación:</b> la familia recibe un enlace para dar sus datos en la página de Stripe; tú no los ves. Empieza el día 5 siguiente.</li></ul>
@@ -823,10 +827,15 @@ const FAQ: [string, Faq[]][] = [
     { q: 'Los miembros de antes de 2027', a: `<p>Se pasan al sistema nuevo con un enlace personal que reciben por correo. En <b>Transición</b> ves quién lo ha hecho ya, a quién le falta y hasta cuándo tiene pagado cada uno; desde ahí puedes reenviar el enlace o marcar que alguien no sigue. La pestaña desaparece cuando hayan pasado todos.</p>` }
   ]],
   ['El dinero', [
-    { q: 'Cuánto se paga a cada instructor, y cuándo', a: `<p>Algunos instructores tienen <b>alumnos propios</b> y reciben una parte de lo que pagan: el <b>50 %</b>. En <b>Instructores</b> ves quiénes son sus alumnos, qué ha pagado cada uno y cuánto suma.</p>
-<ol><li>El <b>día 15</b> sale en «Pendiente» una línea por instructor, con el importe exacto. Es la mitad del dinero recibido de sus alumnos desde el día 15 del mes anterior hasta el 14.</li>
+    { q: '¿Cuándo llega el dinero al banco, y cuánto?', a: `<p>Stripe envía el <b>día 10</b> de cada mes a la cuenta de la asociación todo lo que tiene listo de tarjetas y domiciliaciones, ya sin sus comisiones. En <b>Dinero</b> ves cada ingreso, qué incluye, y lo que ya es seguro para el próximo.</p>
+<p>Una domiciliación tarda varios días en confirmarse. Si se cobra el día 5 y no llega a tiempo, entra en el ingreso del mes siguiente: no falta nada.</p>
+<p>El <b>efectivo</b> no pasa por ahí. Está en «Cobrado», junto a lo demás.</p>` },
+    { q: '¿De dónde sale la previsión?', a: `<p>De las cuotas que hay hoy: cada una se vuelve a contar en su próxima fecha, sin las que ya tienen fecha de baja. Se le quitan las comisiones, según lo que han sido hasta ahora, y la parte de los instructores.</p>
+<p>No cuenta altas ni bajas futuras, ni a quien todavía paga la cuota antigua. Un mes con varias cuotas anuales sube mucho: no es que haya entrado gente.</p>` },
+    { q: 'Cuánto se paga a cada instructor, y cuándo', a: `<p>Algunos instructores tienen <b>alumnos propios</b> y reciben una parte de lo que pagan: el <b>50 %</b>. En <b>Dinero → Instructores</b> ves quiénes son sus alumnos, qué ha pagado cada uno y cuánto suma.</p>
+<ol><li>El <b>día 15</b> te llega un correo, y sale en «Pendiente» una línea por instructor, con el importe exacto. Es la mitad del dinero recibido de sus alumnos desde el día 15 del mes anterior hasta el 14.</li>
 <li>Haz la transferencia desde el banco. El panel no mueve dinero.</li>
-<li>Pulsa <b>Pagado</b>. Queda guardado en «Pagos hechos», con el detalle. Si te equivocas, <b>Deshacer</b>.</li></ol>
+<li>Pulsa <b>Pago enviado</b>. Queda guardado en «Pagos hechos», con el detalle. Si te equivocas, <b>Deshacer</b>.</li></ol>
 <p>Una cuota trimestral o anual cuenta entera el mes en que se cobra. Si un pago llega más tarde (una domiciliación lenta, efectivo con retraso), cuenta para el mes siguiente. Si se devuelve dinero, se descuenta. En una familia solo cuenta la parte del alumno.</p>
 <p>Solo cuenta lo que se cobra por el sistema nuevo. Quien todavía tiene pagada la cuota antigua sale en la lista, sin importe.</p>
 <p>Quién es alumno de quién se decide en el Registro de socios, en la columna <code>alumno_de</code>. Un instructor aparece en cuanto tiene un alumno. Los cambios conviene hacerlos antes del día 15: un pago ya marcado no se vuelve a calcular.</p>` },
@@ -834,7 +843,7 @@ const FAQ: [string, Faq[]][] = [
     { q: 'Alguien dice que ha pagado dos veces, o pide una devolución', a: `<p>Los pagos y las devoluciones se miran en Stripe: abre la familia y pulsa <b>Pagos y recibos en Stripe</b>. Si no lo ves claro, no toques nada y pregunta.</p>` }
   ]],
   ['El panel', [
-    { q: '¿Qué correos me llegan?', a: `<p>Uno por cada inscripción (con la altura de quien recibe keikogi), otro cuando a alguien le toca ya el keikogi, uno por cada cobro fallido o baja, y un resumen el día 20 de cada mes con lo que siga pendiente.</p>
+    { q: '¿Qué correos me llegan?', a: `<p>Uno por cada inscripción (con la altura de quien recibe keikogi), otro cuando a alguien le toca ya el keikogi, uno por cada cobro fallido o baja, uno el día 15 con lo que hay que pagar a los instructores, y un resumen el día 20 con lo que siga pendiente.</p>
 <p>Los botones de esos correos hacen lo mismo que los del panel y valen 45 días. Si uno ha caducado, hazlo desde aquí.</p>` },
     { q: 'El código para entrar no llega', a: `<p>Mira en spam y espera un minuto antes de pedir otro. El código dura 10 minutos y solo llega a los correos autorizados de la asociación. Con cualquier otro la página dice lo mismo, pero no envía nada.</p>` },
     { q: 'El panel no se abre', a: `<p>Durante los partidos de LaLiga algunas compañías de internet bloquean direcciones que no tienen nada que ver con el fútbol, y a veces la nuestra. Prueba con los datos del móvil en lugar del wifi, o espera a que termine el partido. Los cobros siguen funcionando: no pasan por tu conexión.</p>` },

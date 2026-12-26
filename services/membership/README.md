@@ -54,6 +54,7 @@ src/cron.ts         the daily job: keikogi, orphans, the 1st and the 20th
 src/withdrawal.ts   /withdrawal
 src/refund.ts       what a withdrawal gives back
 src/instructors.ts  what each instructor is paid on the 15th for their own students
+src/bank.ts         the payouts to the bank, each month's money and the forecast (the panel's Dinero)
 src/withdraw.ts     settling it: refunds, cancel, the email with the amount
 src/cash.ts         paying in cash: the dojo's 1st-to-5th rule, Cobrado (paid outside Stripe) and the receipt, cash refunds as credit notes, switching method
 src/cardlink.ts     /pago/tarjeta: a cash family gives a card or account on Stripe's page to move off cash

@@ -14,6 +14,18 @@ export function stripe(env: Env): Stripe {
   });
 }
 
+// The Worker's key is a restricted one: it can do what docs/membership/SETUP.md
+// lists and nothing else. A read it is not allowed gives null, and its name in
+// the list, so that a page can say what to add to the key instead of failing.
+export async function permit<T>(missing: string[], name: string, read: () => Promise<T>): Promise<T | null> {
+  try { return await read(); } catch (e) {
+    const x = e as { type?: string; statusCode?: number };
+    if (x.type !== 'StripePermissionError' && x.statusCode !== 403) throw e;
+    if (!missing.includes(name)) missing.push(name);
+    return null;
+  }
+}
+
 export const cryptoProvider = Stripe.createSubtleCryptoProvider();
 
 export async function subscription(s: Stripe, id: string) {

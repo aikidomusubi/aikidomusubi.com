@@ -167,14 +167,14 @@ async function panel(page, width) {
   await submit(page, '[aria-labelledby=g-paper] .task form button[type=submit]');
   await submit(page, '.toast form button');
   await expectText(page, '.toast', 'Deshecho', 'pressing Deshacer');
-  // The instructors: the reminder with its amount, Pagado, Deshacer; then the
+  // The instructors: the reminder with its amount, Pago enviado, Deshacer; then the
   // page itself, paid and undone again so the next width finds it the same.
   const due = () => page.$$eval('[aria-labelledby=g-ins] .task', (x) => x.length);
   const owed = await due();
   if (!owed) throw new Error('Pendiente has no payment to an instructor');
   await submit(page, '[aria-labelledby=g-ins] .task form button');
-  await expectText(page, '.toast', 'Pago a Rosa Duran apuntado', 'pressing Pagado');
-  if ((await due()) !== owed - 1) throw new Error('Pagado left the payment on the list');
+  await expectText(page, '.toast', 'Pago a Rosa Duran apuntado', 'pressing Pago enviado');
+  if ((await due()) !== owed - 1) throw new Error('Pago enviado left the payment on the list');
   await page.goto(`${PANEL}/panel/instructores`, { waitUntil: 'networkidle0' });
   await expectText(page, 'h1', 'Instructores', 'the instructors page');
   await page.$$eval('details.insd', (ds) => ds.forEach((d) => { d.open = true; }));
@@ -183,6 +183,12 @@ async function panel(page, width) {
   await expectText(page, '.toast', 'vuelve a estar pendiente', 'undoing a payment');
   if ((await due()) !== owed) throw new Error('Deshacer did not put the payment back');
   await stop(page, 'instructores-pendiente', width);
+  // Dinero: every figure open, as somebody checking one would have it.
+  await page.goto(`${PANEL}/panel/dinero`, { waitUntil: 'networkidle0' });
+  await expectText(page, 'h1', 'Dinero', 'the money page');
+  await stop(page, 'dinero', width);
+  await page.$$eval('details.insd', (ds) => ds.forEach((d) => { d.open = true; }));
+  await stop(page, 'dinero-abierto', width);
   // Undoing later, with the message long gone: from "Hecho hace poco", and
   // from the person's own file.
   await page.goto(`${PANEL}/panel/`, { waitUntil: 'networkidle0' });

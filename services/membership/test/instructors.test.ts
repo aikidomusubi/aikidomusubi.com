@@ -4,7 +4,7 @@ import type Stripe from 'stripe';
 import worker from '../src/index.ts';
 import { testEnv } from './helpers.ts';
 import { outbox } from '../src/email/send.ts';
-import { closedMonth, moves, pay, payMonth, paidList, unpay, view, waiting, why, type Move, type Source } from '../src/instructors.ts';
+import { closedMonth, daily, moves, pay, payMonth, paidList, unpay, view, waiting, why, type Move, type Source } from '../src/instructors.ts';
 import { demoSubscriptions } from '../src/panel/demo.ts';
 import { fromRows } from '../src/roster.ts';
 import type { Env } from '../src/env.ts';
@@ -98,7 +98,7 @@ describe('the amounts', () => {
   });
 });
 
-describe('Pagado', () => {
+describe('Pago enviado', () => {
   const list = [{ sub: VIDAL, at: at('2027-01-05T08:00:00Z'), amount: 35 }];
   it('is kept as it was paid, whatever the sheet says later, and can be undone', async () => {
     const e = await env();
@@ -125,6 +125,28 @@ describe('Pagado', () => {
     await view(e, src(list), NOW);
     const v = (await view(e, src([...list, { sub: VIDAL, at: at('2027-02-05T08:00:00Z'), amount: 40 }]), at('2027-02-16T09:00:00Z')))!;
     expect(v.due.map((s) => [s.month, s.amount])).toEqual([['2027-01', 17.5], ['2027-02', 20]]);
+  });
+});
+
+describe('the email of the 15th', () => {
+  const list = <T,>(data: T[]) => ({ async *[Symbol.asyncIterator]() { yield* data; } });
+  const st = (now: number) => ({
+    subscriptions: { list: () => list(demoSubscriptions(now)) },
+    invoices: { list: (q: { subscription: string }) => list(q.subscription === VIDAL ? [{ id: 'in_1', amount_paid: 3500, created: 1, status_transitions: { paid_at: at('2027-01-05T08:00:00Z') / 1000 }, payments: { data: [] } }] : []) },
+    refunds: { list: () => list([]) }, creditNotes: { list: () => list([]) },
+    disputes: { list: () => { throw Object.assign(new Error('no'), { type: 'StripePermissionError', statusCode: 403 }); } }
+  }) as unknown as Stripe;
+  it('goes once a month, to the treasurer, with each amount', async () => {
+    const e = await env();
+    outbox.length = 0;
+    await daily(e, st(at('2027-01-14T08:00:00Z')), at('2027-01-14T08:00:00Z'));
+    expect(outbox).toHaveLength(0);
+    await daily(e, st(NOW), NOW);
+    expect(outbox).toHaveLength(1);
+    expect(outbox[0].to).toBe('admin@aikidomusubi.com');
+    expect(outbox[0].text).toMatch(/Rosa Duran: 17,50/);
+    await daily(e, st(NOW), NOW + 86400000);
+    expect(outbox).toHaveLength(1);
   });
 });
 
@@ -168,11 +190,11 @@ describe('the page', () => {
     expect(r.status).toBe(403);
     expect(await paidList(e)).toEqual([]);
   });
-  it('has its tab only while somebody is an instructor’s student', async () => {
+  it('is under Dinero only while somebody is an instructor’s student', async () => {
     const e = await env();
-    expect(await (await worker.fetch(new Request(`${API}/panel/ayuda`, { headers: { cookie: await signIn(e) } }), e)).text()).toContain('href="/panel/instructores"');
+    expect(await (await worker.fetch(new Request(`${API}/panel/dinero`, { headers: { cookie: await signIn(e) } }), e)).text()).toContain('href="/panel/instructores"');
     const none = await env(ROWS.map((r) => cell(r, 'alumno_de', '')));
-    expect(await (await worker.fetch(new Request(`${API}/panel/ayuda`, { headers: { cookie: await signIn(none) } }), none)).text()).not.toContain('href="/panel/instructores"');
+    expect(await (await worker.fetch(new Request(`${API}/panel/dinero`, { headers: { cookie: await signIn(none) } }), none)).text()).not.toContain('href="/panel/instructores"');
   });
 });
 

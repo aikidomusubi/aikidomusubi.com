@@ -109,14 +109,33 @@ it was paid.
 bank remittance. When nobody is left on the bank, set `MIGRATION_REMITTANCE_LIST =
 "false"` in `wrangler.toml` and deploy.
 
+## The 10th of the month: the payout to the bank
+
+Stripe sends what it holds to the association's account on the **10th** of every month
+(Stripe → Settings → Payouts, set on 26 December 2026). **Dinero** in the panel reads it from
+Stripe each time it is opened: nobody writes anything down.
+
+- **Ingresos en el banco**: every payout, with what is in it. Stripe can only say what is in the
+  ones it makes itself: one sent by hand is an amount and nothing more. The two of April and May
+  2026 are from before this system and are in no month's sums.
+- **Cobrado**: what came in each month, cash included, less what was given back, Stripe's fees and
+  what was paid to instructors. The month is the day it was paid, by the clock in Madrid.
+- **Previsión**: the memberships of today charged again on their own dates for six months, without
+  those that are ending. No joiners, no leavers, nobody still on the old fee. Fees are taken off at
+  the rate they have really been, once there are five charges to work it out from.
+- **A direct debit of the 5th is often not confirmed by the 10th** and goes in the next payout. That
+  is why the first figure says what is certain, and apart what may arrive in time.
+- **A message that a permission is missing** means the Stripe key lacks one: SETUP.md, step 1.
+
 ## The 15th of the month: paying the instructors
 
 Some instructors have students of their own and are paid a share of what those students pay
 (26 December 2026). The panel works it out and reminds the treasurer; the transfer is made at
-the bank, and **Pagado** only records it.
+the bank, and **Pago enviado** only records it. An email with each amount goes to admin@ that
+morning, once a month.
 
 - **Whose student is whom** is the column `alumno_de` of the register sheet. An instructor
-  appears in the panel, on **Instructores**, as soon as one row names them, and goes when none does
+  appears in the panel, on **Dinero → Instructores**, as soon as one row names them, and goes when none does
   and no payment to them is recorded.
 - **What counts** is money really received through Stripe, cash included, from the 15th of the
   month before to the 14th. The first payment, 15 January 2027, takes everything since the new
@@ -125,7 +144,7 @@ the bank, and **Pagado** only records it.
 - **Money given back** (refunds, cash handed back, a direct debit the bank takes back) comes off
   the month it is given back in. If that leaves less than nothing, the rest comes off the next.
 - **Who still has the old fee paid** is listed with no amount: that money never came through Stripe.
-- **From the 15th** Pendiente shows one line an instructor with the exact amount, until Pagado is
+- **From the 15th** Pendiente shows one line an instructor with the exact amount, until Pago enviado is
   pressed. A payment already marked is frozen: moving a student afterwards changes nothing in it.
 - **The share** is `SHARE` in `services/membership/src/instructors.ts`, one number for everybody.
   Changing it does not touch payments already marked.

@@ -846,6 +846,12 @@ money from Stripe's paid invoices less what was given back, from the 15th to the
 `SHARE`, in one place. A refund can exist twice in Stripe, as a refund and as the credit note for it:
 only a credit note's `out_of_band_amount` is counted, or the same money comes off twice.
 
+**Dinero reads Stripe and writes nothing** (`src/bank.ts`): the payouts of the 10th, each month's
+money and the forecast. The month a fee is paid and the month it reaches the bank are different things
+and stay apart. The Worker's Stripe key is a restricted one, so **a new kind of read needs a new
+permission on the key** (SETUP.md) and goes through `permit()` in `src/stripe.ts`: the page says what is
+missing instead of failing. The unit tests cannot see that; only the live key can.
+
 **The panel's Ayuda is part of any change to the panel**: update the answer it touches
 and add a dated line to `NEWS` in `src/panel/views.ts`.
 

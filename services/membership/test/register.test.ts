@@ -203,7 +203,7 @@ describe('the differences', () => {
     const rows = (a: string, b = '') => ROWS.map((r, i) => [...r, i === 0 ? a : i === 1 ? b : '']);
     await post(e, { header: H, rows: rows('català'), applied: [] });
     const d = (await find(e, 'lang'))!;
-    expect([d.sheet, d.panel, d.row]).toEqual(['català', 'castellano', 'A-0001']);
+    expect([d.sheet, d.panel, d.row]).toEqual(['català', 'español', 'A-0001']);
     expect(d.can).toEqual(['sheet', 'panel', 'edit', 'ignore']);
     // Filling in the empty ones never decides a disagreement.
     expect(await decide(e, SUPER, { d: '-', choice: 'all_langs' }, NOW, subs())).toBe('ok');
@@ -216,7 +216,7 @@ describe('the differences', () => {
     await post(f, { header: H, rows: rows(''), applied: [] });
     expect((await find(f, 'lang'))!.can).toEqual(['panel', 'edit', 'ignore']);
     await decide(f, SUPER, { d: '-', choice: 'all_langs' }, NOW, subs());
-    expect((await ops(f)).map((o) => o.op === 'set' && [o.id, o.col, o.value])).toEqual([['A-0001', 'idioma', 'castellano']]);
+    expect((await ops(f)).map((o) => o.op === 'set' && [o.id, o.col, o.value])).toEqual([['A-0001', 'idioma', 'español']]);
     expect(await find(f, 'lang')).toBeUndefined();
 
     // Agreeing, in any spelling the sheet has used, is no difference.
@@ -232,9 +232,9 @@ describe('the differences', () => {
       await post(e, { header: [...HEADER, 'idioma'], rows: ROWS.map((r, i) => [...r, i === 0 ? said : '']), applied: [] });
       return [await fillLang(e, jordi, NOW), (await ops(e)).map((o) => o.op === 'set' && [o.id, o.col, o.value])];
     };
-    expect(await go('')).toEqual([true, [['A-0001', 'idioma', 'castellano']]]);
+    expect(await go('')).toEqual([true, [['A-0001', 'idioma', 'español']]]);
     expect(await go('catal\u00e0')).toEqual([false, []]);
-    expect(await go('castellano')).toEqual([false, []]);
+    expect(await go('español')).toEqual([false, []]);
     expect(await fillLang(env(), jordi, NOW)).toBe(false);   // no sheet yet
   });
 

@@ -50,7 +50,7 @@ describe('the language somebody picks in the app', () => {
     return env;
   };
   const cells = async (env: ReturnType<typeof testEnv>) => (await ops(env)).map((o) => o.op === 'set' && [o.id, o.col, o.value]);
-  const ROWS = [['A-0001', 'activo', 'Marta', 'Vidal Serra', 'F1', 'marta@example.com', 'castellano'], ['A-0002', 'activo', 'J\u00falia', 'Coll Vidal', 'F1', '', ''],
+  const ROWS = [['A-0001', 'activo', 'Marta', 'Vidal Serra', 'F1', 'marta@example.com', 'español'], ['A-0002', 'activo', 'J\u00falia', 'Coll Vidal', 'F1', '', ''],
     ['A-0003', 'baja', 'Marta', 'Vidal Serra', 'F9', '', '']];
   const marta = { name: 'marta vidal  serra', email: 'Marta@example.com', by: 'Marta' };
 

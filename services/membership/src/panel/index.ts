@@ -6,6 +6,7 @@
 //   GET  /panel/              Pendiente: the to-do list
 //   GET  /panel/miembros      the members, search, filters; ?id= opens one
 //   GET/POST /panel/instructores  what each instructor is paid (../instructors.ts)
+//   GET  /panel/dinero        payouts to the bank, month by month, forecast (../bank.ts)
 //   GET  /panel/ayuda         questions and answers
 //   GET  /panel/confirmar     the confirmation for a change that costs money
 //   POST /panel/accion        do it, then back to where it was pressed
@@ -28,7 +29,7 @@ import { checkCode, endSession, isSuper, sameOrigin, sendCode, session, startSes
 import { family, isCurrent, isFormer, linkReturning, recentMarks, tasks, toDo, type Family } from './model.ts';
 import { refundFor } from '../refund.ts';
 import { pendingPayment, withdrawalAt } from '../withdraw.ts';
-import { demoLeave, demoMoves, demoRefund } from './demo.ts';
+import { demoBank, demoLeave, demoMoves, demoRefund } from './demo.ts';
 import { leaveQuote } from '../leave.ts';
 import { invoicePeriod, openInvoices } from '../cash.ts';
 import { APP_JS, FILTERS, peopleIn, type Nav, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
@@ -37,6 +38,8 @@ import { transitionAct, transitionPage } from './transition.ts';
 import { ids as rosterIds } from '../roster.ts';
 import * as Reg from '../register.ts';
 import * as Ins from '../instructors.ts';
+import * as Bank from '../bank.ts';
+import { bankPage } from './bank.ts';
 import { dueGroup, insToast, instructorsPage } from './instructors.ts';
 
 const HEADERS = {
@@ -73,9 +76,9 @@ async function load(env: Env): Promise<Stripe.Subscription[]> {
 }
 
 // What the instructors are owed, from the same memberships the page has read.
-const insView = (env: Env, subs: Stripe.Subscription[]) => Ins.view(env, demo(env)
+const insView = (env: Env, subs: Stripe.Subscription[], missing: string[]) => Ins.view(env, demo(env)
   ? { subs, moves: async (ids) => demoMoves(subs, Date.now()).filter((v) => ids.includes(v.sub)), start: '2020-01' }
-  : { subs, moves: (ids) => Ins.moves(stripe(env), ids) });
+  : { subs, moves: (ids) => Ins.moves(stripe(env), ids, missing) });
 
 async function one(env: Env, id: string): Promise<Stripe.Subscription | null> {
   if (!/^sub_[A-Za-z0-9]{6,64}$/.test(id)) return null;
@@ -186,18 +189,19 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   const nav = await navOf(fams);
 
   // ---- the instructors' payments --------------------------------------------
-  // Worked out on the two pages that show them. Stripe failing here costs
+  // Worked out on the three pages that show them. Stripe failing here costs
   // Pendiente its reminder for one load, never the page.
   let ins: Ins.View | null = null;
-  if (path === '/panel' || path === '/panel/instructores') {
-    try { ins = await insView(env, subs); } catch (e) {
+  const missing: string[] = [];
+  if (path === '/panel' || path === '/panel/instructores' || path === '/panel/dinero') {
+    try { ins = await insView(env, subs, missing); } catch (e) {
       log({ route: path, outcome: 'instructors_error', error: (e as Error).message?.slice(0, 200) });
-      if (path !== '/panel') return html(shell({ title: 'Aviso', tab: 'i', user, test, nav,
+      if (path !== '/panel') return html(shell({ title: 'Aviso', tab: 'd', user, test, nav,
         body: messagePage('Stripe no contesta', 'No se han podido leer los cobros. Vuelve a cargar la página en un momento.') }), 502);
     }
     if (ins && nav.counts) nav.counts.pending = toDo(list).length + ins.due.length;
   }
-  const page = (title: string, tab: 'p' | 'm' | 'i' | 'h' | 'r' | null, body: string, script = false) =>
+  const page = (title: string, tab: 'p' | 'm' | 'd' | 'h' | 'r' | null, body: string, script = false) =>
     html(shell({ title, tab, user, test, nav, body, script }));
 
   if (path === '/panel/registro') {
@@ -238,8 +242,21 @@ export async function panel(req: Request, env: Env): Promise<Response> {
       log({ route: 'panel/instructores', outcome: r, month });
       return go(`${body.back === 'p' ? '/panel/' : '/panel/instructores'}?${new URLSearchParams({ pago: r, m: month, w: who })}`);
     }
-    if (!ins) return page('Instructores', 'i', messagePage('Ningún instructor con alumnos', 'Cuando en el Registro de socios la columna alumno_de diga de quién es alumno alguien, ese instructor aparecerá aquí.'));
-    return page('Instructores', 'i', instructorsPage(user, ins, u, users(env)));
+    if (!ins) return page('Instructores', 'd', messagePage('Ningún instructor con alumnos', 'Cuando en el Registro de socios la columna alumno_de diga de quién es alumno alguien, ese instructor aparecerá aquí.'));
+    return page('Instructores', 'd', instructorsPage(user, ins, u, users(env), missing));
+  }
+
+  if (path === '/panel/dinero') {
+    const now = Date.now();
+    try {
+      const raw = demo(env) ? demoBank(subs, now) : await Bank.read(stripe(env), now);
+      const v = Bank.overview(raw, fams, ins, await Ins.paidList(env), now, demo(env) ? '2020-01' : Bank.SINCE);
+      return page('Dinero', 'd', bankPage(v, isSuper(user), nav.instructors, transition));
+    } catch (e) {
+      log({ route: path, outcome: 'bank_error', error: (e as Error).message?.slice(0, 200) });
+      return html(shell({ title: 'Aviso', tab: 'd', user, test, nav,
+        body: messagePage('Stripe no contesta', 'No se han podido leer los ingresos. Vuelve a cargar la página en un momento.') }), 502);
+    }
   }
 
   if (path === '/panel') {

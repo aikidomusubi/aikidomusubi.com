@@ -19,8 +19,10 @@
 // out one can never overwrite the other.
 import type Stripe from 'stripe';
 import type { Env } from './env.ts';
-import { madrid } from './data.ts';
+import { date, madrid, money } from './data.ts';
 import { log } from './http.ts';
+import { permit } from './stripe.ts';
+import { admin, B, todo } from './email/admin.ts';
 import { isCurrent, type Family } from './panel/model.ts';
 import * as R from './roster.ts';
 import * as Reg from './register.ts';
@@ -102,7 +104,7 @@ export interface Move { sub: string; at: number; amount: number }
 
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === 'string' ? x : x?.id ?? null);
 
-export async function moves(st: Stripe, subs: string[]): Promise<Move[]> {
+export async function moves(st: Stripe, subs: string[], missing: string[] = []): Promise<Move[]> {
   const out: Move[] = [];
   const invoices = new Map<string, string>();     // invoice -> membership
   const payments = new Map<string, string>();     // payment -> membership
@@ -144,7 +146,7 @@ export async function moves(st: Stripe, subs: string[]): Promise<Move[]> {
       if (sub && d.status === 'lost') out.push({ sub, at: d.created * 1000, amount: -d.amount / 100 });
     }
   };
-  await Promise.all([refunds(), notes(), disputes()]);
+  await Promise.all([refunds(), notes(), permit(missing, 'Disputes', disputes)]);
   return out;
 }
 
@@ -237,7 +239,7 @@ export async function view(env: Env, src: Source, now = Date.now()): Promise<Vie
   };
 }
 
-// Pagado. `amount` is what the page showed: if it has changed since (a refund,
+// Pago enviado. `amount` is what the page showed: if it has changed since (a refund,
 // a student moved in the sheet), nothing is marked and the page says so.
 export async function pay(env: Env, v: View, month: string, who: string, amount: string, by: string, now = Date.now()): Promise<'paid' | 'changed' | 'gone'> {
   const s = v.due.find((x) => is(x, { month, who }));
@@ -275,9 +277,27 @@ export async function daily(env: Env, st: Stripe, now: number) {
     for await (const s of st.subscriptions.list({ status: 'all', limit: 100, expand: ['data.customer', 'data.latest_invoice'] })) if (s.metadata?.signup_id) subs.push(s);
     const v = await view(env, { subs, moves: (ids) => moves(st, ids) }, now);
     log({ job: 'instructors', outcome: 'ok', due: v?.due.length ?? 0 });
+    if (v?.due.length) await remind(env, v.due, now);
   } catch (e) {
     log({ job: 'instructors', outcome: 'error', error: (e as Error).message?.slice(0, 200) });
   }
+}
+
+// The email of the 15th: one a month, with each amount and the way to the
+// panel. The button that says it was paid is there, not in the email: it
+// writes the amount down, and has to be pressed on what the page shows today.
+async function remind(env: Env, due: Statement[], now: number) {
+  const key = `ins:mail:${closedMonth(now)}`;
+  if (await env.KV.get(key)) return;
+  const total = cents(due.reduce((s, d) => s + d.amount, 0));
+  await admin(env, due.length === 1 ? 'Día 15: un pago a un instructor por hacer' : `Día 15: ${due.length} pagos a instructores por hacer`, 'Instructores', [
+    B.h('Hoy toca pagar a los instructores'),
+    B.p(`Haz ${due.length === 1 ? 'la transferencia' : `las transferencias (en total, <b>${money(total, 'es')}</b>)`} desde el banco. Después entra en el panel y pulsa <b>Pago enviado</b>.`),
+    todo(due.map((d) => ({ title: `${d.who}: ${money(d.amount, 'es')}`, sub: `Pago del ${date(Date.parse(`${d.month}-${PAY_DAY}T12:00:00Z`), 'es')}`,
+      action: { label: 'Abrir el panel', href: `${env.API_ORIGIN}/panel/instructores` } }))),
+    B.small('Mientras no pulses Pago enviado, sigue saliendo en Pendiente.')
+  ], 'instructors');
+  await env.KV.put(key, '1', { expirationTtl: 400 * 86400 });
 }
 
 // What a student is doing, when nothing was received from them: so that a
