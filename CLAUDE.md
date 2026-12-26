@@ -840,6 +840,12 @@ email and nowhere else: not Stripe, not the register. It waits in KV for at most
 days, until that email goes out (`src/height.ts`). **A field added to the signup form
 means the Worker is deployed before the site**: the old Worker refuses unknown fields.
 
+**An instructor is paid for their own students from two sources, and neither is typed in the
+panel** (`src/instructors.ts`): whose student somebody is comes from the sheet's `alumno_de`, and the
+money from Stripe's paid invoices less what was given back, from the 15th to the 14th. The share is
+`SHARE`, in one place. A refund can exist twice in Stripe, as a refund and as the credit note for it:
+only a credit note's `out_of_band_amount` is counted, or the same money comes off twice.
+
 **The panel's Ayuda is part of any change to the panel**: update the answer it touches
 and add a dated line to `NEWS` in `src/panel/views.ts`.
 

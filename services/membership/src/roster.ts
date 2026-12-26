@@ -249,7 +249,10 @@ export function fromRows(rowsIn: string[][], now: number): { households: Househo
     const untilRaw = at(payer, 'pagado_hasta') || rs.map((r) => at(r, 'pagado_hasta')).find(Boolean) || '';
     const until = day(untilRaw);
     if (untilRaw && !until) say('error', `pagado_hasta "${untilRaw}" no es una fecha (usa 2026-12-31).`);
-    if (!untilRaw) say('error', 'Falta pagado_hasta: es la columna de la que depende todo.');
+    // Somebody who signed up online never had the old fee, so there is no date
+    // to fill in: nothing depends on it for them.
+    const online = head.includes('estado_2027') && rs.some((r) => fold(at(r, 'estado_2027')) === 'inscrito');
+    if (!untilRaw && !online) say('error', 'Falta pagado_hasta: es la columna de la que depende todo.');
     const sw = switchMonth(until);
     if (sw && sw < '2027-01') say('warn', `Pagado solo hasta ${until}: se le trata como si pasara en enero de 2027.`);
     const swm = sw && sw < '2027-01' ? '2027-01' : sw;

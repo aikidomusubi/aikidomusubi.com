@@ -36,6 +36,7 @@ const PATHS: Record<string, string> = {
   cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>',
   swap: '<path d="M4 7h13l-3-3M20 17H7l3 3"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  teach: '<circle cx="8" cy="7" r="3"/><path d="M2.5 19c0-3 2.4-5.5 5.5-5.5 1.3 0 2.5.4 3.4 1.2"/><circle cx="17" cy="16" r="4.5"/><path d="M17 14.2v3.6"/>',
   sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
   sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>'
 };
@@ -62,13 +63,16 @@ export interface Nav {
   review: number;
   // The Transición tab shows only while there is a transition roster.
   transition: boolean;
+  // The Instructores tab shows only while somebody is an instructor's own
+  // student in the register (src/instructors.ts).
+  instructors: boolean;
   // The register's address, for the maintainer's link to it.
   sheet: string | null;
 }
 
 interface ShellBase {
   title: string;
-  tab: 'p' | 'm' | 'h' | 't' | 'r' | null;
+  tab: 'p' | 'm' | 'i' | 'h' | 't' | 'r' | null;
   test: boolean;
   body: string;
   script?: boolean;
@@ -77,10 +81,11 @@ export type Shell = ShellBase & ({ user: null } | { user: Session; nav: Nav });
 
 export function shell(s: Shell): string {
   const nav = s.user ? s.nav : null;
-  const nTabs = 3 + (nav?.transition ? 1 : 0) + (isSuper(s.user) ? 1 : 0);
+  const nTabs = 3 + (nav?.instructors ? 1 : 0) + (nav?.transition ? 1 : 0) + (isSuper(s.user) ? 1 : 0);
   const tabs = nav ? `<nav class="nav" aria-label="Secciones" style="--tabs:${nTabs}">
 ${navLink('/panel/', 'Pendiente', 'list', s.tab === 'p', nav.counts?.pending)}
 ${navLink('/panel/miembros', 'Miembros', 'people', s.tab === 'm', nav.counts?.members)}
+${nav.instructors ? navLink('/panel/instructores', 'Instructores', 'teach', s.tab === 'i') : ''}
 ${nav.transition ? navLink('/panel/transicion', 'Transición', 'swap', s.tab === 't') : ''}
 ${isSuper(s.user) ? navLink('/panel/registro', 'Registro', 'sheet', s.tab === 'r', nav.review) : ''}
 ${navLink('/panel/ayuda', 'Ayuda', 'help', s.tab === 'h')}
@@ -287,16 +292,16 @@ export function setStripeBase(live: boolean) { STRIPE_BASE = `https://dashboard.
 const stripeUrl = (id: string) => `${STRIPE_BASE}subscriptions/${id}`;
 
 // Who pressed it: the panel's name for a mailbox, or a first name when it was done in the members' app.
-const whoBy = (names: Map<string, string>, by: string) => (by.startsWith('app:') ? `${by.slice(4)}, en la app` : names.get(by) || by.split('@')[0]);
+export const whoBy = (names: Map<string, string>, by: string) => (by.startsWith('app:') ? `${by.slice(4)}, en la app` : names.get(by) || by.split('@')[0]);
 
-export function pendingPage(user: Session, fams: Family[], list: Task[], now: number, flash: Flash | null, recent: Recent[] = [], names: Map<string, string> = new Map()): string {
+export function pendingPage(user: Session, fams: Family[], list: Task[], now: number, flash: Flash | null, recent: Recent[] = [], names: Map<string, string> = new Map(), ins: { n: number; html: string; toast: string } = { n: 0, html: '', toast: '' }): string {
   const c: Ctx = { csrf: user.csrf, back: 'p' };
   const people = fams.reduce((s, f) => s + f.people.length, 0);
   const { y, m: mo } = madrid(now);
   const thisMonth = fams.filter((f) => { const d = madrid(f.created); return d.y === y && d.m === mo; }).length;
   const ending = fams.filter((f) => f.endsAt).length;
-  const n = toDo(list).length;
-  const groups = ORDER.map((k) => {
+  const n = toDo(list).length + ins.n;
+  const groups = ins.html + ORDER.map((k) => {
     const items = list.filter((t) => t.kind === k);
     if (!items.length) return '';
     const g = GROUPS[k];
@@ -308,7 +313,7 @@ export function pendingPage(user: Session, fams: Family[], list: Task[], now: nu
   const body = groups ? `<div class="cols">${groups}</div>` : `<div class="empty"><div class="okc">${icon('check')}</div><h2>Todo al día</h2>
 <p>No hay nada pendiente. Cuando alguien se inscriba, o haya un cumpleaños, aparecerá aquí.</p></div>
 <p class="help">${icon('info')}<span>El día 20 llega además un resumen por correo con lo que siga pendiente.</span></p>`;
-  return `${toast(flash, c)}<h1 class="hello">${esc(greeting(now, isSuper(user) ? user.name : ''))}</h1>
+  return `${ins.toast}${toast(flash, c)}<h1 class="hello">${esc(greeting(now, isSuper(user) ? user.name : ''))}</h1>
 <p class="sub">${n ? `Hay <b>${n} ${n === 1 ? 'cosa' : 'cosas'}</b> por hacer.` : 'Nada por hacer ahora mismo.'}</p>
 <ul class="stats" aria-label="Resumen">
 <li class="stat"><a href="/panel/miembros"><b>${fams.length}</b><span>cuotas activas</span></a></li>
@@ -748,6 +753,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['26 de diciembre', 'Nueva página <b>Instructores</b>: los alumnos de cada instructor, lo que ha entrado de ellos y lo que le toca. Desde el <b>día 15</b> de cada mes sale en «Pendiente» el importe exacto de cada uno. El primero es el 15 de enero.'],
   ['25 de diciembre', 'Quien ya es miembro y se inscribe <b>con su enlace</b> no recibe otro keikogi, elija lo que elija: ya tiene el suyo. Los que ya salen en «Pendiente» sí se piden y se entregan: se les prometió al inscribirse.'],
   ['25 de diciembre', 'Quien se va una temporada puede tener la <b>cuota en pausa</b>: sigue siendo miembro y no paga. En el Registro de socios su estado es <b>pausado</b>, y en Transición sale así en vez de «No sigue».'],
   ['24 de diciembre', 'Cuando alguien elige <b>su idioma en la app del dojo</b>, los correos de su cuota pasan a ese idioma y queda escrito en el Registro de socios. No hace falta preguntarlo.'],
@@ -766,6 +772,7 @@ const FAQ: [string, Faq[]][] = [
 <li><b>Del día 1 al 5:</b> cobra las cuotas en efectivo en el dojo y márcalas con <b>Cobrado</b> en el momento.</li>
 <li><b>Día 5:</b> Stripe cobra solo las tarjetas y domiciliaciones. No tienes que hacer nada.</li>
 <li><b>Día 6:</b> quien paga en efectivo y no ha pagado recibe un recordatorio y sale aquí como «Con retraso».</li>
+<li><b>Día 15:</b> paga a los instructores que tienen alumnos propios. El importe de cada uno sale en «Pendiente»; al hacer la transferencia, pulsa <b>Pagado</b>.</li>
 <li><b>Día 20:</b> te llega un resumen por correo con lo que siga pendiente.</li></ul>` },
     { q: '¿Qué significa cada grupo de «Pendiente»?', a: `<p><b>Desistimientos:</b> alguien ha pedido su dinero dentro de los 14 días. Es lo primero que hay que resolver.</p>
 <p><b>Cuotas en efectivo:</b> familias que pagan en mano y tienen la cuota por pagar. Cuando te paguen, <b>Cobrado</b>.</p>
@@ -816,6 +823,13 @@ const FAQ: [string, Faq[]][] = [
     { q: 'Los miembros de antes de 2027', a: `<p>Se pasan al sistema nuevo con un enlace personal que reciben por correo. En <b>Transición</b> ves quién lo ha hecho ya, a quién le falta y hasta cuándo tiene pagado cada uno; desde ahí puedes reenviar el enlace o marcar que alguien no sigue. La pestaña desaparece cuando hayan pasado todos.</p>` }
   ]],
   ['El dinero', [
+    { q: 'Cuánto se paga a cada instructor, y cuándo', a: `<p>Algunos instructores tienen <b>alumnos propios</b> y reciben una parte de lo que pagan: el <b>50 %</b>. En <b>Instructores</b> ves quiénes son sus alumnos, qué ha pagado cada uno y cuánto suma.</p>
+<ol><li>El <b>día 15</b> sale en «Pendiente» una línea por instructor, con el importe exacto. Es la mitad del dinero recibido de sus alumnos desde el día 15 del mes anterior hasta el 14.</li>
+<li>Haz la transferencia desde el banco. El panel no mueve dinero.</li>
+<li>Pulsa <b>Pagado</b>. Queda guardado en «Pagos hechos», con el detalle. Si te equivocas, <b>Deshacer</b>.</li></ol>
+<p>Una cuota trimestral o anual cuenta entera el mes en que se cobra. Si un pago llega más tarde (una domiciliación lenta, efectivo con retraso), cuenta para el mes siguiente. Si se devuelve dinero, se descuenta. En una familia solo cuenta la parte del alumno.</p>
+<p>Solo cuenta lo que se cobra por el sistema nuevo. Quien todavía tiene pagada la cuota antigua sale en la lista, sin importe.</p>
+<p>Quién es alumno de quién se decide en el Registro de socios, en la columna <code>alumno_de</code>. Un instructor aparece en cuanto tiene un alumno. Los cambios conviene hacerlos antes del día 15: un pago ya marcado no se vuelve a calcular.</p>` },
     { q: 'Un cobro no ha pasado', a: `<p>Stripe lo reintenta varias veces durante unos días, y la familia recibe un correo. Si al final no pasa, la cuota no se cancela sola: queda pendiente de pago. Si ves a la familia en el dojo, coméntaselo.</p>` },
     { q: 'Alguien dice que ha pagado dos veces, o pide una devolución', a: `<p>Los pagos y las devoluciones se miran en Stripe: abre la familia y pulsa <b>Pagos y recibos en Stripe</b>. Si no lo ves claro, no toques nada y pregunta.</p>` }
   ]],
@@ -880,6 +894,7 @@ const TR_TEXT: Record<string, string> = {
   tr_back: 'Transición: sí sigue', tr_settled: 'Transición: deuda saldada', tr_date: 'Transición: fecha corregida',
   reg_sheet: 'Registro: como en la hoja', reg_panel: 'Registro: como en el panel', reg_edit: 'Registro: corregido a mano',
   reg_link: 'Registro: persona enlazada a su fila', reg_ignore: 'Registro: diferencia ignorada', reg_restore: 'Registro: diferencia vuelta a mostrar',
+  ins_paid: 'Instructores: pago apuntado', ins_undo: 'Instructores: pago deshecho',
   reg_all_fees: 'Registro: cuota 2027 escrita en la hoja', reg_all_langs: 'Registro: idiomas que faltaban, escritos en la hoja', reg_app_lang: 'Registro: idioma elegido en la app', reg_web_lang: 'Registro: idioma de la inscripción', signed_in: 'Entrada en el panel'
 };
 

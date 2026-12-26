@@ -109,6 +109,27 @@ it was paid.
 bank remittance. When nobody is left on the bank, set `MIGRATION_REMITTANCE_LIST =
 "false"` in `wrangler.toml` and deploy.
 
+## The 15th of the month: paying the instructors
+
+Some instructors have students of their own and are paid a share of what those students pay
+(26 December 2026). The panel works it out and reminds the treasurer; the transfer is made at
+the bank, and **Pagado** only records it.
+
+- **Whose student is whom** is the column `alumno_de` of the register sheet. An instructor
+  appears in the panel, on **Instructores**, as soon as one row names them, and goes when none does
+  and no payment to them is recorded.
+- **What counts** is money really received through Stripe, cash included, from the 15th of the
+  month before to the 14th. The first payment, 15 January 2027, takes everything since the new
+  system opened. A quarterly or annual fee counts whole in the month it is charged. Money that
+  arrives later counts for the next month. In a family, only the student's own part counts.
+- **Money given back** (refunds, cash handed back, a direct debit the bank takes back) comes off
+  the month it is given back in. If that leaves less than nothing, the rest comes off the next.
+- **Who still has the old fee paid** is listed with no amount: that money never came through Stripe.
+- **From the 15th** Pendiente shows one line an instructor with the exact amount, until Pagado is
+  pressed. A payment already marked is frozen: moving a student afterwards changes nothing in it.
+- **The share** is `SHARE` in `services/membership/src/instructors.ts`, one number for everybody.
+  Changing it does not touch payments already marked.
+
 ## The 20th of the month
 
 **The digest**, sent only when there is something in it:

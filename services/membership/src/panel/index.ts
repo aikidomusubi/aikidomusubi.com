@@ -5,6 +5,7 @@
 //
 //   GET  /panel/              Pendiente: the to-do list
 //   GET  /panel/miembros      the members, search, filters; ?id= opens one
+//   GET/POST /panel/instructores  what each instructor is paid (../instructors.ts)
 //   GET  /panel/ayuda         questions and answers
 //   GET  /panel/confirmar     the confirmation for a change that costs money
 //   POST /panel/accion        do it, then back to where it was pressed
@@ -27,7 +28,7 @@ import { checkCode, endSession, isSuper, sameOrigin, sendCode, session, startSes
 import { family, isCurrent, isFormer, linkReturning, recentMarks, tasks, toDo, type Family } from './model.ts';
 import { refundFor } from '../refund.ts';
 import { pendingPayment, withdrawalAt } from '../withdraw.ts';
-import { demoLeave, demoRefund } from './demo.ts';
+import { demoLeave, demoMoves, demoRefund } from './demo.ts';
 import { leaveQuote } from '../leave.ts';
 import { invoicePeriod, openInvoices } from '../cash.ts';
 import { APP_JS, FILTERS, peopleIn, type Nav, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
@@ -35,6 +36,8 @@ import { demoSubscriptions } from './demo.ts';
 import { transitionAct, transitionPage } from './transition.ts';
 import { ids as rosterIds } from '../roster.ts';
 import * as Reg from '../register.ts';
+import * as Ins from '../instructors.ts';
+import { dueGroup, insToast, instructorsPage } from './instructors.ts';
 
 const HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -68,6 +71,11 @@ async function load(env: Env): Promise<Stripe.Subscription[]> {
   }
   return out;
 }
+
+// What the instructors are owed, from the same memberships the page has read.
+const insView = (env: Env, subs: Stripe.Subscription[]) => Ins.view(env, demo(env)
+  ? { subs, moves: async (ids) => demoMoves(subs, Date.now()).filter((v) => ids.includes(v.sub)), start: '2020-01' }
+  : { subs, moves: (ids) => Ins.moves(stripe(env), ids) });
 
 async function one(env: Env, id: string): Promise<Stripe.Subscription | null> {
   if (!/^sub_[A-Za-z0-9]{6,64}$/.test(id)) return null;
@@ -143,7 +151,8 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   const sheet = isSuper(user) && env.REGISTER_SHEET_ID ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(env.REGISTER_SHEET_ID)}/edit` : null;
   // The menu, the same way on every signed-in page.
   const navOf = async (fams: Family[] | null, review?: number): Promise<Nav> => ({
-    counts: fams ? { pending: toDo(tasks(fams)).length, members: peopleIn(fams) } : null,
+    counts: fams ? { pending: toDo(tasks(fams)).length + await Ins.waiting(env), members: peopleIn(fams) } : null,
+    instructors: await Ins.shown(env),
     review: review ?? (isSuper(user) ? await Reg.waiting(env) : 0),
     transition, sheet
   });
@@ -175,7 +184,20 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   const all = [...fams, ...former];
   const list = tasks(fams);
   const nav = await navOf(fams);
-  const page = (title: string, tab: 'p' | 'm' | 'h' | 'r' | null, body: string, script = false) =>
+
+  // ---- the instructors' payments --------------------------------------------
+  // Worked out on the two pages that show them. Stripe failing here costs
+  // Pendiente its reminder for one load, never the page.
+  let ins: Ins.View | null = null;
+  if (path === '/panel' || path === '/panel/instructores') {
+    try { ins = await insView(env, subs); } catch (e) {
+      log({ route: path, outcome: 'instructors_error', error: (e as Error).message?.slice(0, 200) });
+      if (path !== '/panel') return html(shell({ title: 'Aviso', tab: 'i', user, test, nav,
+        body: messagePage('Stripe no contesta', 'No se han podido leer los cobros. Vuelve a cargar la página en un momento.') }), 502);
+    }
+    if (ins && nav.counts) nav.counts.pending = toDo(list).length + ins.due.length;
+  }
+  const page = (title: string, tab: 'p' | 'm' | 'i' | 'h' | 'r' | null, body: string, script = false) =>
     html(shell({ title, tab, user, test, nav, body, script }));
 
   if (path === '/panel/registro') {
@@ -202,9 +224,28 @@ export async function panel(req: Request, env: Env): Promise<Response> {
     }) }));
   }
 
+  if (path === '/panel/instructores') {
+    if (req.method === 'POST') {
+      const body = await readBody(req);
+      if (!sameOrigin(req) || !body || body.csrf !== user.csrf) return refused(test);
+      const month = body.month ?? '', who = body.who ?? '';
+      let r: string = 'bad';
+      try {
+        if (body.do === 'paid') r = ins ? await Ins.pay(env, ins, month, who, body.amount ?? '', user.email) : 'gone';
+        else if (body.do === 'undo') r = await Ins.unpay(env, month, who);
+        if (r === 'paid' || r === 'unpaid') await activity(env, { t: Date.now(), a: r === 'paid' ? 'ins_paid' : 'ins_undo', by: user.email, who });
+      } catch (e) { log({ route: 'panel/instructores', outcome: 'error', error: (e as Error).message?.slice(0, 200) }); }
+      log({ route: 'panel/instructores', outcome: r, month });
+      return go(`${body.back === 'p' ? '/panel/' : '/panel/instructores'}?${new URLSearchParams({ pago: r, m: month, w: who })}`);
+    }
+    if (!ins) return page('Instructores', 'i', messagePage('Ningún instructor con alumnos', 'Cuando en el Registro de socios la columna alumno_de diga de quién es alumno alguien, ese instructor aparecerá aquí.'));
+    return page('Instructores', 'i', instructorsPage(user, ins, u, users(env)));
+  }
+
   if (path === '/panel') {
     const recent = recentMarks(await activities(env), fams);
-    return page('Pendiente', 'p', pendingPage(user, fams, list, Date.now(), flashFrom(u, all), recent, users(env)));
+    return page('Pendiente', 'p', pendingPage(user, fams, list, Date.now(), flashFrom(u, all), recent, users(env),
+      { n: ins?.due.length ?? 0, html: dueGroup(user, ins?.due ?? [], 'p'), toast: insToast(user, u, ins, 'p') }));
   }
   if (path === '/panel/ayuda') return page('Ayuda', 'h', helpPage(isSuper(user)));
   if (path === '/panel/miembros') {

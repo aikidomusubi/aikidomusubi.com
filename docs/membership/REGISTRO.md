@@ -98,6 +98,9 @@ dropdown once. The code is ASCII now (`\u00f1`), but copy it with
 **What is not compared**: everything the panel does not hold (documents,
 grades, Aikikai, tutors, addresses). Those stay the sheet's alone.
 
+One column is sent and never compared: `alumno_de`, whose student somebody is. The panel uses it
+to work out what each instructor is paid (RUNBOOK, "The 15th of the month").
+
 ## Setting it up (once)
 
 The key is a password: it goes into the Worker as a secret and into the

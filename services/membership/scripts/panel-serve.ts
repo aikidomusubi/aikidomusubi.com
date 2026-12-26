@@ -48,7 +48,7 @@ const server = createServer(async (req, res) => {
     // "Todo al día", which the demo families never reach.
     const info = { email: 'info@aikidomusubi.com', name: '', role: 'treasurer' as const, id: 'demo', csrf: 'demo' };
     res.setHeader('content-type', 'text/html; charset=utf-8');
-    res.end(shell({ title: 'Pendiente', tab: 'p', user: info, test: false, nav: { counts: { pending: 0, members: 41 }, review: 0, transition: false, sheet: null }, body: pendingPage(info, [], [], Date.now(), null) }));
+    res.end(shell({ title: 'Pendiente', tab: 'p', user: info, test: false, nav: { counts: { pending: 0, members: 41 }, review: 0, transition: false, instructors: false, sheet: null }, body: pendingPage(info, [], [], Date.now(), null) }));
     return;
   }
   const chunks: Buffer[] = [];

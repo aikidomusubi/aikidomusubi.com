@@ -138,3 +138,17 @@ export function demoLeave(sub: Stripe.Subscription, now: number): Leave {
   return { applies: months > 1, invoice: 'in_demo', paid, start, end, months, monthly, keikogi: k.cost, keikogiCount: k.count,
     ...leaveMath({ paid, start, months, monthly, now, keikogi: k.cost }) };
 }
+
+// What the demo families have paid: each signup, and for the monthly ones the
+// 5th of each of the last three months.
+export function demoMoves(subs: Stripe.Subscription[], now: number): { sub: string; at: number; amount: number }[] {
+  const d = Pricing.madridDate(now);
+  const fifths = [0, 1, 2, 3].map((k) => Date.UTC(d.y, d.m - 1 - k, 5, 8));
+  return subs.filter((s) => s.status === 'active').flatMap((s) => {
+    const inv = s.latest_invoice as Stripe.Invoice;
+    if (inv.status !== 'paid') return [];
+    const amount = inv.amount_due / 100;
+    const days = s.metadata.period === 'monthly' ? fifths.filter((t) => t <= now && t > s.created * 1000) : [];
+    return [s.created * 1000, ...days].map((at) => ({ sub: s.id, at, amount }));
+  });
+}

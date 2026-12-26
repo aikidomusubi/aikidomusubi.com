@@ -85,7 +85,7 @@ async function json<T>(env: Env, key: string, empty: T): Promise<T> {
 export const snapshot = (env: Env) => json<Snapshot | null>(env, SNAP, null);
 export const ops = (env: Env) => json<Op[]>(env, OUT, []);
 export const ignored = (env: Env) => json<Record<string, { at: number; by: string; who: string; label: string }>>(env, IGN, {});
-const links = (env: Env) => json<Record<string, string>>(env, LINKS, {});
+export const links = (env: Env) => json<Record<string, string>>(env, LINKS, {});
 export const waiting = async (env: Env) => Number((await env.KV.get(COUNT)) ?? '0') || 0;
 
 type NewOp = { op: 'set'; id: string; col: string; value: string; what: string } | { op: 'add'; row: Row; familia_de: string; what: string };
@@ -132,7 +132,7 @@ const full = (r: Row) => norm(`${r.nombre ?? ''} ${r.apellidos ?? ''}`);
 const phoneKey = (s: string) => (s ?? '').replace(/\D/g, '').replace(/^(00)?34(?=\d{9}$)/, '');
 // Every number in a cell: some hold two ("600… / 611…", "600… y 611…").
 const phones = (s: string) => (s ?? '').split(/[\/,;|\n]| y | o /i).map((x) => x.trim()).filter((x) => phoneKey(x).length >= 9);
-const yes = (s: string) => /^(si|sí|s|yes|y|1|x)$/i.test(fold(s ?? ''));
+export const yes = (s: string) => /^(si|sí|s|yes|y|1|x)$/i.test(fold(s ?? ''));
 const active = (r: Row) => fold(r.estado ?? '') === 'activo';
 // estado = pausado (25 December 2026): still a member, away for a while. They
 // pay nothing and get no email about fees, and they keep the members' app. For
@@ -250,6 +250,32 @@ const fnv = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i
 const mk = (d: Omit<Diff, 'id'>): Diff => ({ ...d, id: fnv(JSON.stringify([d.kind, d.row ?? '', d.sub ?? '', d.slot ?? '', d.hh ?? '', d.sheet, d.panel])) });
 
 export interface Inputs { header: string[]; rows: Row[]; subs: Stripe.Subscription[]; hs: R.Household[]; links: Record<string, string>; now: number }
+
+// Which memberships are each row's: the same matching as the comparison below,
+// asked the other way round (row -> its place in every membership, current and
+// former), for the instructors' payments (src/instructors.ts).
+export function rowOwners(x: Pick<Inputs, 'rows' | 'subs' | 'hs' | 'links' | 'now'>): Map<string, { sub: Stripe.Subscription; fam: Family; slot: number }[]> {
+  const rows = x.rows.filter((r) => r.id);
+  const known = new Set(rows.map((r) => r.id));
+  const mrows: MRow[] = rows.map((r) => ({ id: r.id, nombre: r.nombre ?? '', apellidos: r.apellidos ?? '', familia: r.familia ?? '', payer: (r.email_de_quien_paga ?? '').toLowerCase() }));
+  const out = new Map<string, { sub: Stripe.Subscription; fam: Family; slot: number }[]>();
+  const taken = new Set<string>();
+  const add = (sub: Stripe.Subscription, current: boolean) => {
+    const fam = family(sub, x.now);
+    const h = x.hs.find((y) => y.sub === sub.id || (y.inviteId && y.inviteId === sub.metadata?.invite_id));
+    const via = h ? rows.filter((r) => r.familia === h.key).map((r) => r.id) : [];
+    for (const p of fam.people) {
+      const linked = x.links[`${sub.id}:${p.slot}`];
+      const id = linked && known.has(linked) ? linked : match(current ? mrows.filter((r) => !taken.has(r.id)) : mrows, p.name, via, fam.email);
+      if (!id) continue;
+      if (current) taken.add(id);
+      out.set(id, [...(out.get(id) ?? []), { sub, fam, slot: p.slot }]);
+    }
+  };
+  for (const s of x.subs.filter(isCurrent).sort((a, b) => a.created - b.created)) add(s, true);
+  for (const s of x.subs.filter(isFormer).sort((a, b) => b.created - a.created)) add(s, false);
+  return out;
+}
 
 export function differences(x: Inputs): Diff[] {
   const out: Diff[] = [];

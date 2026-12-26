@@ -253,6 +253,13 @@ code{font:.86em ui-monospace,Menlo,monospace;background:var(--greybg);border-rad
 .news li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 .8rem}
 .news time{color:var(--mute);font-size:.86rem;padding-top:.1rem}
 @media (max-width:599px){.news li{grid-template-columns:minmax(0,1fr)}}
+/* Instructores: a student's amount, how a total is reached, the running total. */
+.amt{white-space:nowrap;font-variant-numeric:tabular-nums}.amt.zero{color:var(--mute);font-weight:400}
+.insfoot{padding:.8rem 1.1rem;border-top:1px solid var(--line2);background:#FBFAF7}
+.insd summary{cursor:pointer;display:inline-flex;align-items:center;min-height:32px;font-size:.84rem;text-decoration:underline;color:var(--ink)}
+.inssum{padding:.3rem 0 .2rem;font-size:.86rem;max-width:22rem;column-gap:0}.inssum dt{padding-right:1rem}.inssum .tot{border-top:1px solid var(--line);padding-top:.35rem}
+.insgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:0 1.1rem;align-items:start}
+.kv dd{font-variant-numeric:tabular-nums}
 h1.page{font:700 1.5rem/1.2 var(--display);margin:0 0 1rem}
 
 @media (max-width:1099px){
@@ -266,11 +273,11 @@ h1.page{font:700 1.5rem/1.2 var(--display);margin:0 0 1rem}
   /* A control scrolled into view, by Tab or by a script, clears the tab bar
      instead of landing under it (WCAG 2.4.11). */
   html{scroll-padding-bottom:84px}
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));padding:.3rem 0 calc(.4rem + env(safe-area-inset-bottom))}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,auto));padding:.3rem 0 calc(.4rem + env(safe-area-inset-bottom))}
   .nav a{flex-direction:column;gap:.1rem;color:var(--mute);font-size:.76rem;border:0;padding:.3rem 0;position:relative}
   .nav a[aria-current=page]{color:var(--black);border:0}
   .nav svg{width:22px;height:22px}
-  .nav .n{position:absolute;top:0;left:calc(50% + 6px);font-size:.68rem;padding:.15rem .35rem;background:var(--black);color:#fff}
+  .nav .n{position:absolute;top:0;left:min(calc(50% + 6px),calc(100% - 1.55rem));font-size:.68rem;padding:.15rem .35rem;background:var(--black);color:#fff}
   .nav a[aria-current=page] .n{background:var(--black);color:var(--yellow)}
   .stats{grid-template-columns:repeat(2,1fr)}
   .top .who{display:none}

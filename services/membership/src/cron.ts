@@ -12,6 +12,8 @@
 //   every day   the transition (src/transition.ts): the personal emails,
 //               links and reminders, from the start date on; then the report
 //               to admin@ on who has switched (on days with news, and Mondays)
+//   every day   what each instructor is owed for the month closed on the 14th
+//               (src/instructors.ts), for the panel to show from the 15th
 //   every day   cash: a reminder to each family whose last day to pay has
 //               gone (once per invoice); on the 1st, the families moving to
 //               cash; on the 5th, those moving to card (src/cash.ts)
@@ -31,6 +33,7 @@ import { isCash, isLate, openInvoices, payByMs, switchToCard, switchToCash } fro
 import { ctxFor } from './context.ts';
 import * as member from './email/member.ts';
 import { run as transition } from './transition.ts';
+import { daily as instructors } from './instructors.ts';
 
 export async function daily(env: Env, now = Date.now()) {
   const st = stripe(env);
@@ -40,6 +43,7 @@ export async function daily(env: Env, now = Date.now()) {
   await cash(env, st, now, day);
   if (day === 1 && flag(env.MIGRATION_REMITTANCE_LIST)) await remittance(env, st, now);
   if (day === 20) await digest(env, st, now);
+  await instructors(env, st, now);
   // Current members moving to the 2027 system: nothing until the start date.
   await transition(env, now);
   // Then the morning report on who has moved over (src/transition-report.ts).

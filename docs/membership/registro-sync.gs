@@ -24,7 +24,7 @@
 // addresses during football matches, and api. sits on them (20 December 2026).
 const API = 'https://membership.aikidomusubi.workers.dev/registro/sync';
 const TAB = 'Socios';
-const SEND = ['id', 'estado', 'nombre', 'apellidos', 'nacimiento', 'menor', 'centro', 'alta_dojo', 'exento', 'familia',
+const SEND = ['id', 'estado', 'nombre', 'apellidos', 'nacimiento', 'menor', 'centro', 'alta_dojo', 'alumno_de', 'exento', 'familia',
   'email_de_quien_paga', 'telefono', 'tutor_telefono', 'idioma', 'cuota_actual', 'categoria_actual', 'importe', 'forma_pago', 'pagado_desde',
   'pagado_hasta', 'debe', 'abono_polideportivo', 'sigue', 'cuota_2027', 'estado_2027'];
 // The only columns the panel may write. Anything else it asks for is refused.
