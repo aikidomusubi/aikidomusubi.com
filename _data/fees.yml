@@ -269,8 +269,8 @@ extras:
         ja: "道場に木刀と杖があり、自由に使えます。いずれご自身のものを持つことをおすすめしますが、購入は義務ではなく、初日には必要ありません。"
     - k: { es: "Seminarios y cursos", ca: "Seminaris i cursos", en: "Seminars and courses", ja: "講習会" }
       v:
-        es: "Se pagan aparte, y cada uno publica su precio. Las personas socias del dojo, quien tenga menos de 25 años y el alumnado tienen descuento. Las masterclass son gratuitas salvo que se indique lo contrario."
-        ca: "Es paguen a part, i cadascun publica el seu preu. Les persones sòcies del dojo, qui tingui menys de 25 anys i l'alumnat tenen descompte. Les masterclass són gratuïtes llevat que s'indiqui el contrari."
+        es: "Se pagan aparte, y cada uno publica su precio. Las personas socias del dojo, quien tenga menos de 25 años y el alumnado tienen descuento. Las masterclasses son gratuitas salvo que se indique lo contrario."
+        ca: "Es paguen a part, i cadascun publica el seu preu. Les persones sòcies del dojo, qui tingui menys de 25 anys i l'alumnat tenen descompte. Les masterclasses són gratuïtes llevat que s'indiqui el contrari."
         en: "Paid separately, and each one publishes its price. Dojo members, under-25s and students get a discount. Masterclasses are free unless stated otherwise."
         ja: "別途お支払いいただきます。料金は講習会ごとに公開しています。道場の会員、25歳未満の方、学生の方は割引があります。マスタークラスは、特に記載がない限り無料です。"
 
