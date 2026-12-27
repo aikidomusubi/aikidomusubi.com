@@ -5,7 +5,7 @@ description: "What the 2027 fees mean for current members: what you have paid is
 permalink: /en/fee-change/
 lang: en
 i18n-ref: fee-change-Q7mVt3Lk
-last_modified: 2026-12-10
+last_modified: 2026-12-27
 sitemap: false
 ---
 
@@ -24,7 +24,7 @@ In January the fees change, and so does the way of paying them. This is what it 
 
 ## When is my turn?
 
-**If you pay month by month, or have paid up to 31 December:** you move to the new system in January. In December you get an email with your situation and your link. If you pay through the bank, December's debit is the last one and there is nothing to do at your bank. The first new charge is on 5 January, by card or direct debit, or from 1 to 5 January in cash at the dojo. Do it before 31 December: the link still works in January, but if you sign up after 5 January, the whole of January is charged that day.
+**If you pay month by month, or have paid up to 31 December:** you move to the new system in January. In December you get an email with your situation and your link. If you pay through the bank, December's debit is the last one and there is nothing to do at your bank. The first new charge is on 5 January, by card or direct debit, or from 1 to 5 January in cash at the dojo. Do it before 31 December: the link still works in January, but if you sign up after 5 January, the plan you choose is charged in full that day, counting from 5 January.
 
 **If you have paid for a period that ends in 2027:** there is nothing to do now. In December we write to confirm how long you have paid for. On the 10th of your last paid month your link arrives, and from the following month you pay the new fee. The half-year plan no longer exists: you then choose month, quarter or year.
 

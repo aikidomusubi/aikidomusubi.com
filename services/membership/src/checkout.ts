@@ -5,7 +5,7 @@
 // metadata (src/meta.ts).
 import type Stripe from 'stripe';
 import type { Env } from './env.ts';
-import { CATALOG, M, date, esc, money, periodName, periodUnit, t, url, type Lang } from './data.ts';
+import { CATALOG, M, date, esc, isoDay, money, periodName, periodUnit, t, url, type Lang } from './data.ts';
 import { randomId, sha256 } from './crypto.ts';
 import { encodeMember, members, slots, type Meta } from './meta.ts';
 import { Pricing } from './pricing.ts';
@@ -56,20 +56,17 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
   let proration: 'none' | 'create_prorations' = env.PUBLIC_PRORATION === 'none' ? 'none' : 'create_prorations';
   let anchor = Pricing.nextAnchor(now);
   let inviteId: string | null = null;
-  let lateMonth: string | null = null;
+  let grace: { start: number; anchor: number } | null = null;
   if (s.invite) {
     const inv = await checkInvite(env, s.invite, s.email, now);
     if (!inv.ok) return fail(env, req, s.lang, [{ field: 'email', code: inv.code }]);
     proration = inv.proration;
     if (inv.anchor) anchor = inv.anchor;
     inviteId = inv.id;
-    lateMonth = inv.lateMonth;
-    // In cash the month starts on the 1st, not on the 5th: somebody who signs up
-    // between the two has missed January's invoice, and owes January whole.
-    if (s.method === 'cash' && Pricing.missedMonth(inv.anchor, now, true)) {
-      lateMonth = new Date(inv.anchor!).toISOString().slice(0, 7);
-      proration = 'none';
-    }
+    // Past their first day, while the link works: any plan, paid whole and
+    // counted from that day, as if they had signed up in time.
+    grace = Pricing.grace(inv.first, now, s.method === 'cash', CATALOG.periods[s.period].months);
+    if (grace) { anchor = grace.anchor; proration = 'create_prorations'; }
   }
 
   const sid = s.sid || randomId(12);
@@ -123,11 +120,10 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
           { idempotencyKey: `cust-${sid}-${(await sha256(JSON.stringify(customerParams))).slice(0, 16)}` });
 
     const ids = await priceIds(st, result.lineItems.map((l) => l.lookupKey));
-    // A late invite (src/invite.ts): the month it missed, whole, charged today
-    // as a one-off line, at what the household pays a month. Same Product as
-    // its monthly fee, so the receipt reads as a fee and not as something else.
-    const whole = lateMonth ? await wholeMonth(st, s.members.map(toMember)) : null;
     const meta = metadata(s, result.perMember, sid, now, inviteId, hadKeikogi);
+    // The day the first period counts from, when it is before the signup: early
+    // leavers, withdrawals and the emails read it (src/leave.ts, src/refund.ts).
+    if (grace) meta.grace = isoDay(grace.start);
     // Not in the metadata, which stays: see src/height.ts. Losing it must not
     // lose a signup; the notice then says to ask.
     await keepHeights(env, sid, heightsOf(s, meta.keikogi_due)).catch((e) => log({ route: 'checkout', sid, outcome: 'height_error', error: (e as Error).message?.slice(0, 200) }));
@@ -136,7 +132,7 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     const withdrawBy = Pricing.withdrawalDeadline(now);
     const vars = {
       first: date(anchor, stripeLocale), amount: money(total, stripeLocale), unit,
-      today: whole ? money(whole.amount / 100, stripeLocale) : '', month: lateMonth ? monthYearOf(lateMonth, stripeLocale) : '',
+      start: grace ? date(grace.start, stripeLocale) : '',
       withdraw: date(withdrawBy, stripeLocale), url: url('terms', lang, true, env.SITE_ORIGIN)
     };
 
@@ -146,11 +142,11 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     // terms were accepted on our own form, recorded in `terms_at`.
     if (s.method === 'cash') {
       meta.method = 'cash';
-      const cashAnchor = inviteId && firstOfMonth(anchor) > now + 3600000 ? firstOfMonth(anchor) : Pricing.nextAnchor(now, Pricing.CASH.day);
+      const cashAnchor = grace ? grace.anchor : inviteId && firstOfMonth(anchor) > now + 3600000 ? firstOfMonth(anchor) : Pricing.nextAnchor(now, Pricing.CASH.day);
       const params = cashParams({
         customer: customer.id,
         items: result.lineItems.map((l) => ({ price: ids[l.lookupKey], quantity: l.quantity })),
-        anchorMs: cashAnchor, proration, whole,
+        anchorMs: cashAnchor, proration, from: grace && grace.start < now ? grace.start : null,
         description: t(M.stripe.description, stripeLocale, { period: periodName(s.period, stripeLocale), people: peopleWord(s.members.length, stripeLocale) }).slice(0, 500),
         metadata: meta
       });
@@ -169,17 +165,14 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
       mode: 'subscription',
       customer: customer.id,
       client_reference_id: sid,
-      line_items: [
-        ...result.lineItems.map((l) => ({ price: ids[l.lookupKey], quantity: l.quantity })),
-        ...(whole ? [{ price_data: { currency: 'eur', product: whole.product, unit_amount: whole.amount }, quantity: 1 }] : [])
-      ],
+      line_items: result.lineItems.map((l) => ({ price: ids[l.lookupKey], quantity: l.quantity })),
       payment_method_configuration: await paymentConfig(st, env.KV, env.ENVIRONMENT),
       billing_address_collection: 'auto',
       customer_update: { address: 'auto' },
       locale: stripeLocale,
       consent_collection: { terms_of_service: 'required' },
       custom_text: {
-        submit: { message: t(whole ? M.stripe.submit_late : proration === 'none' ? M.stripe.submit_none : M.stripe.submit, stripeLocale, vars).slice(0, 1200) },
+        submit: { message: t(grace ? M.stripe.submit_late : proration === 'none' ? M.stripe.submit_none : M.stripe.submit, stripeLocale, vars).slice(0, 1200) },
         terms_of_service_acceptance: { message: t(M.stripe.terms, stripeLocale, vars).slice(0, 1200) }
       },
       subscription_data: {
@@ -197,8 +190,9 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
 
     // The same submission twice (a double click, a retry after a slow network)
     // gets the same session back; a changed one gets a new session.
-    const key = `co-${sid}-${(await sha256(JSON.stringify({ ...params, expires_at: 0 }))).slice(0, 16)}`;
-    const session = await st.checkout.sessions.create(params, { idempotencyKey: key });
+    const open = async (p: Stripe.Checkout.SessionCreateParams) => st.checkout.sessions.create(p,
+      { idempotencyKey: `co-${sid}-${(await sha256(JSON.stringify({ ...p, expires_at: 0 }))).slice(0, 16)}` });
+    const session = grace ? await wholeFee(st, open, params, result.lineItems, ids, grace, CATALOG.periods[s.period].months, now) : await open(params);
     log({ route: 'checkout', sid, outcome: 'session', session: session.id });
     return wantsJson(req) ? json(env, req, { url: session.url }) : redirect(session.url!);
   } catch (e) {
@@ -215,14 +209,14 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
 export function cashParams(o: {
   customer: string; items: { price: string; quantity: number }[]; anchorMs: number;
   proration: 'none' | 'create_prorations'; description: string; metadata: Meta;
-  whole?: { product: string; amount: number } | null;
+  from?: number | null;
 }): Stripe.SubscriptionCreateParams {
   return {
     customer: o.customer,
     items: o.items,
-    // A late invite's missed month, on the first invoice: paid at the dojo
-    // like any other cash invoice.
-    ...(o.whole ? { add_invoice_items: [{ price_data: { currency: 'eur', product: o.whole.product, unit_amount: o.whole.amount }, quantity: 1 }] } : {}),
+    // A current member past their first day: the membership starts on that day,
+    // so the first invoice is the whole fee of the plan.
+    ...(o.from ? { backdate_start_date: Math.floor(o.from / 1000) } : {}),
     collection_method: 'send_invoice',
     // Stripe's own due date, a little after ours, so a payment made on the
     // 5th is never "overdue" in Stripe. The panel and the reminders use the
@@ -235,22 +229,27 @@ export function cashParams(o: {
   };
 }
 
-// What a household pays for one month, for a late invite's missed month: the
-// monthly price of these same people, family discount included, whatever
-// period they chose from the next 5th on.
-async function wholeMonth(st: Stripe, members: ReturnType<typeof toMember>[]): Promise<{ product: string; amount: number }> {
-  const m = Pricing.price({ period: 'monthly', members }, CATALOG);
-  const mIds = await priceIds(st, [m.lineItems[0].lookupKey]);
-  const pr = await st.prices.retrieve(mIds[m.lineItems[0].lookupKey]);
-  return { product: typeof pr.product === 'string' ? pr.product : pr.product.id, amount: Math.round(m.total * 100) };
-}
-
-// "enero de 2027", "January 2027", "2027年1月": Stripe's three locales.
-function monthYearOf(ym: string, lang: 'es' | 'en' | 'ja'): string {
-  const y = ym.slice(0, 4), n = Number(ym.slice(5, 7));
-  if (lang === 'ja') return `${y}年${n}月`;
-  const name = (M.ui.months[lang]?.[n - 1] ?? M.ui.months.es[n - 1]) as string;
-  return lang === 'en' ? `${name} ${y}` : `${name} de ${y}`;
+// A card or a bank debit in the days of grace: today's charge is the whole fee.
+// Checkout cannot start a membership in the past. It charges the days from today
+// to the next charge, so the days already gone are added as a line of their own.
+// Stripe rounds each line by itself: the total is read back and, if it is not
+// the fee to the cent, the line is corrected and the session made again.
+async function wholeFee(st: Stripe, open: (p: Stripe.Checkout.SessionCreateParams) => Promise<Stripe.Checkout.Session>,
+  params: Stripe.Checkout.SessionCreateParams, lines: { lookupKey: string; quantity: number; unitAmount: number }[],
+  ids: Record<string, string>, grace: { start: number; anchor: number }, months: number, now: number): Promise<Stripe.Checkout.Session> {
+  const cents = lines.map((l) => Math.round(l.unitAmount * 100) * l.quantity);
+  const full = cents.reduce((a, b) => a + b, 0);
+  const share = Math.min(1, (grace.anchor - now) / (grace.anchor - Pricing.addMonths(grace.anchor, -months)));
+  let gone = full - cents.reduce((a, c) => a + Math.round(c * share), 0);
+  const pr = await st.prices.retrieve(ids[lines[0].lookupKey]);
+  const product = typeof pr.product === 'string' ? pr.product : pr.product.id;
+  const withGone = () => open(gone > 0
+    ? { ...params, line_items: [...params.line_items!, { price_data: { currency: 'eur', product, unit_amount: gone }, quantity: 1 }] }
+    : params);
+  const first = await withGone();
+  if (first.amount_total == null || first.amount_total === full) return first;
+  gone += full - first.amount_total;
+  return withGone();
 }
 
 // An invite's first charge is a 5th; a cash membership renews on the 1st of

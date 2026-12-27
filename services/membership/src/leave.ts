@@ -65,15 +65,18 @@ export const monthlyFee = (sub: Stripe.Subscription) =>
 
 export async function leaveQuote(st: Stripe, sub: Stripe.Subscription, now = Date.now()): Promise<Leave> {
   const months = CATALOG.periods[sub.metadata.period]?.months ?? 1;
-  const start = periodStart(sub);
+  const from = periodStart(sub);
   const end = periodEnd(sub);
+  // Signed up in the days of grace: the first period counts from before the
+  // signup (Pricing.grace), and its months are counted from there.
+  const start = sub.metadata.grace ? Pricing.addMonths(end, -months) : from;
   const monthly = monthlyFee(sub);
   const k = keikogiGiven(sub.metadata);
   const none: Leave = { applies: false, invoice: null, paid: 0, start, end, months, started: 0, monthly, keikogi: k.cost, keikogiCount: k.count, keep: 0, refund: 0 };
   if (months === 1 || sub.status === 'canceled' || pendingPayment(sub) || now >= end) return none;
   // The invoice whose lines cover the current period.
   const invoices = await st.invoices.list({ subscription: sub.id, status: 'paid', limit: 10 });
-  const inv = invoices.data.find((i) => feeLines(i).some((l) => l.period && Math.abs(l.period.start * 1000 - start) < 86400000));
+  const inv = invoices.data.find((i) => feeLines(i).some((l) => l.period && Math.abs(l.period.start * 1000 - from) < 86400000));
   if (!inv) return none;
   const paid = paidForFee(inv);
   return { applies: true, invoice: inv.id!, paid, start, end, months, monthly, keikogi: k.cost, keikogiCount: k.count,

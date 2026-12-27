@@ -6,7 +6,8 @@
 // a family pays go through a confirmation page first. /panel/app.js only adds
 // filtering the member list as you type.
 import type Stripe from 'stripe';
-import { KNOT, LANG_LABEL, esc, madrid, money, venueName } from '../data.ts';
+import { KNOT, LANG_LABEL, date, esc, madrid, money, venueName } from '../data.ts';
+import { graceStart } from '../refund.ts';
 import type { Debit } from '../debitfee.ts';
 import { UNDO, WHOLE, type ActionKind, type LogEntry } from '../actions.ts';
 import { CSS } from './style.ts';
@@ -541,7 +542,7 @@ export function historyOf(d: Detail): Event[] {
       ev.push({ t: Date.parse(inv.metadata.cash_at ?? '') || (paidAt ?? 0) * 1000, cls: 'g',
         html: `<b>Cobrado en efectivo</b> · ${esc(m(amt))}${inv.number ? ` · recibo ${esc(inv.number)}` : ''}${who ? `<small> · ${esc(who)}</small>` : ''}` });
     } else if (inv.status === 'paid' && paidAt) {
-      ev.push({ t: paidAt * 1000, cls: 'g', html: `${inv.billing_reason === 'subscription_create' ? (f.cash ? 'Primera cuota' : 'Primer cobro, hasta el primer día 5') : 'Cobrado'} · ${esc(m(amt))}` });
+      ev.push({ t: paidAt * 1000, cls: 'g', html: `${inv.billing_reason === 'subscription_create' ? (f.cash ? 'Primera cuota' : graceStart(inv) ? `Primera cuota, cuenta desde el ${date(graceStart(inv)!, 'es', false)}` : 'Primer cobro, hasta el primer día 5') : 'Cobrado'} · ${esc(m(amt))}` });
     } else if (inv.status === 'open' && f.cash) {
       ev.push({ t: (inv.created ?? 0) * 1000, cls: '', html: `Cuota en efectivo por cobrar · ${esc(m(amt))}` });
     } else if (inv.status === 'open' && (inv.attempt_count ?? 0) > 0) {
@@ -791,6 +792,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['27 de diciembre', 'Quien ya es miembro y se inscribe con su enlace <b>durante enero</b>, aunque sea después del día 5, puede elegir cualquier cuota. La paga entera y cuenta <b>desde el 5 de enero</b> (desde el 1 si paga en efectivo), como si se hubiera inscrito a tiempo.'],
   ['27 de diciembre', 'Quien se inscribe en la web por primera vez <b>aparece solo</b> en el Registro de socios y en la app del dojo, unos minutos después. Si se parece a alguien que ya está, espera a que se revise. No le llega la invitación a la app hasta que dirección la envía desde su ficha.'],
   ['26 de diciembre', 'Nuevo en «Pendiente»: <b>Recibos devueltos</b>. Cada domiciliación que el banco no paga nos cuesta 3,50 €. La primera en 12 meses la asume el dojo; desde la segunda, un botón los <b>añade a su próximo pago y les escribe el correo</b>, y otro los deja a cargo del dojo. Los dos se pueden deshacer.'],
   ['26 de diciembre', 'Nuevo en «Pendiente»: <b>Ingresar efectivo</b>. Cuando está cobrado el efectivo del mes, desde el <b>día 5</b>, dice cuánto hay que llevar al banco y de quién es, y sigue ahí hasta que pulses <b>Ingresado</b>. Los meses sin efectivo no sale.'],
@@ -873,7 +875,8 @@ const FAQ: [string, Faq[]][] = [
 <p>Si llega pasados los 14 días, ya no es un desistimiento sino una baja: el panel te lo dice y te ofrece darles de baja al final del periodo.</p>` },
     { q: 'Alguien que se dio de baja quiere volver', a: `<p>Que se inscriba otra vez en la web, con el mismo correo. Su historia sigue junta, y en su ficha verás «Ya fue miembro». No recibe otro keikogi si ya tuvo uno. Las cuotas que terminaron están en <b>Miembros → Antiguos miembros</b>.</p>` },
     { q: 'Quieren añadir o quitar a alguien, o cambiar a trimestral o anual', a: `<p>Hay que recalcular la cuota de toda la familia, y de momento lo hace quien mantiene la web. Pásale el nombre de la familia y lo que piden.</p>` },
-    { q: 'Los miembros de antes de 2027', a: `<p>Se pasan al sistema nuevo con un enlace personal que reciben por correo. En <b>Transición</b> ves quién lo ha hecho ya, a quién le falta y hasta cuándo tiene pagado cada uno; desde ahí puedes reenviar el enlace o marcar que alguien no sigue. La pestaña desaparece cuando hayan pasado todos.</p>` }
+    { q: 'Los miembros de antes de 2027', a: `<p>Se pasan al sistema nuevo con un enlace personal que reciben por correo. En <b>Transición</b> ves quién lo ha hecho ya, a quién le falta y hasta cuándo tiene pagado cada uno; desde ahí puedes reenviar el enlace o marcar que alguien no sigue. La pestaña desaparece cuando hayan pasado todos.</p>
+<p>Enero es un <b>mes de gracia</b>: quien se inscribe con su enlace después del día 5 paga entera la cuota que elija (mes, trimestre o año) y cuenta desde el 5 de enero, o desde el 1 si paga en efectivo.</p>` }
   ]],
   ['El dinero', [
     { q: '¿Cuándo llega el dinero al banco, y cuánto?', a: `<p>Stripe envía el <b>día 10</b> de cada mes a la cuenta de la asociación lo que ya está libre de tarjetas y domiciliaciones, sin sus comisiones. En <b>Dinero</b> ves los ingresos hechos, qué incluye cada uno, y los próximos.</p>

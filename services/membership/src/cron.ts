@@ -131,7 +131,7 @@ async function remittance(env: Env, st: Stripe, now: number) {
   const later: string[] = [];
   for (const s of await allOurs(st)) {
     if (!s.metadata.invite_id || !['active', 'trialing', 'past_due', 'incomplete'].includes(s.status)) continue;
-    const first = s.billing_cycle_anchor * 1000;
+    const first = s.metadata.grace ? Date.parse(`${s.metadata.grace}T08:00:00Z`) : s.billing_cycle_anchor * 1000;
     const name = esc(customerOf(s)?.name ?? s.id);
     if (first < monthEnd) moved.push(`${name} · primer cobro por Stripe el ${date(first, 'es')}`);
     else later.push(`${name} · desde ${date(first, 'es')}`);

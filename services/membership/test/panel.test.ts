@@ -476,10 +476,10 @@ describe('cash', () => {
     expect(p).toMatchObject({ collection_method: 'send_invoice', days_until_due: 6, billing_cycle_anchor: anchor / 1000 });
     expect(p.add_invoice_items).toBeUndefined();
   });
-  it('a late invite in cash puts the whole missed month on the first invoice', () => {
-    const p = cashParams({ customer: 'cus_x', items: [{ price: 'price_x', quantity: 1 }], anchorMs: Date.parse('2027-02-01T08:00:00Z'), proration: 'none', description: 'x', metadata: { method: 'cash' }, whole: { product: 'prod_x', amount: 3900 } });
-    expect(p.add_invoice_items).toEqual([{ price_data: { currency: 'eur', product: 'prod_x', unit_amount: 3900 }, quantity: 1 }]);
-    expect(p.proration_behavior).toBe('none');
+  it('in the days of grace a cash subscription starts on its day, so the first invoice is the whole fee', () => {
+    const from = Date.parse('2027-01-01T08:00:00Z');
+    const p = cashParams({ customer: 'cus_x', items: [{ price: 'price_x', quantity: 1 }], anchorMs: Date.parse('2027-04-01T08:00:00Z'), proration: 'create_prorations', from, description: 'x', metadata: { method: 'cash' } });
+    expect(p).toMatchObject({ backdate_start_date: from / 1000, proration_behavior: 'create_prorations' });
   });
   it('the panel shows the cash group, and asks before Cobrado with the amount', async () => {
     const env = testEnv();

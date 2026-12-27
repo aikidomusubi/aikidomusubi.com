@@ -10,6 +10,11 @@ import { sign, verify } from '../src/crypto.ts';
 import { outbox } from '../src/email/send.ts';
 import * as member from '../src/email/member.ts';
 import { CATALOG } from '../src/data.ts';
+import { Pricing, type Member } from '../src/pricing.ts';
+import { refundFor } from '../src/refund.ts';
+import { leaveQuote } from '../src/leave.ts';
+
+const FAMILY_MEMBERS = [1, 2, 3].map((slot) => ({ slot, cat: slot === 3 ? 'youth' : 'adult', rate: 'general' })) as unknown as Member[];
 
 beforeEach(() => { outbox.length = 0; });
 
@@ -199,11 +204,11 @@ describe('POST /withdrawal', () => {
 describe('an invited member who signs up around the first of January', () => {
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
   const FIRST = Date.parse('2027-01-05T08:00:00Z'), day = (s: unknown) => new Date(Number(s) * 1000).toISOString().slice(0, 10);
-  async function signup(at: string, method: 'cash' | 'stripe') {
+  async function signup(at: string, method: 'cash' | 'stripe', period = 'monthly', off = 0) {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date(at) });
     const env = testEnv({ ENVIRONMENT: 'test', STRIPE_SECRET_KEY: 'sk_test_x' });
     const { token } = await createInvite(env, { email: FAMILY.email, proration: 'none', anchor: FIRST, expires: Date.parse('2027-01-31T22:00:00Z') });
-    let sent: URLSearchParams | null = null;
+    let sent: URLSearchParams | null = null, n = 0;
     vi.stubGlobal('fetch', async (u: string | URL | Request, o?: RequestInit) => {
       const url = new URL(String(u instanceof Request ? u.url : u)), p = url.pathname, body = new URLSearchParams(String(o?.body ?? ''));
       const say = (x: unknown) => new Response(JSON.stringify(x), { headers: { 'content-type': 'application/json' } });
@@ -212,30 +217,71 @@ describe('an invited member who signs up around the first of January', () => {
       if (p === '/v1/payment_method_configurations') return say({ object: 'list', has_more: false, data: [{ id: 'pmc_x', name: 'Cuotas: tarjeta y SEPA', active: true }] });
       if (p === '/v1/customers' && o?.method === 'POST') return say({ id: 'cus_x' });
       if (p === '/v1/subscriptions' && o?.method === 'POST') { sent = body; return say({ id: 'sub_x' }); }
-      if (p === '/v1/checkout/sessions') { sent = body; return say({ id: 'cs_x', url: 'https://checkout.stripe.com/x' }); }
+      if (p === '/v1/checkout/sessions') {
+        // Stripe's own total: what is left of the period, each line rounded, plus the extra line
+        sent = body; n++;
+        const a = Number(body.get('subscription_data[billing_cycle_anchor]')) * 1000, months = CATALOG.periods[period].months;
+        const share = body.get('subscription_data[proration_behavior]') === 'none' ? 0 : (a - Date.now()) / (a - Pricing.addMonths(a, -months));
+        const lines = Pricing.price({ period: period as 'monthly', members: FAMILY_MEMBERS }, CATALOG).lineItems;
+        const total = lines.reduce((x: number, l) => x + Math.round(l.unitAmount * 100 * l.quantity * share), 0) + extra(body).reduce((x, y) => x + y, 0) + (n === 1 ? off : 0);
+        return say({ id: 'cs_x', url: 'https://checkout.stripe.com/x', amount_total: (paid = total) });
+      }
       return say({ object: 'list', has_more: false, data: [] });
     });
-    const res = await worker.fetch(post('/checkout', { ...FAMILY, invite: token, method }), env);
+    const res = await worker.fetch(post('/checkout', { ...FAMILY, invite: token, method, period }), env);
     expect(res.status).toBe(200);
     return sent! as URLSearchParams;
   }
-  // Laia, Marc and Pau's month, family discount included
-  const MONTH = 7700; // 39 + (39 − 15) + (29 − 15)
-  const extra = (b: URLSearchParams) => [...b].filter(([k]) => /add_invoice_items.*unit_amount/.test(k)).map(([, v]) => Number(v));
+  let paid = 0;
+  const extra = (b: URLSearchParams) => [...b].filter(([k]) => /price_data.*unit_amount/.test(k)).map(([, v]) => Number(v));
+  const FULL = (period: string) => Math.round(Pricing.price({ period: period as 'monthly', members: FAMILY_MEMBERS }, CATALOG).total * 100);
   it('in cash, before the 1st: from the 1st, and nothing else', async () => {
-    const b = await signup('2026-12-30T12:00:00Z', 'cash');
-    expect([day(b.get('billing_cycle_anchor')), extra(b)]).toEqual(['2027-01-01', []]);
+    const b = await signup('2026-12-30T12:00:00Z', 'cash', 'quarterly');
+    expect([day(b.get('billing_cycle_anchor')), b.get('backdate_start_date'), b.get('metadata[grace]')]).toEqual(['2027-01-01', null, null]);
   });
-  it.each(['2027-01-01T12:00:00Z', '2027-01-04T12:00:00Z', '2027-01-05T07:30:00Z', '2027-01-06T12:00:00Z', '2027-01-30T12:00:00Z'])('in cash, on %s: January whole, and the plan from February', async (at) => {
-    const b = await signup(at, 'cash');
-    expect([day(b.get('billing_cycle_anchor')), b.get('proration_behavior'), extra(b).length]).toEqual(['2027-02-01', 'none', 1]);
-    expect(extra(b)[0]).toBe(MONTH);
-  });
-  it('by card, before the 5th: the first charge on the 5th; after it, January whole that day', async () => {
-    const lines = (b: URLSearchParams) => [...b].filter(([k]) => /price_data.*unit_amount/.test(k)).length;
-    for (const [at, first, whole] of [['2027-01-04T12:00:00Z', '2027-01-05', 0], ['2027-01-12T12:00:00Z', '2027-02-05', 1]] as const) {
-      const b = await signup(at, 'stripe');
-      expect([day(b.get('subscription_data[billing_cycle_anchor]')), lines(b)]).toEqual([first, whole]);
+  it.each([['monthly', '2027-02-01'], ['quarterly', '2027-04-01'], ['annual', '2028-01-01']])('in cash, during January, %s: counts from the 1st, next on %s', async (period, next) => {
+    for (const at of ['2027-01-01T12:00:00Z', '2027-01-04T12:00:00Z', '2027-01-30T12:00:00Z']) {
+      const b = await signup(at, 'cash', period);
+      expect([day(b.get('backdate_start_date')), day(b.get('billing_cycle_anchor')), b.get('proration_behavior'), b.get('metadata[grace]')]).toEqual(['2027-01-01', next, 'create_prorations', '2027-01-01']);
     }
+  });
+  it('by card, before the 5th: nothing that day, whatever the plan', async () => {
+    const b = await signup('2027-01-04T12:00:00Z', 'stripe', 'quarterly');
+    expect([day(b.get('subscription_data[billing_cycle_anchor]')), b.get('subscription_data[proration_behavior]'), extra(b)]).toEqual(['2027-01-05', 'none', []]);
+  });
+  it.each([['monthly', '2027-02-05'], ['quarterly', '2027-04-05'], ['annual', '2028-01-05']])('by card, after the 5th, %s: the whole fee that day, next on %s', async (period, next) => {
+    // the last two: Stripe rounding a cent or two away from us, corrected
+    for (const [at, off] of [['2027-01-05T08:05:00Z', 0], ['2027-01-12T12:00:00Z', 0], ['2027-01-30T20:00:00Z', 1], ['2027-01-30T20:00:00Z', -2]] as const) {
+      const b = await signup(at, 'stripe', period, off);
+      // Checkout refuses a one-off line without proration
+      expect([day(b.get('subscription_data[billing_cycle_anchor]')), b.get('subscription_data[proration_behavior]'), b.get('subscription_data[metadata][grace]')]).toEqual([next, 'create_prorations', '2027-01-05']);
+      if (!off) expect(paid).toBe(FULL(period)); else expect(extra(b)).toHaveLength(1);
+    }
+  });
+  it('counts the months from the 5th for whoever leaves early, and the days for a withdrawal', async () => {
+    const at = (x: string) => Date.parse(x) / 1000, meta = { signup_id: 's', period: 'quarterly', grace: '2027-01-05', terms_version: '2027-01.3', m1: 'Ana García|adult|general|full' };
+    const inv = { id: 'in_1', status: 'paid', amount_paid: 9900, billing_reason: 'subscription_create', parent: { subscription_details: { metadata: meta } }, lines: { data: [
+      { amount: 9112, metadata: {}, period: { start: at('2027-01-12T12:00:00Z'), end: at('2027-04-05T08:00:00Z') } }, { amount: 788, metadata: {}, period: { start: at('2027-01-12T12:00:00Z'), end: at('2027-01-12T12:00:00Z') } }] } };
+    const st = { invoices: { list: async () => ({ data: [inv] }) } } as unknown as Stripe;
+    const sub = { id: 'sub_1', status: 'active', metadata: meta, latest_invoice: { ...inv, status: 'paid' }, items: { data: [{ current_period_start: at('2027-01-12T12:00:00Z'), current_period_end: at('2027-04-05T08:00:00Z') }] } } as unknown as Stripe.Subscription;
+    // 7 February: the second month, from 5 February, has begun
+    expect(await leaveQuote(st, sub, Date.parse('2027-02-07T12:00:00Z'))).toMatchObject({ applies: true, paid: 99, started: 2, start: FIRST });
+    const r = await refundFor(st, 'sub_1', Date.parse('2027-01-20T08:00:00Z'));
+    expect(r.lines[0]).toMatchObject({ start: FIRST, keep: 16.5, refund: 82.5 });   // 15 of 90 days
+  });
+  it('says so in the email, in the four languages, with the next charges', async () => {
+    for (const lang of ['es', 'ca', 'en', 'ja'] as const) for (const cash of [false, true]) {
+      await member.confirmation({ env: testEnv(), lang, to: 'x@example.com', toName: 'X', hello: 'X' }, {
+        people: [{ slot: 1, name: 'X Y', cat: 'adult', rate: 'general', kind: 'full', venue: null, sc: null, bym: null, amount: 99 }], period: 'quarterly',
+        signupMs: Date.parse('2027-01-12T12:00:00Z'), anchorMs: Date.parse('2027-04-05T08:00:00Z'), todayAmount: 99, method: { type: 'card', last4: '4242' }, processing: false, under14: false, keikogi: 0,
+        scVenues: [], withdrawBy: Date.parse('2027-01-26T12:00:00Z'), termsVersion: '2027-01.3', invited: true, graceMs: Date.parse(cash ? '2027-01-01T08:00:00Z' : '2027-01-05T08:00:00Z'), ...(cash ? { cashFirstBy: Date.parse('2027-01-17T12:00:00Z') } : {}) });
+    }
+    for (const m of outbox) expect(m.subject + m.text).not.toMatch(/[{}]|undefined|NaN/);
+    expect(outbox[0].text).toContain('la primera cuota, que cuenta desde el 5 de enero'); expect(outbox[0].text).toContain('abril, julio, octubre y enero');
+    expect(outbox[1].text).toContain('Antes del 17 de enero'); expect(outbox[1].text).toContain('que cuenta desde el 1 de enero');
+  });
+  it('in the last hour before the 5th: the whole fee, in a period no longer than the plan', async () => {
+    const b = await signup('2027-01-05T07:30:00Z', 'stripe', 'quarterly');
+    expect([b.get('subscription_data[billing_cycle_anchor]'), extra(b), paid]).toEqual([String(Date.parse('2027-04-05T07:30:00Z') / 1000), [], FULL('quarterly')]);
   });
 });

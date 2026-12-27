@@ -42,6 +42,9 @@ export async function confirmation(ctx: Ctx, o: {
   cashFirstBy?: number;
   // Came through an invite: a current member, whose paper form is on file.
   invited?: boolean;
+  // Signed up in the days of grace: today's payment is the whole first fee,
+  // which counts from this day, and the next is one period later.
+  graceMs?: number | null;
 }) {
   const L = ctx.lang;
   const c = E.confirmation;
@@ -64,7 +67,13 @@ export async function confirmation(ctx: Ctx, o: {
     B.p(esc(t(c.intro, L))),
     B.table(peopleRows(o.people, o.period, L, t(E.common.total_per, L, { unit: periodUnit(o.period, L) })), true),
     B.h4(t(c.when_h, L)),
-    B.dates(cash ? [
+    B.dates(o.graceMs ? [
+      t(cash ? E.cash.grace : c.grace, L, { date: date(o.signupMs, L, false), by: cash ? date(o.cashFirstBy!, L, false) : '',
+        amount: money(o.todayAmount ?? total(o.people), L), start: date(o.graceMs, L, false) }),
+      months === 1
+        ? t(cash ? E.cash.then : c.then, L, { amount })
+        : t(cash ? E.cash.then_q : c.then_q, L, { amount, months: monthNames(Pricing.chargeMonths(o.graceMs, months), L) })
+    ] : cash ? [
       o.todayAmount && o.todayAmount > 0
         ? t(E.cash.first, L, { by: date(o.cashFirstBy!, L, false), amount: money(o.todayAmount, L), first: date(o.anchorMs, L, false) })
         : t(c.today_none, L),

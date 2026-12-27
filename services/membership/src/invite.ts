@@ -21,7 +21,7 @@ export interface InvitePayload { i: string; p: 'none' | 'create_prorations'; a?:
 export interface InviteRecord { email: string; name?: string; lang?: string; created: number; used?: string; roster?: string }
 
 export type InviteCheck =
-  | { ok: true; id: string; proration: 'none' | 'create_prorations'; anchor: number | null; late: boolean; lateMonth: string | null; record: InviteRecord }
+  | { ok: true; id: string; proration: 'none' | 'create_prorations'; anchor: number | null; first: number | null; record: InviteRecord }
   | { ok: false; code: 'invite_invalid' | 'invite_expired' | 'invite_used' | 'invite_email' };
 
 export async function createInvite(env: Env, o: {
@@ -49,16 +49,9 @@ export async function checkInvite(env: Env, token: string, email: string, now: n
   if (rec.used) return { ok: false, code: 'invite_used' };
   if (rec.email !== email.trim().toLowerCase()) return { ok: false, code: 'invite_email' };
   const anchor = p.a && p.a > now + 3600_000 ? p.a : null;
-  // LATE: the first-charge day has gone by. Somebody switching in January who
-  // signs up on the 12th pays the WHOLE of January the day they sign up, and
-  // the plan they chose starts on the next 5th (decided 2026-12-11, and said
-  // at the assembly of 10 December: "paga el mes de enero entero"). It used
-  // to be Stripe's proration from the day of signup, which charged less the
-  // later somebody came, the opposite of what the 5th is meant to encourage.
-  // No proration: the month is one line of its own, added by checkout.ts.
-  const late = !!p.a && !anchor;
-  const lateMonth = late ? new Date(p.a!).toISOString().slice(0, 7) : null;
-  return { ok: true, id: p.i, proration: late ? 'none' : p.p, anchor, late, lateMonth, record: rec };
+  // Once the first-charge day has gone by there is no anchor here, and
+  // checkout.ts works out the days of grace from `first` (Pricing.grace).
+  return { ok: true, id: p.i, proration: p.p, anchor, first: p.a ?? null, record: rec };
 }
 
 // Spent on a completed checkout, not on the attempt: somebody who backs out of

@@ -43,6 +43,7 @@ confirmation:
   when_h:  { es: "Cuándo se cobra", ca: "Quan es cobra", en: "When it is charged", ja: "お支払い日" }
   today:   { es: "<b>{date}, {amount}</b>: los días hasta el {first}", ca: "<b>{date}, {amount}</b>: els dies fins al {first}", en: "<b>{date}, {amount}</b>: the days up to {first}", ja: "<b>{date}　{amount}</b>：{first}までの日割り分" }
   today_none: { es: "<b>Hoy no se cobra nada.</b>", ca: "<b>Avui no es cobra res.</b>", en: "<b>Nothing is charged today.</b>", ja: "<b>本日のお支払いはありません。</b>" }
+  grace:   { es: "<b>{date}, {amount}</b>: la primera cuota, que cuenta desde el {start}", ca: "<b>{date}, {amount}</b>: la primera quota, que compta des del {start}", en: "<b>{date}, {amount}</b>: the first fee, counting from {start}", ja: "<b>{date}　{amount}</b>：{start}からの初回の会費" }
   first:   { es: "<b>{date}, {amount}</b>: la primera cuota completa", ca: "<b>{date}, {amount}</b>: la primera quota completa", en: "<b>{date}, {amount}</b>: the first full fee", ja: "<b>{date}　{amount}</b>：最初の全額のお支払い" }
   then:    { es: "Después, <b>{amount}</b> cada día 5, hasta que te des de baja", ca: "Després, <b>{amount}</b> cada dia 5, fins que et donis de baixa", en: "Then <b>{amount}</b> on every 5th, until you cancel", ja: "以降、退会まで毎回5日に<b>{amount}</b>" }
   then_q:  { es: "Después, <b>{amount}</b> cada 5 de {months}, hasta que te des de baja", ca: "Després, <b>{amount}</b> cada 5 de {months}, fins que et donis de baixa", en: "Then <b>{amount}</b> every 5 {months}, until you cancel", ja: "以降、退会まで{months}の5日に<b>{amount}</b>" }
@@ -393,6 +394,11 @@ cash:
     ca: "<b>Abans del {by}, {amount} en efectiu</b>: els dies fins al {first}. Al dojo, a la persona de la junta que hi sigui."
     en: "<b>By {by}, {amount} in cash</b>: the days up to {first}. At the dojo, to whichever board member is there."
     ja: "<b>{by}までに現金で{amount}</b>：{first}までの日割り分。道場にいる役員にお支払いください。"
+  grace:
+    es: "<b>Antes del {by}, {amount} en efectivo</b>: la primera cuota, que cuenta desde el {start}. En el dojo, a la persona de la junta que esté."
+    ca: "<b>Abans del {by}, {amount} en efectiu</b>: la primera quota, que compta des del {start}. Al dojo, a la persona de la junta que hi sigui."
+    en: "<b>By {by}, {amount} in cash</b>: the first fee, counting from {start}. At the dojo, to whichever board member is there."
+    ja: "<b>{by}までに現金で{amount}</b>：{start}からの初回の会費。道場にいる役員にお支払いください。"
   full:
     es: "<b>Del {from} al {by}, {amount} en efectivo</b>: la primera cuota completa"
     ca: "<b>Del {from} al {by}, {amount} en efectiu</b>: la primera quota completa"
@@ -551,13 +557,13 @@ transition:
     ca: "Millor abans del {date}. L'enllaç és només per a aquest correu i serveix fins al {end}."
     en: "Best before {date}. The link is for this email address only and works until {end}."
     ja: "{date}までのお手続きをおすすめします。このリンクはこのメールアドレス専用で、{end}まで有効です。"
-  # After the switch month's 5th the link still works, and that month is
-  # charged whole on the day of signup (src/invite.ts, decided 2026-12-11).
+  # After the switch month's 5th the link still works: the chosen plan is paid
+  # whole on the day of signup and counts from the 5th (Pricing.grace, 27 December 2026).
   late:
-    es: "Si te das de alta después del 5 de {month}, ese día se cobra {month} entero."
-    ca: "Si et dones d'alta després del 5 de {month}, aquell dia es cobra {month} sencer."
-    en: "If you sign up after {month} 5, the whole of {month} is charged that day."
-    ja: "{month}5日を過ぎてからお手続きされた場合は、手続き当日に{month}分の会費を全額お支払いいただきます。"
+    es: "Si te das de alta después del 5 de {month}, ese día se cobra entera la cuota que elijas, contando desde el 5 de {month}."
+    ca: "Si et dones d'alta després del 5 de {month}, aquell dia es cobra sencera la quota que triïs, comptant des del 5 de {month}."
+    en: "If you sign up after {month} 5, the plan you choose is charged in full that day, counting from {month} 5."
+    ja: "{month}5日を過ぎてからお手続きされた場合は、お選びのプランの会費を手続き当日に全額お支払いいただきます（{month}5日から起算）。"
   remittance:
     es: "El recibo del banco de {month} es el último. No tienes que hacer nada en tu banco."
     ca: "El rebut del banc de {month} és l'últim. No has de fer res al teu banc."

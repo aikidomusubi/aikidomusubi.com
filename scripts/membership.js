@@ -469,11 +469,11 @@
       var cash = isCash();
       var anchor = P.nextAnchor(NOW, cash ? P.CASH.day : 5);
       var items = [];
-      // An invited member who signs up once their first month is under way pays
-      // that month whole, and has to read so before accepting.
-      var missed = invited ? P.missedMonth(firstCharge, NOW, cash) : null;
-      var month = missed ? fill(U.tl_whole, { month: U.months[P.madridDate(missed).m - 1] }) : '';
-      var monthly = missed ? F.money(P.price({ period: 'monthly', members: members() }, CAT).total) : '';
+      // An invited member past their first day pays the plan whole and counts from
+      // that day, and has to read so before accepting.
+      var grace = invited ? P.grace(firstCharge, NOW, cash, months) : null;
+      var since = grace ? fill(U.tl_grace, { date: F.date(grace.start, false) }) : '';
+      if (grace) anchor = grace.start;
       $('#su-method-line', box).textContent = fill(U.method_line, { method: cash ? U.method_cash : U.method_stripe });
       if (cash) {
         // Cash: nothing online. The first payment within CASH.firstDays, then
@@ -484,12 +484,12 @@
           items.push(['now', '<b>' + fill(U.tl_cash_first, { by: F.date(NOW + P.CASH.firstDays * 86400000, false), amount: F.money(P.prorated(res.total, NOW, anchor, months)) }) + '</b> · ' + fill(U.tl_today_sub, { date: F.date(anchor, false) })]);
           items.push(['', '<b>' + F.date(P.withdrawalDeadline(NOW), false) + '</b> · ' + U.tl_withdraw]);
         }
-        if (missed) items.push(['now', '<b>' + fill(U.tl_cash_whole, { by: F.date(NOW + P.CASH.firstDays * 86400000, false), amount: monthly }) + '</b> · ' + month]);
-        items.push(['', '<b>' + fill(U.tl_cash_full, { from: F.date(anchor, false), by: F.date(by(anchor), false), amount: F.money(res.total) }) + '</b> · ' + U.tl_first + (months > 1 && !invited ? '. ' + U.tl_keikogi : '')]);
+        if (grace) items.push(['now', '<b>' + fill(U.tl_cash_whole, { by: F.date(NOW + P.CASH.firstDays * 86400000, false), amount: F.money(res.total) }) + '</b> · ' + since]);
+        else items.push(['', '<b>' + fill(U.tl_cash_full, { from: F.date(anchor, false), by: F.date(by(anchor), false), amount: F.money(res.total) }) + '</b> · ' + U.tl_first + (months > 1 && !invited ? '. ' + U.tl_keikogi : '')]);
         items.push(['', months === 1 ? fill(U.tl_cash_then, { amount: '<b>' + F.money(res.total) + '</b>' })
           : fill(U.tl_cash_then_q, { amount: '<b>' + F.money(res.total) + '</b>', months: F.list(P.chargeMonths(anchor, months).map(function (m) { return U.months[m]; })) })]);
-      } else if (missed) {
-        items.push(['now', '<b>' + fill(U.tl_today_whole, { amount: monthly }) + '</b> · ' + month]);
+      } else if (grace) {
+        items.push(['now', '<b>' + fill(U.tl_today_whole, { amount: F.money(res.total) }) + '</b> · ' + since]);
       } else if (invited) {
         items.push(['now', '<b>' + U.tl_nothing + '</b>']);
       } else {
@@ -497,8 +497,8 @@
         items.push(['now', '<b>' + fill(U.tl_today, { amount: F.money(today) }) + '</b> · ' + fill(U.tl_today_sub, { date: F.date(anchor, false) })]);
         items.push(['', '<b>' + F.date(P.withdrawalDeadline(NOW), false) + '</b> · ' + U.tl_withdraw]);
       }
-      if ((!invited || missed) && !cash) {
-        items.push(['', '<b>' + F.date(anchor, false) + ', ' + F.money(res.total) + '</b> · ' + U.tl_first + (months > 1 && !invited ? '. ' + U.tl_keikogi : '')]);
+      if ((!invited || grace) && !cash) {
+        if (!grace) items.push(['', '<b>' + F.date(anchor, false) + ', ' + F.money(res.total) + '</b> · ' + U.tl_first + (months > 1 && !invited ? '. ' + U.tl_keikogi : '')]);
         var then = months === 1 ? fill(U.tl_then, { amount: '<b>' + F.money(res.total) + '</b>' })
           : fill(U.tl_then_q, { amount: '<b>' + F.money(res.total) + '</b>', months: F.list(P.chargeMonths(anchor, months).map(function (m) { return U.months[m]; })) });
         items.push(['', then]);

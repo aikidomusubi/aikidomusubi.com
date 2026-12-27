@@ -215,12 +215,12 @@ describe('running it', () => {
     await step(env, roca, D('2026-12-07T08:00:00Z'), true);
     const token = decodeURIComponent(roca.link!.split('invitacion=')[1]);
     const ok = await checkInvite(env, token, 'laia@example.com', D('2026-12-10T10:00:00Z'));
-    expect(ok).toMatchObject({ ok: true, proration: 'none', anchor: D('2027-01-05T08:00:00Z'), late: false });
+    expect(ok).toMatchObject({ ok: true, proration: 'none', anchor: D('2027-01-05T08:00:00Z'), first: D('2027-01-05T08:00:00Z') });
     expect(await checkInvite(env, token, 'marc@example.com', D('2026-12-10T10:00:00Z'))).toMatchObject({ ok: false, code: 'invite_email' });
     // Signing up on 12 January, after the 5th: the whole of January that day,
     // no proration, and the plan from 5 February (decided 2026-12-11).
-    expect(await checkInvite(env, token, 'laia@example.com', D('2027-01-12T10:00:00Z'))).toMatchObject({ ok: true, anchor: null, late: true, lateMonth: '2027-01', proration: 'none' });
-    expect(await checkInvite(env, token, 'laia@example.com', D('2027-01-04T10:00:00Z'))).toMatchObject({ ok: true, late: false, lateMonth: null });
+    expect(await checkInvite(env, token, 'laia@example.com', D('2027-01-12T10:00:00Z'))).toMatchObject({ ok: true, anchor: null, first: D('2027-01-05T08:00:00Z') });
+    expect(await checkInvite(env, token, 'laia@example.com', D('2027-01-04T10:00:00Z'))).toMatchObject({ ok: true, anchor: D('2027-01-05T08:00:00Z') });
 
     const view = await inviteView(env, token, D('2026-12-10T10:00:00Z'));
     expect(view).toMatchObject({ email: 'laia@example.com', hello: 'Laia', paidUntil: '2026-12-31' });

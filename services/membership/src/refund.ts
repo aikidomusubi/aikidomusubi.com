@@ -9,6 +9,13 @@
 import type Stripe from 'stripe';
 import { feeLines, paidForFee } from './debitfee.ts';
 
+// The day a membership signed up for in the days of grace counts from: its
+// first invoice covers from that day, not from the signup (Pricing.grace).
+export function graceStart(inv: Stripe.Invoice): number | null {
+  const day = inv.billing_reason === 'subscription_create' ? inv.parent?.subscription_details?.metadata?.grace : null;
+  return day ? Date.parse(`${day}T08:00:00Z`) : null;
+}
+
 export interface RefundLine { invoice: string; paid: number; start: number; end: number; keep: number; refund: number }
 
 export async function refundFor(st: Stripe, subId: string, atMs: number): Promise<{ lines: RefundLine[]; total: number }> {
@@ -18,7 +25,7 @@ export async function refundFor(st: Stripe, subId: string, atMs: number): Promis
     const paid = paidForFee(inv);
     if (paid <= 0) continue;
     const ps = feeLines(inv).map((l) => l.period).filter(Boolean);
-    const start = Math.min(...ps.map((p) => p.start)) * 1000;
+    const start = graceStart(inv) ?? Math.min(...ps.map((p) => p.start)) * 1000;
     const end = Math.max(...ps.map((p) => p.end)) * 1000;
     const span = Math.max(end - start, 1);
     const used = Math.min(Math.max(atMs - start, 0), span);

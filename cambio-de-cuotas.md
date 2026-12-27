@@ -5,7 +5,7 @@ description: "Qué cambia para los socios actuales con las cuotas 2027: lo pagad
 permalink: /cambio-de-cuotas/
 lang: es
 i18n-ref: fee-change-Q7mVt3Lk
-last_modified: 2026-12-10
+last_modified: 2026-12-27
 # TEMPORARY: the move of current members to the 2027 fee system. Out of the
 # sitemap and the index. Delete these four pages, and the band on /cuotas/
 # (fees.yml, current_url / current_until), once every current member has
@@ -28,7 +28,7 @@ En enero cambian las cuotas y la forma de pagarlas. Para ti, esto es lo que sign
 
 ## ¿Qué me toca?
 
-**Si pagas mes a mes, o tienes pagado hasta el 31 de diciembre:** pasas al sistema nuevo en enero. En diciembre te llega un correo con tu situación y tu enlace. Si pagas por el banco, el recibo de diciembre es el último y no tienes que hacer nada en tu banco. El primer cobro nuevo es el 5 de enero, con tarjeta o domiciliación, o del 1 al 5 de enero en efectivo en el dojo. Hazlo antes del 31 de diciembre: el enlace sigue funcionando en enero, pero si te das de alta después del 5 de enero, ese día se cobra enero entero.
+**Si pagas mes a mes, o tienes pagado hasta el 31 de diciembre:** pasas al sistema nuevo en enero. En diciembre te llega un correo con tu situación y tu enlace. Si pagas por el banco, el recibo de diciembre es el último y no tienes que hacer nada en tu banco. El primer cobro nuevo es el 5 de enero, con tarjeta o domiciliación, o del 1 al 5 de enero en efectivo en el dojo. Hazlo antes del 31 de diciembre: el enlace sigue funcionando en enero, pero si te das de alta después del 5 de enero, ese día se cobra entera la cuota que elijas, contando desde el 5 de enero.
 
 **Si tienes pagado un periodo que acaba en 2027:** no tienes que hacer nada ahora. En diciembre te escribimos para confirmar hasta cuándo lo tienes pagado. El día 10 de tu último mes pagado te llega tu enlace, y desde el mes siguiente pagas la cuota nueva. El semestre ya no existe: entonces eliges mes, trimestre o año.
 

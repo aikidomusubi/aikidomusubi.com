@@ -239,15 +239,20 @@
     return a;
   }
 
-  // An invite's first charge is the 5th of a month (`firstMs`). Whoever signs up
-  // once that month is under way pays it whole: with a card or a bank debit from
-  // the 5th, and in cash from the 1st, when the month's cash invoice would have
-  // gone out. Returns firstMs when that month has been missed, otherwise null.
-  function missedMonth(firstMs, nowMs, cash) {
+  // An invite's first charge is the 5th of a month (`firstMs`), or the 1st when
+  // it is paid in cash. Whoever signs up later, while the link still works, is
+  // treated as if they had signed up in time (Juanma, 27 December 2026): the plan
+  // they choose is paid whole, counts from `start`, and is next charged on
+  // `anchor`. Null when that day is still to come. Stripe refuses a first period
+  // longer than the plan's own, hence the smaller of the two for a signup in the
+  // last hour before `start`.
+  function grace(firstMs, nowMs, cash, months) {
     if (!firstMs) return null;
     var d = new Date(firstMs);
-    var due = cash ? Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), CASH.day, 8, 0, 0) : firstMs;
-    return due > nowMs + 3600000 ? null : firstMs;
+    var start = cash ? Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), CASH.day, 8, 0, 0) : firstMs;
+    if (start > nowMs + 3600000) return null;
+    while (addMonths(start, months) <= nowMs + 3600000) start = addMonths(start, months);
+    return { start: start, anchor: Math.min(addMonths(start, months), addMonths(nowMs, months)) };
   }
 
   function addMonths(ms, n) {
@@ -330,7 +335,7 @@
     familyFee: familyFee,
     familyOff: familyOff,
     nextAnchor: nextAnchor,
-    missedMonth: missedMonth,
+    grace: grace,
     CASH: CASH,
     addMonths: addMonths,
     prorated: prorated,

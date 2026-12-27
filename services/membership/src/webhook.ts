@@ -7,6 +7,7 @@
 import type Stripe from 'stripe';
 import type { Env } from './env.ts';
 import { flag } from './env.ts';
+import { graceStart } from './refund.ts';
 import { CATALOG, esc, isoDay, money, periodName, venueName, date } from './data.ts';
 import { log } from './http.ts';
 import { members as metaMembers, slots } from './meta.ts';
@@ -104,6 +105,9 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
   const period = meta.period as PeriodId;
   const anchor = sub.billing_cycle_anchor * 1000;
   const signupMs = sub.created * 1000;
+  // Signed up in the days of grace: the fee counts from this day (Pricing.grace).
+  const grace = meta.grace ? Date.parse(`${meta.grace}T08:00:00Z`) : null;
+  const first = grace ?? anchor;
   const inv = sub.latest_invoice && typeof sub.latest_invoice !== 'string' ? sub.latest_invoice : null;
   const todayAmount = inv ? inv.amount_due / 100 : null;
   const now = Date.now();
@@ -120,7 +124,7 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
     await member.confirmation(ctx, {
       people, period, signupMs, anchorMs: anchor, todayAmount, method: method(sub), processing,
       under14, keikogi, scVenues, withdrawBy: Date.parse(meta.withdraw_by + 'T12:00:00Z'), termsVersion: meta.terms_version,
-      invited: !!meta.invite_id,
+      invited: !!meta.invite_id, graceMs: grace,
       ...(cash && inv ? { cashFirstBy: payByMs(inv) } : {})
     });
   }
@@ -147,13 +151,13 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
       action: { label: 'Pedido', href: await actionUrl(env, 'keikogi_ordered', sub.id, m.slot) } });
   }
   if (meta.invite_id) {
-    items.push({ title: `Remesa del banco: no incluyas a ${customerOf(sub)?.name ?? 'esta familia'} desde ${date(anchor, 'es').replace(/^\d+ de /, '')}`,
-      sub: `Su primer cobro por Stripe es el ${date(anchor, 'es')}. Si pasas la remesa de ese mes, pagaría dos veces.` });
+    items.push({ title: `Remesa del banco: no incluyas a ${customerOf(sub)?.name ?? 'esta familia'} desde ${date(first, 'es').replace(/^\d+ de /, '')}`,
+      sub: `${grace ? 'Su primera cuota por Stripe cuenta desde el' : 'Su primer cobro por Stripe es el'} ${date(first, 'es')}. Si pasas la remesa de ese mes, pagaría dos veces.` });
   }
   const rows: [string, string][] = people.map((p) => [personLabel(p, 'es', offFor(p, period)), money(p.amount, 'es')]);
   rows.push([`Total ${periodName(period, 'es')}`, money(total(people), 'es')]);
   await admin(env,
-    `Nueva inscripción${cash ? ' en efectivo' : ''} · ${people.length} ${people.length === 1 ? 'persona' : 'personas'} · ${periodName(period, 'es')} · primer cobro ${date(anchor, 'es', false)}`,
+    `Nueva inscripción${cash ? ' en efectivo' : ''} · ${people.length} ${people.length === 1 ? 'persona' : 'personas'} · ${periodName(period, 'es')} · ${grace ? 'cuenta desde el' : 'primer cobro'} ${date(first, 'es', false)}`,
     'Inscripción', [
       B.h('Nueva inscripción'),
       B.p(cash
@@ -191,7 +195,8 @@ async function asyncFailed(env: Env, st: Stripe, session: Stripe.Checkout.Sessio
 // billing_reason "subscription_cycle". That date opens the keikogi (once the
 // 14 days are also over) and switches renewal notices on.
 async function paid(env: Env, st: Stripe, inv: Stripe.Invoice) {
-  if (inv.billing_reason !== 'subscription_cycle') return;
+  // In the days of grace the first invoice IS a full period (src/refund.ts).
+  if (inv.billing_reason !== 'subscription_cycle' && !graceStart(inv)) return;
   const id = invoiceSub(inv);
   if (!id) return;
   const sub = await subscription(st, id);

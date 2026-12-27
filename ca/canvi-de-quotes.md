@@ -5,7 +5,7 @@ description: "Què canvia per als socis actuals amb les quotes 2027: el que has 
 permalink: /ca/canvi-de-quotes/
 lang: ca
 i18n-ref: fee-change-Q7mVt3Lk
-last_modified: 2026-12-10
+last_modified: 2026-12-27
 sitemap: false
 ---
 
@@ -24,7 +24,7 @@ Al gener canvien les quotes i la manera de pagar-les. Per a tu, això és el que
 
 ## Què em toca?
 
-**Si pagues mes a mes, o tens pagat fins al 31 de desembre:** passes al sistema nou al gener. Al desembre t'arriba un correu amb la teva situació i el teu enllaç. Si pagues pel banc, el rebut de desembre és l'últim i no has de fer res al teu banc. El primer cobrament nou és el 5 de gener, amb targeta o domiciliació, o de l'1 al 5 de gener en efectiu al dojo. Fes-ho abans del 31 de desembre: l'enllaç continua funcionant al gener, però si et dones d'alta després del 5 de gener, aquell dia es cobra el gener sencer.
+**Si pagues mes a mes, o tens pagat fins al 31 de desembre:** passes al sistema nou al gener. Al desembre t'arriba un correu amb la teva situació i el teu enllaç. Si pagues pel banc, el rebut de desembre és l'últim i no has de fer res al teu banc. El primer cobrament nou és el 5 de gener, amb targeta o domiciliació, o de l'1 al 5 de gener en efectiu al dojo. Fes-ho abans del 31 de desembre: l'enllaç continua funcionant al gener, però si et dones d'alta després del 5 de gener, aquell dia es cobra sencera la quota que triïs, comptant des del 5 de gener.
 
 **Si tens pagat un període que acaba el 2027:** no has de fer res ara. Al desembre t'escrivim per confirmar fins quan el tens pagat. El dia 10 del teu últim mes pagat t'arriba el teu enllaç, i a partir del mes següent pagues la quota nova. El semestre ja no existeix: aleshores tries mes, trimestre o any.
 

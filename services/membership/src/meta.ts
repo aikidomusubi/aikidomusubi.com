@@ -21,6 +21,8 @@
 //   debit_fails    the direct debits the bank refused, and who paid what each cost
 //   debit_from     from when that can be asked of who joined under older terms
 //                  (both in src/debitfee.ts)
+//   grace          the day the first period counts from, when a current member
+//                  signed up after it (YYYY-MM-DD; Pricing.grace)
 //   first_full     the day the first full period was paid (YYYY-MM-DD)
 //
 // Nothing here is payment data, an ID number, health data or free text the
