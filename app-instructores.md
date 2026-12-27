@@ -5,7 +5,7 @@ description: "Cómo pasar lista con la app del dojo en tres pasos, cómo entrar 
 permalink: /app/instructores/
 lang: es
 i18n-ref: app-instructors-Vd3kR8sN
-last_modified: 2026-12-24
+last_modified: 2026-12-27
 no_analytics: true
 # TEMPORARY: the tutorial for the instructors while the app starts. Spanish only,
 # out of the sitemap and the index. To remove it: this file, _includes/app-shot.html,
@@ -17,7 +17,7 @@ sitemap: false
 <h1>La app del dojo, para instructores</h1>
 <p>Al acabar tu clase, marca en el móvil quién ha venido. Eso es lo único imprescindible, y se tarda menos de un minuto.</p>
 
-<div class="ig-go"><a class="ig-btn" href="/app/">Abrir la app</a><p>Para instructores, desde el lunes 28 de diciembre.</p></div>
+<div class="ig-go"><a class="ig-btn" href="/app/">Abrir la app</a><p>Ya está abierta para los instructores.</p></div>
 
 <section class="ig-sec" aria-labelledby="ig-lista"><h2 id="ig-lista">Pasar lista, en tres pasos</h2>
 <ol class="ig-steps ig-three ig-big">
@@ -44,16 +44,15 @@ sitemap: false
     <div class="ig-t"><b>Ponla en tu pantalla de inicio</b><span>La app te dice cómo, en iPhone y en Android. Al abrirla desde el icono te pide entrar una vez más.</span></div></li>
 </ol></section>
 
-<section class="ig-sec ig-band" aria-labelledby="ig-libro"><h2 id="ig-libro">Antes del lunes: tu libro de yudansha</h2>
+<section class="ig-sec ig-band" aria-labelledby="ig-libro"><h2 id="ig-libro">Tu libro de yudansha</h2>
 <div class="ig-two"><div><p>Envíame <b>por privado</b>, no al grupo, dos fotos:</p>
 <ol class="ig-ol"><li>La <b>primera página</b>, con tu número del Aikikai.</li><li>La página con <b>tus grados</b>, con sus fechas y sus números.</li></ol></div>
 <div><p>Con ellas completo tu perfil en la app. Y me ahorra pedírtelo cada vez que hay que rellenar un formulario del Aikikai: un examen de dan, una visita al Hombu Dojo…</p></div></div></section>
 
 <section class="ig-sec" aria-labelledby="ig-fechas"><h2 id="ig-fechas">Las fechas</h2>
 <ol class="ig-dates">
-  <li><b>Hasta el dom 27 dic</b><span>Me envías las fotos de tu libro y preparo tu perfil.</span></li>
-  <li class="ig-key"><b>Lun 28 dic</b><span>La app se abre, solo para instructores. Entra, instálala y pasa lista en tu clase.</span></li>
-  <li><b>Del 28 al 31 dic</b><span>Son días de prueba. Toca todo lo que quieras: el 1 de enero esas listas se borran solas.</span></li>
+  <li class="ig-key"><b>Dom 27 dic</b><span>La app ya está abierta, solo para instructores. Entra, instálala y envíame las fotos de tu libro.</span></li>
+  <li><b>Del 28 al 31 dic</b><span>Son días de prueba. Pasa lista en tus clases y toca todo lo que quieras: el 1 de enero esas listas se borran solas.</span></li>
   <li class="ig-key"><b>Vie 1 ene</b><span>Todo empieza a contar. La primera clase es la del sábado 2, a las 7:30.</span></li>
   <li class="ig-key"><b>Jue 7 ene</b><span>La app llega a todos los miembros, con un correo. Es normal que esos días te pregunten.</span></li>
   <li><b>Resto de enero</b><span>Me cuentas qué falla o qué falta, y lo voy arreglando.</span></li>
