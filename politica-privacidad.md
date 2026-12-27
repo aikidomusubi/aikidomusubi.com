@@ -5,7 +5,7 @@ description: Qué datos personales tratamos, con qué finalidad y base legal, du
 permalink: /politica-privacidad/
 lang: es
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-26
+last_modified: 2026-12-27
 ---
 
 # Política de Privacidad
@@ -67,14 +67,15 @@ Para la inscripción de menores de 14 años, es imprescindible el **consentimien
 - **Base jurídica:** su consentimiento, prestado a través del aviso de cookies. Consulte la [Política de Cookies](/politica-cookies/) para más información.
 
 ### g) La aplicación para miembros {#app}
-- **Datos:** nombre, nombre en japonés, correo, teléfono, fecha de nacimiento, fecha de alta, idioma, grados y exámenes, número de miembro del Aikikai si lo tiene, las clases a las que viene, los seminarios y las visitas a otros dojos, los sellos y logros, sus preferencias y, si quiere ponerla, una foto. De la cuota, una copia de lo que consta en Stripe: tipo, importe, forma de pago, recibos y estado; nunca el número de la tarjeta ni el de la cuenta.
+- **Datos:** nombre, nombre en japonés, correo, teléfono, fecha de nacimiento, fecha de alta, idioma, grados y exámenes, número de miembro del Aikikai si lo tiene, las clases a las que viene, los seminarios y las visitas a otros dojos, los sellos y logros, sus preferencias y, si quiere ponerla, una foto. De la cuota, una copia de lo que consta en Stripe: tipo, importe, forma de pago, recibos y estado; nunca el número de la tarjeta ni el de la cuenta. También, cuándo se le invitó a usarla.
+- **De dónde salen:** de su inscripción, con la que la ficha se crea sola; del registro de socios, que completa lo que falte; de los instructores, que pasan lista; y de usted.
 - **Datos técnicos:** los dispositivos en los que ha entrado (tipo y fecha), la clave pública de Face ID, huella o similar si la activa (la huella y la cara no salen nunca de su teléfono), la dirección de los avisos si los activa y la dirección IP, para frenar los intentos de acceso.
 - **Finalidad:** llevar el registro de asistencia, los grados y los exámenes, enseñarle su práctica y su cuota, enviarle los avisos que elija y gestionar el dojo.
 - **Base jurídica:** la relación asociativa y el contrato de cuota (art. 6.1.b RGPD); su consentimiento para la foto y los avisos en el móvil (art. 6.1.a RGPD), que puede retirar en la propia app; y el interés legítimo en la seguridad del servicio (art. 6.1.f RGPD).
 - **Quién los ve:** usted; los instructores, la foto, el grado y la asistencia; la dirección del dojo, la ficha completa; y tesorería, la cuota. Los demás miembros no ven nada suyo. No se toman decisiones automatizadas: quién se presenta a un examen lo decide el instructor.
 - **Menores:** su perfil lo lleva su padre, madre o tutor. A partir de los 12 años, quien lo lleva puede abrirle un acceso propio en su móvil, que no muestra la cuota, los recibos ni los datos de contacto, y puede cerrarlo en cualquier momento.
 - **Dónde se guardan:** en una base de datos de Cloudflare situada en la Unión Europea. Los avisos en el móvil llegan cifrados a través del servicio de su teléfono o navegador (Apple, Google o Mozilla). Cada día se guarda una copia de seguridad en la misma carpeta privada de Google Drive que el registro de socios.
-- **Si viene de prueba o de visita:** el instructor apunta en la lista su nombre, las clases a las que viene y, si lo hay, quién le ha invitado, para saber quién está en el tatami y reconocerle cuando vuelva (interés legítimo, art. 6.1.f RGPD). Solo lo ven los instructores y la dirección del dojo. Se borra a los cinco años de su última visita, o antes si lo pide.
+- **Si viene de prueba o de visita:** el instructor apunta en la lista su nombre, las clases a las que viene y, si lo hay, quién le ha invitado, para saber quién está en el tatami y reconocerle cuando vuelva (interés legítimo, art. 6.1.f RGPD). Solo lo ven los instructores y la dirección del dojo. Si después se hace miembro, la dirección puede unir esas visitas a su ficha, donde solo constan las clases desde su inscripción. Se borra a los cinco años de su última visita, o antes si lo pide.
 - **Durante cuánto tiempo:** mientras sea miembro. Al darse de baja, la ficha se archiva durante los plazos del apartado 3, o se borra antes si lo pide. Los avisos, unos 200 días; un dispositivo sin usar, 90 días; la dirección IP, 2 días como máximo en la app y 7 en los registros del servicio. Las copias de seguridad, 60 días como máximo. En la app puede descargar una copia de sus datos y borrar su cuenta.
 
 ## 3. ¿Durante cuánto tiempo conservamos los datos?
@@ -91,7 +92,7 @@ Con carácter general, la Asociación no cede datos a terceros, salvo obligació
 - **Administraciones públicas y organismos oficiales**, cuando exista una obligación legal.
 - **Federaciones deportivas y entidades aseguradoras**, para la tramitación de licencias y seguros deportivos, cuando proceda.
 - **Stripe Payments Europe, Ltd.** (Irlanda), que procesa el pago de la cuota en nombre de la Asociación como encargado del tratamiento y, para sus propios fines (prevención del fraude, obligaciones legales y de conocimiento del cliente), como responsable independiente.
-- **Cloudflare, Inc.**, que aloja la aplicación para miembros y el servicio que recibe la inscripción y el formulario de desistimiento, y guarda una copia parcial y temporal del registro de socios, sin números de documento, para comprobar las cuotas; y **Sendinblue SAS (Brevo)**, en Francia, que envía los correos de la cuota, ambos como encargados del tratamiento.
+- **Cloudflare, Inc.**, que aloja la aplicación para miembros y el servicio que recibe la inscripción y el formulario de desistimiento, y guarda una copia parcial y temporal del registro de socios, sin números de documento, para comprobar las cuotas; y **Sendinblue SAS (Brevo)**, en Francia, que envía los correos de la cuota y de la aplicación, ambos como encargados del tratamiento.
 - **Google Ireland Ltd.**, en cuyos servicios se guarda el registro de socios y alumnos (Google Drive, en una carpeta privada) y se gestiona el correo de la Asociación (Gmail), y **Hover (Tucows)**, en Canadá, que aloja los buzones de correo. Canadá cuenta con una decisión de adecuación de la Comisión Europea.
 - **La Fundación Aikikai** (Aikikai Hombu Dojo, Tokio, Japón), para registrar los grados: nombre, fecha de nacimiento, nacionalidad y grado. Japón cuenta con una decisión de adecuación de la Comisión Europea.
 - **Proveedores de servicios que actúan como encargados del tratamiento**, tales como el proveedor de alojamiento web (GitHub, Inc.) y el proveedor de herramientas de analítica (Google). Estos proveedores solo tratan los datos conforme a nuestras instrucciones.

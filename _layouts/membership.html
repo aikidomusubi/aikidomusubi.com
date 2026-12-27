@@ -131,6 +131,7 @@
   <ol class="mb-howto">
     {%- for s in AP.how %}<li><span>{{ s[L] }}</span></li>{% endfor %}
   </ol>
+  <p><a href="{{ site.data.appguide.urls[L] }}">{{ AP.guide[L] }}</a></p>
   <p class="mb-small"><a href="{{ AP.privacy_url[L] }}">{{ AP.privacy[L] }}</a> · <a href="mailto:info@aikidomusubi.com">{{ AP.help[L] }}: info@aikidomusubi.com</a></p>
 
   {%- elsif page.kind == 'withdrawal' %}

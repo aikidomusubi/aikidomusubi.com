@@ -5,7 +5,7 @@ description: Quines dades personals tractem, amb quina finalitat i base legal, d
 permalink: /ca/politica-privadesa/
 lang: ca
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-26
+last_modified: 2026-12-27
 ---
 
 # Política de Privadesa
@@ -67,14 +67,15 @@ Per a la inscripció de menors de 14 anys, és imprescindible el **consentiment 
 - **Base jurídica:** el vostre consentiment, prestat a través de l'avís de galetes. Consulteu la [Política de Galetes](/ca/politica-galetes/) per a més informació.
 
 ### g) L'aplicació per a membres {#app}
-- **Dades:** nom, nom en japonès, correu, telèfon, data de naixement, data d'alta, idioma, graus i exàmens, número de membre de l'Aikikai si en teniu, les classes a què veniu, els seminaris i les visites a altres dojos, els segells i els assoliments, les vostres preferències i, si voleu posar-la, una foto. De la quota, una còpia del que consta a Stripe: tipus, import, forma de pagament, rebuts i estat; mai el número de la targeta ni el del compte.
+- **Dades:** nom, nom en japonès, correu, telèfon, data de naixement, data d'alta, idioma, graus i exàmens, número de membre de l'Aikikai si en teniu, les classes a què veniu, els seminaris i les visites a altres dojos, els segells i els assoliments, les vostres preferències i, si voleu posar-la, una foto. De la quota, una còpia del que consta a Stripe: tipus, import, forma de pagament, rebuts i estat; mai el número de la targeta ni el del compte. També, quan se us va convidar a fer-la servir.
+- **D'on surten:** de la vostra inscripció, amb la qual la fitxa es crea sola; del registre de socis, que completa el que falti; dels instructors, que passen llista; i de vós.
 - **Dades tècniques:** els dispositius en què heu entrat (tipus i data), la clau pública de Face ID, empremta o similar si l'activeu (l'empremta i la cara no surten mai del vostre telèfon), l'adreça dels avisos si els activeu i l'adreça IP, per frenar els intents d'accés.
 - **Finalitat:** portar el registre d'assistència, els graus i els exàmens, ensenyar-vos la vostra pràctica i la vostra quota, enviar-vos els avisos que trieu i gestionar el dojo.
 - **Base jurídica:** la relació associativa i el contracte de quota (art. 6.1.b RGPD); el vostre consentiment per a la foto i els avisos al mòbil (art. 6.1.a RGPD), que podeu retirar a la mateixa app; i l'interès legítim en la seguretat del servei (art. 6.1.f RGPD).
 - **Qui les veu:** vós; els instructors, la foto, el grau i l'assistència; la direcció del dojo, la fitxa completa; i tresoreria, la quota. Els altres membres no veuen res vostre. No es prenen decisions automatitzades: qui es presenta a un examen ho decideix l'instructor.
 - **Menors:** el seu perfil el porta el pare, la mare o el tutor. A partir dels 12 anys, qui el porta pot obrir-li un accés propi al seu mòbil, que no mostra la quota, els rebuts ni les dades de contacte, i pot tancar-lo en qualsevol moment.
 - **On es guarden:** en una base de dades de Cloudflare situada a la Unió Europea. Els avisos al mòbil arriben xifrats a través del servei del vostre telèfon o navegador (Apple, Google o Mozilla). Cada dia es desa una còpia de seguretat a la mateixa carpeta privada de Google Drive que el registre de socis.
-- **Si veniu de prova o de visita:** l'instructor apunta a la llista el vostre nom, les classes a què veniu i, si n'hi ha, qui us ha convidat, per saber qui hi ha al tatami i reconèixer-vos quan torneu (interès legítim, art. 6.1.f RGPD). Només ho veuen els instructors i la direcció del dojo. S'esborra cinc anys després de l'última visita, o abans si ho demaneu.
+- **Si veniu de prova o de visita:** l'instructor apunta a la llista el vostre nom, les classes a què veniu i, si n'hi ha, qui us ha convidat, per saber qui hi ha al tatami i reconèixer-vos quan torneu (interès legítim, art. 6.1.f RGPD). Només ho veuen els instructors i la direcció del dojo. Si després us feu membre, la direcció pot unir aquestes visites a la vostra fitxa, on només consten les classes des de la inscripció. S'esborra cinc anys després de l'última visita, o abans si ho demaneu.
 - **Durant quant de temps:** mentre sigueu membres. Quan us doneu de baixa, la fitxa s'arxiva durant els terminis de l'apartat 3, o s'esborra abans si ho demaneu. Els avisos, uns 200 dies; un dispositiu sense fer servir, 90 dies; l'adreça IP, 2 dies com a màxim a l'app i 7 als registres del servei. Les còpies de seguretat, 60 dies com a màxim. A l'app podeu descarregar una còpia de les vostres dades i esborrar el vostre compte.
 
 ## 3. Durant quant de temps conservem les dades?
@@ -91,7 +92,7 @@ Amb caràcter general, l'Associació no cedeix dades a tercers, llevat d'obligac
 - **Administracions públiques i organismes oficials**, quan hi hagi una obligació legal.
 - **Federacions esportives i entitats asseguradores**, per a la tramitació de llicències i assegurances esportives, quan escaigui.
 - **Stripe Payments Europe, Ltd.** (Irlanda), que processa el pagament de la quota en nom de l'Associació com a encarregat del tractament i, per a les seves pròpies finalitats (prevenció del frau, obligacions legals i de coneixement del client), com a responsable independent.
-- **Cloudflare, Inc.**, que allotja l'aplicació per a membres i el servei que rep la inscripció i el formulari de desistiment, i guarda una còpia parcial i temporal del registre de socis, sense números de document, per comprovar les quotes; i **Sendinblue SAS (Brevo)**, a França, que envia els correus de la quota, tots dos com a encarregats del tractament.
+- **Cloudflare, Inc.**, que allotja l'aplicació per a membres i el servei que rep la inscripció i el formulari de desistiment, i guarda una còpia parcial i temporal del registre de socis, sense números de document, per comprovar les quotes; i **Sendinblue SAS (Brevo)**, a França, que envia els correus de la quota i de l'aplicació, tots dos com a encarregats del tractament.
 - **Google Ireland Ltd.**, en els serveis de la qual es guarda el registre de socis i alumnes (Google Drive, en una carpeta privada) i es gestiona el correu de l'Associació (Gmail), i **Hover (Tucows)**, al Canadà, que allotja les bústies de correu. El Canadà té una decisió d'adequació de la Comissió Europea.
 - **La Fundació Aikikai** (Aikikai Hombu Dojo, Tòquio, Japó), per registrar els graus: nom, data de naixement, nacionalitat i grau. El Japó té una decisió d'adequació de la Comissió Europea.
 - **Proveïdors de serveis que actuen com a encarregats del tractament**, com ara el proveïdor d'allotjament web (GitHub, Inc.) i el proveïdor d'eines d'analítica (Google). Aquests proveïdors només tracten les dades conforme a les nostres instruccions.

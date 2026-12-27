@@ -791,6 +791,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['27 de diciembre', 'Quien se inscribe en la web por primera vez <b>aparece solo</b> en el Registro de socios y en la app del dojo, unos minutos después. Si se parece a alguien que ya está, espera a que se revise. No le llega la invitación a la app hasta que dirección la envía desde su ficha.'],
   ['26 de diciembre', 'Nuevo en «Pendiente»: <b>Recibos devueltos</b>. Cada domiciliación que el banco no paga nos cuesta 3,50 €. La primera en 12 meses la asume el dojo; desde la segunda, un botón los <b>añade a su próximo pago y les escribe el correo</b>, y otro los deja a cargo del dojo. Los dos se pueden deshacer.'],
   ['26 de diciembre', 'Nuevo en «Pendiente»: <b>Ingresar efectivo</b>. Cuando está cobrado el efectivo del mes, desde el <b>día 5</b>, dice cuánto hay que llevar al banco y de quién es, y sigue ahí hasta que pulses <b>Ingresado</b>. Los meses sin efectivo no sale.'],
   ['26 de diciembre', 'El <b>día 1</b> llega un correo con quién tiene que pagar en efectivo, cuánto y el total. Si alguien debe dos meses, sale la suma de los dos.'],
@@ -908,8 +909,9 @@ const FAQ: [string, Faq[]][] = [
     { q: 'El panel no se abre', a: `<p>Durante los partidos de LaLiga algunas compañías de internet bloquean direcciones que no tienen nada que ver con el fútbol, y a veces la nuestra. Prueba con los datos del móvil en lugar del wifi, o espera a que termine el partido. Los cobros siguen funcionando: no pasan por tu conexión.</p>` },
     { q: 'Tenerlo a mano en el móvil', a: `<p>En iPhone, abre el panel en Safari, toca <b>Compartir</b> y <b>Añadir a pantalla de inicio</b>. En Android, en Chrome, menú de los tres puntos y <b>Añadir a pantalla de inicio</b>.</p>` },
     { q: '¿Quién puede entrar en el panel?', a: `<p>Solo los correos autorizados de la asociación, con un código que llega por correo. Si usas un ordenador compartido, pulsa <b>Salir</b> al terminar.</p>` },
-    { q: 'La página «Registro»', sup: true, a: `<p>Solo la ves tú. Compara la hoja «Registro de socios» con el panel cada pocos minutos y enseña lo que no coincide. <b>Nada cambia solo:</b> en cada diferencia eliges si vale la hoja, si vale el panel, corriges a mano o la ignoras.</p>
-<p>La única excepción es el <b>idioma</b>: el que alguien elige en la app se escribe en su fila sin preguntar, y el de la página de inscripción, solo si la celda estaba vacía. En la Actividad queda apuntado.</p>
+    { q: 'La página «Registro»', sup: true, a: `<p>Solo la ves tú. Compara la hoja «Registro de socios» con el panel cada pocos minutos y enseña lo que no coincide. En cada diferencia eliges si vale la hoja, si vale el panel, corriges a mano o la ignoras.</p>
+<p>Dos cosas se escriben solas, y quedan en la Actividad. El <b>idioma</b>: el que alguien elige en la app, y el de la página de inscripción si la celda estaba vacía. Y la <b>fila de quien se inscribe</b>, unos minutos después, si nadie de la hoja se le parece. Si alguien se le parece o falta el apellido, espera aquí. En la hoja sale con «completar datos» en <code>revisar</code>.</p>
+<p><b>Ficha en la app:</b> si a la app le falta la fecha de nacimiento, el nombre en japonés, la fecha de alta o el grado, lo toma de la hoja. Nunca cambia lo que ya tiene. Lo que alguien corrige en la app sale aquí, para pasarlo a la hoja con un botón.</p>
 <p>Lo que va a la hoja se escribe en su próxima vuelta, en unos minutos. Al final de la página está la <b>Actividad</b>: todo lo que se ha pulsado, cuándo y quién.</p>
 <p>Si dice «Sin noticias de la hoja», revisa los activadores del script en Google.</p>` }
   ]]
@@ -972,7 +974,7 @@ const TR_TEXT: Record<string, string> = {
   reg_link: 'Registro: persona enlazada a su fila', reg_ignore: 'Registro: diferencia ignorada', reg_restore: 'Registro: diferencia vuelta a mostrar',
   cash_bank: 'Efectivo ingresado en el banco', cash_unbank: 'Efectivo: ingreso deshecho',
   ins_paid: 'Instructores: pago apuntado', ins_undo: 'Instructores: pago deshecho',
-  reg_all_fees: 'Registro: cuota 2027 escrita en la hoja', reg_all_langs: 'Registro: idiomas que faltaban, escritos en la hoja', reg_app_lang: 'Registro: idioma elegido en la app', reg_web_lang: 'Registro: idioma de la inscripción', signed_in: 'Entrada en el panel'
+  reg_all_fees: 'Registro: cuota 2027 escrita en la hoja', reg_all_langs: 'Registro: idiomas que faltaban, escritos en la hoja', reg_app_lang: 'Registro: idioma elegido en la app', reg_web_lang: 'Registro: idioma de la inscripción', reg_auto_row: 'Registro: fila nueva por su inscripción', reg_all_app: 'Registro: datos de la app escritos en la hoja', signed_in: 'Entrada en el panel'
 };
 
 const when = (t: number, now: number) => {
@@ -1029,7 +1031,7 @@ export function registerPage(v: RegisterView): string {
   const side = (label: string, val: string) => `<div><dt>${label}</dt><dd>${val ? esc(val) : '<i>vacío</i>'}</dd></div>`;
   const row = (d: import('../register.ts').Diff) => {
     const sheetBtn = d.kind === 'tr_new' ? 'Añadir a la transición' : d.kind === 'tr_gone' ? 'Marcar «No sigue»' : 'Usar lo de la hoja';
-    const panelBtn = d.kind === 'no_row' ? 'Añadir fila a la hoja' : d.kind === 'fee' ? 'Escribir en la hoja' : 'Usar lo del panel';
+    const panelBtn = d.kind === 'no_row' ? 'Añadir fila a la hoja' : d.kind === 'fee' ? 'Escribir en la hoja' : d.kind.startsWith('app_') ? (d.sheet ? 'Usar lo de la app' : 'Escribir en la hoja') : 'Usar lo del panel';
     const btns = [
       d.can.includes('sheet') ? form(d.id, 'sheet', `${icon('sheet')}${sheetBtn}`) : '',
       d.can.includes('panel') ? form(d.id, 'panel', panelBtn) : '',
@@ -1039,7 +1041,7 @@ export function registerPage(v: RegisterView): string {
     ].join('');
     return `<li class="task diff"><span class="av" aria-hidden="true">${esc(initials(d.who))}</span>
 <div class="tx"><b><a href="${esc(d.href)}">${esc(d.who)}</a></b><span>${esc(d.label)}${d.row && !d.row.startsWith('+') ? ` · fila <code>${esc(d.row)}</code>` : ''}</span>
-<dl class="vs">${side('Hoja', d.sheet)}${side('Panel', d.panel)}</dl>${d.note ? `<span class="note">${esc(d.note)}</span>` : ''}</div>
+<dl class="vs">${side('Hoja', d.sheet)}${side(d.kind.startsWith('app_') ? 'App' : 'Panel', d.panel)}</dl>${d.note ? `<span class="note">${esc(d.note)}</span>` : ''}</div>
 <div class="btns">${btns}</div></li>`;
   };
 
@@ -1052,8 +1054,10 @@ export function registerPage(v: RegisterView): string {
     // the sheet says a different language, that is a decision, line by line.
     const blank = ds.filter((d) => d.kind === 'lang' && !d.sheet).length;
     const langs = blank > 1 ? `<div class="pb">${form('-', 'all_langs', `Escribir en la hoja los ${blank} idiomas que le faltan`)}</div>` : '';
+    const empty = ds.filter((d) => d.kind.startsWith('app_') && !d.sheet).length;
+    const app = empty > 1 ? `<div class="pb">${form('-', 'all_app', `Escribir en la hoja los ${empty} datos que le faltan`)}</div>` : '';
     return `<section class="group" aria-labelledby="rg-d${i}"><div class="gh"><span class="ic paper">${icon('swap')}</span><div><h2 id="rg-d${i}">${esc(g.title)}</h2><p>${esc(g.sub)}</p></div><span class="cnt">${ds.length}</span></div>
-${all}${langs}<ul class="tasks tr">${ds.map(row).join('')}</ul></section>`;
+${all}${langs}${app}<ul class="tasks tr">${ds.map(row).join('')}</ul></section>`;
   }).join('');
   const none = st && !rv.diffs.length
     ? `<div class="empty"><div class="okc">${icon('check')}</div><h2>La hoja y el panel dicen lo mismo</h2><p>No hay nada que revisar.</p></div>` : '';
@@ -1080,7 +1084,7 @@ ${all}${langs}<ul class="tasks tr">${ds.map(row).join('')}</ul></section>`;
   }).join('');
   const fl = v.flash ? REG_FLASH[v.flash] : null;
   return `<h1 class="hello">Registro</h1>
-<p class="sub">La hoja «Registro de socios» y el panel se comparan cada pocos minutos. Salvo el idioma que cada persona elige en la app o al inscribirse, nada cambia solo: cada diferencia espera aquí a que decidas qué vale, y entonces se escribe donde haga falta, en la hoja o en el panel.</p>
+<p class="sub">La hoja «Registro de socios» y el panel se comparan cada pocos minutos. Dos cosas se escriben solas: el idioma que cada persona elige, y la fila de quien se inscribe por primera vez y no se parece a nadie de la hoja. Todo lo demás espera aquí a que decidas qué vale, y entonces se escribe donde haga falta, en la hoja o en el panel.</p>
 ${fl ? `<div class="toast ${fl[0]}" role="status">${icon(fl[0] ? 'alert' : 'check')}<span>${esc(fl[1])}</span></div>` : ''}
 ${v.sheet ? `<p><a class="btn alt" href="${esc(v.sheet)}" target="_blank" rel="noopener noreferrer">${icon('sheet')}Abrir el Registro de socios<span class="sr"> (Google Sheets, en otra pestaña)</span></a></p>` : ''}
 <section class="group" aria-labelledby="rg-sync"><div class="gh"><span class="ic sc">${icon('sync')}</span><div><h2 id="rg-sync">Por revisar</h2><p>Lo que la hoja y el panel no dicen igual.</p></div><span class="cnt">${rv.diffs.length}</span></div>${status}</section>

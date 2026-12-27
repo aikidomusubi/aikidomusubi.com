@@ -1,0 +1,100 @@
+{% include header.html %}
+{%- comment -%}
+  /app/guia/: the members' guide to the app. Words in _data/appguide.yml, pictures
+  images/app-guide-Wq7mK2zR-NN-LANG. The phone's own menus are drawn in HTML, so they are
+  translated and stay sharp; everything else is a real screen of the app.
+{%- endcomment -%}
+{%- assign G = site.data.appguide -%}
+{%- assign L = page.lang -%}
+{%- assign P = 'app-guide-Wq7mK2zR-' -%}
+{%- assign third = '(min-width: 1140px) 290px, (min-width: 768px) 27vw, 46vw' -%}
+{%- capture ic_share %}<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 10H6v10h12V10h-2M12 15V3.5M8.3 7 12 3.5 15.7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>{% endcapture -%}
+{%- capture ic_add %}<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4.5 4.5h15v15h-15zM12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>{% endcapture %}
+<main id="main" tabindex="-1">
+
+<header class="ag-hero">
+  <div class="ag-hero-t">
+    <h1>{{ G.h1[L] }}</h1>
+    <p>{{ G.lede[L] }}</p>
+    <div class="ag-go"><a class="ag-btn" href="{% if L != 'es' %}/{{ L }}{% endif %}/app/">{{ G.open[L] }}</a><a class="ag-link" href="#ag-start">{{ G.start[L] }}</a></div>
+    <ul class="ag-facts">{% for f in G.facts %}<li>{{ f[L] }}</li>{% endfor %}</ul>
+  </div>
+  <div class="ag-duo">
+    {%- assign id = P | append: '07-' | append: L %}<div class="ag-ph">{% include app-shot.html id=id alt='' sizes="(min-width: 768px) 230px, 40vw" %}</div>
+    {%- assign id = P | append: '01-' | append: L %}<div class="ag-ph">{% include app-shot.html id=id alt='' sizes="(min-width: 768px) 270px, 46vw" %}</div>
+  </div>
+</header>
+
+<section class="ag-sec" id="ag-start" aria-labelledby="ag-start-h">
+  <h2 id="ag-start-h">{{ G.start[L] }}</h2>
+  <p class="ag-sub">{{ G.start_sub[L] }}</p>
+
+  <h3 class="ag-n"><i>1</i>{{ G.s1_h[L] }}</h3>
+  <p class="ag-sub">{{ G.s1[L] }}</p>
+  <fieldset class="ag-os">
+    <legend class="sr-only">{{ G.phone_l[L] }}</legend>
+    <input type="radio" name="ag-os" id="ag-ios" checked><label for="ag-ios">iPhone</label>
+    <input type="radio" name="ag-os" id="ag-droid"><label for="ag-droid">Android</label>
+    <div class="ag-how ag-how-ios">
+      <h4>iPhone <span>{{ G.ios_in[L] }}</span></h4>
+      <ol>
+        <li><p>{{ G.ios[0][L] }}</p><div class="ag-ui ag-bar" aria-hidden="true"><b>‹</b><span>aikidomusubi</span><b class="ag-hit">•••</b></div></li>
+        <li><p>{{ G.ios[1][L] }}</p><div class="ag-ui ag-row" aria-hidden="true">{{ ic_share }}<span>{{ G.share[L] }}</span></div></li>
+        <li><p>{{ G.ios[2][L] }}</p><div class="ag-ui ag-row" aria-hidden="true">{{ ic_add }}<span>{{ G.add_home[L] }}</span></div></li>
+        <li><p>{{ G.ios[3][L] }}</p><div class="ag-ui ag-add" aria-hidden="true"><img src="/icons/musubi2-app-192.png" alt="" width="40" height="40" loading="lazy"><span>Aikido Musubi</span><b>{{ G.add[L] }}</b></div></li>
+      </ol>
+    </div>
+    <div class="ag-how ag-how-droid">
+      <h4>Android <span>{{ G.droid_in[L] }}</span></h4>
+      <ol>
+        <li><p>{{ G.droid[0][L] }}</p><div class="ag-ui ag-bar" aria-hidden="true"><span>aikidomusubi</span><b class="ag-hit ag-v">•••</b></div></li>
+        <li><p>{{ G.droid[1][L] }}</p><div class="ag-ui ag-row" aria-hidden="true">{{ ic_add }}<span>{{ G.add_home_droid[L] }}</span></div></li>
+        <li><p>{{ G.droid[2][L] }}</p><div class="ag-ui ag-add" aria-hidden="true"><img src="/icons/musubi2-app-192.png" alt="" width="40" height="40" loading="lazy"><span>Aikido Musubi</span><b>{{ G.install[L] }}</b></div></li>
+      </ol>
+    </div>
+  </fieldset>
+
+  <h3 class="ag-n"><i>2</i>{{ G.s2_h[L] }}</h3>
+  <ol class="ag-grid ag-abc">
+    {%- for s in G.s2 %}{% assign id = P | append: '0' %}{% assign k = forloop.index | plus: 1 %}{% assign id = id | append: k | append: '-' | append: L %}
+    <li><div class="ag-ph">{% assign alt = s.alt[L] %}{% include app-shot.html id=id alt=alt sizes=third lazy=true %}</div><div class="ag-t"><h4>{{ s.h[L] }}</h4><p>{{ s.p[L] }}</p></div></li>{% endfor %}
+  </ol>
+</section>
+
+<section class="ag-sec" aria-labelledby="ag-do"><h2 id="ag-do">{{ G.do_h[L] }}</h2>
+  <ul class="ag-grid">
+    {%- for s in G.do %}{% assign id = P | append: s.n | append: '-' | append: L %}
+    <li><div class="ag-ph">{% assign alt = s.alt[L] %}{% include app-shot.html id=id alt=alt sizes=third lazy=true %}</div><div class="ag-t"><h3>{{ s.h[L] }}</h3><p>{{ s.p[L] }}</p></div></li>{% endfor %}
+  </ul>
+</section>
+
+<section class="ag-sec ag-band" aria-labelledby="ag-count">
+  <div><h2 id="ag-count">{{ G.count_h[L] }}</h2>
+    <ol class="ag-count">{% for s in G.count %}<li>{{ s[L] }}</li>{% endfor %}</ol>
+    <p>{{ G.count_p[L] }}</p>
+    <h3>{{ G.miss_h[L] }}</h3><p>{{ G.miss[L] }}</p></div>
+  {%- assign id = P | append: '09-' | append: L %}
+  <div class="ag-ph">{% assign alt = G.miss_alt[L] %}{% include app-shot.html id=id alt=alt sizes="(min-width: 768px) 280px, 62vw" lazy=true %}</div>
+</section>
+
+<section class="ag-sec"><div class="ag-two">
+  {%- for s in G.more %}{% assign id = P | append: s.n | append: '-' | append: L %}
+  <div><div class="ag-ph">{% assign alt = s.alt[L] %}{% include app-shot.html id=id alt=alt sizes="(min-width: 1140px) 230px, (min-width: 768px) 21vw, 46vw" lazy=true %}</div><div class="ag-t"><h2>{{ s.h[L] }}</h2><p>{{ s.p[L] }}</p></div></div>{% endfor %}
+</div></section>
+
+<section class="ag-sec" aria-labelledby="ag-faq"><h2 id="ag-faq">{{ G.faq_h[L] }}</h2>
+  <dl class="ag-faq">
+    {%- for f in G.faq %}
+    <div><dt>{{ f.q[L] }}</dt><dd>{{ f.a[L] }}{% if f.more %} <a href="{{ site.data.app.privacy_url[L] }}">{{ G.privacy[L] }}</a>{% endif %}</dd></div>{% endfor %}
+  </dl>
+</section>
+
+<section class="ag-end" aria-labelledby="ag-end"><h2 id="ag-end">{{ G.end_h[L] }}</h2>
+  <p>{{ G.end[L] }} <a href="mailto:info@aikidomusubi.com">info@aikidomusubi.com</a></p>
+  <a class="ag-btn ag-dark" href="{% if L != 'es' %}/{{ L }}{% endif %}/app/">{{ G.open[L] }}</a>
+</section>
+
+</main>
+<script>if (/Android/.test(navigator.userAgent)) document.getElementById('ag-droid').checked = true;</script>
+
+{% include footer.html %}

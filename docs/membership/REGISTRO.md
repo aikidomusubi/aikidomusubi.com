@@ -3,8 +3,10 @@
 The Google Sheet «Registro de socios» says **who is a member**. Stripe says
 **who pays what**, and the transition roster says what each family that has
 not moved over yet will be asked for. Since 20 December 2026 the three are
-compared every few minutes, and **nothing changes by itself** (except the
-language people pick for themselves; see `idioma` below): every
+compared every few minutes, and **nothing changes by itself**, with two
+exceptions of Juanma's: the language people pick for themselves (see `idioma`
+below), and the row of somebody new who completes the signup and resembles
+nobody in the sheet (27 December 2026). Every other
 difference waits on the panel's **Registro** page (Juanma's account only) until
 it has been decided there. Code: `services/membership/src/register.ts` (the
 Worker's side) and `docs/membership/registro-sync.gs` (the sheet's side).
@@ -12,8 +14,8 @@ Worker's side) and `docs/membership/registro-sync.gs` (the sheet's side).
 ## How it works
 
 1. Every five minutes, and about twenty seconds after the sheet is edited, the
-   sheet's script sends the Socios tab to the Worker. The Worker stores it and
-   changes nothing.
+   sheet's script sends the Socios tab to the Worker. The Worker stores it, and
+   answers with the rows and cells waiting to be written.
 2. The **Registro** page compares it with Stripe and with the transition, and
    lists every difference with the sheet's value beside the panel's. The tab
    carries a badge with how many are waiting.
@@ -40,7 +42,8 @@ Worker's side) and `docs/membership/registro-sync.gs` (the sheet's side).
 | a membership that ended | `estado` = baja | Stripe | panel → sheet |
 | a paused fee (away for a while, will be back) | `estado` = pausado | the sheet, by hand | never written by the panel; nobody is charged or emailed about fees, and on return the row below proposes `activo` |
 | active in Stripe, not in the sheet | `estado` = activo | Stripe | panel → sheet (to end it, use the family's page) |
-| paid online, no row | a new row | Stripe | panel → sheet, or link to a row |
+| paid online, no row | a new row | Stripe | **by itself** when the signup is less than a month old, its first payment has gone through, there is a surname, and no row (nor anybody who left) resembles the person. Otherwise panel → sheet, or link to a row; the page says who they resemble |
+| birth date, Japanese name, member since, grade | `nacimiento`, `nombre_kana` + `apellidos_kana`, `alta_dojo`, `grado` | the members' app | the sheet fills what the app has **empty**, by itself, and never changes what it has. What differs, or the sheet lacks: app → sheet with a button, or correct it in the app |
 | a paying family not in the transition | — | the transition | sheet → panel (it then gets the transition's emails) |
 | a family gone from the sheet | — | the transition | sheet → panel: «No sigue» |
 | transition: email, paid-until, debt, `sigue`, language | the same columns | the transition | both (paid-until moves the switch month) |
@@ -50,8 +53,9 @@ The script writes only the columns in that table. Anything else the Worker
 asked for would be refused, and it is logged.
 
 **What leaves the sheet**: the columns above and nothing else. No DNI,
-passport, address, Aikikai number or paper. A birth date is sent only for a
-minor; a phone only for adults, and for a minor only `tutor_telefono`. The
+passport, address, Aikikai number or paper. A phone is sent only for adults, and
+for a minor only `tutor_telefono`. Birth dates, Japanese names and grades are sent for
+everybody since 27 December 2026, for the members' app. The
 `notas` column is not sent, and the Worker discards it if an older copy of the
 script still does: it is free text about people.
 
@@ -96,7 +100,13 @@ dropdown once. The code is ASCII now (`\u00f1`), but copy it with
 `LANG=en_US.UTF-8 pbcopy < docs/membership/registro-sync.gs` all the same.
 
 **What is not compared**: everything the panel does not hold (documents,
-grades, Aikikai, tutors, addresses). Those stay the sheet's alone.
+Aikikai, tutors, addresses). Those stay the sheet's alone.
+
+**The members' app** sends the Worker what it has of each active member every 15
+minutes (`register()` in `src/app-api.ts`, `appSync()` in `src/register.ts`) and gets back
+what the sheet has for its empty fields. A row and a member are paired by name, or by given name
+and email. The sheet's script has to be the one of 27 December 2026 or later: with an
+older one the app is not compared at all, and a new row gets only the columns it knows.
 
 One column is sent and never compared: `alumno_de`, whose student somebody is. The panel uses it
 to work out what each instructor is paid (RUNBOOK, "The 15th of the month").

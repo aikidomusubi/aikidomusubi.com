@@ -12,6 +12,14 @@
 // because it is their latest word) and the one of the signup page (fillLang,
 // only into an empty cell).
 //
+// A second one, his again (27 December 2026): somebody new who completes the
+// signup gets a row by themselves, when nobody in the sheet resembles them
+// (autoRows). If somebody does, or the surname is missing, it waits here.
+//
+// And the members' app (27 December 2026): it says what it has of each member
+// (appSync), the sheet fills the fields it has empty, and whatever the two do
+// not say alike waits here too, in its own group. The app is never overwritten.
+//
 // The sheet's script (docs/membership/registro-sync.gs) sends a snapshot of
 // the Socios tab every few minutes and on edits:
 //
@@ -50,7 +58,7 @@ import { sha256 } from './crypto.ts';
 import { demoSubscriptions } from './panel/demo.ts';
 import { members as metaMembers, memberUpdate } from './meta.ts';
 import { activity, setLang } from './actions.ts';
-import { LANG_LABEL, isLang } from './data.ts';
+import { LANG_LABEL, isLang, isoDay } from './data.ts';
 import { phoneFormat } from './phone.ts';
 
 const SNAP = 'reg:snap';      // the sheet as last sent
@@ -58,6 +66,7 @@ const OUT = 'reg:out';        // approved sheet changes not yet made
 const SEQ = 'reg:seq';
 const IGN = 'reg:ignored';    // differences Juanma chose to leave as they are
 const LINKS = 'reg:links';    // "this Stripe person is that row", where names disagree
+const APP = 'reg:app';        // what the members' app has of each member, as last sent
 const COUNT = 'reg:count';    // how many wait for review, for the tab's badge
 const SNAP_TTL = 60 * 86400;
 // The script calls every five minutes; writing both keys each time took 576 of
@@ -74,7 +83,12 @@ export type Op =
 
 // The columns the panel may write. The script refuses any other.
 export const WRITABLE = ['nombre', 'apellidos', 'email_de_quien_paga', 'telefono', 'tutor_telefono', 'centro', 'nacimiento', 'estado',
-  'sigue', 'pagado_hasta', 'debe', 'idioma', 'cuota_2027', 'estado_2027'];
+  'sigue', 'pagado_hasta', 'debe', 'idioma', 'cuota_2027', 'estado_2027',
+  'alta_dojo', 'nombre_kana', 'apellidos_kana', 'grado', 'email', 'tutor_nombre', 'tutor_email'];
+// A sheet whose script is from before 27 December 2026 does not send these
+// columns and refuses to write the last seven: nothing of the app is compared
+// with it until the new one has been pasted.
+const knowsApp = (header: string[]) => header.includes('grado');
 
 // ---------------------------------------------------------------------------
 // Storage
@@ -185,6 +199,31 @@ export function trEstado(h: R.Household): string {
   return h.status === 'leaving' ? 'no sigue' : h.status === 'linked' ? 'enlace enviado' : h.status === 'signed' ? 'inscrito' : 'pendiente';
 }
 
+// Could this be the same person? One name holds the other whole, starting with
+// the same given name: «Laia Roca» may be «Laia Roca Puig»; «Laia Roca Vidal»
+// is not. Or the same given name on the same address.
+export function similar(r: Row, name: string, email = ''): boolean {
+  const words = (x: string) => fold(x).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean);
+  const a = words(name), b = words(full(r));
+  if (!a.length || !b.length || a[0] !== b[0]) return false;
+  const [s, l] = a.length < b.length ? [a, b] : [b, a];
+  const m = email.toLowerCase();
+  return (s.length > 1 && s.every((w) => l.includes(w))) || (!!m && [r.email_de_quien_paga, r.email].some((x) => (x ?? '').toLowerCase() === m));
+}
+
+// The row of somebody who signed up online. What only the new script can write
+// goes only to it (a phone written by the old one became a broken formula).
+function rowOf(f: Family, p: Family['people'][number], name: { nombre: string; apellidos: string }, header: string[]): Row {
+  const row: Row = {
+    nombre: name.nombre, apellidos: name.apellidos, email_de_quien_paga: p.slot === 1 || f.people.length === 1 ? f.email : '',
+    centro: VENUE_CODE[p.venue ?? 'badalona'] ?? 'BDN-MUS', cuota_2027: cuota(f), estado_2027: estado(f), idioma: LANG_LABEL[f.lang]
+  };
+  if (!knowsApp(header)) return row;
+  const pays = p.slot === f.holderSlot;
+  return { ...row, alta_dojo: isoDay(f.created), email: pays ? f.email : '',
+    ...(pays ? { telefono: f.phone } : p.cat === 'youth' ? { tutor_nombre: f.holder, tutor_telefono: f.phone, tutor_email: f.email } : {}) };
+}
+
 interface MRow { id: string; nombre: string; apellidos: string; familia: string; payer: string }
 
 // Which row is this person? Through the household the invitation came from
@@ -216,6 +255,7 @@ export function match(rows: MRow[], name: string, viaHousehold: string[], email:
 // The differences
 // ---------------------------------------------------------------------------
 export type Kind = 'name' | 'email' | 'phone' | 'lang' | 'venue' | 'birth' | 'fee' | 'ended' | 'active' | 'no_row'
+  | 'app_birth' | 'app_kana' | 'app_joined' | 'app_grade'
   | 'tr_new' | 'tr_gone' | 'tr_email' | 'tr_until' | 'tr_owes' | 'tr_sigue' | 'tr_lang' | 'tr_people' | 'tr_state';
 export type Choice = 'sheet' | 'panel' | 'edit' | 'link' | 'ignore';
 
@@ -242,6 +282,7 @@ export interface Diff {
 export const GROUPS: { title: string; sub: string; kinds: Kind[] }[] = [
   { title: 'Personas con cuota', sub: 'Stripe frente a la hoja: nombre, correo, teléfono e idioma de quien paga, centro, nacimiento.', kinds: ['name', 'email', 'phone', 'lang', 'venue', 'birth', 'no_row'] },
   { title: 'Altas y bajas', sub: 'Lo que la hoja dice de quién está de alta frente a las cuotas de Stripe.', kinds: ['ended', 'active'] },
+  { title: 'Ficha en la app', sub: 'Lo que la app del dojo tiene de cada miembro frente a la hoja. La hoja rellena sola lo que en la app está vacío; lo demás espera aquí.', kinds: ['app_birth', 'app_kana', 'app_joined', 'app_grade'] },
   { title: 'Transición', sub: 'Familias que aún no han pasado al sistema nuevo: lo que tiene el panel frente a la hoja.', kinds: ['tr_new', 'tr_gone', 'tr_email', 'tr_until', 'tr_owes', 'tr_sigue', 'tr_lang', 'tr_people'] },
   { title: 'Cuota 2027 en la hoja', sub: 'Las columnas cuota_2027 y estado_2027, con las palabras de sus desplegables, a partir de Stripe y de la transición. Solo van del panel a la hoja.', kinds: ['fee', 'tr_state'] }
 ];
@@ -249,7 +290,48 @@ export const GROUPS: { title: string; sub: string; kinds: Kind[] }[] = [
 const fnv = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
 const mk = (d: Omit<Diff, 'id'>): Diff => ({ ...d, id: fnv(JSON.stringify([d.kind, d.row ?? '', d.sub ?? '', d.slot ?? '', d.hh ?? '', d.sheet, d.panel])) });
 
-export interface Inputs { header: string[]; rows: Row[]; subs: Stripe.Subscription[]; hs: R.Household[]; links: Record<string, string>; now: number }
+export interface Inputs { header: string[]; rows: Row[]; subs: Stripe.Subscription[]; hs: R.Household[]; links: Record<string, string>; now: number; app?: AppMember[] }
+
+// ---------------------------------------------------------------------------
+// The members' app
+// ---------------------------------------------------------------------------
+// What it has of each active member. `kana` as it writes it, given name first;
+// `joined` a day or only a year; `grade` as 5k or 1d.
+export interface AppMember { id: string; name: string; email: string; birth: string; kana: string; joined: string; grade: string }
+// What the sheet has for the fields that member has empty.
+export interface SheetFill { id: string; birth?: string; kana?: string; joined?: string; grade?: string }
+const APP_MEMBER = 'https://app.aikidomusubi.workers.dev/dojo/miembros/';
+const bare = (s: string) => s.replace(/[\s\u3000・]+/g, '');
+const gradeText = (g: string) => g.replace(/^(\d+)k$/, '$1 kyū').replace(/^(\d+)d$/, '$1 dan');
+const gradeCode = (s: string) => { const m = fold(s ?? '').match(/^(\d+)\.?[ºo]?\s*(k|d)/); return m ? `${m[1]}${m[2]}` : ''; };
+const dayOf = (s: string) => { const t = (s ?? '').trim(), m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : /^\d{4}(-\d{2}-\d{2})?$/.test(t) ? t : ''; };
+const fieldsOf = (r: Row) => ({ birth: dayOf(r.nacimiento ?? '').length === 10 ? dayOf(r.nacimiento) : '', kana: [r.nombre_kana, r.apellidos_kana].filter(Boolean).join('\u3000'), joined: dayOf(r.alta_dojo ?? ''), grade: gradeCode(r.grado ?? '') });
+// Which row each member of the app is. One row is one person: two who would
+// take the same one are left out.
+function pairs(app: AppMember[], rows: Row[]): [AppMember, Row][] {
+  const L = rows.filter((r) => r.id && (active(r) || paused(r)));
+  const m = L.map((r) => ({ id: r.id, nombre: r.nombre ?? '', apellidos: r.apellidos ?? '', familia: r.familia ?? '', payer: (r.email_de_quien_paga ?? '').toLowerCase() }));
+  const by = new Map(L.map((r) => [r.id, r])), n = new Map<string, number>();
+  const got = app.map((a) => [a, match(m, a.name, [], a.email)] as const).filter((x): x is readonly [AppMember, string] => !!x[1]);
+  for (const [, id] of got) n.set(id, (n.get(id) ?? 0) + 1);
+  return got.filter(([, id]) => n.get(id) === 1).map(([a, id]) => [a, by.get(id)!]);
+}
+
+export async function appSync(env: Env, people: AppMember[]): Promise<SheetFill[]> {
+  const L = people.slice(0, 2000).map((p) => ({ id: String(p.id), name: norm(String(p.name)), email: String(p.email ?? '').toLowerCase(), birth: String(p.birth ?? ''), kana: String(p.kana ?? ''), joined: String(p.joined ?? ''), grade: String(p.grade ?? '') }));
+  const s = JSON.stringify(L);
+  if (s !== (await env.KV.get(APP))) await env.KV.put(APP, s, { expirationTtl: SNAP_TTL });
+  const snap = await snapshot(env);
+  if (!snap || !knowsApp(snap.header)) return [];
+  const fill: SheetFill[] = [];
+  for (const [m, r] of pairs(L, snap.rows)) {
+    const f = fieldsOf(r), o: SheetFill = { id: m.id };
+    for (const k of ['birth', 'kana', 'joined', 'grade'] as const) if (!m[k] && f[k]) o[k] = f[k];
+    if (Object.keys(o).length > 1) fill.push(o);
+  }
+  return fill;
+}
+const appPeople = (env: Env) => json<AppMember[]>(env, APP, []);
 
 // Which memberships are each row's: the same matching as the comparison below,
 // asked the other way round (row -> its place in every membership, current and
@@ -310,9 +392,10 @@ export function differences(x: Inputs): Diff[] {
       if (!id) {
         const cands = rows.filter((r) => r.id && !r.id.startsWith('+') && !taken.has(r.id) && !yes(r.exento ?? '')).map((r) => ({ id: r.id, name: full(r) }))
           .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        const near = rows.filter((r) => similar(r, p.name, f.email)).map((r) => `${full(r)} (${r.id}${active(r) ? '' : `, ${r.estado || 'sin estado'}`})`);
         out.push(mk({ ...base, kind: 'no_row', label: 'No está en la hoja', sheet: '', panel: `${p.name} · ${feeText(f, p.amount, p.kind)}`,
           can: ['panel', 'link', 'edit', 'ignore'], edit: 'name', candidates: cands,
-          note: '«Añadir fila a la hoja» crea una fila nueva. Si ya tiene fila con otro nombre, pulsa «Ya tiene fila» y elige cuál es.' }));
+          note: near.length ? `Se parece a ${near.slice(0, 3).join(', ')}. Si es la misma persona, pulsa «Ya tiene fila»; si no, «Añadir fila a la hoja».` : '«Añadir fila a la hoja» crea una fila nueva. Si ya tiene fila con otro nombre, pulsa «Ya tiene fila» y elige cuál es.' }));
         continue;
       }
       taken.add(id); seen.add(id); matched.push(id);
@@ -409,6 +492,21 @@ export function differences(x: Inputs): Diff[] {
       } else if ((r.estado_2027 ?? '') !== e || (r.cuota_2027 ?? '') !== c) {
         out.push(mk({ ...at, kind: 'fee', label: 'cuota_2027 · estado_2027', sheet: [r.cuota_2027, r.estado_2027].filter(Boolean).join(' | '), panel: `${c} | ${e}`, can: ['panel', 'ignore'] }));
       }
+    }
+  }
+
+  if (x.app && knowsApp(x.header)) {
+    for (const [m, r] of pairs(x.app, rows)) {
+      if (r.id.startsWith('+')) continue;
+      const base = { who: m.name, href: `${APP_MEMBER}${encodeURIComponent(m.id)}`, row: r.id };
+      const add = (kind: Kind, label: string, sheet: string, app: string) => out.push(mk({ ...base, kind, label, sheet, panel: app, can: ['panel', 'ignore'],
+        note: sheet ? 'Si vale lo de la hoja, cámbialo en su ficha de la app: pulsa su nombre.' : undefined }));
+      const s = fieldsOf(r);
+      if (m.birth && m.birth !== s.birth) add('app_birth', 'Nacimiento', r.nacimiento ?? '', m.birth);
+      if (m.kana && bare(m.kana) !== bare(s.kana)) add('app_kana', 'Nombre en japonés', s.kana, m.kana);
+      // Either may hold only the year.
+      if (m.joined && !(s.joined && (m.joined.startsWith(s.joined) || s.joined.startsWith(m.joined)))) add('app_joined', 'Miembro desde', r.alta_dojo ?? '', m.joined);
+      if (m.grade && m.grade !== s.grade) add('app_grade', 'Grado', r.grado ?? '', gradeText(m.grade));
     }
   }
 
@@ -534,18 +632,43 @@ export async function fillLang(env: Env, sub: Stripe.Subscription, now = Date.no
 export interface Review { snap: Snapshot | null; diffs: Diff[]; hidden: Diff[]; ops: Op[] }
 
 export async function review(env: Env, subs?: Stripe.Subscription[], now = Date.now()): Promise<Review> {
-  const [snap, pending, ign, lk, hs] = await Promise.all([snapshot(env), ops(env), ignored(env), links(env), R.all(env)]);
+  const [snap, pending, ign, lk, hs, app] = await Promise.all([snapshot(env), ops(env), ignored(env), links(env), R.all(env), appPeople(env)]);
   if (!snap) return { snap, diffs: [], hidden: [], ops: pending };
-  const all = differences({ header: snap.header, rows: overlay(snap.rows, pending), subs: subs ?? await loadSubs(env), hs, links: lk, now });
+  const all = differences({ header: snap.header, rows: overlay(snap.rows, pending), subs: subs ?? await loadSubs(env), hs, links: lk, now, app });
   const diffs = all.filter((d) => !ign[d.id]);
   if (String(diffs.length) !== (await env.KV.get(COUNT))) await env.KV.put(COUNT, String(diffs.length));
   return { snap, diffs, hidden: all.filter((d) => ign[d.id]), ops: pending };
 }
 
+// Somebody new finished the signup and nobody in the sheet resembles them:
+// their row is queued without asking. Only recent signups, so that one left
+// undecided for longer stays his; and only once their first payment has gone
+// through. Everything else waits on the Registro page, as always.
+const NEW_FOR = 30 * 86400000;
+export async function autoRows(env: Env, rv: Review, subs: Stripe.Subscription[], now = Date.now()): Promise<number> {
+  const fresh = new Map(subs.filter((s) => isCurrent(s) && s.status !== 'incomplete' && now - s.created * 1000 < NEW_FOR).map((s) => [s.id, s]));
+  const want = rv.diffs.filter((d) => d.kind === 'no_row' && d.sub && fresh.has(d.sub));
+  if (!want.length || !rv.snap) return 0;
+  const out = await openOut(env), done: Diff[] = [];
+  for (const d of want) {
+    const f = family(fresh.get(d.sub!)!, now), p = f.people.find((y) => y.slot === d.slot), name = p && split(p.name);
+    // Two of the same signup may share a name too, so the rows just queued count.
+    if (!p || !name?.nombre || !name.apellidos || overlay(rv.snap.rows, out.list).some((r) => similar(r, p.name, f.email))) continue;
+    push(out, { op: 'add', what: 'Inscripción nueva', familia_de: f.email, row: rowOf(f, p, name, rv.snap.header) });
+    done.push(d);
+  }
+  if (!done.length) return 0;
+  await closeOut(env, out);
+  await env.KV.put(COUNT, String(rv.diffs.length - done.length));
+  for (const d of done) await activity(env, { t: now, a: 'reg_auto_row', by: 'la web', who: d.who, s: d.sub });
+  rv.ops = out.list;
+  return done.length;
+}
+
 // ---------------------------------------------------------------------------
 // Deciding
 // ---------------------------------------------------------------------------
-export interface Decision { d: string; choice: Choice | 'restore' | 'all_fees' | 'all_langs'; v?: string; nombre?: string; apellidos?: string; row?: string }
+export interface Decision { d: string; choice: Choice | 'restore' | 'all_fees' | 'all_langs' | 'all_app'; v?: string; nombre?: string; apellidos?: string; row?: string }
 export type Outcome = 'ok' | 'gone' | 'bad';
 
 export async function decide(env: Env, by: { email: string; name: string }, x: Decision, now = Date.now(), subsIn?: Stripe.Subscription[]): Promise<Outcome> {
@@ -563,6 +686,13 @@ export async function decide(env: Env, by: { email: string; name: string }, x: D
     for (const d of rv.diffs.filter((y) => y.kind === 'lang' && !y.sheet)) await apply(env, d, 'panel', {}, subs, by, now, out);
     await closeOut(env, out);
     await activity(env, { t: now, a: 'reg_all_langs', by: by.email, who: 'idioma' });
+    return 'ok';
+  }
+  if (x.choice === 'all_app') {
+    const out = await openOut(env);
+    for (const d of rv.diffs.filter((y) => y.kind.startsWith('app_') && !y.sheet)) await apply(env, d, 'panel', {}, subs, by, now, out);
+    await closeOut(env, out);
+    await activity(env, { t: now, a: 'reg_all_app', by: by.email, who: 'datos de la app' });
     return 'ok';
   }
   const d = [...rv.diffs, ...rv.hidden].find((y) => y.id === x.d);
@@ -654,10 +784,7 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
       if (!p) return false;
       const name = choice === 'edit' ? { nombre: norm(x.nombre ?? ''), apellidos: norm(x.apellidos ?? '') } : split(p.name);
       if (choice === 'edit') await meta((m) => { m.name = `${name.nombre} ${name.apellidos}`; });
-      push(out, { op: 'add', what, familia_de: f.email, row: {
-        nombre: name.nombre, apellidos: name.apellidos, email_de_quien_paga: p.slot === 1 || f.people.length === 1 ? f.email : '',
-        centro: VENUE_CODE[p.venue ?? 'badalona'] ?? 'BDN-MUS', cuota_2027: cuota(f), estado_2027: estado(f), idioma: LANG_LABEL[f.lang]
-      } });
+      push(out, { op: 'add', what, familia_de: f.email, row: rowOf(f, p, name, (await snapshot(env))?.header ?? []) });
       return true;
     }
     case 'email':
@@ -694,6 +821,15 @@ async function apply(env: Env, d: Diff, choice: Choice, x: Partial<Decision>, su
       const [c, e] = d.panel.split(' | ');
       setCell(out, d.row!, 'cuota_2027', c, 'cuota 2027');
       setCell(out, d.row!, 'estado_2027', e, 'cuota 2027');
+      return true;
+    }
+    case 'app_birth': setCell(out, d.row!, 'nacimiento', d.panel, what); return true;
+    case 'app_joined': setCell(out, d.row!, 'alta_dojo', d.panel, what); return true;
+    case 'app_grade': setCell(out, d.row!, 'grado', d.panel, what); return true;
+    case 'app_kana': {
+      const [given, ...rest] = d.panel.trim().split(/[\s\u3000]+/);
+      setCell(out, d.row!, 'nombre_kana', given, what);
+      if (rest.length) setCell(out, d.row!, 'apellidos_kana', rest.join(' '), what);
       return true;
     }
     case 'ended': {
@@ -809,8 +945,14 @@ export async function sync(req: Request, env: Env, now = Date.now()): Promise<Re
   const last = await snapshot(env);
   const same = !!last && JSON.stringify({ ...last, at: 0 }) === JSON.stringify({ ...snap, at: 0 });
   if (!same || now - last!.at >= SNAP_BEAT) await env.KV.put(SNAP, JSON.stringify(snap), { expirationTtl: SNAP_TTL });
-  // Count what waits for review, for the tab. Stripe being slow must not fail the sync.
-  try { await review(env, undefined, now); } catch (e) { log({ route: 'registro/sync', outcome: 'count_error', error: (e as Error).message?.slice(0, 200) }); }
-  log({ route: 'registro/sync', outcome: 'ok', rows: rows.length, applied: applied.size, ops: left.length });
-  return reply({ ops: left.map((o) => (o.op === 'set' ? { n: o.n, op: o.op, id: o.id, col: o.col, value: o.value } : { n: o.n, op: o.op, row: o.row, familia_de: o.familia_de })) });
+  // Count what waits for review, for the tab, and give their row to the ones who
+  // have just signed up. Stripe being slow must not fail the sync.
+  let todo = left;
+  try {
+    const subs = await loadSubs(env), rv = await review(env, subs, now);
+    // Without a Stripe key the families are the demo's, and nobody's row.
+    if (env.STRIPE_SECRET_KEY && await autoRows(env, rv, subs, now)) todo = rv.ops;
+  } catch (e) { log({ route: 'registro/sync', outcome: 'count_error', error: (e as Error).message?.slice(0, 200) }); }
+  log({ route: 'registro/sync', outcome: 'ok', rows: rows.length, applied: applied.size, ops: todo.length });
+  return reply({ ops: todo.map((o) => (o.op === 'set' ? { n: o.n, op: o.op, id: o.id, col: o.col, value: o.value } : { n: o.n, op: o.op, row: o.row, familia_de: o.familia_de })) });
 }

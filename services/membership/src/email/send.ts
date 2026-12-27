@@ -14,10 +14,15 @@ export interface Message {
   text: string;
   tag: string;               // which template, for Brevo's statistics; never personal
   replyTo?: string;
+  from?: 'admin';            // from the treasury's mailbox instead of no-reply@: the app's invitations (27 December 2026)
 }
 
 // Tests collect messages here instead of sending them.
 export const outbox: Message[] = [];
+
+// Only these two: Brevo refuses an address that is not on its list of senders,
+// and nothing that arrives here may choose another.
+export const sender = (env: Env, msg: Pick<Message, 'from'>) => (msg.from === 'admin' ? env.ADMIN_EMAIL : env.FROM_EMAIL);
 
 export async function send(env: Env, msg: Message): Promise<void> {
   // In test mode every member email can be redirected to one inbox, so a run
@@ -36,9 +41,9 @@ export async function send(env: Env, msg: Message): Promise<void> {
     method: 'POST',
     headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({
-      sender: { name: SITE.title, email: env.FROM_EMAIL },
+      sender: { name: SITE.title, email: sender(env, msg) },
       to: [{ email: to, ...(msg.toName ? { name: msg.toName } : {}) }],
-      replyTo: { email: msg.replyTo ?? env.REPLY_TO },
+      replyTo: { email: msg.replyTo ?? (msg.from ? sender(env, msg) : env.REPLY_TO) },
       subject: msg.subject,
       htmlContent: msg.html,
       textContent: msg.text,

@@ -255,7 +255,7 @@ export async function panel(req: Request, env: Env): Promise<Response> {
       const body = await readBody(req);
       if (!sameOrigin(req) || !body || body.csrf !== user.csrf) return refused(test);
       const choice = body.choice as Reg.Decision['choice'];
-      if (!['sheet', 'panel', 'edit', 'link', 'ignore', 'restore', 'all_fees', 'all_langs'].includes(choice)) return go('/panel/registro?r=bad');
+      if (!['sheet', 'panel', 'edit', 'link', 'ignore', 'restore', 'all_fees', 'all_langs', 'all_app'].includes(choice)) return go('/panel/registro?r=bad');
       let r: Reg.Outcome;
       try {
         r = await Reg.decide(env, { email: user.email, name: user.name }, { d: body.d ?? '', choice, v: body.v, nombre: body.nombre, apellidos: body.apellidos, row: body.row }, Date.now(), subs);

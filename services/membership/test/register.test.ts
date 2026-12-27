@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import worker from '../src/index.ts';
 import { testEnv } from './helpers.ts';
 import * as R from '../src/roster.ts';
-import { cuota, decide, estado, fillLang, match, ops, review, snapshot, split, sync, waiting } from '../src/register.ts';
+import { appSync, autoRows, cuota, decide, estado, fillLang, match, ops, review, similar, snapshot, split, sync, waiting } from '../src/register.ts';
 import { demoSubscriptions } from '../src/panel/demo.ts';
 import { family } from '../src/panel/model.ts';
 import type { Env } from '../src/env.ts';
@@ -379,5 +379,81 @@ describe('the payer\'s email on every row of a family', () => {
     expect(d.kind).toBe('tr_email');
     await decide(e, SUPER, { d: d.id, choice: 'panel' }, NOW, subs());
     expect((await ops(e)).filter((o) => o.op === 'set' && o.col === 'email_de_quien_paga').map((o) => (o as { id: string }).id).sort()).toEqual(['A-0002', 'A-0008']);
+  });
+});
+
+// 27 December 2026: a completed signup gets its row by itself, and the members' app is compared too.
+describe('the row of somebody new', () => {
+  const NEW = [...HEADER, 'idioma', 'email', 'tutor_nombre', 'tutor_email', 'nombre_kana', 'apellidos_kana', 'grado'];
+  const wide = (r: string[], o: Record<string, string> = {}) => [...r, ...NEW.slice(HEADER.length).map((h) => o[h] ?? '')];
+  const feed = (e: Env, rows: string[][], header = NEW) => e.KV.put('reg:snap', JSON.stringify({ at: NOW, header, rows: rows.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? '']))), problems: [] }));
+  const mine = (id: string, days = 1) => subs().filter((s) => s.id === id).map((s) => ({ ...s, created: Math.floor((NOW - days * 86400000) / 1000) }));
+
+  it('two people are alike when one name holds the other, or on the same address', () => {
+    const r = { id: 'A-1', nombre: 'Laia', apellidos: 'Roca Puig', email_de_quien_paga: 'x@example.com' };
+    expect(similar(r, 'Laia Roca')).toBe(true);
+    expect(similar(r, 'Làia ROCA PUIG')).toBe(true);
+    expect(similar(r, 'Laia Roca Vidal')).toBe(false);
+    expect(similar(r, 'Laia')).toBe(false);
+    expect(similar(r, 'Laia Font', 'X@example.com')).toBe(true);
+    expect(similar(r, 'Marc Roca Puig', 'x@example.com')).toBe(false);
+  });
+  it('is queued once, with what the signup says, and written down', async () => {
+    const e = env(), L = mine('sub_demoGarcia01');
+    await feed(e, ROWS.map((r) => wide(r)));
+    const n = await autoRows(e, await review(e, L, NOW), L, NOW);
+    expect(n).toBeGreaterThan(1);
+    const q = await ops(e);
+    expect(q).toHaveLength(n);
+    expect(q[0]).toMatchObject({ op: 'add', row: { nombre: 'Ana', apellidos: 'García López', alta_dojo: '2026-12-19' } });
+    expect(await find(e, 'no_row')).toBeDefined();   // the other demo families, which are not in L
+    expect((await review(e, L, NOW)).diffs.filter((d) => d.kind === 'no_row')).toEqual([]);
+    expect(await autoRows(e, await review(e, L, NOW), L, NOW)).toBe(0);
+  });
+  it('waits when somebody resembles them, even one who left, and after a month', async () => {
+    const e = env(), L = mine('sub_demoGarcia01');
+    await feed(e, [...ROWS.map((r) => wide(r)), wide(row('A-0009', 'Ana', 'García', 'F09', '', { estado: 'baja' }))]);
+    await autoRows(e, await review(e, L, NOW), L, NOW);
+    expect((await ops(e)).map((o) => o.op === 'add' && o.row.nombre)).not.toContain('Ana');
+    expect((await review(e, L, NOW)).diffs.find((d) => d.kind === 'no_row')!.note).toContain('A-0009');
+    const e2 = env(), old = mine('sub_demoGarcia01', 40);
+    await feed(e2, ROWS.map((r) => wide(r)));
+    expect(await autoRows(e2, await review(e2, old, NOW), old, NOW)).toBe(0);
+  });
+  it('gives the old script only what it can write', async () => {
+    const e = env(), L = mine('sub_demoGarcia01');
+    await feed(e, ROWS, HEADER);
+    await autoRows(e, await review(e, L, NOW), L, NOW);
+    const o = (await ops(e))[0];
+    expect(o.op === 'add' && Object.keys(o.row).sort()).toEqual(['apellidos', 'centro', 'cuota_2027', 'email_de_quien_paga', 'estado_2027', 'idioma', 'nombre']);
+  });
+
+  describe('the members\u2019 app', () => {
+    const jordi = { id: 'm1', name: 'Jordi Mas Puig', email: 'jordi.mas@example.com', birth: '', kana: '', joined: '2019', grade: '3k' };
+    const sheet = (o: Record<string, string>) => [wide(row('A-0001', 'Jordi', 'Mas Puig', 'F01', 'jordi.mas@example.com', o), o), ...ROWS.slice(1).map((r) => wide(r))];
+    it('is told only what it has empty', async () => {
+      const e = env();
+      await feed(e, sheet({ nacimiento: '1980-02-03', nombre_kana: 'ジョルディ', apellidos_kana: 'マス', alta_dojo: '2019-05-01', grado: '2 kyū' }));
+      expect(await appSync(e, [jordi])).toEqual([{ id: 'm1', birth: '1980-02-03', kana: 'ジョルディ\u3000マス' }]);
+      const d = (await review(e, [], NOW)).diffs.filter((x) => x.kind.startsWith('app_'));
+      // A year and a day of that same year agree; the grade does not.
+      expect(d.map((x) => [x.kind, x.sheet, x.panel])).toEqual([['app_grade', '2 kyū', '3 kyū']]);
+      expect(await decide(e, SUPER, { d: d[0].id, choice: 'panel' }, NOW, [])).toBe('ok');
+      expect((await ops(e)).at(-1)).toMatchObject({ op: 'set', id: 'A-0001', col: 'grado', value: '3 kyū' });
+    });
+    it('fills the sheet\u2019s empty cells only when he says so', async () => {
+      const e = env();
+      await feed(e, sheet({}));
+      expect(await appSync(e, [{ ...jordi, birth: '1980-02-03', kana: 'ジョルディ\u3000マス・プッチ' }])).toEqual([]);
+      expect(await ops(e)).toEqual([]);
+      expect(await decide(e, SUPER, { d: '-', choice: 'all_app' }, NOW, [])).toBe('ok');
+      expect((await ops(e)).map((o) => o.op === 'set' && [o.col, o.value])).toEqual([['nacimiento', '1980-02-03'], ['nombre_kana', 'ジョルディ'], ['apellidos_kana', 'マス・プッチ'], ['alta_dojo', '2019'], ['grado', '3 kyū']]);
+    });
+    it('is left alone while the sheet runs the old script', async () => {
+      const e = env();
+      await feed(e, ROWS, HEADER);
+      expect(await appSync(e, [jordi])).toEqual([]);
+      expect((await review(e, [], NOW)).diffs.some((x) => x.kind.startsWith('app_'))).toBe(false);
+    });
   });
 });

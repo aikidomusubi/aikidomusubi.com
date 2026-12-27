@@ -1,0 +1,139 @@
+# The guide to the app for members, /app/guia/ (_layouts/appguide.html), in four languages. Every
+# invitation links to it: the same page for somebody new, somebody asked in early and everybody on
+# the day it opens, so nothing here depends on a date. The pictures are images/app-guide-Wq7mK2zR-NN-LANG,
+# taken from the app with invented people; take them again when a screen changes.
+urls: { es: "/app/guia/", ca: "/ca/app/guia/", en: "/en/app/guide/", ja: "/ja/app/guide/" }
+
+h1: { es: "La app del dojo, paso a paso", ca: "L'app del dojo, pas a pas", en: "The dojo's app, step by step", ja: "道場のアプリの<wbr>使い方" }
+lede:
+  es: "Mira cuándo es tu próxima clase, cuántas llevas y cuántas te faltan para el siguiente grado."
+  ca: "Mira quan és la teva pròxima classe, quantes en portes i quantes te'n falten per al grau següent."
+  en: "See when your next class is, how many you have done and how many you need for your next grade."
+  ja: "次の稽古の予定、これまでの回数、次の級・段までに必要な回数がひと目でわかります。"
+open: { es: "Abrir la app", ca: "Obrir l'app", en: "Open the app", ja: "アプリを開く" }
+start: { es: "Cómo empezar", ca: "Com començar", en: "How to start", ja: "はじめ方" }
+facts:
+  - { es: "Solo para miembros", ca: "Només per a membres", en: "For members only", ja: "会員専用" }
+  - { es: "Sin contraseña", ca: "Sense contrasenya", en: "No password", ja: "パスワード不要" }
+  - { es: "No hay que buscarla en ninguna tienda", ca: "No cal buscar-la a cap botiga", en: "Nothing to look for in a store", ja: "ストアでの検索は不要" }
+
+start_sub:
+  es: "Son unos minutos y solo se hace una vez. Hazlo desde el móvil."
+  ca: "Són uns minuts i només es fa una vegada. Fes-ho des del mòbil."
+  en: "It takes a few minutes and you only do it once. Do it on your phone."
+  ja: "最初の一度だけ、数分で終わります。スマートフォンで行ってください。"
+
+s1_h: { es: "Ponla en tu pantalla de inicio", ca: "Posa-la a la pantalla d'inici", en: "Put it on your home screen", ja: "ホーム画面に追加する" }
+s1:
+  es: "Abre la app con el botón de tu correo de invitación, o escribe <b>aikidomusubi.com/app</b>. Luego, según tu móvil:"
+  ca: "Obre l'app amb el botó del teu correu d'invitació, o escriu <b>aikidomusubi.com/app</b>. Després, segons el teu mòbil:"
+  en: "Open the app with the button in your invitation email, or type <b>aikidomusubi.com/app</b>. Then, depending on your phone:"
+  ja: "招待メールのボタンからアプリを開くか、<b>aikidomusubi.com/app</b> と入力します。そのあとは、お使いの機種に合わせて進めてください。"
+phone_l: { es: "Tu móvil", ca: "El teu mòbil", en: "Your phone", ja: "お使いの機種" }
+ios_in: { es: "Con Safari", ca: "Amb Safari", en: "In Safari", ja: "Safariで" }
+droid_in: { es: "Con Chrome", ca: "Amb Chrome", en: "In Chrome", ja: "Chromeで" }
+share: { es: "Compartir", ca: "Compartir", en: "Share", ja: "共有" }
+add_home: { es: "Añadir a pantalla de inicio", ca: "Afegir a la pantalla d'inici", en: "Add to Home Screen", ja: "ホーム画面に追加" }
+add_home_droid: { es: "Añadir a pantalla de inicio", ca: "Afegeix a la pantalla d'inici", en: "Add to home screen", ja: "ホーム画面に追加" }
+add: { es: "Añadir", ca: "Afegir", en: "Add", ja: "追加" }
+install: { es: "Instalar", ca: "Instal·la", en: "Install", ja: "インストール" }
+ios:
+  - { es: "Toca los <b>tres puntos</b>, abajo.", ca: "Toca els <b>tres punts</b>, a baix.", en: "Tap the <b>three dots</b> at the bottom.", ja: "下の<b>点が3つのボタン</b>をタップします。" }
+  - { es: "Toca <b>Compartir</b>. En algunos iPhone este botón ya está abajo, sin los tres puntos.", ca: "Toca <b>Compartir</b>. En alguns iPhone aquest botó ja és a baix, sense els tres punts.", en: "Tap <b>Share</b>. On some iPhones this button is already at the bottom, with no three dots.", ja: "<b>共有</b>をタップします。機種によっては、このボタンが最初から下に表示されています。" }
+  - { es: "Elige <b>Añadir a pantalla de inicio</b>. Si no lo ves, baja un poco o toca «Ver más».", ca: "Tria <b>Afegir a la pantalla d'inici</b>. Si no ho veus, baixa una mica o toca «Veure'n més».", en: "Choose <b>Add to Home Screen</b>. If you do not see it, scroll down or tap “View More”.", ja: "<b>ホーム画面に追加</b>を選びます。見当たらないときは、下にスクロールするか「さらに表示」をタップします。" }
+  - { es: "Toca <b>Añadir</b>, arriba. Deja lo demás como está.", ca: "Toca <b>Afegir</b>, a dalt. Deixa la resta tal com està.", en: "Tap <b>Add</b> at the top. Leave the rest as it is.", ja: "上の<b>追加</b>をタップします。ほかはそのままで大丈夫です。" }
+droid:
+  - { es: "Toca los <b>tres puntos</b>, arriba a la derecha.", ca: "Toca els <b>tres punts</b>, a dalt a la dreta.", en: "Tap the <b>three dots</b>, top right.", ja: "右上の<b>点が3つのボタン</b>をタップします。" }
+  - { es: "Elige <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b>.", ca: "Tria <b>Afegeix a la pantalla d'inici</b> o <b>Instal·la l'aplicació</b>.", en: "Choose <b>Add to home screen</b> or <b>Install app</b>.", ja: "<b>ホーム画面に追加</b>または<b>アプリをインストール</b>を選びます。" }
+  - { es: "Toca <b>Instalar</b>.", ca: "Toca <b>Instal·la</b>.", en: "Tap <b>Install</b>.", ja: "<b>インストール</b>をタップします。" }
+
+s2_h: { es: "Ábrela desde el icono y entra", ca: "Obre-la des de la icona i entra", en: "Open it from the icon and sign in", ja: "アイコンから開いて<wbr>ログインする" }
+s2:
+  - h: { es: "Escribe tu correo", ca: "Escriu el teu correu", en: "Type your email", ja: "メールアドレスを<wbr>入力" }
+    p: { es: "El mismo en el que recibiste la invitación.", ca: "El mateix on vas rebre la invitació.", en: "The same one your invitation came to.", ja: "招待メールが届いたアドレスです。" }
+    alt: { es: "Pantalla de entrada, con un campo para el correo y el botón Continuar.", ca: "Pantalla d'entrada, amb un camp per al correu i el botó Continuar.", en: "The sign-in screen, with a field for the email and a Continue button.", ja: "ログイン画面。メールアドレスの入力欄と「続ける」ボタン。" }
+  - h: { es: "Copia el código", ca: "Copia el codi", en: "Copy the code", ja: "コードを入力" }
+    p: { es: "Te llega un correo con seis cifras. Caduca en 10 minutos; si hace falta, pide otro.", ca: "T'arriba un correu amb sis xifres. Caduca en 10 minuts; si cal, demana'n un altre.", en: "We email you six digits. They last 10 minutes; ask for another if you need it.", ja: "6桁のコードがメールで届きます。有効期限は10分です。必要なら再送できます。" }
+    alt: { es: "Pantalla con seis casillas para escribir el código.", ca: "Pantalla amb sis caselles per escriure el codi.", en: "A screen with six boxes for the code.", ja: "コードを入力する6つの枠がある画面。" }
+  - h: { es: "Activa Face ID o tu huella", ca: "Activa Face ID o l'empremta", en: "Turn on Face ID or your fingerprint", ja: "Face IDまたは<wbr>指紋を有効に" }
+    p: { es: "Así la próxima vez entras sin código. Y ya está.", ca: "Així la pròxima vegada entres sense codi. I ja està.", en: "Next time you sign in without a code. That is all.", ja: "次回からコードは不要です。これで完了です。" }
+    alt: { es: "Pantalla Entra con Face ID, con el botón Activar Face ID.", ca: "Pantalla per entrar amb Face ID, amb el botó per activar-lo.", en: "The Face ID screen, with a button to turn it on.", ja: "Face IDでログインする画面と、有効にするボタン。" }
+
+do_h: { es: "Qué hay en la app", ca: "Què hi ha a l'app", en: "What is in the app", ja: "アプリでできること" }
+do:
+  - n: "01"
+    h: { es: "Tu próxima clase", ca: "La teva pròxima classe", en: "Your next class", ja: "次の稽古" }
+    p: { es: "Cuándo es, dónde y quién la da. Y lo que cambia esta semana.", ca: "Quan és, on i qui la fa. I el que canvia aquesta setmana.", en: "When it is, where, and who teaches it. And what changes this week.", ja: "日時、場所、指導者。今週の変更もここに表示されます。" }
+    alt: { es: "Pantalla de inicio: la próxima clase a las 19:30, dos cambios de la semana y las clases hechas.", ca: "Pantalla d'inici: la pròxima classe a les 19:30, dos canvis de la setmana i les classes fetes.", en: "The home screen: the next class at 19:30, two changes this week and the classes done.", ja: "ホーム画面。19:30の次の稽古、今週の変更2件、稽古の回数。" }
+  - n: "05"
+    h: { es: "La agenda", ca: "L'agenda", en: "The calendar", ja: "予定" }
+    p: { es: "Las clases de todos los espacios, los festivos, los seminarios y los exámenes.", ca: "Les classes de tots els espais, els festius, els seminaris i els exàmens.", en: "Classes at every venue, holidays, seminars and exams.", ja: "すべての会場の稽古、休日、講習会、審査。" }
+    alt: { es: "Agenda del 10 de junio, con las clases del día y la próxima marcada en amarillo.", ca: "Agenda del 10 de juny, amb les classes del dia i la pròxima marcada en groc.", en: "The calendar for 10 June, with the day's classes and the next one marked in yellow.", ja: "6月10日の予定。その日の稽古と、黄色で示された次の稽古。" }
+  - n: "06"
+    h: { es: "Tus grados", ca: "Els teus graus", en: "Your grades", ja: "級と段" }
+    p: { es: "Cuántas clases te faltan para el siguiente, y el programa del examen.", ca: "Quantes classes te'n falten per al següent, i el programa de l'examen.", en: "How many classes you need for the next one, and what the exam asks for.", ja: "次の級・段までに必要な回数と、審査の内容。" }
+    alt: { es: "Grados: el carné de miembro, 71 de 120 clases para 1.er kyū y el grado de 2.º kyū con su sello.", ca: "Graus: el carnet de membre, 71 de 120 classes per a 1r kyū i el grau de 2n kyū amb el seu segell.", en: "Grades: the member card, 71 of 120 classes towards 1st kyū, and the 2nd kyū with its seal.", ja: "級・段。会員証、壱級まで120回中71回、印のある弐級の記録。" }
+  - n: "07"
+    h: { es: "Tus sellos", ca: "Els teus segells", en: "Your seals", ja: "印" }
+    p: { es: "Uno por cada seminario y masterclass, por cada dojo que visitas y por cada viaje.", ca: "Un per cada seminari i masterclass, per cada dojo que visites i per cada viatge.", en: "One for each seminar and masterclass, each dojo you visit and each trip.", ja: "講習会やマスタークラス、訪れた道場や都市ごとに一つずつ。" }
+    alt: { es: "Sellos rojos de ocho maestros, y debajo, en gris, los de los próximos seminarios.", ca: "Segells vermells de vuit mestres i, a sota, en gris, els dels pròxims seminaris.", en: "Red seals of eight teachers and, below in grey, those of the seminars to come.", ja: "8人の先生の赤い印と、その下に灰色で示されたこれからの講習会の印。" }
+  - n: "08"
+    h: { es: "Tu cuota", ca: "La teva quota", en: "Your fee", ja: "会費" }
+    p: { es: "El próximo cargo y todos tus recibos. Aquí también cambias de plan o de forma de pago.", ca: "El pròxim càrrec i tots els teus rebuts. Aquí també canvies de pla o de forma de pagament.", en: "The next charge and all your receipts. You can also change your plan or how you pay.", ja: "次回のお支払いと領収書。プランやお支払い方法の変更もできます。" }
+    alt: { es: "Cuota de 39 euros al mes, al día, con el próximo cargo y la lista de gestiones.", ca: "Quota de 39 euros al mes, al dia, amb el pròxim càrrec i la llista de gestions.", en: "A fee of 39 euros a month, up to date, with the next charge and what you can change.", ja: "月39ユーロの会費。支払い済み、次回のお支払い日、手続きの一覧。" }
+  - n: "12"
+    h: { es: "Los avisos, los que tú quieras", ca: "Els avisos, els que tu vulguis", en: "Only the notices you want", ja: "通知は<wbr>必要なものだけ" }
+    p: { es: "Cambios de horario, exámenes, seminarios… Nunca después de las 21:30.", ca: "Canvis d'horari, exàmens, seminaris… Mai després de les 21:30.", en: "Timetable changes, exams, seminars… Never after 21:30.", ja: "時間の変更、審査、講習会など。21:30以降は届きません。" }
+    alt: { es: "Lista de avisos con interruptores: cambios de horario, exámenes y novedades activados.", ca: "Llista d'avisos amb interruptors: canvis d'horari, exàmens i novetats activats.", en: "A list of notices with switches: timetable changes, exams and news are on.", ja: "通知の一覧。時間の変更、審査、お知らせがオンになっています。" }
+
+count_h: { es: "Tus clases se apuntan sin que hagas nada", ca: "Les teves classes s'apunten sense que facis res", en: "Your classes are recorded for you", ja: "稽古の記録は<wbr>自動でつきます" }
+count:
+  - { es: "Vienes a clase.", ca: "Vens a classe.", en: "You come to class.", ja: "稽古に参加します。" }
+  - { es: "Al acabar, el instructor pasa lista.", ca: "En acabar, l'instructor passa llista.", en: "At the end, the instructor takes the register.", ja: "稽古のあと、指導者が出席を記録します。" }
+  - { es: "La clase aparece en tu app.", ca: "La classe apareix a la teva app.", en: "The class appears in your app.", ja: "稽古がアプリに表示されます。" }
+count_p:
+  es: "Cada clase cuenta una, dure una hora o una hora y media. Y cuenta aunque no abras la app."
+  ca: "Cada classe en compta una, duri una hora o una hora i mitja. I compta encara que no obris l'app."
+  en: "Every class counts as one, whether it lasts an hour or an hour and a half. It counts even if you never open the app."
+  ja: "1時間でも1時間半でも、1回の稽古は1回と数えます。アプリを開かなくても記録されます。"
+miss_h: { es: "¿Falta una clase?", ca: "Falta alguna classe?", en: "Is a class missing?", ja: "記録がない稽古があるとき" }
+miss:
+  es: "En Inicio, toca tu semana y luego «Falta una clase». Elige el día y la clase, y envíalo: el instructor lo confirma. Tienes 30 días."
+  ca: "A Inici, toca la teva setmana i després «Falta una classe». Tria el dia i la classe, i envia-ho: l'instructor ho confirma. Tens 30 dies."
+  en: "On the home screen, tap your week and then “A class is missing”. Choose the day and the class and send it: the instructor confirms it. You have 30 days."
+  ja: "ホーム画面で「今週の稽古」をタップし、「記録がない稽古」を選びます。日付とクラスを選んで送ると、指導者が確認します。30日以内にお願いします。"
+miss_alt: { es: "Pantalla Falta una clase, con el día, la lista de clases y el botón Enviar a P. Martín.", ca: "Pantalla per demanar una classe que falta, amb el dia, la llista de classes i el botó d'enviar.", en: "The missing class screen, with the day, the list of classes and the send button.", ja: "記録がない稽古の画面。日付、クラスの一覧、送信ボタン。" }
+
+more:
+  - n: "10"
+    h: { es: "Si llevas a un menor", ca: "Si portes un menor", en: "If you look after a child", ja: "お子さまの<wbr>保護者の方へ" }
+    p: { es: "Entras con tu correo y arriba eliges a quién ver: sus clases, sus grados y sus sellos. Desde los 12 años puedes darle acceso en su propio móvil, en «Familia». La cuota la ves solo tú.", ca: "Entres amb el teu correu i a dalt tries qui vols veure: les seves classes, els seus graus i els seus segells. Des dels 12 anys li pots donar accés al seu propi mòbil, a «Família». La quota només la veus tu.", en: "You sign in with your email and choose at the top who to look at: their classes, grades and seals. From age 12 you can give them access on their own phone, under “Family”. Only you see the fee.", ja: "ご自身のメールアドレスでログインし、画面の上で見たい人を選ぶと、稽古、級・段、印が表示されます。12歳からは「家族」から本人のスマートフォンでも使えるようにできます。会費は保護者の方だけに表示されます。" }
+    alt: { es: "Inicio de una madre, con los nombres de Júlia, Marta y Pau arriba para cambiar de persona.", ca: "Inici d'una mare, amb els noms de Júlia, Marta i Pau a dalt per canviar de persona.", en: "A parent's home screen, with the names Júlia, Marta and Pau at the top to switch between them.", ja: "保護者のホーム画面。上にJúlia、Marta、Pauの名前が並び、切り替えられます。" }
+  - n: "11"
+    h: { es: "A tu gusto", ca: "Al teu gust", en: "Make it yours", ja: "お好みに<wbr>合わせて" }
+    p: { es: "Elige el idioma, el color de tu carné y si la quieres clara u oscura. Está en tu cuenta, el círculo de arriba a la derecha.", ca: "Tria l'idioma, el color del teu carnet i si la vols clara o fosca. És al teu compte, el cercle de dalt a la dreta.", en: "Choose the language, the colour of your card, and light or dark. It is in your account, the circle at the top right.", ja: "言語、会員証の色、明るい表示か暗い表示かを選べます。右上の丸いアイコンの「アカウント」から設定します。" }
+    alt: { es: "Apariencia: el carné de miembro y ocho colores para elegir.", ca: "Aparença: el carnet de membre i vuit colors per triar.", en: "Appearance: the member card and eight colours to choose from.", ja: "表示の設定。会員証と、選べる8つの色。" }
+
+faq_h: { es: "Si algo no va", ca: "Si alguna cosa no va", en: "If something does not work", ja: "うまくいかないとき" }
+faq:
+  - q: { es: "No me llega el código", ca: "No m'arriba el codi", en: "The code does not arrive", ja: "コードが届きません" }
+    a: { es: "Mira en el correo no deseado. Comprueba también que has escrito el correo de la invitación.", ca: "Mira al correu brossa. Comprova també que has escrit el correu de la invitació.", en: "Look in your spam folder. Check too that you typed the email your invitation came to.", ja: "迷惑メールをご確認ください。招待メールが届いたアドレスを入力したかもお確かめください。" }
+  - q: { es: "No veo «Añadir a pantalla de inicio»", ca: "No veig «Afegir a la pantalla d'inici»", en: "I cannot see “Add to Home Screen”", ja: "「ホーム画面に追加」が見つかりません" }
+    a: { es: "El enlace se habrá abierto dentro de otra app, como Gmail. Abre aikidomusubi.com/app en Safari (iPhone) o en Chrome (Android).", ca: "L'enllaç s'haurà obert dins d'una altra app, com Gmail. Obre aikidomusubi.com/app a Safari (iPhone) o a Chrome (Android).", en: "The link probably opened inside another app, such as Gmail. Open aikidomusubi.com/app in Safari (iPhone) or Chrome (Android).", ja: "Gmailなど、別のアプリの中で開いている可能性があります。aikidomusubi.com/app をSafari（iPhone）またはChrome（Android）で開いてください。" }
+  - q: { es: "La app no se abre", ca: "L'app no s'obre", en: "The app does not open", ja: "アプリが開きません" }
+    a: { es: "Durante algunos partidos de fútbol, los operadores bloquean webs que no tienen nada que ver. Prueba con los datos del móvil en vez del wifi, o al revés.", ca: "Durant alguns partits de futbol, els operadors bloquegen webs que no hi tenen res a veure. Prova amb les dades del mòbil en lloc del wifi, o al revés.", en: "During some football matches, internet providers in Spain block websites that have nothing to do with them. Try mobile data instead of wifi, or the other way round.", ja: "サッカーの試合中、スペインの通信会社が無関係のサイトまで遮断することがあります。Wi-Fiとモバイル通信を切り替えてお試しください。" }
+  - q: { es: "He cambiado de móvil", ca: "He canviat de mòbil", en: "I have a new phone", ja: "機種を変更しました" }
+    a: { es: "Repite estos pasos en el nuevo, con el mismo correo. Todo lo tuyo sigue ahí.", ca: "Repeteix aquests passos al nou, amb el mateix correu. Tot el que és teu continua allà.", en: "Follow these steps again on the new one, with the same email. Everything is still there.", ja: "新しい機種で、同じメールアドレスを使って同じ手順を行ってください。記録はそのまま残っています。" }
+  - q: { es: "¿Puedo usarla en el ordenador?", ca: "La puc fer servir a l'ordinador?", en: "Can I use it on a computer?", ja: "パソコンでも使えますか" }
+    a: { es: "Sí. Abre aikidomusubi.com/app en el navegador y entra con tu correo.", ca: "Sí. Obre aikidomusubi.com/app al navegador i entra amb el teu correu.", en: "Yes. Open aikidomusubi.com/app in your browser and sign in with your email.", ja: "はい。ブラウザで aikidomusubi.com/app を開き、メールアドレスでログインしてください。" }
+  - q: { es: "¿Quién ve mis datos?", ca: "Qui veu les meves dades?", en: "Who sees my details?", ja: "自分の情報は誰に見えますか" }
+    a: { es: "Tus clases, tú y tus instructores. Tu cuota, tú y tesorería. Los demás miembros no ven nada tuyo.", ca: "Les teves classes, tu i els teus instructors. La teva quota, tu i tresoreria. Els altres membres no veuen res teu.", en: "Your classes: you and your instructors. Your fee: you and the treasurer. Other members see nothing of yours.", ja: "稽古の記録はご本人と指導者、会費はご本人と会計担当だけに表示されます。ほかの会員には何も見えません。" }
+    more: true
+privacy: { es: "Qué datos guarda la app", ca: "Quines dades guarda l'app", en: "What the app keeps about you", ja: "アプリが保存する情報" }
+
+end_h: { es: "¿Te has quedado a medias?", ca: "T'has quedat a mitges?", en: "Stuck halfway?", ja: "途中でお困りですか" }
+end:
+  es: "Escríbenos y te ayudamos, o pregúntalo en clase."
+  ca: "Escriu-nos i t'ajudem, o pregunta-ho a classe."
+  en: "Write to us and we will help, or ask in class."
+  ja: "メールでご連絡いただくか、稽古のときにお尋ねください。"

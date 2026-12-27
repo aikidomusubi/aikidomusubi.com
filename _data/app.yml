@@ -23,6 +23,7 @@ how:
   - { es: "Ábrela en el móvil y añádela a la pantalla de inicio: la app te dice cómo.", ca: "Obre-la al mòbil i afegeix-la a la pantalla d'inici: l'app et diu com.", en: "Open it on your phone and add it to your home screen: the app tells you how.", ja: "スマホで開き、ホーム画面に追加します。方法はアプリが案内します。" }
   - { es: "Entra con el correo que le diste al dojo. Te llega un código de seis cifras: no hay contraseña.", ca: "Entra amb el correu que vas donar al dojo. T'arriba un codi de sis xifres: no hi ha contrasenya.", en: "Sign in with the email you gave the dojo. A six-digit code arrives: there is no password.", ja: "道場に伝えたメールアドレスで入ります。6桁のコードが届きます。パスワードはありません。" }
   - { es: "Si tu correo no entra, escríbenos: hace falta que el dojo te haya dado de alta.", ca: "Si el teu correu no entra, escriu-nos: cal que el dojo t'hagi donat d'alta.", en: "If your email does not work, write to us: the dojo has to have added you first.", ja: "メールアドレスで入れないときはご連絡ください。先に道場での登録が必要です。" }
+guide: { es: "Guía paso a paso, con imágenes", ca: "Guia pas a pas, amb imatges", en: "Step-by-step guide, with pictures", ja: "画像つきの使い方ガイド" }
 help: { es: "Escríbenos", ca: "Escriu-nos", en: "Write to us", ja: "お問い合わせ" }
 privacy: { es: "Qué datos guarda la app", ca: "Quines dades guarda l'app", en: "What the app keeps about you", ja: "アプリが保存する情報" }
 privacy_url: { es: "/politica-privacidad/#app", ca: "/ca/politica-privadesa/#app", en: "/en/privacy-policy/#app", ja: "/ja/privacy-policy/#app" }

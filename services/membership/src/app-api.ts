@@ -25,11 +25,12 @@ import { members as metaMembers } from './meta.ts';
 import { family, isCurrent, isFormer, recentMarks, type Family, type Mark } from './panel/model.ts';
 import { refundFor } from './refund.ts';
 import { cost, debit, type DebitState } from './debitfee.ts';
-import { pickLang } from './register.ts';
+import { appSync, pickLang, type AppMember, type SheetFill } from './register.ts';
 import { subscription } from './stripe.ts';
 import { pendingPayment, withdrawalAt } from './withdraw.ts';
 import { send } from './email/send.ts';
 
+export type { AppMember, SheetFill } from './register.ts';
 export interface AppPerson {
   slot: number; name: string; cat: 'adult' | 'youth'; kind: string; venue: string | null; amount: number;
   paper: 'due' | 'done' | 'none'; keikogi: 'none' | 'later' | 'ready' | 'delivered'; keikogiOrdered: boolean; keikogiHere: boolean;
@@ -37,6 +38,7 @@ export interface AppPerson {
 }
 export interface AppFamily {
   ref: string; holder: string; holderSlot: number | null; email: string; lang: Lang;
+  started: boolean;                                // false while its first payment has not been made
   period: string; total: number; next: string; status: Family['status']; endsAt: string | null; since: string;
   method: 'card' | 'cash'; how: string;            // "Visa 4242", "SEPA 1234" or ""
   methodNext: 'cash' | 'card' | null; canLeaveEarly: boolean;
@@ -63,6 +65,7 @@ export function toFamily(sub: Stripe.Subscription, now = Date.now()): AppFamily 
     : pm.type === 'sepa_debit' ? `SEPA ${pm.sepa_debit?.last4 ?? ''}`.trim() : '';
   return {
     ref: f.id, holder: f.holder, holderSlot: f.holderSlot, email: f.email.trim().toLowerCase(), lang: f.lang,
+    started: sub.status !== 'incomplete',
     period: f.period, total: f.total, next: day(f.next)!, status: f.status, endsAt: day(f.endsAt), since: day(f.created)!,
     method: f.cash ? 'cash' : 'card', how, methodNext: f.methodNext, canLeaveEarly: f.canLeaveEarly,
     withdrawal: f.withdrawalAt == null ? null : { at: day(f.withdrawalAt)!, inWindow: f.withdrawalInWindow },
@@ -232,12 +235,18 @@ export async function unbank(env: Env, id: string, by: string, now = Date.now())
   return r;
 }
 
+// The app says what it has of each member; the register says what it has for
+// the fields the app has empty, and what the two do not say alike waits on the
+// Registro page (src/register.ts).
+export const register = (env: Env, people: AppMember[]): Promise<SheetFill[]> => appSync(env, people);
+
 // The app's own emails (sign-in codes, invitations) go out through this
-// service's sender, so the provider's key lives in one place only.
-export async function mail(env: Env, m: { to: string; subject: string; html: string }): Promise<boolean> {
+// service's sender, so the provider's key lives in one place only. `from:
+// 'admin'`: the invitations, which people may answer.
+export async function mail(env: Env, m: { to: string; subject: string; html: string; from?: string }): Promise<boolean> {
   if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(m.to) || !m.subject || m.html.length > 200_000) return false;
   try {
-    await send(env, { to: m.to, subject: m.subject.replace(/[\r\n]+/g, ' ').slice(0, 200), html: m.html, text: plain(m.html), tag: 'app' });
+    await send(env, { to: m.to, subject: m.subject.replace(/[\r\n]+/g, ' ').slice(0, 200), html: m.html, text: plain(m.html), tag: 'app', ...(m.from === 'admin' ? { from: 'admin' as const } : {}) });
     return true;
   } catch (e) { log({ route: 'app/mail', outcome: 'error', error: (e as Error).message?.slice(0, 120) }); return false; }
 }

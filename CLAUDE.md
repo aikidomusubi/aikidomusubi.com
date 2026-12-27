@@ -1621,6 +1621,14 @@ app, and if it does not in six seconds, it says what is happening and what to tr
 the sitemap. The privacy policy's section 2 g) (`#app`) describes what the app keeps: **a change in the app to
 what it stores, for how long or who sees it, is a change to that section in four languages.**
 
+**How to start with the app, for members, is `/app/guia/`** (`app-guia.md` and its translations, `_layouts/appguide.html`, words in
+`_data/appguide.yml`, screens in `images/app-guide-Wq7mK2zR-*`, taken from the test app with invented members). The invitation email links it. Not in the
+menu nor the sitemap. A screen that changes in the app is a new picture there, under a new number.
+
+**The app is entered by invitation, and the emails about it come from admin@**, which people may answer; codes and fee emails stay on no-reply@.
+Whoever signs up gets a profile in the app and a row in the register sheet by themselves when nobody resembles them; anybody else waits for a person.
+`register()` in `AppApi` is how the two are compared: the sheet fills what is empty in the app, and what differs waits on the panel's Registro page.
+
 The app reads each person's fee from the membership Worker through a service binding to **`AppApi`**
 (`services/membership/src/app-api.ts`, exported by `src/worker.ts`): it has no web address and no key.
 Changing what it answers means publishing the Worker before the app. `test/stand-in/` is a local Worker with

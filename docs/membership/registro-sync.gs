@@ -13,9 +13,11 @@
 // Setup, step by step, and what each part does: docs/membership/REGISTRO.md.
 //
 // It sends only the columns the comparison needs. No DNI, passport, address,
-// Aikikai number, comment (notas) or document leaves the sheet. A birth date goes only for a
-// minor (the fee depends on it); a phone only for an adult, and for a minor
-// only the tutor's, since whoever pays is one of those.
+// Aikikai number, comment (notas) or document leaves the sheet. A phone goes only for an
+// adult, and for a minor only the tutor's, since whoever pays is one of those.
+// Since 27 December 2026 also the birth date, the Japanese name and the grade:
+// the members' app fills with them what it has empty, and never the other way
+// without Juanma's yes on the Registro page.
 //
 // The key is a script property, REGISTER_SYNC_KEY, pasted by hand in Project
 // Settings. It is never written in this file.
@@ -26,10 +28,11 @@ const API = 'https://membership.aikidomusubi.workers.dev/registro/sync';
 const TAB = 'Socios';
 const SEND = ['id', 'estado', 'nombre', 'apellidos', 'nacimiento', 'menor', 'centro', 'alta_dojo', 'alumno_de', 'exento', 'familia',
   'email_de_quien_paga', 'telefono', 'tutor_telefono', 'idioma', 'cuota_actual', 'categoria_actual', 'importe', 'forma_pago', 'pagado_desde',
-  'pagado_hasta', 'debe', 'abono_polideportivo', 'sigue', 'cuota_2027', 'estado_2027'];
+  'pagado_hasta', 'debe', 'abono_polideportivo', 'sigue', 'cuota_2027', 'estado_2027', 'nombre_kana', 'apellidos_kana', 'grado'];
 // The only columns the panel may write. Anything else it asks for is refused.
 const WRITABLE = ['nombre', 'apellidos', 'email_de_quien_paga', 'telefono', 'tutor_telefono', 'centro', 'nacimiento', 'estado',
-  'sigue', 'pagado_hasta', 'debe', 'idioma', 'cuota_2027', 'estado_2027'];
+  'sigue', 'pagado_hasta', 'debe', 'idioma', 'cuota_2027', 'estado_2027',
+  'alta_dojo', 'nombre_kana', 'apellidos_kana', 'grado', 'email', 'tutor_nombre', 'tutor_email'];
 // Written as text, so that Sheets does not read "+34 600…" as a sum or drop a
 // leading zero.
 const AS_TEXT = ['telefono', 'tutor_telefono', 'cuota_2027', 'estado_2027'];
@@ -368,7 +371,6 @@ function run_(write) {
   const rows = s.body.map((r) => SEND.map((k) => {
     const i = col(k);
     if (i < 0) return '';
-    if (k === 'nacimiento' && !yes(r[col('menor')])) return '';
     if (k === 'telefono' && yes(r[col('menor')])) return '';
     if (k === 'tutor_telefono' && !yes(r[col('menor')])) return '';
     return r[i];
@@ -410,7 +412,12 @@ function run_(write) {
       const v = newRow_(s, o.row, o.familia_de, id);
       Logger.log('Fila nueva %s: %s %s (familia %s)', id, o.row.nombre, o.row.apellidos, v.familia);
       const line = s.head.map((k) => (k in v ? v[k] : ''));
-      if (write) s.sh.appendRow(line);
+      if (write) {
+        // A phone in an ordinary cell would be read as a sum: as text, once the row is there.
+        s.sh.appendRow(line.map((x, i) => (AS_TEXT.indexOf(s.head[i]) >= 0 ? '' : x)));
+        const at = s.sh.getLastRow();
+        line.forEach((x, i) => { if (x && AS_TEXT.indexOf(s.head[i]) >= 0) s.sh.getRange(at, i + 1).setNumberFormat('@').setValue(x); });
+      }
       s.body.push(line);   // a second person of the same new family joins it
       mark(o.n);
     }
@@ -436,7 +443,6 @@ function newRow_(s, row, payer, id) {
     revisar: 'alta en l\u00ednea: completar datos', notas: 'A\u00f1adido desde el panel'
   };
   Object.keys(row).forEach((k) => { if (WRITABLE.indexOf(k) >= 0) v[k] = row[k]; });
-  if (row.email_de_quien_paga && col('email') >= 0) v.email = row.email_de_quien_paga;
   return v;
 }
 

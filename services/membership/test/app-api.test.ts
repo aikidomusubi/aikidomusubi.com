@@ -5,7 +5,7 @@ import type Stripe from 'stripe';
 import { act, events, lang, mail, one, quote, snapshot, toFamily, toInvoice } from '../src/app-api.ts';
 import { demoSubscriptions } from '../src/panel/demo.ts';
 import { family, isCurrent, tasks } from '../src/panel/model.ts';
-import { outbox } from '../src/email/send.ts';
+import { outbox, sender } from '../src/email/send.ts';
 import { ops } from '../src/register.ts';
 import * as R from '../src/roster.ts';
 import { testEnv } from './helpers.ts';
@@ -147,6 +147,12 @@ describe('the app\u2019s emails', () => {
     expect(outbox[0]).toMatchObject({ to: 'a@example.com', subject: 'Tu código Bcc: x@y.z', text: 'Hola & 123 456\nabrir (https://x.test)' });
     for (const to of ['a@b.c,d@e.f', 'a b@c.d', '', 'x <a@b.c>']) expect(await mail(testEnv(), { to, subject: 's', html: 'h' })).toBe(false);
     expect(outbox).toHaveLength(1);
+  });
+  it('the invitations leave from the treasury\u2019s mailbox, and nothing else can choose a sender', async () => {
+    outbox.length = 0;
+    await mail(testEnv(), { to: 'a@example.com', subject: 's', html: 'h', from: 'admin' });
+    await mail(testEnv(), { to: 'a@example.com', subject: 's', html: 'h', from: 'ceo@example.com' });
+    expect(outbox.map((m) => sender(testEnv(), m))).toEqual(['admin@aikidomusubi.com', 'no-reply@aikidomusubi.com']);
   });
   it('a former member keeps the date it ended', () => {
     const old = demoSubscriptions(NOW).filter((s) => s.status === 'canceled').map((s) => toFamily(s, NOW));

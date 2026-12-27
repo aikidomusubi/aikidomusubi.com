@@ -20,5 +20,6 @@ export class AppApi extends WorkerEntrypoint<Env> {
   cashbox() { return api.cashbox(this.env, stripe(this.env)); }
   banked(amount: number, by: string) { return api.banked(this.env, stripe(this.env), amount, by); }
   unbank(id: string, by: string) { return api.unbank(this.env, id, by); }
-  mail(m: { to: string; subject: string; html: string }) { return api.mail(this.env, m); }
+  mail(m: { to: string; subject: string; html: string; from?: string }) { return api.mail(this.env, m); }
+  register(people: api.AppMember[]) { return api.register(this.env, people); }
 }
