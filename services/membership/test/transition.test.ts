@@ -165,8 +165,7 @@ describe('what is due, and when', () => {
     expect([R.next(one, J4, true), R.next(two, J4, true)]).toEqual(['reminder', 'reminder']);
     one.sent.reminders.push(J4); two.sent.reminders.push(J4);
     expect(R.next(one, D('2027-01-20T08:00:00Z'), true)).toBeNull();
-    expect(R.next(two, D('2027-01-07T08:00:59Z'), true)).toBeNull();
-    expect(R.next(two, D('2027-01-08T08:00:00Z'), true)).toBe('reminder');
+    for (let t = J4 + 86400000; t < D('2027-02-10T00:00:00Z'); t += 86400000) expect(R.next(two, t, true)).toBeNull();
   });
   it('never writes to the held, the leaving, the signed or somebody with no email', () => {
     expect(R.next(h('4'), NOW, true)).toBeNull();

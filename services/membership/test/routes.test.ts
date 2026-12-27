@@ -1,7 +1,7 @@
 // The routes, end to end inside the Worker, without Stripe: origin checks,
 // unknown fields, the honeypot, validation messages in the right language,
 // invite tokens, webhook signatures and repeats, and the emails' rendering.
-import { describe, expect, it, beforeEach } from 'vitest';
+import { afterEach, describe, expect, it, beforeEach, vi } from 'vitest';
 import Stripe from 'stripe';
 import worker from '../src/index.ts';
 import { FAMILY, post, testEnv } from './helpers.ts';
@@ -190,5 +190,52 @@ describe('POST /withdrawal', () => {
     const www = await worker.fetch(post('/withdrawal', { ...pitch, statement: 'Visit www.leads.example' }, { json: false }), testEnv());
     expect(www.status).toBe(303);
     expect(outbox).toHaveLength(0);
+  });
+});
+
+// January, for a current member with a link (first charge 5 January 2027): the
+// month is paid in full whenever they sign up in it, by card or in cash. Run
+// through the real route, with Stripe's answers made up and its requests read.
+describe('an invited member who signs up around the first of January', () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  const FIRST = Date.parse('2027-01-05T08:00:00Z'), day = (s: unknown) => new Date(Number(s) * 1000).toISOString().slice(0, 10);
+  async function signup(at: string, method: 'cash' | 'stripe') {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(at) });
+    const env = testEnv({ ENVIRONMENT: 'test', STRIPE_SECRET_KEY: 'sk_test_x' });
+    const { token } = await createInvite(env, { email: FAMILY.email, proration: 'none', anchor: FIRST, expires: Date.parse('2027-01-31T22:00:00Z') });
+    let sent: URLSearchParams | null = null;
+    vi.stubGlobal('fetch', async (u: string | URL | Request, o?: RequestInit) => {
+      const url = new URL(String(u instanceof Request ? u.url : u)), p = url.pathname, body = new URLSearchParams(String(o?.body ?? ''));
+      const say = (x: unknown) => new Response(JSON.stringify(x), { headers: { 'content-type': 'application/json' } });
+      if (p === '/v1/prices') return say({ object: 'list', has_more: false, data: [...url.searchParams].filter(([k]) => k.startsWith('lookup_keys')).map(([, k]) => ({ id: `price_${k}`, lookup_key: k })) });
+      if (p.startsWith('/v1/prices/')) return say({ id: p.slice(11), product: 'prod_monthly' });
+      if (p === '/v1/payment_method_configurations') return say({ object: 'list', has_more: false, data: [{ id: 'pmc_x', name: 'Cuotas: tarjeta y SEPA', active: true }] });
+      if (p === '/v1/customers' && o?.method === 'POST') return say({ id: 'cus_x' });
+      if (p === '/v1/subscriptions' && o?.method === 'POST') { sent = body; return say({ id: 'sub_x' }); }
+      if (p === '/v1/checkout/sessions') { sent = body; return say({ id: 'cs_x', url: 'https://checkout.stripe.com/x' }); }
+      return say({ object: 'list', has_more: false, data: [] });
+    });
+    const res = await worker.fetch(post('/checkout', { ...FAMILY, invite: token, method }), env);
+    expect(res.status).toBe(200);
+    return sent! as URLSearchParams;
+  }
+  // Laia, Marc and Pau's month, family discount included
+  const MONTH = 7700; // 39 + (39 − 15) + (29 − 15)
+  const extra = (b: URLSearchParams) => [...b].filter(([k]) => /add_invoice_items.*unit_amount/.test(k)).map(([, v]) => Number(v));
+  it('in cash, before the 1st: from the 1st, and nothing else', async () => {
+    const b = await signup('2026-12-30T12:00:00Z', 'cash');
+    expect([day(b.get('billing_cycle_anchor')), extra(b)]).toEqual(['2027-01-01', []]);
+  });
+  it.each(['2027-01-01T12:00:00Z', '2027-01-04T12:00:00Z', '2027-01-05T07:30:00Z', '2027-01-06T12:00:00Z', '2027-01-30T12:00:00Z'])('in cash, on %s: January whole, and the plan from February', async (at) => {
+    const b = await signup(at, 'cash');
+    expect([day(b.get('billing_cycle_anchor')), b.get('proration_behavior'), extra(b).length]).toEqual(['2027-02-01', 'none', 1]);
+    expect(extra(b)[0]).toBe(MONTH);
+  });
+  it('by card, before the 5th: the first charge on the 5th; after it, January whole that day', async () => {
+    const lines = (b: URLSearchParams) => [...b].filter(([k]) => /price_data.*unit_amount/.test(k)).length;
+    for (const [at, first, whole] of [['2027-01-04T12:00:00Z', '2027-01-05', 0], ['2027-01-12T12:00:00Z', '2027-02-05', 1]] as const) {
+      const b = await signup(at, 'stripe');
+      expect([day(b.get('subscription_data[billing_cycle_anchor]')), lines(b)]).toEqual([first, whole]);
+    }
   });
 });

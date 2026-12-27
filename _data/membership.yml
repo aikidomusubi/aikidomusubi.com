@@ -304,6 +304,10 @@ ui:
   holder_line:   { es: "Titular: {name}, {email}", ca: "Titular: {name}, {email}", en: "Account holder: {name}, {email}", ja: "名義人：{name}（{email}）" }
   tl_today:      { es: "Hoy, unos {amount}", ca: "Avui, uns {amount}", en: "Today, about {amount}", ja: "本日 約{amount}" }
   tl_today_sub:  { es: "los días hasta el {date}", ca: "els dies fins al {date}", en: "the days up to {date}", ja: "{date}までの日割り分" }
+  # An invited member who signs up once their first month is under way.
+  tl_whole:       { es: "{month} entero", ca: "{month} sencer", en: "the whole of {month}", ja: "{month}分の全額" }
+  tl_today_whole: { es: "Hoy, {amount}", ca: "Avui, {amount}", en: "Today, {amount}", ja: "本日 {amount}" }
+  tl_cash_whole:  { es: "Antes del {by}, {amount} en efectivo", ca: "Abans del {by}, {amount} en efectiu", en: "By {by}, {amount} in cash", ja: "{by}までに現金で{amount}" }
   tl_nothing:    { es: "Hoy no se cobra nada", ca: "Avui no es cobra res", en: "Nothing is charged today", ja: "本日のお支払いはありません" }
   tl_withdraw:   { es: "último día para desistir", ca: "últim dia per desistir", en: "last day to withdraw", ja: "クーリングオフ期限" }
   tl_cash_now:   { es: "Hoy no se cobra nada", ca: "Avui no es cobra res", en: "Nothing is charged today", ja: "本日のお支払いはありません" }

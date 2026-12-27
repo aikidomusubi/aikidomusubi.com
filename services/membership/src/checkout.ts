@@ -64,6 +64,12 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     if (inv.anchor) anchor = inv.anchor;
     inviteId = inv.id;
     lateMonth = inv.lateMonth;
+    // In cash the month starts on the 1st, not on the 5th: somebody who signs up
+    // between the two has missed January's invoice, and owes January whole.
+    if (s.method === 'cash' && Pricing.missedMonth(inv.anchor, now, true)) {
+      lateMonth = new Date(inv.anchor!).toISOString().slice(0, 7);
+      proration = 'none';
+    }
   }
 
   const sid = s.sid || randomId(12);

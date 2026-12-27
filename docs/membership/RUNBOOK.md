@@ -366,7 +366,9 @@ npm run roster -- status --mode live
 What the system sends by itself: in December, the "tu situación" email (with the link for
 those switching in January); on the 10th of each later household's last paid month, its
 link; a reminder 10 days after a link if it is unused, and another 3 days before the
-switch month. Never a third. January's families get theirs on 4 January 2027 instead. Signing up with the link marks the household as done.
+switch month. Never a third. January's families get one last reminder, all on 4 January 2027, and nothing after it. The link works until the last day of
+the switch month, and whoever uses it during that month pays the month whole: by card or
+bank debit from the 5th, in cash from the 1st (`missedMonth()` in `scripts/pricing.js`). Signing up with the link marks the household as done.
 
 **The morning report.** Right after those emails, admin@ gets «Cambio de cuotas: …»:
 who moved over with their link since the day before, how many have so far, and who has

@@ -41,6 +41,7 @@ interface PricingApi {
   familyFee(cat: Catalog, period: string, who: Cat): number;
   familyOff(cat: Catalog, period: string, who: Cat): number;
   nextAnchor(nowMs: number, day?: number): number;
+  missedMonth(firstMs: number | null, nowMs: number, cash: boolean): number | null;
   CASH: { day: number; by: number; firstDays: number };
   addMonths(ms: number, n: number): number;
   prorated(total: number, nowMs: number, anchorMs: number, months: number): number;

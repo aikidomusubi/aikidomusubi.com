@@ -239,6 +239,17 @@
     return a;
   }
 
+  // An invite's first charge is the 5th of a month (`firstMs`). Whoever signs up
+  // once that month is under way pays it whole: with a card or a bank debit from
+  // the 5th, and in cash from the 1st, when the month's cash invoice would have
+  // gone out. Returns firstMs when that month has been missed, otherwise null.
+  function missedMonth(firstMs, nowMs, cash) {
+    if (!firstMs) return null;
+    var d = new Date(firstMs);
+    var due = cash ? Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), CASH.day, 8, 0, 0) : firstMs;
+    return due > nowMs + 3600000 ? null : firstMs;
+  }
+
   function addMonths(ms, n) {
     var d = new Date(ms);
     return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, d.getUTCDate(),
@@ -319,6 +330,7 @@
     familyFee: familyFee,
     familyOff: familyOff,
     nextAnchor: nextAnchor,
+    missedMonth: missedMonth,
     CASH: CASH,
     addMonths: addMonths,
     prorated: prorated,
