@@ -12,6 +12,7 @@
 //                              10th of their last paid month
 //   link not used              a reminder 10 days after it, and another 3
 //                              days before the switch month; never a third
+//                              (January's families: on 4 January 2027)
 import type { Env } from './env.ts';
 import { url } from './data.ts';
 import { log } from './http.ts';

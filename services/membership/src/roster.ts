@@ -325,6 +325,13 @@ export function fromRows(rowsIn: string[][], now: number, payers: Map<string, st
 // ---------------------------------------------------------------------------
 export type Next = 'situation_link' | 'situation_later' | 'turn' | 'reminder' | null;
 
+const dayOf = (at: number) => Math.floor(at / 86400000);
+// January's families, whose Christmas nobody interrupts: whatever reminder
+// they still have to come waits for Monday 4 January 2027 (Juanma, 27 December
+// 2026), the day before the first charge. One who gets the first of the two
+// that day gets the other on the 8th.
+const JANUARY_REMINDER = dayOf(Date.UTC(2027, 0, 4));
+
 // The email this household should get now, if any. `started` is whether the
 // December send has been run: before it, nothing goes out by itself.
 export function next(h: Household, now: number, started: boolean): Next {
@@ -333,8 +340,10 @@ export function next(h: Household, now: number, started: boolean): Next {
   if (!started) return null;
   if (h.status === 'linked') {
     const r = h.sent.reminders;
-    if (r.length === 0 && h.sent.link && now >= h.sent.link + 10 * 86400000) return 'reminder';
-    if (r.length === 1 && now >= monthStart(h.switchMonth) - 3 * 86400000 && now >= r[0] + 3 * 86400000) return 'reminder';
+    // Days, not milliseconds: the job never starts at the same second twice.
+    const today = dayOf(now), jan = h.switchMonth === '2027-01';
+    if (r.length === 0 && h.sent.link && today >= (jan ? JANUARY_REMINDER : dayOf(h.sent.link) + 10)) return 'reminder';
+    if (r.length === 1 && today >= (jan ? Math.max(JANUARY_REMINDER, dayOf(r[0]) + 4) : Math.max(dayOf(monthStart(h.switchMonth)) - 3, dayOf(r[0]) + 3))) return 'reminder';
     return null;
   }
   // pending

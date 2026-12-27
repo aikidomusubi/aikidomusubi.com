@@ -145,16 +145,28 @@ describe('what is due, and when', () => {
     expect(R.next(pau, D('2027-10-10T08:00:00Z'), true)).toBe('turn');
   });
   it('reminds ten days after the link and three days before the switch, and never a third time', () => {
-    const roca = h('2');
-    roca.status = 'linked';
-    roca.sent = { situation: D('2026-12-07T08:00:00Z'), link: D('2026-12-07T08:00:00Z'), reminders: [] };
-    expect(R.next(roca, D('2026-12-16T08:00:00Z'), true)).toBeNull();
-    expect(R.next(roca, D('2026-12-17T08:00:00Z'), true)).toBe('reminder');
-    roca.sent.reminders.push(D('2026-12-17T08:00:00Z'));
-    expect(R.next(roca, D('2026-12-28T08:00:00Z'), true)).toBeNull();
-    expect(R.next(roca, D('2026-12-29T08:00:00Z'), true)).toBe('reminder');
-    roca.sent.reminders.push(D('2026-12-29T08:00:00Z'));
-    expect(R.next(roca, D('2027-01-20T08:00:00Z'), true)).toBeNull();
+    const pau = h('1');
+    pau.status = 'linked';
+    pau.sent = { situation: NOW, link: D('2027-10-10T08:00:25.801Z'), reminders: [] };
+    expect(R.next(pau, D('2027-10-19T08:00:30Z'), true)).toBeNull();
+    expect(R.next(pau, D('2027-10-20T08:00:01Z'), true)).toBe('reminder'); // a few seconds earlier than the link's hour
+    pau.sent.reminders.push(D('2027-10-20T08:00:01Z'));
+    expect(R.next(pau, D('2027-10-28T08:00:00Z'), true)).toBeNull();
+    expect(R.next(pau, D('2027-10-29T08:00:00Z'), true)).toBe('reminder');
+    pau.sent.reminders.push(D('2027-10-29T08:00:00Z'));
+    expect(R.next(pau, D('2027-11-20T08:00:00Z'), true)).toBeNull();
+  });
+  it("January's families hear nothing more until 4 January, whichever reminder is theirs", () => {
+    const one = h('2'), two = h('2'), J3 = D('2027-01-03T08:00:59Z'), J4 = D('2027-01-04T08:00:01Z');
+    one.status = two.status = 'linked';
+    one.sent = { situation: 1, link: D('2026-12-16T20:40:32Z'), reminders: [D('2026-12-27T08:00:25.801Z')] };
+    two.sent = { situation: 1, link: D('2026-12-26T08:00:25.811Z'), reminders: [] };
+    for (let t = D('2026-12-28T08:00:59Z'); t <= J3; t += 86400000) expect([R.next(one, t, true), R.next(two, t, true)]).toEqual([null, null]);
+    expect([R.next(one, J4, true), R.next(two, J4, true)]).toEqual(['reminder', 'reminder']);
+    one.sent.reminders.push(J4); two.sent.reminders.push(J4);
+    expect(R.next(one, D('2027-01-20T08:00:00Z'), true)).toBeNull();
+    expect(R.next(two, D('2027-01-07T08:00:59Z'), true)).toBeNull();
+    expect(R.next(two, D('2027-01-08T08:00:00Z'), true)).toBe('reminder');
   });
   it('never writes to the held, the leaving, the signed or somebody with no email', () => {
     expect(R.next(h('4'), NOW, true)).toBeNull();
