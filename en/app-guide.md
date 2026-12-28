@@ -5,7 +5,7 @@ description: "How to put the dojo's app on your iPhone or Android, how to sign i
 permalink: /en/app/guide/
 lang: en
 i18n-ref: app-guide-Wq7mK2zR
-last_modified: 2026-12-27
+last_modified: 2026-12-28
 no_analytics: true
 sitemap: false
 ---
