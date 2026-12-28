@@ -69,7 +69,7 @@ do:
     h: { es: "La agenda", ca: "L'agenda", en: "The calendar", ja: "予定" }
     p: { es: "Las clases de todos los espacios, los festivos, los seminarios y los exámenes.", ca: "Les classes de tots els espais, els festius, els seminaris i els exàmens.", en: "Classes at every venue, holidays, seminars and exams.", ja: "すべての会場の稽古、休日、講習会、審査。" }
     alt: { es: "Agenda del 10 de junio, con las clases del día y la próxima marcada en amarillo.", ca: "Agenda del 10 de juny, amb les classes del dia i la pròxima marcada en groc.", en: "The calendar for 10 June, with the day's classes and the next one marked in yellow.", ja: "6月10日の予定。その日の稽古と、黄色で示された次の稽古。" }
-  - n: "06"
+  - n: "14"
     h: { es: "Tus grados", ca: "Els teus graus", en: "Your grades", ja: "級と段" }
     p: { es: "Cuántas clases te faltan para el siguiente, y el programa del examen.", ca: "Quantes classes te'n falten per al següent, i el programa de l'examen.", en: "How many classes you need for the next one, and what the exam asks for.", ja: "次の級・段までに必要な回数と、審査の内容。" }
     alt: { es: "Grados: el carné de miembro, 71 de 120 clases para 1.er kyū y el grado de 2.º kyū con su sello.", ca: "Graus: el carnet de membre, 71 de 120 classes per a 1r kyū i el grau de 2n kyū amb el seu segell.", en: "Grades: the member card, 71 of 120 classes towards 1st kyū, and the 2nd kyū with its seal.", ja: "級・段。会員証、壱級まで120回中71回、印のある弐級の記録。" }
