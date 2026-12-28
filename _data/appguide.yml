@@ -49,13 +49,16 @@ droid:
 
 s2_h: { es: "Ábrela desde el icono y entra", ca: "Obre-la des de la icona i entra", en: "Open it from the icon and sign in", ja: "アイコンから開いて<wbr>ログインする" }
 s2:
-  - h: { es: "Escribe tu correo", ca: "Escriu el teu correu", en: "Type your email", ja: "メールアドレスを<wbr>入力" }
+  - n: "02"
+    h: { es: "Escribe tu correo", ca: "Escriu el teu correu", en: "Type your email", ja: "メールアドレスを<wbr>入力" }
     p: { es: "El mismo en el que recibiste la invitación.", ca: "El mateix on vas rebre la invitació.", en: "The same one your invitation came to.", ja: "招待メールが届いたアドレスです。" }
     alt: { es: "Pantalla de entrada, con un campo para el correo y el botón Continuar.", ca: "Pantalla d'entrada, amb un camp per al correu i el botó Continuar.", en: "The sign-in screen, with a field for the email and a Continue button.", ja: "ログイン画面。メールアドレスの入力欄と「続ける」ボタン。" }
-  - h: { es: "Copia el código", ca: "Copia el codi", en: "Copy the code", ja: "コードを入力" }
+  - n: "15"
+    h: { es: "Copia el código", ca: "Copia el codi", en: "Copy the code", ja: "コードを入力" }
     p: { es: "Te llega un correo con seis cifras. Caduca en 10 minutos; si hace falta, pide otro.", ca: "T'arriba un correu amb sis xifres. Caduca en 10 minuts; si cal, demana'n un altre.", en: "We email you six digits. They last 10 minutes; ask for another if you need it.", ja: "6桁のコードがメールで届きます。有効期限は10分です。必要なら再送できます。" }
     alt: { es: "Pantalla con seis casillas para escribir el código.", ca: "Pantalla amb sis caselles per escriure el codi.", en: "A screen with six boxes for the code.", ja: "コードを入力する6つの枠がある画面。" }
-  - h: { es: "Activa Face ID o tu huella", ca: "Activa Face ID o l'empremta", en: "Turn on Face ID or your fingerprint", ja: "Face IDまたは<wbr>指紋を有効に" }
+  - n: "04"
+    h: { es: "Activa Face ID o tu huella", ca: "Activa Face ID o l'empremta", en: "Turn on Face ID or your fingerprint", ja: "Face IDまたは<wbr>指紋を有効に" }
     p: { es: "Así la próxima vez entras sin código. Y ya está.", ca: "Així la pròxima vegada entres sense codi. I ja està.", en: "Next time you sign in without a code. That is all.", ja: "次回からコードは不要です。これで完了です。" }
     alt: { es: "Pantalla Entra con Face ID, con el botón Activar Face ID.", ca: "Pantalla per entrar amb Face ID, amb el botó per activar-lo.", en: "The Face ID screen, with a button to turn it on.", ja: "Face IDでログインする画面と、有効にするボタン。" }
 

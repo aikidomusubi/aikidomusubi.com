@@ -56,7 +56,7 @@
 
   <h3 class="ag-n"><i>2</i>{{ G.s2_h[L] }}</h3>
   <ol class="ag-grid ag-abc">
-    {%- for s in G.s2 %}{% assign id = P | append: '0' %}{% assign k = forloop.index | plus: 1 %}{% assign id = id | append: k | append: '-' | append: L %}
+    {%- for s in G.s2 %}{% assign id = P | append: s.n | append: '-' | append: L %}
     <li><div class="ag-ph">{% assign alt = s.alt[L] %}{% include app-shot.html id=id alt=alt sizes=third lazy=true %}</div><div class="ag-t"><h4>{{ s.h[L] }}</h4><p>{{ s.p[L] }}</p></div></li>{% endfor %}
   </ol>
 </section>
