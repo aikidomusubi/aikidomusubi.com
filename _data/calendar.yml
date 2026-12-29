@@ -723,6 +723,30 @@ entries:
       ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   # -------------------------------------------------------------------------
+  # CxEM Espronceda, Monday 28 and Wednesday 30 December: no class
+  # -------------------------------------------------------------------------
+  - date: "2026-12-28"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "20:00" }
+    note:
+      es: "Clase suspendida por ausencia del instructor."
+      ca: "Classe suspesa per absència de l'instructor."
+      en: "Class cancelled: the instructor is away."
+      ja: "指導員が不在のため、稽古はお休みです。"
+    location: espronceda
+
+  - date: "2026-12-30"
+    type: cancellation
+    affects: { category: aikido, start: "20:00" }
+    note:
+      es: "Clase suspendida por ausencia del instructor."
+      ca: "Classe suspesa per absència de l'instructor."
+      en: "Class cancelled: the instructor is away."
+      ja: "指導員が不在のため、稽古はお休みです。"
+    location: espronceda
+
+  # -------------------------------------------------------------------------
   # January to March 2027: two classes with a different teacher
   #
   # The Tuesday and Thursday 18:30 class at the dojo, and the Monday and
