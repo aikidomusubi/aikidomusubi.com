@@ -69,6 +69,7 @@ sitemap: false
   <div><dt>Me he equivocado, o se me olvidó pasar lista</dt><dd>En «Asistencia» están tus últimas clases. Toca la que sea y corrígela. Tienes 7 días.</dd></div>
   <div><dt>Casi todos salen en «Otros»</dt><dd>Es normal al principio. Cuando alguien ha venido dos veces a tu clase, sube solo a «Suelen venir».</dd></div>
   <div><dt>Se corta la conexión al guardar</dt><dd>La lista se queda en tu móvil y se envía sola cuando vuelve.</dd></div>
+  <div><dt>No ha venido nadie, o no ha habido clase</dt><dd>Si no vino nadie, guarda la lista con 0 personas. Si la clase se suspendió, avisa a Pablo o a Juanma.</dd></div>
   <div><dt>Otra persona da mi clase</dt><dd>Avísame antes y lo pongo en el calendario de la web. La lista le sale a quien da la clase ese día.</dd></div>
   <div><dt>Doy la clase de los martes a las 20:30</dt><dd>Es la del programa de formación. La lista os sale a todos los del programa: basta con que la pase uno.</dd></div>
   <div><dt>Veo «Dojo» en lugar de «Asistencia»</dt><dd>Les pasa a quienes también llevan la dirección o las cuotas. Entra en «Dojo»: tu clase de hoy y tus listas están ahí.</dd></div>
