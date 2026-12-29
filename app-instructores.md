@@ -5,7 +5,7 @@ description: "Cómo pasar lista con la app del dojo en tres pasos, cómo entrar 
 permalink: /app/instructores/
 lang: es
 i18n-ref: app-instructors-Vd3kR8sN
-last_modified: 2026-12-27
+last_modified: 2026-12-29
 no_analytics: true
 # TEMPORARY: the tutorial for the instructors while the app starts. Spanish only,
 # out of the sitemap and the index. To remove it: this file, _includes/app-shot.html,
@@ -28,7 +28,8 @@ sitemap: false
   <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-03" alt="Aviso en verde: lista guardada, 4 personas." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" lazy=true %}</div>
     <div class="ig-t"><b>Toca «Guardar»</b><span>Ya está. Cada persona ve la clase en su móvil al momento.</span></div></li>
 </ol>
-<p class="ig-note"><b>Tú no sales en la lista.</b> Tu clase se apunta sola al guardar, y también cuenta para ti.</p>
+<p class="ig-note"><b>Tú sales arriba, ya marcado.</b> No tienes que marcarte: tu clase se apunta sola al guardar, y también cuenta para ti.</p>
+<p class="ig-note"><b>La lista se abre 5 minutos después de la clase.</b> Si a los 15 minutos nadie la ha guardado, la app te lo recuerda. Activa los avisos para que te llegue al móvil.</p>
 </section>
 
 <section class="ig-sec" aria-labelledby="ig-primera"><h2 id="ig-primera">La primera vez</h2>
@@ -52,8 +53,8 @@ sitemap: false
 <section class="ig-sec" aria-labelledby="ig-fechas"><h2 id="ig-fechas">Las fechas</h2>
 <ol class="ig-dates">
   <li class="ig-key"><b>Dom 27 dic</b><span>La app ya está abierta, solo para instructores. Entra, instálala y envíame las fotos de tu libro.</span></li>
-  <li><b>Del 28 al 31 dic</b><span>Son días de prueba. Pasa lista en tus clases y toca todo lo que quieras: el 1 de enero esas listas se borran solas.</span></li>
-  <li class="ig-key"><b>Vie 1 ene</b><span>Todo empieza a contar. La primera clase es la del sábado 2, a las 7:30.</span></li>
+  <li class="ig-key"><b>Desde el lun 28 dic</b><span>Todo lo que guardes ya cuenta y no se borra. Pasa lista solo con quien haya venido.</span></li>
+  <li><b>Sáb 2 ene</b><span>Primera clase del año, a las 7:30.</span></li>
   <li class="ig-key"><b>Jue 7 ene</b><span>La app llega a todos los miembros, con un correo. Es normal que esos días te pregunten.</span></li>
   <li><b>Resto de enero</b><span>Me cuentas qué falla o qué falta, y lo voy arreglando.</span></li>
   <li><b>Julio</b><span>Exámenes de kyū, con fecha por confirmar. Cada persona verá las clases que lleva; Pablo decide quién se presenta.</span></li>
