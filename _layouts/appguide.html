@@ -20,8 +20,8 @@
     <ul class="ag-facts">{% for f in G.facts %}<li>{{ f[L] }}</li>{% endfor %}</ul>
   </div>
   <div class="ag-duo">
-    {%- assign id = P | append: '07-' | append: L %}<div class="ag-ph">{% include app-shot.html id=id alt='' sizes="(min-width: 768px) 230px, 40vw" %}</div>
-    {%- assign id = P | append: '01-' | append: L %}<div class="ag-ph">{% include app-shot.html id=id alt='' sizes="(min-width: 768px) 270px, 46vw" %}</div>
+    {%- assign id = P | append: '16-' | append: L %}<div class="ag-ph">{% include app-shot.html id=id alt='' sizes="(min-width: 768px) 230px, 40vw" %}</div>
+    {%- assign id = P | append: '17-' | append: L %}<div class="ag-ph">{% include app-shot.html id=id alt='' sizes="(min-width: 768px) 270px, 46vw" %}</div>
   </div>
 </header>
 
@@ -73,7 +73,7 @@
     <ol class="ag-count">{% for s in G.count %}<li>{{ s[L] }}</li>{% endfor %}</ol>
     <p>{{ G.count_p[L] }}</p>
     <h3>{{ G.miss_h[L] }}</h3><p>{{ G.miss[L] }}</p></div>
-  {%- assign id = P | append: '09-' | append: L %}
+  {%- assign id = P | append: '21-' | append: L %}
   <div class="ag-ph">{% assign alt = G.miss_alt[L] %}{% include app-shot.html id=id alt=alt sizes="(min-width: 768px) 280px, 62vw" lazy=true %}</div>
 </section>
 

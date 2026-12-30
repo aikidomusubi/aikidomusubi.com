@@ -5,7 +5,7 @@ description: "Com instal·lar l'app del dojo a iPhone i Android, com entrar la p
 permalink: /ca/app/guia/
 lang: ca
 i18n-ref: app-guide-Wq7mK2zR
-last_modified: 2026-12-30
+last_modified: 2026-12-31
 no_analytics: true
 sitemap: false
 ---

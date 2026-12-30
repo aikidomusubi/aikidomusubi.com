@@ -5,7 +5,7 @@ description: "Cómo pasar lista con la app del dojo en tres pasos, cómo entrar 
 permalink: /app/instructores/
 lang: es
 i18n-ref: app-instructors-Vd3kR8sN
-last_modified: 2026-12-30
+last_modified: 2026-12-31
 no_analytics: true
 # TEMPORARY: the tutorial for the instructors while the app starts. Spanish only,
 # out of the sitemap and the index. To remove it: this file, _includes/app-shot.html,
@@ -21,11 +21,11 @@ sitemap: false
 
 <section class="ig-sec" aria-labelledby="ig-lista"><h2 id="ig-lista">Pasar lista, en tres pasos</h2>
 <ol class="ig-steps ig-three ig-big">
-  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-01" alt="Pestaña Asistencia: la clase de hoy, de 10:00 a 11:30, con el botón amarillo Pasar lista." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" %}<i class="w" style="left:50%;top:32%;width:86%;height:8%"></i></div>
+  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-17" alt="Pestaña Asistencia: la clase de hoy, de 10:00 a 11:30, con el botón amarillo Pasar lista." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" %}<i class="w" style="left:50%;top:32%;width:86%;height:8%"></i></div>
     <div class="ig-t"><b>Entra en «Asistencia»</b><span>Está abajo, en el centro. Tu clase de hoy ya sale arriba. Toca «Pasar lista».</span></div></li>
-  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-13" alt="La lista de la clase, con cuatro personas marcadas y el botón Guardar, 4 personas." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" lazy=true %}<i style="left:91.5%;top:41.1%"></i><i style="left:91.5%;top:48.8%"></i><i style="left:91.5%;top:56.5%"></i><i style="left:91.5%;top:64.2%"></i></div>
+  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-22" alt="La lista de la clase, con cuatro personas marcadas y el botón Guardar, 4 personas." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" lazy=true %}<i style="left:91.5%;top:41.1%"></i><i style="left:91.5%;top:48.8%"></i><i style="left:91.5%;top:56.5%"></i><i style="left:91.5%;top:64.2%"></i></div>
     <div class="ig-t"><b>Toca a quien ha venido</b><span>Un toque marca y otro desmarca. Quien marcas sube arriba, en «Presentes», para repasarlo antes de guardar. ¿No ves a alguien? Escribe su nombre en el buscador.</span></div></li>
-  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-03" alt="Aviso en verde: lista guardada, 4 personas." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" lazy=true %}</div>
+  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-18" alt="Aviso en verde: lista guardada, 4 personas." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" lazy=true %}</div>
     <div class="ig-t"><b>Toca «Guardar»</b><span>Ya está. Cada persona ve la clase en su móvil al momento.</span></div></li>
 </ol>
 <p class="ig-note"><b>Tú sales arriba, ya marcado.</b> No tienes que marcarte: tu clase se apunta sola al guardar, y también cuenta para ti.</p>
@@ -39,9 +39,9 @@ sitemap: false
     <div class="ig-t"><b>Escribe tu correo</b><span>Abre <a href="/app/">aikidomusubi.com/app</a> en el móvil. Usa el mismo correo que tiene el dojo.</span></div></li>
   <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-05" alt="Pantalla con seis casillas para escribir el código." sizes="(min-width: 1140px) 250px, (min-width: 768px) 21vw, 42vw" lazy=true %}</div>
     <div class="ig-t"><b>Copia el código</b><span>Te llega un correo con seis cifras. Caduca en 10 minutos; si hace falta, pide otro.</span></div></li>
-  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-06" alt="Pantalla Entra con Face ID, con el botón Activar Face ID." sizes="(min-width: 1140px) 250px, (min-width: 768px) 21vw, 42vw" lazy=true %}</div>
+  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-19" alt="Pantalla Entra con Face ID, con el botón Activar Face ID." sizes="(min-width: 1140px) 250px, (min-width: 768px) 21vw, 42vw" lazy=true %}</div>
     <div class="ig-t"><b>Activa Face ID o tu huella</b><span>Así la próxima vez entras sin código.</span></div></li>
-  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-07" alt="Instrucciones para añadir la app a la pantalla de inicio en iPhone y en Android." sizes="(min-width: 1140px) 250px, (min-width: 768px) 21vw, 42vw" lazy=true %}</div>
+  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-20" alt="Instrucciones para añadir la app a la pantalla de inicio en iPhone y en Android." sizes="(min-width: 1140px) 250px, (min-width: 768px) 21vw, 42vw" lazy=true %}</div>
     <div class="ig-t"><b>Ponla en tu pantalla de inicio</b><span>La app te dice cómo, en iPhone y en Android. Al abrirla desde el icono te pide entrar una vez más.</span></div></li>
 </ol></section>
 
@@ -63,7 +63,7 @@ sitemap: false
 <section class="ig-sec" aria-labelledby="ig-casos"><h2 id="ig-casos">Qué hago si…</h2>
 <div class="ig-cases">
   <div class="ig-case ig-pic"><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-08" alt="Ventana Añadir a alguien, con el nombre, el motivo y quién le ha invitado." sizes="(min-width: 1140px) 250px, (min-width: 768px) 21vw, 42vw" lazy=true %}</div><div><h3>Viene alguien que no es del dojo</h3><p>Toca el <b>+</b> de arriba a la derecha. Escribe su nombre, si viene a probar o de visita, y quién le ha invitado.</p></div></div>
-  <div class="ig-case ig-pic"><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-09" alt="Petición: Nil Ferrer dice que vino, con los botones Sí, vino y No estaba." sizes="(min-width: 1140px) 250px, (min-width: 768px) 21vw, 42vw" lazy=true %}<i class="w" style="left:26.9%;top:66.7%;width:49%;height:7%"></i></div><div><h3>Me dejé a alguien</h3><p>Esa persona puede pedirlo desde su app. Te sale en «Asistencia», y contestas con un toque: «Sí, vino» o «No estaba».</p></div></div>
+  <div class="ig-case ig-pic"><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-21" alt="Petición: Nil Ferrer dice que vino, con los botones Sí, vino y No estaba." sizes="(min-width: 1140px) 250px, (min-width: 768px) 21vw, 42vw" lazy=true %}<i class="w" style="left:26.9%;top:66.7%;width:49%;height:7%"></i></div><div><h3>Me dejé a alguien</h3><p>Esa persona puede pedirlo desde su app. Te sale en «Asistencia», y contestas con un toque: «Sí, vino» o «No estaba».</p></div></div>
 </div>
 <dl class="ig-faq">
   <div><dt>Me he equivocado, o se me olvidó pasar lista</dt><dd>En «Asistencia» están tus últimas clases. Toca la que sea y corrígela. Tienes 7 días.</dd></div>
@@ -80,9 +80,9 @@ sitemap: false
 <section class="ig-sec" aria-labelledby="ig-ven"><h2 id="ig-ven">Por qué vale la pena</h2>
 <p class="ig-sub">Con tu lista, cada persona tiene su práctica en el móvil. Si no pasas lista, esa clase no les cuenta.</p>
 <ol class="ig-steps ig-three">
-  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-10" alt="Inicio de un miembro: su próxima clase, los cambios de horario y su semana." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 42vw" lazy=true %}</div><div class="ig-t"><b>Su semana</b><span>La próxima clase, los cambios de horario y los días que ha entrenado.</span></div></li>
-  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-11" alt="Grados de un miembro: 2.º kyū, 25 clases de 120 hacia el siguiente." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 42vw" lazy=true %}</div><div class="ig-t"><b>Sus grados</b><span>Los que tiene, y cuántas clases lleva hacia el siguiente.</span></div></li>
-  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-12" alt="Sellos de los seminarios en los que ha estado un miembro." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 42vw" lazy=true %}</div><div class="ig-t"><b>Sus sellos</b><span>Uno por cada seminario o masterclass, y también logros, dojos y viajes.</span></div></li>
+  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-14" alt="Inicio de un miembro: su próxima clase, los cambios de horario y su semana." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 42vw" lazy=true %}</div><div class="ig-t"><b>Su semana</b><span>La próxima clase, los cambios de horario y los días que ha entrenado.</span></div></li>
+  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-15" alt="Grados de un miembro: 2.º kyū, 22 clases de 120 hacia el siguiente." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 42vw" lazy=true %}</div><div class="ig-t"><b>Sus grados</b><span>Los que tiene, y cuántas clases lleva hacia el siguiente.</span></div></li>
+  <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-16" alt="Sellos de los seminarios en los que ha estado un miembro." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 42vw" lazy=true %}</div><div class="ig-t"><b>Sus sellos</b><span>Uno por cada seminario o masterclass, y también logros, dojos y viajes.</span></div></li>
 </ol>
 <p class="ig-note">Y tú también tienes todo esto: además de instructor, eres miembro.</p></section>
 

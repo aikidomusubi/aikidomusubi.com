@@ -57,34 +57,34 @@ s2:
     h: { es: "Copia el código", ca: "Copia el codi", en: "Copy the code", ja: "コードを入力" }
     p: { es: "Te llega un correo con seis cifras. Caduca en 10 minutos; si hace falta, pide otro.", ca: "T'arriba un correu amb sis xifres. Caduca en 10 minuts; si cal, demana'n un altre.", en: "We email you six digits. They last 10 minutes; ask for another if you need it.", ja: "6桁のコードがメールで届きます。有効期限は10分です。必要なら再送できます。" }
     alt: { es: "Pantalla con seis casillas para escribir el código.", ca: "Pantalla amb sis caselles per escriure el codi.", en: "A screen with six boxes for the code.", ja: "コードを入力する6つの枠がある画面。" }
-  - n: "04"
+  - n: "18"
     h: { es: "Activa Face ID o tu huella", ca: "Activa Face ID o l'empremta", en: "Turn on Face ID or your fingerprint", ja: "Face IDまたは<wbr>指紋を有効に" }
     p: { es: "Así la próxima vez entras sin código. Y ya está.", ca: "Així la pròxima vegada entres sense codi. I ja està.", en: "Next time you sign in without a code. That is all.", ja: "次回からコードは不要です。これで完了です。" }
     alt: { es: "Pantalla Entra con Face ID, con el botón Activar Face ID.", ca: "Pantalla per entrar amb Face ID, amb el botó per activar-lo.", en: "The Face ID screen, with a button to turn it on.", ja: "Face IDでログインする画面と、有効にするボタン。" }
 
 do_h: { es: "Qué hay en la app", ca: "Què hi ha a l'app", en: "What is in the app", ja: "アプリでできること" }
 do:
-  - n: "01"
+  - n: "17"
     h: { es: "Tu próxima clase", ca: "La teva pròxima classe", en: "Your next class", ja: "次の稽古" }
     p: { es: "Cuándo es, dónde y quién la da. Y lo que cambia esta semana.", ca: "Quan és, on i qui la fa. I el que canvia aquesta setmana.", en: "When it is, where, and who teaches it. And what changes this week.", ja: "日時、場所、指導者。今週の変更もここに表示されます。" }
     alt: { es: "Pantalla de inicio: la próxima clase a las 19:30, dos cambios de la semana y las clases hechas.", ca: "Pantalla d'inici: la pròxima classe a les 19:30, dos canvis de la setmana i les classes fetes.", en: "The home screen: the next class at 19:30, two changes this week and the classes done.", ja: "ホーム画面。19:30の次の稽古、今週の変更2件、稽古の回数。" }
-  - n: "05"
+  - n: "19"
     h: { es: "La agenda", ca: "L'agenda", en: "The calendar", ja: "予定" }
     p: { es: "Las clases de todos los espacios, los festivos, los seminarios y los exámenes.", ca: "Les classes de tots els espais, els festius, els seminaris i els exàmens.", en: "Classes at every venue, holidays, seminars and exams.", ja: "すべての会場の稽古、休日、講習会、審査。" }
     alt: { es: "Agenda del 10 de junio, con las clases del día y la próxima marcada en amarillo.", ca: "Agenda del 10 de juny, amb les classes del dia i la pròxima marcada en groc.", en: "The calendar for 10 June, with the day's classes and the next one marked in yellow.", ja: "6月10日の予定。その日の稽古と、黄色で示された次の稽古。" }
-  - n: "14"
+  - n: "25"
     h: { es: "Tus grados", ca: "Els teus graus", en: "Your grades", ja: "級と段" }
     p: { es: "Cuántas clases te faltan para el siguiente, y el programa del examen.", ca: "Quantes classes te'n falten per al següent, i el programa de l'examen.", en: "How many classes you need for the next one, and what the exam asks for.", ja: "次の級・段までに必要な回数と、審査の内容。" }
     alt: { es: "Grados: el carné de miembro, 71 de 120 clases para 1.er kyū y el grado de 2.º kyū con su sello.", ca: "Graus: el carnet de membre, 71 de 120 classes per a 1r kyū i el grau de 2n kyū amb el seu segell.", en: "Grades: the member card, 71 of 120 classes towards 1st kyū, and the 2nd kyū with its seal.", ja: "級・段。会員証、壱級まで120回中71回、印のある弐級の記録。" }
-  - n: "07"
+  - n: "16"
     h: { es: "Tus sellos", ca: "Els teus segells", en: "Your seals", ja: "印" }
     p: { es: "Uno por cada seminario y masterclass, por cada dojo que visitas y por cada viaje.", ca: "Un per cada seminari i masterclass, per cada dojo que visites i per cada viatge.", en: "One for each seminar and masterclass, each dojo you visit and each trip.", ja: "講習会やマスタークラス、訪れた道場や都市ごとに一つずつ。" }
     alt: { es: "Sellos rojos de ocho maestros, y debajo, en gris, los de los próximos seminarios.", ca: "Segells vermells de vuit mestres i, a sota, en gris, els dels pròxims seminaris.", en: "Red seals of eight teachers and, below in grey, those of the seminars to come.", ja: "8人の先生の赤い印と、その下に灰色で示されたこれからの講習会の印。" }
-  - n: "08"
+  - n: "20"
     h: { es: "Tu cuota", ca: "La teva quota", en: "Your fee", ja: "会費" }
     p: { es: "El próximo cargo y todos tus recibos. Aquí también cambias de plan o de forma de pago.", ca: "El pròxim càrrec i tots els teus rebuts. Aquí també canvies de pla o de forma de pagament.", en: "The next charge and all your receipts. You can also change your plan or how you pay.", ja: "次回のお支払いと領収書。プランやお支払い方法の変更もできます。" }
     alt: { es: "Cuota de 39 euros al mes, al día, con el próximo cargo y la lista de gestiones.", ca: "Quota de 39 euros al mes, al dia, amb el pròxim càrrec i la llista de gestions.", en: "A fee of 39 euros a month, up to date, with the next charge and what you can change.", ja: "月39ユーロの会費。支払い済み、次回のお支払い日、手続きの一覧。" }
-  - n: "12"
+  - n: "23"
     h: { es: "Los avisos, los que tú quieras", ca: "Els avisos, els que tu vulguis", en: "Only the notices you want", ja: "通知は<wbr>必要なものだけ" }
     p: { es: "Cambios de horario, exámenes, seminarios… Nunca después de las 21:30.", ca: "Canvis d'horari, exàmens, seminaris… Mai després de les 21:30.", en: "Timetable changes, exams, seminars… Never after 21:30.", ja: "時間の変更、審査、講習会など。21:30以降は届きません。" }
     alt: { es: "Lista de avisos con interruptores: cambios de horario, exámenes y novedades activados.", ca: "Llista d'avisos amb interruptors: canvis d'horari, exàmens i novetats activats.", en: "A list of notices with switches: timetable changes, exams and news are on.", ja: "通知の一覧。時間の変更、審査、お知らせがオンになっています。" }
@@ -108,11 +108,11 @@ miss:
 miss_alt: { es: "Pantalla Falta una clase, con el día, la lista de clases y el botón Enviar a P. Martín.", ca: "Pantalla per demanar una classe que falta, amb el dia, la llista de classes i el botó d'enviar.", en: "The missing class screen, with the day, the list of classes and the send button.", ja: "記録がない稽古の画面。日付、クラスの一覧、送信ボタン。" }
 
 more:
-  - n: "10"
+  - n: "22"
     h: { es: "Si llevas a un menor", ca: "Si portes un menor", en: "If you look after a child", ja: "お子さまの<wbr>保護者の方へ" }
     p: { es: "Entras con tu correo y arriba eliges a quién ver: sus clases, sus grados y sus sellos. Desde los 12 años puedes darle acceso en su propio móvil, en «Familia». La cuota la ves solo tú.", ca: "Entres amb el teu correu i a dalt tries qui vols veure: les seves classes, els seus graus i els seus segells. Des dels 12 anys li pots donar accés al seu propi mòbil, a «Família». La quota només la veus tu.", en: "You sign in with your email and choose at the top who to look at: their classes, grades and seals. From age 12 you can give them access on their own phone, under “Family”. Only you see the fee.", ja: "ご自身のメールアドレスでログインし、画面の上で見たい人を選ぶと、稽古、級・段、印が表示されます。12歳からは「家族」から本人のスマートフォンでも使えるようにできます。会費は保護者の方だけに表示されます。" }
     alt: { es: "Inicio de una madre, con los nombres de Júlia, Marta y Pau arriba para cambiar de persona.", ca: "Inici d'una mare, amb els noms de Júlia, Marta i Pau a dalt per canviar de persona.", en: "A parent's home screen, with the names Júlia, Marta and Pau at the top to switch between them.", ja: "保護者のホーム画面。上にJúlia、Marta、Pauの名前が並び、切り替えられます。" }
-  - n: "13"
+  - n: "24"
     h: { es: "A tu gusto", ca: "Al teu gust", en: "Make it yours", ja: "お好みに<wbr>合わせて" }
     p: { es: "Elige el idioma, el color de tu carné y si la quieres clara u oscura. Está en tu cuenta, el círculo de arriba a la derecha.", ca: "Tria l'idioma, el color del teu carnet i si la vols clara o fosca. És al teu compte, el cercle de dalt a la dreta.", en: "Choose the language, the colour of your card, and light or dark. It is in your account, the circle at the top right.", ja: "言語、会員証の色、明るい表示か暗い表示かを選べます。右上の丸いアイコンの「アカウント」から設定します。" }
     alt: { es: "Apariencia: el carné de miembro y ocho colores para elegir.", ca: "Aparença: el carnet de membre i vuit colors per triar.", en: "Appearance: the member card and eight colours to choose from.", ja: "表示の設定。会員証と、選べる8つの色。" }

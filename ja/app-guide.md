@@ -5,7 +5,7 @@ description: "道場のアプリをiPhoneやAndroidに追加する方法、初�
 permalink: /ja/app/guide/
 lang: ja
 i18n-ref: app-guide-Wq7mK2zR
-last_modified: 2026-12-30
+last_modified: 2026-12-31
 no_analytics: true
 sitemap: false
 ---
