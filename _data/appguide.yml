@@ -92,7 +92,7 @@ do:
 count_h: { es: "Tus clases se apuntan sin que hagas nada", ca: "Les teves classes s'apunten sense que facis res", en: "Your classes are recorded for you", ja: "稽古の記録は<wbr>自動でつきます" }
 count:
   - { es: "Vienes a clase.", ca: "Vens a classe.", en: "You come to class.", ja: "稽古に参加します。" }
-  - { es: "Al acabar, el instructor pasa lista.", ca: "En acabar, l'instructor passa llista.", en: "At the end, the instructor takes the register.", ja: "稽古のあと、指導者が出席を記録します。" }
+  - { es: "En clase, el instructor pasa lista.", ca: "A classe, l'instructor passa llista.", en: "In class, the instructor takes the register.", ja: "稽古のときに、指導者が出席を記録します。" }
   - { es: "La clase aparece en tu app.", ca: "La classe apareix a la teva app.", en: "The class appears in your app.", ja: "稽古がアプリに表示されます。" }
 count_p:
   es: "Cada clase cuenta una, dure una hora o una hora y media. Y cuenta aunque no abras la app."

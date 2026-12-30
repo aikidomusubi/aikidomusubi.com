@@ -3023,3 +3023,1008 @@ entries:
       en: "A temporary class preparing for the grading examinations. Until 5 December. Not part of the regular timetable."
       ja: "昇級・昇段審査に向けた臨時の稽古です。12月5日まで。通常の稽古時間には含まれません。"
 
+
+  # -------------------------------------------------------------------------
+  # Barcelona · UB: suspended from January 2027 until further notice. The classes stay in schedule.yml,
+  # and each one is cancelled here, written out to the end of 2027 (August has its own timetable).
+  # When they come back, delete the dates from then on. Only the first is news; the rest are `routine`.
+  # -------------------------------------------------------------------------
+  - date: "2027-01-04"
+    type: cancellation
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-01-11"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-01-13"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-01-18"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-01-20"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-01-25"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-01-27"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-02-01"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-02-03"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-02-08"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-02-10"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-02-15"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-02-17"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-02-22"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-02-24"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-03-01"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-03-03"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-03-08"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-03-10"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-03-15"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-03-17"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-03-22"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-03-24"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-03-31"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-04-05"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-04-07"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-04-12"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-04-14"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-04-19"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-04-21"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-04-26"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-04-28"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-05-03"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-05-05"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-05-10"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-05-12"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-05-17"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-05-19"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-05-24"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-05-26"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-05-31"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-06-02"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-06-07"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-06-09"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-06-14"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-06-16"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-06-21"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-06-23"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-06-28"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-06-30"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-07-05"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-07-07"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-07-12"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-07-14"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-07-19"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-07-21"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-07-26"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-07-28"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-09-01"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-09-06"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-09-08"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-09-13"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-09-15"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-09-20"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-09-22"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-09-27"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-09-29"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-10-04"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-10-06"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-10-11"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-10-13"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-10-18"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-10-20"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-10-25"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-10-27"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-11-03"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-11-08"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-11-10"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-11-15"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-11-17"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-11-22"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-11-24"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-11-29"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-12-01"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-12-06"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-12-13"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-12-15"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-12-20"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-12-22"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-12-27"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub
+
+  - date: "2027-12-29"
+    type: cancellation
+    routine: true
+    affects: { category: aikido, start: "19:00" }
+    note:
+      es: "Clases en la UB suspendidas hasta nuevo aviso."
+      ca: "Classes a la UB suspeses fins a nou avís."
+      en: "Classes at the UB are suspended until further notice."
+      ja: "バルセロナ大学の稽古は、当面の間お休みです。"
+    location: ub

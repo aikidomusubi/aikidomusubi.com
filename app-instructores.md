@@ -5,7 +5,7 @@ description: "Cómo pasar lista con la app del dojo en tres pasos, cómo entrar 
 permalink: /app/instructores/
 lang: es
 i18n-ref: app-instructors-Vd3kR8sN
-last_modified: 2026-12-29
+last_modified: 2026-12-30
 no_analytics: true
 # TEMPORARY: the tutorial for the instructors while the app starts. Spanish only,
 # out of the sitemap and the index. To remove it: this file, _includes/app-shot.html,
@@ -15,7 +15,7 @@ sitemap: false
 ---
 
 <h1>La app del dojo, para instructores</h1>
-<p>Al acabar tu clase, marca en el móvil quién ha venido. Eso es lo único imprescindible, y se tarda menos de un minuto.</p>
+<p>En tu clase, marca en el móvil quién ha venido. Eso es lo único imprescindible, y se tarda menos de un minuto.</p>
 
 <div class="ig-go"><a class="ig-btn" href="/app/">Abrir la app</a><p>Ya está abierta para los instructores.</p></div>
 
@@ -24,12 +24,12 @@ sitemap: false
   <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-01" alt="Pestaña Asistencia: la clase de hoy, de 10:00 a 11:30, con el botón amarillo Pasar lista." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" %}<i class="w" style="left:50%;top:32%;width:86%;height:8%"></i></div>
     <div class="ig-t"><b>Entra en «Asistencia»</b><span>Está abajo, en el centro. Tu clase de hoy ya sale arriba. Toca «Pasar lista».</span></div></li>
   <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-02" alt="La lista de la clase, con cuatro personas marcadas y el botón Guardar, 4 personas." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" lazy=true %}<i style="left:91.5%;top:26.7%"></i><i style="left:91.5%;top:34.4%"></i><i style="left:91.5%;top:42.1%"></i><i style="left:91.5%;top:57.5%"></i></div>
-    <div class="ig-t"><b>Toca a quien ha venido</b><span>Un toque marca y otro desmarca. ¿No ves a alguien? Escribe su nombre en el buscador.</span></div></li>
+    <div class="ig-t"><b>Toca a quien ha venido</b><span>Un toque marca y otro desmarca. Quien marcas sube arriba, en «Presentes», para repasarlo antes de guardar. ¿No ves a alguien? Escribe su nombre en el buscador.</span></div></li>
   <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-03" alt="Aviso en verde: lista guardada, 4 personas." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" lazy=true %}</div>
     <div class="ig-t"><b>Toca «Guardar»</b><span>Ya está. Cada persona ve la clase en su móvil al momento.</span></div></li>
 </ol>
 <p class="ig-note"><b>Tú sales arriba, ya marcado.</b> No tienes que marcarte: tu clase se apunta sola al guardar, y también cuenta para ti.</p>
-<p class="ig-note"><b>La lista se abre 5 minutos después de la clase.</b> Si a los 15 minutos nadie la ha guardado, la app te lo recuerda. Activa los avisos para que te llegue al móvil.</p>
+<p class="ig-note"><b>La lista se abre 15 minutos antes de la clase.</b> Puedes ir marcando según llega la gente; si alguien llega después de guardar, márcale y guarda otra vez. Si 15 minutos después de la clase nadie la ha guardado, la app te lo recuerda. Activa los avisos para que te llegue al móvil.</p>
 </section>
 
 <section class="ig-sec" aria-labelledby="ig-primera"><h2 id="ig-primera">La primera vez</h2>
