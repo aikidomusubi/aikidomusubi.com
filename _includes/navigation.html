@@ -118,7 +118,7 @@
             panel, it stays what it looks like — a link to /ura/.
           {%- endcomment -%}
           <a class="nv-top" href="{{ g.url[L] }}"{% if g.id == 'ura' %} data-ura-open{% endif %}{% if g.url[L] == page.url %} aria-current="page"{% endif %}>
-            {%- if g.kanji %}<i class="nv-kanji" lang="ja" aria-hidden="true">{{ g.kanji }}</i>{% endif %}
+            {%- if g.id == 'ura' %}<i class="nv-mark">{% include ura-mark.html %}</i>{% endif %}
             {{ g.label[L] }}
           </a>
         </li>

@@ -16,7 +16,7 @@
 {%- assign U = site.data.ura -%}
 <header class="ur-mast">
   <div class="ur-w ur-mast-in">
-    <span class="ur-seal" lang="ja">{{ U.ui.kanji }}</span>
+    <span class="ur-seal">{% include ura-mark.html %}</span>
     <span class="ur-ttl">{{ U.ui.name[L] }}</span>
     <span class="ur-sub">{{ U.ui.sub[L] }}</span>
     {%- if include.panel %}

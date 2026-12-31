@@ -33,7 +33,6 @@ announce_cancellations: [aikido]
 
 ui:
   name:      { es: "Ura", ca: "Ura", en: "Ura", ja: "裏" }
-  kanji:     "裏"
   home_kanji: "表"
   sub:        { es: "el dojo por detrás", ca: "el dojo per darrere", en: "the dojo from behind", ja: "道場の裏側" }
   title:      { es: "Ura / La otra cara del dojo", ca: "Ura / L'altra cara del dojo", en: "Ura / The other side of the dojo", ja: "裏 ｜ 道場のもうひとつの顔" }

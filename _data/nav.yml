@@ -101,7 +101,6 @@ groups:
   # rest of the site.
   - id: ura
     label: { es: "Ura", ca: "Ura", en: "Ura", ja: "裏" }
-    kanji: "裏"
     url:   { es: "/ura/", ca: "/ca/ura/", en: "/en/ura/", ja: "/ja/ura/" }
 
 ui:
