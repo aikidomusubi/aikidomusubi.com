@@ -302,8 +302,8 @@ describe('leaving and coming back', () => {
     const env = testEnv();
     const cookie = await signIn(env);
     const home = await (await worker.fetch(get('/panel/', cookie), env)).text();
-    expect(home.indexOf('g-withdrawal')).toBeGreaterThan(-1);
-    expect(home.indexOf('g-withdrawal')).toBeLessThan(home.indexOf('g-paper'));
+    expect(home.indexOf('data-k="withdrawal"')).toBeGreaterThan(-1);
+    expect(home.indexOf('id="g-decide"')).toBeGreaterThan(-1);
     const ask = await (await worker.fetch(get('/panel/confirmar?a=withdraw&s=sub_demoFont0001&back=p', cookie), env)).text();
     expect(ask).toContain('¿Resolver el desistimiento de Laura Font Riera?');
     expect(ask).toMatch(/Sí, devolver \d+(,\d+)?\s€ y terminar/);
@@ -485,7 +485,7 @@ describe('cash', () => {
     const env = testEnv();
     const cookie = await signIn(env);
     const home = await (await worker.fetch(get('/panel/', cookie), env)).text();
-    expect(home).toContain('Cuotas en efectivo por cobrar');
+    expect(home).toContain('id="g-cash">Cobrar<');
     expect(home).toContain('Con retraso');
     const ask = await (await worker.fetch(get('/panel/confirmar?a=cash_paid&s=sub_demoFerrer01&back=p', cookie), env)).text();
     expect(ask).toMatch(/¿Has cobrado 39\s€ en efectivo de Montse Ferrer Gil\?/);

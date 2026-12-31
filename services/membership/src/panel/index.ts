@@ -36,7 +36,7 @@ import { demoBank, demoLeave, demoMoves, demoRefund } from './demo.ts';
 import { leaveQuote } from '../leave.ts';
 import { cost } from '../debitfee.ts';
 import { invoicePeriod, openInvoices } from '../cash.ts';
-import { APP_JS, FILTERS, peopleIn, type Nav, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, type Filter, type Flash } from './views.ts';
+import { APP_JS, FILTERS, peopleIn, type Nav, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, vistaOf, type Filter, type Flash } from './views.ts';
 import { demoSubscriptions } from './demo.ts';
 import { transitionAct, transitionPage } from './transition.ts';
 import { ids as rosterIds } from '../roster.ts';
@@ -316,12 +316,16 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   if (path === '/panel') {
     const recent = recentMarks(await activities(env), fams), now = Date.now();
     const bank = cashbox?.box.open ? 1 : 0;
-    return page('Pendiente', 'p', pendingPage(user, fams, list, now, flashFrom(u, all), recent, users(env), {
+    const asked = vistaOf(u.searchParams.get('vista'));
+    const vista = asked ?? vistaOf(/(?:^|;\s*)vista=(\w+)/.exec(req.headers.get('cookie') ?? '')?.[1]) ?? 'lugar';
+    const res = page('Pendiente', 'p', pendingPage(user, fams, list, now, flashFrom(u, all), recent, users(env), {
       n: (ins?.due.length ?? 0) + bank,
-      html: depositGroup(user, cashbox, Deposit.names(subs, now)) + dueGroup(user, ins?.due ?? [], 'p'),
+      deposit: depositGroup(user, cashbox, Deposit.names(subs, now)), pay: dueGroup(user, ins?.due ?? [], 'p'),
       toast: depositToast(user, u.searchParams.get('ingreso'), cashbox?.box.deposits ?? []) + insToast(user, u, ins, 'p'),
       recent: (cashbox?.box.deposits ?? []).filter((d) => now - d.at < RECENT_DAYS * 86400000).map((d) => ({ t: d.at, html: depositRow(user, d, users(env), now) }))
-    }));
+    }, vista));
+    if (asked) res.headers.append('set-cookie', `vista=${asked}; Path=/panel; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`);
+    return res;
   }
   if (path === '/panel/ayuda') return page('Ayuda', 'h', helpPage(isSuper(user)));
   if (path === '/panel/miembros') {

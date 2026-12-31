@@ -43,7 +43,11 @@ const PATHS: Record<string, string> = {
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   teach: '<circle cx="8" cy="7" r="3"/><path d="M2.5 19c0-3 2.4-5.5 5.5-5.5 1.3 0 2.5.4 3.4 1.2"/><circle cx="17" cy="16" r="4.5"/><path d="M17 14.2v3.6"/>',
   sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
-  sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>'
+  sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
+  // The three views of Pendiente, on trial (31 December 2026).
+  vplace: '<rect x="4" y="4" width="6.5" height="16" rx="1"/><rect x="13.5" y="4" width="6.5" height="16" rx="1"/>',
+  vurgent: '<path d="M4 6h16M4 12h11M4 18h6"/>',
+  vperson: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>'
 };
 export const icon = (n: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${PATHS[n]}</svg>`;
@@ -224,7 +228,10 @@ const inFamily = (f: Family) => (f.people.length > 1 ? `${f.name} · ` : '');
 const debitText = (d: Debit) => (d.state === 'added' ? `gasto de ${m(d.fee)} en su próximo pago`
   : d.state === 'ask' ? `falta decidir quién paga el gasto de ${m(d.fee)}` : `el gasto de ${m(d.fee)} lo asume el dojo`);
 
-function taskRow(t: Task, c: Ctx): string {
+// A word for what a line is about, where its box does not say it.
+const KIND: Record<TaskKind, string> = { cash: 'Efectivo', withdrawal: 'Desistimiento', paper: 'Hoja', keikogi: 'Keikogi', sc: 'Abono', age: 'Cumple 17', debit: 'Recibo devuelto', money: 'Cobro' };
+
+function taskRow(t: Task, c: Ctx, o: { kind?: boolean; title?: string; inCard?: boolean } = {}): string {
   const f = t.fam;
   const p = t.person;
   let who = p ? p.name : f.name;
@@ -286,8 +293,8 @@ function taskRow(t: Task, c: Ctx): string {
       btns = stripeLink(stripeUrl(f.id));
       break;
   }
-  return `<li class="task"><span class="av" aria-hidden="true">${esc(initials(p ? p.name : f.name))}</span>
-<div class="tx"><b>${famLink(f, who)}</b>${late ? '<span class="late">Con retraso</span>' : ''}${tag}<span>${esc(what)}</span></div><div class="btns">${btns}</div></li>`;
+  return `<li class="task" data-k="${t.kind}"><span class="av" aria-hidden="true">${esc(initials(p ? p.name : f.name))}</span>
+<div class="tx"><b>${famLink(f, o.title ?? who)}</b>${o.kind ? `<span class="late kind">${KIND[t.kind]}</span>` : ''}${late ? '<span class="late">Con retraso</span>' : ''}${tag}<span>${esc(o.inCard && what.startsWith(inFamily(f)) ? what.slice(inFamily(f).length) : what)}</span></div><div class="btns">${btns}</div></li>`;
 }
 
 // What was marked in the last two weeks, each with its Deshacer. The message
@@ -313,35 +320,95 @@ const stripeUrl = (id: string) => `${STRIPE_BASE}subscriptions/${id}`;
 // Who pressed it: the panel's name for a mailbox, or a first name when it was done in the members' app.
 export const whoBy = (names: Map<string, string>, by: string) => (by.startsWith('app:') ? `${by.slice(4)}, en la app` : names.get(by) || by.split('@')[0]);
 
-export function pendingPage(user: Session, fams: Family[], list: Task[], now: number, flash: Flash | null, recent: Recent[] = [], names: Map<string, string> = new Map(), ins: { n: number; html: string; toast: string; recent?: { t: number; html: string }[] } = { n: 0, html: '', toast: '' }): string {
+// Pendiente in three arrangements, on trial (31 December 2026): by where the
+// work is done, by what cannot wait, and by family. The choice stays in a cookie.
+export type Vista = 'lugar' | 'urgencia' | 'persona';
+export const VISTAS: [Vista, string, string][] = [['lugar', 'Por lugar', 'vplace'], ['urgencia', 'Por urgencia', 'vurgent'], ['persona', 'Por persona', 'vperson']];
+export const vistaOf = (x: string | null | undefined): Vista | null => VISTAS.find(([k]) => k === x)?.[0] ?? null;
+
+interface Box { id: string; title: string; ic: string; tone: string; items: Task[]; how: TaskKind[]; total?: boolean; kind?: boolean; title1?: (t: Task) => string }
+const cashTotal = (items: Task[]) => items.reduce((s, t) => s + (t.kind === 'cash' ? t.fam.cashDue?.amount ?? 0 : 0), 0);
+const how = (kinds: TaskKind[]) => (kinds.length ? `<details class="how"><summary>Cómo se hace</summary>${kinds.map((k) => `<p>${kinds.length > 1 ? `<b>${KIND[k]}.</b> ` : ''}${esc(GROUPS[k].sub)}</p>`).join('')}</details>` : '');
+
+function box(b: Box, c: Ctx): string {
+  if (!b.items.length) return '';
+  const present = b.how.filter((k) => b.items.some((t) => t.kind === k));
+  // What the treasurer has to have in hand once everybody has paid.
+  const total = b.total ? `<p><b>En total: ${m(cashTotal(b.items))}.</b></p>` : '';
+  return `<section class="group" aria-labelledby="g-${b.id}"><div class="gh"><span class="ic ${b.tone}">${icon(b.ic)}</span>
+<div><h2 id="g-${b.id}">${esc(b.title)}</h2>${total}${how(present)}</div><span class="cnt" aria-label="${b.items.length} por hacer">${b.items.length}</span></div>
+<ul class="tasks">${b.items.map((t) => taskRow(t, c, { kind: b.kind, title: b.title1?.(t) })).join('')}</ul></section>`;
+}
+
+// Nothing to press yet: a charge Stripe is trying again, a keikogi bought whose day has not come.
+function waitingBox(list: Task[], c: Ctx): string {
+  const items = list.filter((t) => t.wait || t.kind === 'money');
+  if (!items.length) return '';
+  return `<details class="group fold"><summary><span class="ic sc">${icon('sync')}</span><h2 id="g-wait">En espera</h2><span class="cnt">${items.length}</span></summary>
+<p class="foldp">Nada que marcar aquí: Stripe vuelve a intentar los cobros, y un keikogi pedido se entrega desde su fecha.</p>
+<ul class="tasks">${items.map((t) => taskRow(t, c, { kind: true })).join('')}</ul></details>`;
+}
+
+// The day after which a task costs something: late money, a missed deadline, the old fee charged once more.
+const deadline = (t: Task) => (t.kind === 'cash' ? t.fam.cashDue!.by : t.kind === 'withdrawal' ? t.fam.withdrawalAt! + 14 * 86400000 : t.kind === 'age' ? t.person!.ageFrom! : Infinity);
+const rank = (t: Task) => (t.kind === 'cash' && t.fam.cashDue?.late ? 0 : deadline(t));
+const soonest = (a: Task, b: Task) => rank(a) - rank(b) || ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.since - b.since;
+const byKind = (a: Task, b: Task) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.since - b.since;
+
+interface Money { deposit: string; pay: string }
+
+function arrange(vista: Vista, list: Task[], money_: Money, c: Ctx): string {
+  const open = list.filter((t) => !t.wait && t.kind !== 'money');
+  const of = (...k: TaskKind[]) => open.filter((t) => k.includes(t.kind)).sort(byKind);
+  const bank = money_.deposit + money_.pay;
+  if (vista === 'urgencia') {
+    const now = open.filter((t) => Number.isFinite(deadline(t))).sort(soonest);
+    const later = open.filter((t) => !Number.isFinite(deadline(t))).sort(byKind);
+    const body = box({ id: 'now', title: 'Ahora: con retraso o con fecha', ic: 'alert', tone: 'cash', items: now, how: ORDER, kind: true }, c)
+      + bank + box({ id: 'later', title: 'Cuando puedas', ic: 'list', tone: 'sc', items: later, how: ORDER, kind: true }, c) + waitingBox(list, c);
+    return body && `<div class="one">${body}</div>`;
+  }
+  if (vista === 'persona') {
+    const fams = new Map<string, Task[]>();
+    for (const t of [...open].sort(soonest)) fams.set(t.fam.id, [...(fams.get(t.fam.id) ?? []), t]);
+    const cards = [...fams.values()].map((items, i) => {
+      const f = items[0].fam, many = f.people.length > 1;
+      return `<section class="group" aria-labelledby="g-fam-${i}"><div class="gh"><span class="av" aria-hidden="true">${esc(initials(f.people.length > 1 ? f.name.replace(/^Familia /, '') : f.name))}</span>
+<div><h2 id="g-fam-${i}">${famLink(f, f.name)}</h2></div><span class="cnt" aria-label="${items.length} por hacer">${items.length}</span></div>
+<ul class="tasks">${items.map((t) => taskRow(t, c, { inCard: true, ...(many && t.person ? { kind: true } : { title: KIND[t.kind] }) })).join('')}</ul></section>`;
+    }).join('');
+    const body = (bank ? `<p class="zone">Banco</p><div class="two">${bank}</div>` : '')
+      + (cards ? `<p class="zone">Personas y familias</p><div class="cols">${cards}</div>` : '') + waitingBox(list, c);
+    return body;
+  }
+  const keikogi = of('keikogi'), hand = keikogi.filter((t) => t.person!.keikogiOrdered), order = keikogi.filter((t) => !t.person!.keikogiOrdered);
+  const here = box({ id: 'cash', title: 'Cobrar', ic: 'cash', tone: 'cash', items: of('cash'), how: ['cash'], total: true }, c)
+    + box({ id: 'collect', title: 'Recoger y comprobar', ic: 'paper', tone: 'paper', items: of('paper', 'sc'), how: ['paper', 'sc'], kind: true }, c)
+    + box({ id: 'hand', title: 'Entregar keikogi', ic: 'keikogi', tone: 'keikogi', items: hand, how: ['keikogi'] }, c);
+  const home = bank + box({ id: 'decide', title: 'Decidir', ic: 'debit', tone: 'debit', items: of('withdrawal', 'debit', 'age'), how: ['withdrawal', 'debit', 'age'], kind: true }, c)
+    + box({ id: 'order', title: 'Pedir keikogi', ic: 'keikogi', tone: 'keikogi', items: order, how: ['keikogi'] }, c);
+  const col = (label: string, x: string) => `<div><p class="zone">${label}</p>${x || '<p class="none">Nada que hacer aquí.</p>'}</div>`;
+  const body = here || home ? `<div class="two">${col('En el dojo · con el móvil', here)}${col('En casa · banco y ordenador', home)}</div>` : '';
+  return body + waitingBox(list, c);
+}
+
+export function pendingPage(user: Session, fams: Family[], list: Task[], now: number, flash: Flash | null, recent: Recent[] = [], names: Map<string, string> = new Map(), ins: { n: number; deposit: string; pay: string; toast: string; recent?: { t: number; html: string }[] } = { n: 0, deposit: '', pay: '', toast: '' }, vista: Vista = 'lugar'): string {
   const c: Ctx = { csrf: user.csrf, back: 'p' };
   const people = fams.reduce((s, f) => s + f.people.length, 0);
   const { y, m: mo } = madrid(now);
   const thisMonth = fams.filter((f) => { const d = madrid(f.created); return d.y === y && d.m === mo; }).length;
   const ending = fams.filter((f) => f.endsAt).length;
   const n = toDo(list).length + ins.n;
-  const groups = ins.html + ORDER.map((k) => {
-    const items = list.filter((t) => t.kind === k);
-    if (!items.length) return '';
-    const g = GROUPS[k];
-    const due = toDo(items).length;
-    // What the treasurer has to have in hand once everybody has paid.
-    const all = k === 'cash' ? ` <b>En total: ${m(items.reduce((s, t) => s + (t.fam.cashDue?.amount ?? 0), 0))}.</b>` : '';
-    return `<section class="group" aria-labelledby="g-${k}"><div class="gh"><span class="ic ${k}">${icon(k)}</span>
-<div><h2 id="g-${k}">${esc(g.title)}</h2><p>${esc(g.sub)}${all}</p></div><span class="cnt" aria-label="${due} por hacer">${due}</span></div>
-<ul class="tasks">${items.map((t) => taskRow(t, c)).join('')}</ul></section>`;
-  }).join('');
-  const body = groups ? `<div class="cols">${groups}</div>` : `<div class="empty"><div class="okc">${icon('check')}</div><h2>Todo al día</h2>
+  const groups = arrange(vista, list, ins, c);
+  const body = groups || `<div class="empty"><div class="okc">${icon('check')}</div><h2>Todo al día</h2>
 <p>No hay nada pendiente. Cuando alguien se inscriba, o haya un cumpleaños, aparecerá aquí.</p></div>
 <p class="help">${icon('info')}<span>El día 20 llega además un resumen por correo con lo que siga pendiente.</span></p>`;
+  const views = `<nav class="vistas" aria-label="Cambiar de vista"><span>Vista ${esc(VISTAS.find(([k]) => k === vista)![1].toLowerCase())}</span>${VISTAS.map(([k, label, ic]) =>
+    `<a href="/panel/?vista=${k}" title="${label}"${k === vista ? ' aria-current="true"' : ''}>${icon(ic)}<span class="sr">${label}</span></a>`).join('')}</nav>`;
   return `${ins.toast}${toast(flash, c)}<h1 class="hello">${esc(greeting(now, isSuper(user) ? user.name : ''))}</h1>
 <p class="sub">${n ? `Hay <b>${n} ${n === 1 ? 'cosa' : 'cosas'}</b> por hacer.` : 'Nada por hacer ahora mismo.'}</p>
-<ul class="stats" aria-label="Resumen">
-<li class="stat"><a href="/panel/miembros"><b>${fams.length}</b><span>cuotas activas</span></a></li>
-<li class="stat"><a href="/panel/miembros"><b>${people}</b><span>personas entrenando</span></a></li>
-<li class="stat"><b>${thisMonth}</b><span>${thisMonth === 1 ? 'inscripción' : 'inscripciones'} este mes</span></li>
-<li class="stat"><a href="/panel/miembros?f=bajas"><b>${ending}</b><span>${ending === 1 ? 'baja en curso' : 'bajas en curso'}</span></a></li></ul>
-${body}${recentGroup(recent, c, names, now, ins.recent ?? [])}`;
+<p class="facts"><a href="/panel/miembros">${fams.length} cuotas activas</a> · <a href="/panel/miembros">${people} personas entrenando</a> · ${thisMonth} ${thisMonth === 1 ? 'inscripción' : 'inscripciones'} este mes · <a href="/panel/miembros?f=bajas">${ending} ${ending === 1 ? 'baja en curso' : 'bajas en curso'}</a></p>
+${views}${body}${recentGroup(recent, c, names, now, ins.recent ?? [])}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -590,9 +657,9 @@ function detailPanel(d: Detail, c: Ctx, filter: Filter, q: string): string {
     f.cashDue ? askBtn(c, 'cash_paid', f.id, null, `Cobrado: ${m(f.cashDue.amount)}…`, '', 'cash') : '',
     hasCashPaid ? actBtn(c, 'cash_receipt', f.id, null, 'Reenviar el último recibo', 'alt', 'mail') : '',
     // A returned debit: decide it here too, or take the decision back.
-    f.debit?.state === 'ask' ? askBtn(c, 'debit_fee', f.id, null, `Añadir ${m(f.debit.fee)} por el recibo devuelto…`, '', 'money') + actBtn(c, 'debit_waive', f.id, null, 'Lo asume el dojo', 'alt', '')
-      : f.debit?.state === 'added' ? actBtn(c, 'debit_undo', f.id, null, `Deshacer: ${m(f.debit.fee)} por el recibo devuelto`, 'quiet', 'undo')
-      : f.debit?.state === 'waived' ? actBtn(c, 'debit_undo', f.id, null, 'Deshacer: el recibo devuelto lo asume el dojo', 'quiet', 'undo') : '',
+    f.debit?.state === 'ask' ? askBtn(c, 'debit_fee', f.id, null, `Añadir los ${m(f.debit.fee)} del recibo…`, '', 'money') + actBtn(c, 'debit_waive', f.id, null, 'Lo asume el dojo', 'alt', '')
+      : f.debit?.state === 'added' ? actBtn(c, 'debit_undo', f.id, null, `Deshacer los ${m(f.debit.fee)} del recibo`, 'quiet', 'undo')
+      : f.debit?.state === 'waived' ? actBtn(c, 'debit_undo', f.id, null, 'Deshacer «paga el dojo»', 'quiet', 'undo') : '',
     f.methodNext ? actBtn(c, 'method_keep', f.id, null, 'Anular el cambio de forma de pago', 'alt', 'swap')
       : f.cash ? askBtn(c, 'to_card', f.id, null, 'Pasar a tarjeta o domiciliación…', 'alt', 'swap')
       : askBtn(c, 'to_cash', f.id, null, 'Pasar a pago en efectivo…', 'alt', 'swap')
@@ -792,6 +859,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['31 de diciembre', '«Pendiente» tiene <b>tres vistas</b>, a prueba: por lugar, por urgencia y por persona. Se cambia con los tres botones de arriba a la derecha. Las tareas son las mismas.'],
   ['31 de diciembre', 'Arriba a la derecha ya no sale tu nombre, solo tu papel: <b>Superadmin</b> o <b>Admin</b>.'],
   ['27 de diciembre', 'Quien ya es miembro y se inscribe con su enlace <b>durante enero</b>, aunque sea después del día 5, puede elegir cualquier cuota. La paga entera y cuenta <b>desde el 5 de enero</b> (desde el 1 si paga en efectivo), como si se hubiera inscrito a tiempo.'],
   ['27 de diciembre', 'Quien se inscribe en la web por primera vez <b>aparece solo</b> en el Registro de socios y en la app del dojo, unos minutos después. Si se parece a alguien que ya está, espera a que se revise. No le llega la invitación a la app hasta que dirección la envía desde su ficha.'],
@@ -824,15 +892,20 @@ const FAQ: [string, Faq[]][] = [
 <li><b>Día 10:</b> Stripe envía al banco lo cobrado con tarjeta y domiciliación. Lo ves en <b>Dinero</b>; no tienes que hacer nada.</li>
 <li><b>Día 15:</b> paga a los instructores que tienen alumnos propios. El importe de cada uno sale en «Pendiente»; al hacer la transferencia, pulsa <b>Pago enviado</b>. El mes siguiente vuelve a salir.</li>
 <li><b>Día 20:</b> te llega un resumen por correo con lo que siga pendiente.</li></ul>` },
-    { q: '¿Qué significa cada grupo de «Pendiente»?', a: `<p><b>Desistimientos:</b> alguien ha pedido su dinero dentro de los 14 días. Es lo primero que hay que resolver.</p>
-<p><b>Cuotas en efectivo:</b> familias que pagan en mano y tienen la cuota por pagar. Cuando te paguen, <b>Cobrado</b>.</p>
+    { q: 'Las tres vistas de «Pendiente»', a: `<p>Los tres botones de arriba a la derecha cambian solo <b>cómo se ordena</b> la lista: las tareas y los botones son los mismos. El panel recuerda la que elijas en ese aparato.</p>
+<p><b>Por lugar:</b> a un lado lo que haces en el dojo (cobrar, recoger, comprobar y entregar) y al otro lo que haces en casa (banco, decidir y pedir).</p>
+<p><b>Por urgencia:</b> primero lo que va con retraso o tiene fecha; debajo, lo que puede esperar.</p>
+<p><b>Por persona:</b> una caja para cada persona o familia, con todo lo suyo.</p>
+<p>En las tres, <b>En espera</b> (cerrado, abajo) guarda lo que todavía no tiene nada que pulsar.</p>` },
+    { q: '¿Qué significa cada tarea de «Pendiente»?', a: `<p><b>Desistimiento:</b> alguien ha pedido su dinero dentro de los 14 días. Es lo primero que hay que resolver.</p>
+<p><b>Efectivo:</b> familias que pagan en mano y tienen la cuota por pagar. Cuando te paguen, <b>Cobrado</b>.</p>
 <p><b>Ingresar efectivo:</b> el dinero en mano de este mes ya está cobrado y hay que llevarlo al banco. Al hacerlo, <b>Ingresado</b>.</p>
-<p><b>Recibos devueltos:</b> el banco no pagó una domiciliación por segunda vez en 12 meses, y hay que decidir quién paga los 3,50 €: <b>Añadir</b> o <b>Lo asume el dojo</b>.</p>
-<p><b>Hojas de inscripción:</b> cada persona que se inscribe en línea tiene que entregar además la hoja en papel, firmada. Cuando la tengas, pulsa <b>Recibida</b>.</p>
+<p><b>Recibo devuelto:</b> el banco no pagó una domiciliación por segunda vez en 12 meses, y hay que decidir quién paga los 3,50 €: <b>Añadir</b> o <b>Lo asume el dojo</b>.</p>
+<p><b>Hoja:</b> cada persona que se inscribe en línea tiene que entregar además la hoja en papel, firmada. Cuando la tengas, pulsa <b>Recibida</b>.</p>
 <p><b>Keikogi:</b> quien se ha inscrito por trimestre o por año y espera el suyo. Pone <b>Por pedir</b> hasta que lo compres y pulses <b>Pedido</b>; sigue ahí hasta que se lo des y pulses <b>Entregado</b>.</p>
-<p><b>Abonos municipales:</b> quien paga la cuota con abono del polideportivo tiene que enseñar el carné. Si es válido, <b>Comprobado</b>; si no, <b>No es válido</b>, y pasa a la cuota general.</p>
-<p><b>Cumplen 17:</b> aparece antes del cobro en que cambia la cuota. <b>Aplicar y avisar</b> la cambia y avisa a la familia.</p>
-<p><b>Cobros que no han pasado:</b> solo para que lo sepas. Stripe lo vuelve a intentar.</p>` },
+<p><b>Abono:</b> quien paga la cuota con abono del polideportivo tiene que enseñar el carné. Si es válido, <b>Comprobado</b>; si no, <b>No es válido</b>, y pasa a la cuota general.</p>
+<p><b>Cumple 17:</b> aparece antes del cobro en que cambia la cuota. <b>Aplicar y avisar</b> la cambia y avisa a la familia.</p>
+<p><b>Cobro que no ha pasado:</b> solo para que lo sepas; está en <b>En espera</b>. Stripe lo vuelve a intentar.</p>` },
     { q: 'Los keikogi: pedir y entregar', a: `<p>Quien se inscribe por primera vez <b>por trimestre o por año</b> recibe un keikogi. Son cuatro pasos:</p>
 <ol><li><b>Se inscribe.</b> Aparece en «Pendiente» como <b>Por pedir</b>, y te llega un correo con su nombre y <b>cuánto mide</b>. La altura está solo en ese correo: no la busques aquí ni en la hoja de socios. Si falta, pregúntasela.</li>
 <li><b>Lo pides</b> a la tienda y pulsas <b>Pedido</b>, en ese mismo correo, en «Pendiente» o en su ficha. Puedes pedirlo ya o esperar al paso 3. Si lo pides antes y desiste en los 14 días, el keikogi se queda en el dojo.</li>
@@ -840,7 +913,7 @@ const FAQ: [string, Faq[]][] = [
 <li><b>Se lo das</b> y pulsas <b>Entregado</b>. Sale de la lista.</li></ol>
 <p>Es uno por persona, solo en la primera inscripción. Quien ya tuvo el suyo no aparece, ni tampoco quien ya era miembro y se ha inscrito con su enlace.</p>` },
     { q: '¿Cómo funciona el pago en efectivo?', a: `<p>Hay familias que pagan la cuota en mano, en el dojo, en lugar de con tarjeta o domiciliación. Pagan <b>del día 1 al 5</b> de cada mes (o trimestre, o año); la primera vez, en los 5 días después de inscribirse.</p>
-<p>Cuando alguien te pague, cuenta el dinero con la persona delante y pulsa <b>Cobrado…</b>: en «Pendiente», grupo «Cuotas en efectivo por cobrar», o en su ficha. Te enseña el importe, que sale de Stripe. Al confirmar queda apuntado y la familia recibe el recibo por correo. <b>No se puede deshacer desde aquí</b>: si te equivocas, avisa a info@.</p>
+<p>Cuando alguien te pague, cuenta el dinero con la persona delante y pulsa <b>Cobrado…</b>: en «Pendiente», en la línea de la familia, o en su ficha. Te enseña el importe, que sale de Stripe. Al confirmar queda apuntado y la familia recibe el recibo por correo. <b>No se puede deshacer desde aquí</b>: si te equivocas, avisa a info@.</p>
 <p>Si pierden el recibo, abre su ficha y pulsa <b>Reenviar el último recibo</b>.</p>
 <p>Si alguien te paga <b>antes del día 1</b>, guarda el dinero y apúntalo a partir del día 1, cuando la cuota ya exista.</p>
 <p>Si pasa el día 5 sin pagar, la familia recibe un recordatorio el día 6 y sale como <b>Con retraso</b>. No se da de baja a nadie automáticamente: habla con la familia.</p>` },
@@ -871,7 +944,7 @@ const FAQ: [string, Faq[]][] = [
     { q: 'Una familia quiere darse de baja', a: `<p>Pueden hacerlo ellos mismos desde <b>Mi cuota</b>; el enlace está en todos sus correos. Si te lo piden a ti, abre la familia en <b>Miembros</b> y pulsa <b>Dar de baja al final del periodo</b>. Siguen entrenando hasta esa fecha y no se cobra nada más. Mientras no llegue, puedes <b>Anular la baja</b>.</p>
 <p>Si tienen cuota <b>trimestral o anual</b> y piden que les devolvamos los meses que no han empezado, pulsa en cambio <b>Baja ahora, devolviendo los meses no empezados</b>. El panel lo calcula como si hubieran pagado mes a mes, descuenta los keikogi que ya se les entregaron (a lo que costaron), te enseña el importe antes de confirmar, devuelve el dinero y les escribe. No hace falta que den explicaciones.</p>
 <p>Si quieren <b>desistir</b> dentro de los 14 días y recuperar el dinero, es otra cosa: que usen el formulario de desistimiento de la web.</p>` },
-    { q: 'Ha llegado un desistimiento', a: `<p>Aparece el primero en <b>Pendiente</b>. Pulsa <b>Resolver…</b>: verás lo que se devuelve, ya calculado. Al confirmar se devuelve el dinero por el mismo medio de pago, la cuota termina y la familia recibe un correo con el importe. No hace falta entrar en Stripe.</p>
+    { q: 'Ha llegado un desistimiento', a: `<p>Aparece en <b>Pendiente</b>, y es lo primero que hay que resolver. Pulsa <b>Resolver…</b>: verás lo que se devuelve, ya calculado. Al confirmar se devuelve el dinero por el mismo medio de pago, la cuota termina y la familia recibe un correo con el importe. No hace falta entrar en Stripe.</p>
 <p>El importe se calcula a la hora en que lo pidieron, así que no cambia aunque lo resuelvas otro día. Eso sí, hay que hacerlo antes de 14 días desde la solicitud.</p>
 <p>Si llega pasados los 14 días, ya no es un desistimiento sino una baja: el panel te lo dice y te ofrece darles de baja al final del periodo.</p>` },
     { q: 'Alguien que se dio de baja quiere volver', a: `<p>Que se inscriba otra vez en la web, con el mismo correo. Su historia sigue junta, y en su ficha verás «Ya fue miembro». No recibe otro keikogi si ya tuvo uno. Las cuotas que terminaron están en <b>Miembros → Antiguos miembros</b>.</p>` },
@@ -900,7 +973,7 @@ const FAQ: [string, Faq[]][] = [
     { q: 'Un cobro no ha pasado', a: `<p>La familia recibe un correo, y Stripe lo reintenta unos días después si el banco lo permite. Si al final no pasa, la cuota no se cancela sola: queda pendiente de pago. Si ves a la familia en el dojo, coméntaselo.</p>` },
     { q: 'El banco ha devuelto un recibo: ¿quién paga los 3,50 €?', a: `<p>Es lo que nos cobra Stripe por cada domiciliación que el banco no paga.</p>
 <ul><li><b>La primera en 12 meses:</b> el dojo, siempre. No tienes que hacer nada.</li>
-<li><b>Desde la segunda:</b> sale en «Pendiente», en <b>Recibos devueltos</b>, y eliges. <b>Añadir 3,50 €</b> los pone en su próximo pago, en una línea aparte, y le envía el correo que lo explica: es un solo botón, después de confirmar. <b>Lo asume el dojo</b> no cobra ni escribe a nadie.</li>
+<li><b>Desde la segunda:</b> sale en «Pendiente» como <b>Recibo devuelto</b>, y eliges. <b>Añadir 3,50 €</b> los pone en su próximo pago, en una línea aparte, y le envía el correo que lo explica: es un solo botón, después de confirmar. <b>Lo asume el dojo</b> no cobra ni escribe a nadie.</li>
 <li><b>Si el error fue nuestro o del banco,</b> lo asume el dojo. Es lo que dicen las condiciones.</li></ul>
 <p>Los dos se pueden <b>deshacer</b> en la ficha de la familia, en Miembros, hasta su próximo pago. Si ya se le había escrito, recibe otro correo que lo corrige. Si no eliges nada antes de ese pago, lo asume el dojo.</p>
 <p>Quien se da de baja no lo paga. Y a quien se inscribió antes de este cambio no le sale el botón hasta que pase un mes desde que se le avise.</p>` },
