@@ -25,7 +25,7 @@ async function deliver(ctx: Ctx, tag: string, kind: string, subject: string, blo
   await send(ctx.env, { to: ctx.to, toName: ctx.toName, subject, html, text, tag });
 }
 
-const hello = (ctx: Ctx) => B.p(esc(t(E.common.hello, ctx.lang, { name: ctx.hello })));
+const hello = (ctx: Ctx) => B.p(esc(ctx.hello ? t(E.common.hello, ctx.lang, { name: ctx.hello }) : t(E.common.hello_plain, ctx.lang)));
 const membersBtn = (ctx: Ctx) => B.button(t(E.common.btn_members, ctx.lang), url('members', ctx.lang, true, ctx.env.SITE_ORIGIN));
 const link = (ctx: Ctx, kind: string) => {
   const u = url(kind, ctx.lang, true, ctx.env.SITE_ORIGIN);
@@ -161,7 +161,7 @@ export async function withdrawalAck(ctx: Ctx, o: { atMs: number; name: string; e
     B.h(t(w.heading, L)),
     B.box(esc(t(w.at, L, { date: date(o.atMs, L), time: time(o.atMs) }))),
     B.p(esc(t(w.sent, L))),
-    B.box(`${esc(o.name)} · ${esc(o.email)}<br>«${esc(o.statement)}»`),
+    B.box(`${o.name ? `${esc(o.name)} · ` : ''}${esc(o.email)}<br>«${esc(o.statement)}»`),
     B.p(t(w.next, L, { date: date(o.refundBy, L) })),
     B.p(esc(t(w.mistake, L)))
   ]);

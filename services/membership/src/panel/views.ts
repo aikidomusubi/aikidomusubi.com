@@ -859,6 +859,8 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['31 de diciembre', 'En el móvil, <b>Miembros</b> ya no se sale de la pantalla y el iPhone ya no amplía la página al escribir en un campo.'],
+  ['31 de diciembre', 'El código para entrar tiene ahora un <b>máximo al día</b>: 5 desde la misma conexión y 20 por correo. Con entrar una vez basta: la sesión dura 30 días.'],
   ['31 de diciembre', '«Pendiente» tiene <b>tres vistas</b>, a prueba: por lugar, por urgencia y por persona. Se cambia con los tres botones de arriba a la derecha. Las tareas son las mismas.'],
   ['31 de diciembre', 'Arriba a la derecha ya no sale tu nombre, solo tu papel: <b>Superadmin</b> o <b>Admin</b>.'],
   ['27 de diciembre', 'Quien ya es miembro y se inscribe con su enlace <b>durante enero</b>, aunque sea después del día 5, puede elegir cualquier cuota. La paga entera y cuenta <b>desde el 5 de enero</b> (desde el 1 si paga en efectivo), como si se hubiera inscrito a tiempo.'],
@@ -982,7 +984,7 @@ const FAQ: [string, Faq[]][] = [
   ['El panel', [
     { q: '¿Qué correos me llegan?', a: `<p>Uno por cada inscripción (con la altura de quien recibe keikogi), otro cuando a alguien le toca ya el keikogi, uno por cada cobro fallido o baja, uno el día 1 con el efectivo por cobrar, otro cuando toca llevarlo al banco, uno el día 15 con lo que hay que pagar a los instructores, y un resumen el día 20 con lo que siga pendiente.</p>
 <p>Los botones de esos correos hacen lo mismo que los del panel y valen 45 días. Si uno ha caducado, hazlo desde aquí.</p>` },
-    { q: 'El código para entrar no llega', a: `<p>Mira en spam y espera un minuto antes de pedir otro. El código dura 10 minutos y solo llega a los correos autorizados de la asociación. Con cualquier otro la página dice lo mismo, pero no envía nada.</p>` },
+    { q: 'El código para entrar no llega', a: `<p>Mira en spam y espera un minuto antes de pedir otro. El código dura 10 minutos y solo llega a los correos autorizados de la asociación. Con cualquier otro la página dice lo mismo, pero no envía nada.</p><p>Hay un máximo al día (5 códigos desde la misma conexión y 20 por correo). Si ya no llega ninguno, espera a mañana o avisa a quien mantiene la web.</p>` },
     { q: 'El panel no se abre', a: `<p>Durante los partidos de LaLiga algunas compañías de internet bloquean direcciones que no tienen nada que ver con el fútbol, y a veces la nuestra. Prueba con los datos del móvil en lugar del wifi, o espera a que termine el partido. Los cobros siguen funcionando: no pasan por tu conexión.</p>` },
     { q: 'Tenerlo a mano en el móvil', a: `<p>En iPhone, abre el panel en Safari, toca <b>Compartir</b> y <b>Añadir a pantalla de inicio</b>. En Android, en Chrome, menú de los tres puntos y <b>Añadir a pantalla de inicio</b>.</p>` },
     { q: '¿Quién puede entrar en el panel?', a: `<p>Solo los correos autorizados de la asociación, con un código que llega por correo. Si usas un ordenador compartido, pulsa <b>Salir</b> al terminar.</p>` },

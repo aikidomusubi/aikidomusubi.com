@@ -88,6 +88,12 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     // history stays in one place, and whoever had a keikogi already is not
     // promised another (the terms, section 14: one per person).
     const customers = await st.customers.list({ email: s.email, limit: 10 });
+    //
+    // NOBODY HAS PROVED this email is theirs, unless they came with an invite
+    // sent to it. So without one a past Customer is used again only under the
+    // same name, and nothing on it is overwritten: otherwise anybody who knew a
+    // former member's email could rename them and change their phone.
+    const holderName = `${s.holder.given} ${s.holder.family}`;
     let reuse: Stripe.Customer | null = null;
     const hadKeikogi = new Set<string>();
     for (const c of customers.data) {
@@ -97,10 +103,9 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
         return fail(env, req, lang, [{ field: 'email', code: 'existing' }]);
       }
       for (const old of subs.data) keikogiGiven(old.metadata ?? {}).forEach((n) => hadKeikogi.add(n));
-      reuse ??= c;
+      if (inviteId || foldName(c.name ?? '') === foldName(holderName)) reuse ??= c;
     }
 
-    const holderName = `${s.holder.given} ${s.holder.family}`;
     const stripeLocale = t(M.stripe_locale, lang) as 'es' | 'en' | 'ja';
     const customerParams = {
       name: holderName,
@@ -113,7 +118,8 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     // (docs/membership/SETUP.md, step 5). Never in live mode.
     const clock = env.ENVIRONMENT === 'test' && env.TEST_CLOCK ? { test_clock: env.TEST_CLOCK } : {};
     const customer = reuse
-      ? await st.customers.update(reuse.id, customerParams)
+      ? await st.customers.update(reuse.id, inviteId ? customerParams
+        : { metadata: customerParams.metadata, ...(s.phone && !reuse.phone ? { phone: s.phone } : {}) })
       // Keyed on the details as well as the submission, so a retry with a
       // corrected name is a new request rather than a refused one.
       : await st.customers.create({ ...customerParams, ...clock },

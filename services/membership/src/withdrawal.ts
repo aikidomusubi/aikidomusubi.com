@@ -10,9 +10,18 @@
 // cancelled automatically: a withdrawal
 // from an address that matches no membership still reaches the dojo, which
 // is where a person who typed the wrong email needs it to go.
+//
+// NOTHING TYPED goes to an address that matches no membership: the form would
+// post anybody's words to anybody's inbox, from the dojo. And only a FIRST
+// notice from a real membership is unlimited. Everything else (no membership,
+// or a repeat) is one a minute and twenty a day, so the form cannot use up the
+// day's email.
+//
+// THE FIRST DATE STAYS. A second notice must not move `withdrawal_at` forward:
+// the refund would shrink by the days in between.
 import type { Env } from './env.ts';
 import { M, date, esc, isLang, money, time, type Lang, url } from './data.ts';
-import { fromSite, json, limited, log, readBody, redirect, wantsJson, page } from './http.ts';
+import { dailyCap, fromSite, json, limited, log, readBody, redirect, tooSoon, wantsJson, page } from './http.ts';
 import { stripe } from './stripe.ts';
 import { refundFor } from './refund.ts';
 import * as member from './email/member.ts';
@@ -21,6 +30,7 @@ import type Stripe from 'stripe';
 
 const EMAIL = /^[^\s@<>()",;]+@[^\s@<>()",;]+\.[^\s@<>()",;]{2,}$/;
 const KNOWN = new Set(['lang', 'name', 'email', 'statement', 'website']);
+const OTHERS_PER_DAY = 20;
 
 // A link in the statement. Only a written-out address counts (http://, https://,
 // www.), never a bare domain: a member who signed up with another address may
@@ -54,6 +64,8 @@ export async function withdrawal(req: Request, env: Env, now = Date.now()): Prom
   // Which membership, if any. Read-only: the dojo decides.
   let sub: Stripe.Subscription | null = null;
   let refund: Awaited<ReturnType<typeof refundFor>> | null = null;
+  let firstAt = now;
+  let repeat = false;
   try {
     const st = stripe(env);
     const customers = await st.customers.list({ email, limit: 5 });
@@ -63,8 +75,11 @@ export async function withdrawal(req: Request, env: Env, now = Date.now()): Prom
       if (sub) break;
     }
     if (sub) {
-      refund = await refundFor(st, sub.id, now);
-      await st.subscriptions.update(sub.id, { metadata: { withdrawal_at: new Date(now).toISOString() } });
+      const was = Date.parse(sub.metadata?.withdrawal_at ?? '');
+      repeat = Number.isFinite(was) && was < now;
+      if (repeat) firstAt = was;
+      else await st.subscriptions.update(sub.id, { metadata: { withdrawal_at: new Date(now).toISOString() } });
+      refund = await refundFor(st, sub.id, firstAt);
     }
   } catch (e) {
     log({ route: 'withdrawal', outcome: 'lookup_error', error: (e as Error).message?.slice(0, 120) });
@@ -83,19 +98,25 @@ export async function withdrawal(req: Request, env: Env, now = Date.now()): Prom
     return redirect(url('withdrawal_ok', lang, true, env.SITE_ORIGIN));
   }
 
-  const refundBy = now + 14 * 86400000;
-  // The acknowledgement echoes the statement only to the address of a real
-  // membership: otherwise this form could post any text to any inbox.
-  await member.withdrawalAck({ env, lang, to: email, toName: name, hello: name.split(' ')[0] }, {
-    atMs: now, name, email, statement: sub ? statement : '—', refundBy
+  if ((!sub || repeat) && (await tooSoon(env, 'withdrawal-other') || await dailyCap(env, 'withdrawal-other', OTHERS_PER_DAY, now))) {
+    log({ route: 'withdrawal', outcome: 'capped' });
+    const message = M.errors.generic[lang];
+    if (wantsJson(req)) return json(env, req, { errors: [{ field: 'form', code: 'generic', message }] }, 429);
+    return page(lang, M.errors.error_page_title[lang], `<h1>${esc(M.errors.error_page_title[lang])}</h1>
+<div class="err"><p>${esc(message)}</p></div>`, 429);
+  }
+
+  const refundBy = firstAt + 14 * 86400000;
+  await member.withdrawalAck({ env, lang, to: email, toName: sub ? name : '', hello: sub ? name.split(' ')[0] : '' }, {
+    atMs: now, name: sub ? name : '', email, statement: sub ? statement : '—', refundBy
   });
 
-  const withinDays = sub ? Math.floor((now - sub.created * 1000) / 86400000) : null;
+  const withinDays = sub ? Math.floor((firstAt - sub.created * 1000) / 86400000) : null;
   await admin(env, `Desistimiento: ${name}${sub ? '' : ' (correo sin cuota)'}`, 'Desistimiento', [
     B.h('Solicitud de desistimiento'),
     B.box(`${date(now, 'es')}, ${time(now)}<br>${esc(name)} · ${esc(email)}<br>«${esc(statement)}»`),
     B.p(sub
-      ? `Cuota encontrada, creada hace ${withinDays} días${withinDays !== null && withinDays > 14 ? ' — <b>fuera del plazo de 14 días</b>: es una baja, no un desistimiento' : ''}. Devolución: <b>${money(refund?.total ?? 0, 'es')}</b> (lo pagado menos los días hasta hoy; no cambia aunque se resuelva otro día). Resuélvelo en el panel antes del ${date(refundBy, 'es')}: un botón devuelve el dinero, termina la cuota y escribe a la familia.`
+      ? `Cuota encontrada, creada hace ${withinDays} días${withinDays !== null && withinDays > 14 ? ' — <b>fuera del plazo de 14 días</b>: es una baja, no un desistimiento' : ''}. Devolución: <b>${money(refund?.total ?? 0, 'es')}</b> (lo pagado menos los días hasta ${repeat ? `el primer aviso, del ${date(firstAt, 'es')}` : 'hoy'}; no cambia aunque se resuelva otro día). Resuélvelo en el panel antes del ${date(refundBy, 'es')}: un botón devuelve el dinero, termina la cuota y escribe a la familia.`
       : 'No hay ninguna cuota activa con ese correo. Puede que se inscribiera con otro: contesta a esta persona.'),
     ...(sub ? [B.button('Resolver en el panel', `${env.API_ORIGIN}/panel/miembros?id=${sub.id}`),
       B.small(`O <a href="${dashboard(env, `subscriptions/${sub.id}`)}">en Stripe</a>.`)] : [])

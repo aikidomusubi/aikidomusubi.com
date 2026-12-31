@@ -95,6 +95,23 @@ export async function limitedFor(env: Env, route: string, who: string): Promise<
   return !(await env.RL_FORMS.limit({ key: `${route}:${who}` })).success;
 }
 
+// One a minute for each key. It stands in front of dailyCap(), whose KV count
+// is not atomic: without it, requests sent together would all read the same
+// number.
+export async function tooSoon(env: Env, who: string): Promise<boolean> {
+  if (!env.RL_ONCE) return false;
+  return !(await env.RL_ONCE.limit({ key: who })).success;
+}
+
+// At most `max` a day for each key (the day is UTC). True once it is used up.
+export async function dailyCap(env: Env, what: string, max: number, now = Date.now()): Promise<boolean> {
+  const key = `cap:${new Date(now).toISOString().slice(0, 10)}:${what}`;
+  const used = Number(await env.KV.get(key)) || 0;
+  if (used >= max) return true;
+  await env.KV.put(key, String(used + 1), { expirationTtl: 2 * 86400 });
+  return false;
+}
+
 export async function readBody(req: Request): Promise<Record<string, string> | null> {
   const len = Number(req.headers.get('content-length') ?? '0');
   if (len > 10_240) return null;
