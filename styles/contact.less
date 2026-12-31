@@ -66,6 +66,8 @@
   background-color: fadeout(@Accent, 92%);
 
   > svg { width: 1.15rem; height: 1.15rem; color: @Accent; }
+  // drawn with room round it, so its box is larger for the same size of mark
+  > svg.ct-wa { width: 1.3rem; height: 1.3rem; }
 }
 
 .ct-b { display: flex; flex-direction: column; min-width: 0; }
@@ -124,7 +126,7 @@
   font-size: .82rem;
   transition: border-color .2s ease, background-color .2s ease;
 
-  svg { width: .9rem; height: .9rem; color: lighten(@Dark, 18%); }
+  svg { width: 1.1rem; height: 1.1rem; color: lighten(@Dark, 18%); }
 }
 
 // ---- address and map ------------------------------------------------------

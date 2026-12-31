@@ -866,6 +866,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['31 de diciembre', 'En el historial de una familia, todos los puntos van rellenos: negro, verde o rojo.'],
   ['31 de diciembre', 'El keikogi tiene ahora <b>tres pasos</b>: <b>Pedido</b> (lo has pedido), <b>Recibido</b> (ha llegado) y <b>Entregado</b> (se lo has dado). Ya no se muestra ni se espera ninguna fecha de entrega.'],
   ['31 de diciembre', 'El keikogi de regalo es <b>solo para altas nuevas</b>. Quien ya ha estado apuntado antes no lo recibe, tuviera la cuota que tuviera y haga el tiempo que haga. La web lo comprueba sola con la hoja de socios, y el correo de la inscripción te dice a quién no le toca.'],
   ['31 de diciembre', 'En el móvil, <b>Miembros</b> ya no se sale de la pantalla y el iPhone ya no amplía la página al escribir en un campo.'],

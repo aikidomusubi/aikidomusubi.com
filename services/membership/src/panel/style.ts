@@ -228,7 +228,7 @@ code{font:.86em ui-monospace,Menlo,monospace;background:var(--greybg);border-rad
 .kv dd{margin:0;font-weight:700;text-align:right}
 .tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);font-size:.88rem}
 .tl li{position:relative;padding:0 0 .6rem .9rem;color:var(--ink)}
-.tl li::before{content:"";position:absolute;left:-.4rem;top:.45rem;width:.6rem;height:.6rem;border-radius:50%;background:#fff;border:2px solid var(--black)}
+.tl li::before{content:"";position:absolute;left:-.4rem;top:.45rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--black);border:2px solid var(--black)}
 .tl li.g::before{background:var(--green);border-color:var(--green)}
 .tl li.r::before{background:var(--red);border-color:var(--red)}
 .tl time{color:var(--mute);margin-right:.35rem;font-size:.8rem}

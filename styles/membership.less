@@ -669,7 +669,8 @@
         background: @White;
         border: 2px solid @Black;
       }
-      &.is-now::before { background: @Yellow; }
+      // today: solid, and a gap ring, the mark of "this one"
+      &.is-now::before { background: @Black; box-shadow: 0 0 0 2px @White, 0 0 0 4px @Black; }
     }
   }
   .su-small { font-size: .84rem; line-height: 1.5; margin: 0 0 .8rem; max-width: none; }
