@@ -17,6 +17,8 @@
 //   keikogi        ""|due|paid|ready|delivered — see src/keikogi.ts
 //   keikogi_due    "m1,m2,m3": who has not had theirs yet
 //   keikogi_ordered "m1": bought from the shop, whether handed over since or not
+//   keikogi_received "m1": arrived from the shop, likewise
+//   keikogi_was    what `keikogi` said before the last one was handed over
 //   keikogi_for    who this membership gives one to at all (fixed at signup)
 //   debit_fails    the direct debits the bank refused, and who paid what each cost
 //   debit_from     from when that can be asked of who joined under older terms

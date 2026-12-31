@@ -153,6 +153,7 @@ export interface Flash { a: string; fam?: Family; person?: Person | null; error?
 const DONE: Record<Mark, { text: string; what: string; ic: string }> = {
   paper: { text: 'Hoja recibida', what: 'la hoja recibida', ic: 'paper' },
   keikogi_ordered: { text: 'Keikogi pedido', what: 'el keikogi pedido', ic: 'keikogi' },
+  keikogi_received: { text: 'Keikogi recibido', what: 'el keikogi recibido', ic: 'keikogi' },
   keikogi: { text: 'Keikogi entregado', what: 'el keikogi entregado', ic: 'keikogi' },
   sc_ok: { text: 'Abono comprobado', what: 'el abono comprobado', ic: 'sc' }
 };
@@ -167,11 +168,13 @@ export function toast(f: Flash | null, c: Ctx): string {
   const who = p?.first ?? '';
   const text: Record<string, string> = {
     paper: `Hoja de ${who}: recibida.`,
-    keikogi_ordered: `Keikogi de ${who}: pedido. Sigue aquí hasta que se lo entregues.`,
+    keikogi_ordered: `Keikogi de ${who}: pedido. Cuando llegue, pulsa Recibido.`,
+    keikogi_received: `Keikogi de ${who}: recibido. Sigue aquí hasta que se lo entregues.`,
     keikogi: `Keikogi de ${who}: entregado.`,
     sc_ok: `Abono de ${who}: comprobado.`,
     paper_undo: 'Deshecho: la hoja vuelve a estar por recoger.',
     keikogi_ordered_undo: 'Deshecho: el keikogi vuelve a estar por pedir.',
+    keikogi_received_undo: 'Deshecho: el keikogi vuelve a estar por recibir.',
     keikogi_undo: 'Deshecho: el keikogi vuelve a estar por entregar.',
     sc_undo: 'Deshecho: el abono vuelve a estar por comprobar.',
     sc_no: `${who} pasa a la cuota general desde el próximo cobro. La familia ya tiene el correo.`,
@@ -213,7 +216,7 @@ export const GROUPS: Record<TaskKind, GroupDef> = {
   cash: { title: 'Cuotas en efectivo por cobrar', sub: 'Se pagan en el dojo del día 1 al 5; la primera, en los 5 días después de inscribirse. Cuando te paguen, pulsa Cobrado: queda apuntado en Stripe y la familia recibe el recibo por correo.' },
   withdrawal: { title: 'Desistimientos', sub: 'Hay que resolverlos antes de 14 días desde la solicitud. El importe ya está calculado: un botón devuelve el dinero, termina la cuota y escribe a la familia.' },
   paper: { title: 'Hojas de inscripción por recoger', sub: 'En papel y firmadas, una por persona. Las de menores, con la firma de madre, padre o tutor.' },
-  keikogi: { title: 'Keikogi por pedir y entregar', sub: 'Uno por persona, de regalo al inscribirse por trimestre o por año. Pulsa Pedido cuando lo compres y Entregado cuando se lo des. La altura de cada persona está en el correo de su inscripción.' },
+  keikogi: { title: 'Keikogi por pedir y entregar', sub: 'Uno por persona, de regalo al inscribirse por trimestre o por año. Pulsa Pedido cuando lo compres, Recibido cuando llegue y Entregado cuando se lo des. La altura de cada persona está en el correo de su inscripción.' },
   sc: { title: 'Abonos municipales por comprobar', sub: 'Pide el carné del polideportivo en su primera clase allí.' },
   age: { title: 'Cumplen 17', sub: 'Pasan a la cuota de 17 años o más desde el próximo cobro. La familia recibe un correo.' },
   debit: { title: 'Recibos devueltos: quién paga el gasto', sub: 'Cada domiciliación que el banco no paga nos cuesta 3,50 €. La primera en 12 meses la asume siempre el dojo. Desde la segunda decides tú. Con «Añadir», el gasto va en su próximo pago y la familia recibe un correo. Si el error fue nuestro o del banco, lo asume el dojo.' },
@@ -245,14 +248,16 @@ function taskRow(t: Task, c: Ctx, o: { kind?: boolean; title?: string; inCard?: 
       what = `${inFamily(f)}${p!.cat === 'youth' ? 'menor de edad · ' : ''}inscripción ${ago(f.created)}`;
       btns = actBtn(c, 'paper', f.id, p!.slot, 'Recibida', '', 'check', `la hoja de ${p!.name}`);
       break;
-    case 'keikogi':
-      // Three states: to order, ordered, handed over (and off the list).
+    case 'keikogi': {
+      // To order, ordered, received, handed over (and off the list): one button, the next step.
+      const [state, act, label] = p!.keikogiReceived ? ['Recibido', 'keikogi', 'Entregado'] as const
+        : p!.keikogiOrdered ? ['Pedido', 'keikogi_received', 'Recibido'] as const : ['Por pedir', 'keikogi_ordered', 'Pedido'] as const;
       ordered = p!.keikogiOrdered;
-      what = `${inFamily(f)}${PERIOD[f.period]} · ${p!.keikogi === 'later' ? `${ordered ? 'se entrega' : 'le toca'} ${f.keikogiFrom ? `desde el ${short(f.keikogiFrom)}` : 'más adelante'}` : 'ya le toca'} · inscripción ${ago(f.created)}`;
-      tag = ordered ? '<span class="late ord">Pedido</span>' : '<span class="late buy">Por pedir</span>';
-      btns = (ordered ? '' : actBtn(c, 'keikogi_ordered', f.id, p!.slot, 'Pedido', '', 'check', `el keikogi de ${p!.name}`))
-        + (p!.keikogi === 'ready' ? actBtn(c, 'keikogi', f.id, p!.slot, 'Entregado', ordered ? '' : 'alt', 'check', `el keikogi de ${p!.name}`) : '');
+      what = `${inFamily(f)}${PERIOD[f.period]} · inscripción ${ago(f.created)}`;
+      tag = `<span class="late ${ordered ? 'ord' : 'buy'}">${state}</span>`;
+      btns = actBtn(c, act, f.id, p!.slot, label, '', 'check', `el keikogi de ${p!.name}`);
       break;
+    }
     case 'sc':
       what = `${venueName(p!.venue, 'es')} · ${m(p!.amount)} al mes · inscripción ${ago(f.created)}`;
       btns = actBtn(c, 'sc_ok', f.id, p!.slot, 'Comprobado', '', 'check', `el abono de ${p!.name}`)
@@ -381,12 +386,12 @@ function arrange(vista: Vista, list: Task[], money_: Money, c: Ctx): string {
       + (cards ? `<p class="zone">Personas y familias</p><div class="cols">${cards}</div>` : '') + waitingBox(list, c);
     return body;
   }
-  const keikogi = of('keikogi'), hand = keikogi.filter((t) => t.person!.keikogiOrdered), order = keikogi.filter((t) => !t.person!.keikogiOrdered);
+  const keikogi = of('keikogi'), hand = keikogi.filter((t) => t.person!.keikogiReceived), order = keikogi.filter((t) => !t.person!.keikogiReceived);
   const here = box({ id: 'cash', title: 'Cobrar', ic: 'cash', tone: 'cash', items: of('cash'), how: ['cash'], total: true }, c)
     + box({ id: 'collect', title: 'Recoger y comprobar', ic: 'paper', tone: 'paper', items: of('paper', 'sc'), how: ['paper', 'sc'], kind: true }, c)
     + box({ id: 'hand', title: 'Entregar keikogi', ic: 'keikogi', tone: 'keikogi', items: hand, how: ['keikogi'] }, c);
   const home = bank + box({ id: 'decide', title: 'Decidir', ic: 'debit', tone: 'debit', items: of('withdrawal', 'debit', 'age'), how: ['withdrawal', 'debit', 'age'], kind: true }, c)
-    + box({ id: 'order', title: 'Pedir keikogi', ic: 'keikogi', tone: 'keikogi', items: order, how: ['keikogi'] }, c);
+    + box({ id: 'order', title: 'Pedir y recibir keikogi', ic: 'keikogi', tone: 'keikogi', items: order, how: ['keikogi'] }, c);
   const col = (label: string, x: string) => `<div><p class="zone">${label}</p>${x || '<p class="none">Nada que hacer aquí.</p>'}</div>`;
   const body = here || home ? `<div class="two">${col('En el dojo · con el móvil', here)}${col('En casa · banco y ordenador', home)}</div>` : '';
   return body + waitingBox(list, c);
@@ -438,8 +443,10 @@ const REASON: Record<string, string> = { withdrawal: 'desistimiento', baja: 'baj
 function personChips(p: Person): string[] {
   const out: string[] = [];
   if (p.paper === 'due') out.push('<li class="chip todo">Hoja por recoger</li>');
-  if (p.keikogi === 'ready' || (p.keikogi === 'later' && !p.keikogiOrdered)) out.push(`<li class="chip todo">Keikogi por ${p.keikogiOrdered ? 'entregar' : 'pedir'}</li>`);
-  else if (p.keikogi === 'later') out.push('<li class="chip info">Keikogi pedido</li>');
+  if (p.keikogi === 'ready' || p.keikogi === 'later') {
+    out.push(p.keikogiReceived ? '<li class="chip todo">Keikogi recibido, por entregar</li>'
+      : p.keikogiOrdered ? '<li class="chip info">Keikogi pedido</li>' : '<li class="chip todo">Keikogi por pedir</li>');
+  }
   if (p.sc === 'pending') out.push('<li class="chip todo">Abono por comprobar</li>');
   if (p.ageFrom) out.push('<li class="chip todo">Cumple 17</li>');
   return out;
@@ -539,14 +546,12 @@ function personRow(f: Family, p: Person, c: Ctx): string {
     chips.push('<li class="chip todo">Hoja por recoger</li>');
     btns.push(actBtn(c, 'paper', f.id, p.slot, 'Hoja recibida', 'alt', 'paper', `de ${p.name}`));
   } else if (p.paper === 'done') chips.push('<li class="chip ok">Hoja recibida</li>');
-  if (p.keikogi === 'ready') {
-    chips.push(p.keikogiOrdered ? '<li class="chip todo">Keikogi pedido, por entregar</li>' : '<li class="chip todo">Keikogi por pedir</li>');
-    if (!p.keikogiOrdered) btns.push(actBtn(c, 'keikogi_ordered', f.id, p.slot, 'Keikogi pedido', 'alt', 'keikogi', `para ${p.name}`));
-    btns.push(actBtn(c, 'keikogi', f.id, p.slot, 'Keikogi entregado', 'alt', 'keikogi', `a ${p.name}`));
-  } else if (p.keikogi === 'later') {
-    const from = f.keikogiFrom ? `desde el ${esc(short(f.keikogiFrom))}` : 'más adelante';
-    chips.push(p.keikogiOrdered ? `<li class="chip info">Keikogi pedido, se entrega ${from}</li>` : `<li class="chip todo">Keikogi por pedir, le toca ${from}</li>`);
-    if (!p.keikogiOrdered) btns.push(actBtn(c, 'keikogi_ordered', f.id, p.slot, 'Keikogi pedido', 'alt', 'keikogi', `para ${p.name}`));
+  if (p.keikogi === 'ready' || p.keikogi === 'later') {
+    const [chip, act, label, to] = p.keikogiReceived ? ['<li class="chip todo">Keikogi recibido, por entregar</li>', 'keikogi', 'Keikogi entregado', 'a'] as const
+      : p.keikogiOrdered ? ['<li class="chip info">Keikogi pedido</li>', 'keikogi_received', 'Keikogi recibido', 'para'] as const
+      : ['<li class="chip todo">Keikogi por pedir</li>', 'keikogi_ordered', 'Keikogi pedido', 'para'] as const;
+    chips.push(chip);
+    btns.push(actBtn(c, act, f.id, p.slot, label, 'alt', 'keikogi', `${to} ${p.name}`));
   }
   if (p.keikogi === 'delivered') chips.push('<li class="chip ok">Keikogi entregado</li>');
   if (p.sc === 'pending') {
@@ -571,7 +576,9 @@ const ACT_TEXT: Record<ActionKind, (who: string) => string> = {
   paper: (w) => `Hoja de ${w} recibida`,
   paper_undo: (w) => `Hoja de ${w}: deshecho, otra vez por recoger`,
   keikogi_ordered: (w) => `Keikogi de ${w} pedido`,
+  keikogi_received: (w) => `Keikogi de ${w} recibido`,
   keikogi_ordered_undo: (w) => `Keikogi de ${w}: deshecho, otra vez por pedir`,
+  keikogi_received_undo: (w) => `Keikogi de ${w}: deshecho, otra vez por recibir`,
   keikogi: (w) => `Keikogi de ${w} entregado`,
   keikogi_undo: (w) => `Keikogi de ${w}: deshecho, otra vez por entregar`,
   sc_ok: (w) => `Abono de ${w} comprobado`,
@@ -859,6 +866,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['31 de diciembre', 'El keikogi tiene ahora <b>tres pasos</b>: <b>Pedido</b> (lo has pedido), <b>Recibido</b> (ha llegado) y <b>Entregado</b> (se lo has dado). Ya no se muestra ni se espera ninguna fecha de entrega.'],
   ['31 de diciembre', 'El keikogi de regalo es <b>solo para altas nuevas</b>. Quien ya ha estado apuntado antes no lo recibe, tuviera la cuota que tuviera y haga el tiempo que haga. La web lo comprueba sola con la hoja de socios, y el correo de la inscripción te dice a quién no le toca.'],
   ['31 de diciembre', 'En el móvil, <b>Miembros</b> ya no se sale de la pantalla y el iPhone ya no amplía la página al escribir en un campo.'],
   ['31 de diciembre', 'El código para entrar tiene ahora un <b>máximo al día</b>: 5 desde la misma conexión y 20 por correo. Con entrar una vez basta: la sesión dura 30 días.'],
@@ -905,14 +913,14 @@ const FAQ: [string, Faq[]][] = [
 <p><b>Ingresar efectivo:</b> el dinero en mano de este mes ya está cobrado y hay que llevarlo al banco. Al hacerlo, <b>Ingresado</b>.</p>
 <p><b>Recibo devuelto:</b> el banco no pagó una domiciliación por segunda vez en 12 meses, y hay que decidir quién paga los 3,50 €: <b>Añadir</b> o <b>Lo asume el dojo</b>.</p>
 <p><b>Hoja:</b> cada persona que se inscribe en línea tiene que entregar además la hoja en papel, firmada. Cuando la tengas, pulsa <b>Recibida</b>.</p>
-<p><b>Keikogi:</b> quien se ha inscrito por trimestre o por año y espera el suyo. Pone <b>Por pedir</b> hasta que lo compres y pulses <b>Pedido</b>; sigue ahí hasta que se lo des y pulses <b>Entregado</b>.</p>
+<p><b>Keikogi:</b> quien se ha inscrito por trimestre o por año y espera el suyo. Pone <b>Por pedir</b> hasta que lo compres y pulses <b>Pedido</b>; cuando llegue, <b>Recibido</b>; y cuando se lo des, <b>Entregado</b>.</p>
 <p><b>Abono:</b> quien paga la cuota con abono del polideportivo tiene que enseñar el carné. Si es válido, <b>Comprobado</b>; si no, <b>No es válido</b>, y pasa a la cuota general.</p>
 <p><b>Cumple 17:</b> aparece antes del cobro en que cambia la cuota. <b>Aplicar y avisar</b> la cambia y avisa a la familia.</p>
 <p><b>Cobro que no ha pasado:</b> solo para que lo sepas; está en <b>En espera</b>. Stripe lo vuelve a intentar.</p>` },
     { q: 'Los keikogi: pedir y entregar', a: `<p>Quien se inscribe por primera vez <b>por trimestre o por año</b> recibe un keikogi. Son cuatro pasos:</p>
 <ol><li><b>Se inscribe.</b> Aparece en «Pendiente» como <b>Por pedir</b>, y te llega un correo con su nombre y <b>cuánto mide</b>. La altura está solo en ese correo: no la busques aquí ni en la hoja de socios. Si falta, pregúntasela.</li>
-<li><b>Lo pides</b> a la tienda y pulsas <b>Pedido</b>, en ese mismo correo, en «Pendiente» o en su ficha. Puedes pedirlo ya o esperar al paso 3. Si lo pides antes y desiste en los 14 días, el keikogi se queda en el dojo.</li>
-<li><b>Le toca</b> cuando se cobra el primer trimestre o año completo y han pasado los 14 días. Hasta entonces pone la fecha desde la que se le puede dar. Ese día te llega un aviso y la familia recibe un correo.</li>
+<li><b>Lo pides</b> a la tienda y pulsas <b>Pedido</b>, en ese mismo correo, en «Pendiente» o en su ficha. Si lo pides y desiste en los 14 días, el keikogi se queda en el dojo.</li>
+<li><b>Lo recibes</b> y pulsas <b>Recibido</b>.</li>
 <li><b>Se lo das</b> y pulsas <b>Entregado</b>. Sale de la lista.</li></ol>
 <p>Es uno por persona, solo en la primera inscripción. Quien ya había estado apuntado antes no aparece, aunque nunca tuviera uno: la web lo compara con la hoja de socios, y el correo de la inscripción te lo dice. Si es otra persona con el mismo nombre, o la apuntaste a mano en la hoja antes de que se inscribiera y es nueva, dáselo tú.</p>` },
     { q: '¿Cómo funciona el pago en efectivo?', a: `<p>Hay familias que pagan la cuota en mano, en el dojo, en lugar de con tarjeta o domiciliación. Pagan <b>del día 1 al 5</b> de cada mes (o trimestre, o año); la primera vez, en los 5 días después de inscribirse.</p>
@@ -924,7 +932,7 @@ const FAQ: [string, Faq[]][] = [
 <ol><li>Ingresa ese dinero en la cuenta de la asociación.</li><li>Pulsa <b>Ingresado</b>. Desaparece hasta el mes siguiente.</li></ol>
 <p>Si alguien paga después, su dinero queda apuntado y entra en el ingreso del mes que viene. Si se ha devuelto algo en efectivo, ya está descontado. Un mes sin efectivo no sale nada.</p>
 <p>Si lo pulsas por error, <b>Deshacer</b>: arriba, justo después, o durante dos semanas en «Hecho hace poco». También se puede hacer desde la app del dojo: es la misma lista.</p>` },
-    { q: 'Me he equivocado al pulsar un botón', a: `<p>Una hoja recibida, un keikogi pedido o entregado, o un abono comprobado se pueden <b>deshacer siempre</b>, aunque los marcaras desde un correo:</p>
+    { q: 'Me he equivocado al pulsar un botón', a: `<p>Una hoja recibida, un keikogi pedido, recibido o entregado, o un abono comprobado se pueden <b>deshacer siempre</b>, aunque los marcaras desde un correo:</p>
 <ul><li>justo después, en el aviso de arriba: <b>Deshacer</b>;</li>
 <li>durante dos semanas, al final de <b>Pendiente</b>, en «Hecho hace poco»;</li>
 <li>en cualquier momento, en <b>Miembros</b>: abre a la persona y pulsa <b>Deshacer</b> debajo de su nombre.</li></ul>

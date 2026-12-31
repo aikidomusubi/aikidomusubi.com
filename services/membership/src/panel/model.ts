@@ -20,6 +20,7 @@ export interface Person extends MetaMember {
   paper: 'due' | 'done' | 'none';     // none: moved over by invite, the dojo has it
   keikogi: Keikogi;
   keikogiOrdered: boolean;            // bought from the shop; still theirs to receive until 'delivered'
+  keikogiReceived: boolean;           // arrived from the shop; still to be handed over
   keikogiHere: boolean;               // this membership gives them one; false when they had theirs before
   ageFrom: number | null;             // the charge from which the 17+ fee applies, when it is due now
 }
@@ -45,7 +46,6 @@ export interface Family {
   endsAt: number | null;
   created: number;
   invited: boolean;
-  keikogiFrom: number | null;         // when the keikogi becomes due, while it is not yet
   withdrawalAt: number | null;        // a withdrawal request waiting to be settled
   withdrawalInWindow: boolean;        // within the 14 days; after them it is a cancellation
   ended: number | null;               // a former membership: when it ended, and why
@@ -108,7 +108,8 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
       if (from <= next) ageFrom = next;
     }
     const keikogi: Keikogi = !k ? 'none'
-      : k === 'due' || k === 'paid' ? (kDue.includes(`m${m.slot}`) ? 'later' : 'none')
+      // handed over before its day, while others of the family still wait
+      : k === 'due' || k === 'paid' ? (kDue.includes(`m${m.slot}`) ? 'later' : slots(meta.keikogi_for).includes(`m${m.slot}`) ? 'delivered' : 'none')
       : kDue.includes(`m${m.slot}`) ? 'ready' : 'delivered';
     return {
       ...m, first: m.name.split(' ')[0], amount: amounts[i]?.amount ?? NaN,
@@ -116,7 +117,7 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
       // comes in, paper_due is gone, not empty: absent means nobody owes one. Read
       // as "no forms here" until 24 December 2026, it hid the mark and its Deshacer.
       paper: meta.invite_id ? 'none' : paperDue.includes(`m${m.slot}`) ? 'due' : 'done',
-      keikogi, keikogiOrdered: slots(meta.keikogi_ordered).includes(`m${m.slot}`), keikogiHere: !('keikogi_for' in meta) || slots(meta.keikogi_for).includes(`m${m.slot}`), ageFrom
+      keikogi, keikogiOrdered: slots(meta.keikogi_ordered).includes(`m${m.slot}`), keikogiReceived: slots(meta.keikogi_received).includes(`m${m.slot}`), keikogiHere: !('keikogi_for' in meta) || slots(meta.keikogi_for).includes(`m${m.slot}`), ageFrom
     };
   });
   // Whoever pays comes first, as the family is read: "María José and Laura",
@@ -139,7 +140,6 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
   const pm = method(sub);
   // The keikogi becomes due with the first full charge (the anchor) once the
   // 14 days to withdraw are over too.
-  const withdrawEnd = meta.withdraw_by ? Date.parse(meta.withdraw_by + 'T12:00:00Z') + 86400000 : 0;
   const wd = sub.status === 'canceled' || meta.withdrawal_done ? null : withdrawalAt(sub);
   const ended = sub.status === 'canceled' ? (sub.ended_at ?? sub.canceled_at ?? sub.created) * 1000 : null;
   const endReason: EndReason | null = !ended ? null
@@ -163,7 +163,6 @@ export function family(sub: Stripe.Subscription, now = Date.now()): Family {
     endsAt,
     created: sub.created * 1000,
     invited: Boolean(meta.invite_id),
-    keikogiFrom: !ended && (k === 'due' || k === 'paid') ? Math.max(sub.billing_cycle_anchor * 1000, withdrawEnd) : null,
     withdrawalAt: wd,
     withdrawalInWindow: wd != null && inWindow(sub, wd),
     ended,
@@ -204,7 +203,7 @@ export function tasks(fams: Family[]): Task[] {
       // 2026 nobody was told it still had to be bought. Out of the list once
       // handed over; a membership on its way out has none to buy.
       if (p.keikogi === 'ready' || (p.keikogi === 'later' && !f.endsAt)) {
-        out.push({ kind: 'keikogi', fam: f, person: p, since: f.created, ...(p.keikogi === 'later' && p.keikogiOrdered ? { wait: true } : {}) });
+        out.push({ kind: 'keikogi', fam: f, person: p, since: f.created });
       }
       if (p.sc === 'pending') out.push({ kind: 'sc', fam: f, person: p, since: f.created });
       if (p.ageFrom) out.push({ kind: 'age', fam: f, person: p, since: p.ageFrom });
@@ -217,12 +216,13 @@ export function tasks(fams: Family[]): Task[] {
 }
 
 // The everyday marks that are done for a person, and so can be undone.
-export type Mark = 'paper' | 'keikogi_ordered' | 'keikogi' | 'sc_ok';
-const MARKS: string[] = ['paper', 'keikogi_ordered', 'keikogi', 'sc_ok'] satisfies Mark[];
+export type Mark = 'paper' | 'keikogi_ordered' | 'keikogi_received' | 'keikogi' | 'sc_ok';
+const MARKS: string[] = ['paper', 'keikogi_ordered', 'keikogi_received', 'keikogi', 'sc_ok'] satisfies Mark[];
 export function doneMarks(p: Person): Mark[] {
   const out: Mark[] = [];
   if (p.paper === 'done') out.push('paper');
-  if (p.keikogiOrdered && (p.keikogi === 'later' || p.keikogi === 'ready')) out.push('keikogi_ordered');
+  // only the latest step is taken back
+  if (p.keikogiOrdered && (p.keikogi === 'later' || p.keikogi === 'ready')) out.push(p.keikogiReceived ? 'keikogi_received' : 'keikogi_ordered');
   if (p.keikogi === 'delivered' && p.keikogiHere) out.push('keikogi');
   if (p.sc === 'verified') out.push('sc_ok');
   return out;

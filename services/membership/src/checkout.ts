@@ -9,7 +9,8 @@ import { CATALOG, M, date, esc, isoDay, money, periodName, periodUnit, t, url, t
 import { randomId, sha256 } from './crypto.ts';
 import { encodeMember, members, type Meta } from './meta.ts';
 import { Pricing } from './pricing.ts';
-import { checkInvite } from './invite.ts';
+import { checkInvite, createInvite } from './invite.ts';
+import * as Roster from './roster.ts';
 import { errorPage, fromSite, json, limited, log, readBody, redirect, wantsJson } from './http.ts';
 import { stripe, priceIds, paymentConfig } from './stripe.ts';
 import { toMember, unknownFields, validate, type FieldError, type Signup } from './validate.ts';
@@ -68,6 +69,28 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     // counted from that day, as if they had signed up in time.
     grace = Pricing.grace(inv.first, now, s.method === 'cash', CATALOG.periods[s.period].months);
     if (grace) { anchor = grace.anchor; proration = 'create_prorations'; }
+  } else {
+    // A member who is still to move over, coming in without the link they were
+    // sent: charged, and asked for nothing, as if they had used it.
+    const h = await unlinked(env, s);
+    if (h) {
+      // Their link is not due yet: they have paid beyond it, and Stripe takes
+      // no first charge date that far ahead.
+      if (h.status !== 'linked' && now < Roster.linkDay(h.switchMonth!)) {
+        log({ route: 'checkout', outcome: 'member_early', household: h.id });
+        return fail(env, req, s.lang, [{ field: 'email', code: 'member_early' }]);
+      }
+      const first = Roster.firstCharge(h.switchMonth!);
+      if (!h.inviteId) {
+        h.inviteId = (await createInvite(env, { email: h.email, name: h.name, lang: h.lang, proration: 'none', anchor: first, roster: h.id, days: 60 })).id;
+        await Roster.put(env, h);
+      }
+      inviteId = h.inviteId;
+      if (first > now + 3600_000) { anchor = first; proration = 'none'; }
+      grace = Pricing.grace(first, now, s.method === 'cash', CATALOG.periods[s.period].months);
+      if (grace) { anchor = grace.anchor; proration = 'create_prorations'; }
+      log({ route: 'checkout', outcome: 'member_without_link', household: h.id });
+    }
   }
 
   const sid = s.sid || randomId(12);
@@ -104,7 +127,7 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
         return fail(env, req, lang, [{ field: 'email', code: 'existing' }]);
       }
       for (const old of subs.data) past.push(...pastPeople(old, c, s.email));
-      if (inviteId || foldName(c.name ?? '') === foldName(holderName)) reuse ??= c;
+      if (s.invite || foldName(c.name ?? '') === foldName(holderName)) reuse ??= c;
     }
 
     const stripeLocale = t(M.stripe_locale, lang) as 'es' | 'en' | 'ja';
@@ -119,7 +142,7 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     // (docs/membership/SETUP.md, step 5). Never in live mode.
     const clock = env.ENVIRONMENT === 'test' && env.TEST_CLOCK ? { test_clock: env.TEST_CLOCK } : {};
     const customer = reuse
-      ? await st.customers.update(reuse.id, inviteId ? customerParams
+      ? await st.customers.update(reuse.id, s.invite ? customerParams
         : { metadata: customerParams.metadata, ...(s.phone && !reuse.phone ? { phone: s.phone } : {}) })
       // Keyed on the details as well as the submission, so a retry with a
       // corrected name is a new request rather than a refused one.
@@ -278,6 +301,17 @@ function peopleWord(n: number, lang: 'es' | 'en' | 'ja') {
   if (lang === 'ja') return `${n}名`;
   if (lang === 'en') return n === 1 ? '1 person' : `${n} people`;
   return n === 1 ? '1 persona' : `${n} personas`;
+}
+
+// The household of somebody who pays the old way still and signs up with no
+// link. Their email AND one of their names, so that a new child of a member,
+// signed up by the same parent, is still a new member.
+export async function unlinked(env: Env, s: Pick<Signup, 'email' | 'members'>): Promise<Roster.Household | null> {
+  const email = s.email.trim().toLowerCase();
+  const names = new Set(s.members.map((p) => foldName(`${p.given} ${p.family}`)));
+  return (await Roster.all(env)).find((h) => h.email === email && !!h.switchMonth
+    && (h.status === 'pending' || h.status === 'linked' || h.status === 'held')
+    && h.people.some((p) => names.has(foldName(`${p.given} ${p.family}`)))) ?? null;
 }
 
 export const foldName = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();

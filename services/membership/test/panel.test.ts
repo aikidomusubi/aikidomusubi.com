@@ -202,44 +202,55 @@ describe('undoing a mark, whenever', () => {
       expect(outbox).toHaveLength(0);
     }
   });
-  it('takes a keikogi through ordered and handed over, and back', async () => {
+  it('takes a keikogi through ordered, received and handed over, and back one step at a time', async () => {
     const t = setup('sub_demoGarcia01');
     expect(t.waiting()).toContain('keikogi:1');
     await t.press('keikogi_ordered', 1);
-    // Ordered is not finished: it waits until it is handed over.
-    expect(t.waiting()).toContain('keikogi:1');
-    expect(t.person(1)).toMatchObject({ keikogi: 'ready', keikogiOrdered: true });
+    expect(t.person(1)).toMatchObject({ keikogi: 'ready', keikogiOrdered: true, keikogiReceived: false });
     expect(doneMarks(t.person(1))).toContain('keikogi_ordered');
+    await t.press('keikogi_received', 1);
+    // Received is not finished: it waits until it is handed over.
+    expect(t.waiting()).toContain('keikogi:1');
+    expect(doneMarks(t.person(1)).filter((m) => m.startsWith('keikogi'))).toEqual(['keikogi_received']);
     await t.press('keikogi', 1);
     expect(t.waiting()).not.toContain('keikogi:1');
     expect(doneMarks(t.person(1)).filter((m) => m.startsWith('keikogi'))).toEqual(['keikogi']);
-    // Undoing the handover brings back "ordered", not "to be ordered".
     await t.press('keikogi_undo', 1);
-    expect(t.person(1)).toMatchObject({ keikogi: 'ready', keikogiOrdered: true });
+    expect(t.person(1)).toMatchObject({ keikogi: 'ready', keikogiReceived: true });
+    await t.press('keikogi_received_undo', 1);
+    expect(t.person(1)).toMatchObject({ keikogiOrdered: true, keikogiReceived: false });
     await t.press('keikogi_ordered_undo', 1);
     expect(t.person(1)).toMatchObject({ keikogi: 'ready', keikogiOrdered: false });
     expect('keikogi_ordered' in t.sub.metadata).toBe(false);
     expect(outbox).toHaveLength(0);
   });
-  it('is on the list from the day somebody signs up, to order; and ordered it stays, uncounted, until its day', async () => {
+  it('counts what arrived as ordered, even when nobody said so', async () => {
+    const t = setup('sub_demoGarcia01');
+    await t.press('keikogi_received', 1);
+    expect(t.person(1)).toMatchObject({ keikogiOrdered: true, keikogiReceived: true });
+  });
+  it('is on the list from the day somebody signs up, and can be handed over without waiting for a date', async () => {
     const t = setup('sub_demoLlop0001');
     const of = () => tasks([family(t.sub)]).filter((x) => x.kind === 'keikogi').map((x) => [x.person!.slot, Boolean(x.wait)]);
-    expect(of()).toEqual([[1, false], [2, true]]);
-    await t.press('keikogi_ordered', 1);
-    expect(of()).toEqual([[1, true], [2, true]]);
-    expect(toDo(tasks([family(t.sub)]))).toEqual([]);
-    await t.press('keikogi_ordered_undo', 1);
-    expect(of()).toEqual([[1, false], [2, true]]);
+    expect(of()).toEqual([[1, false], [2, false]]);
+    await t.press('keikogi_received', 1);
+    await t.press('keikogi', 1);
+    expect(t.person(1).keikogi).toBe('delivered');
+    expect(of()).toEqual([[2, false]]);
+    await t.press('keikogi_undo', 1);
+    expect(t.person(1).keikogi).toBe('later');
     // Leaving before it is due: nothing to buy.
     t.sub.cancel_at_period_end = true;
     expect(of()).toEqual([]);
   });
-  it('can be ordered before it is due', async () => {
+  it('keeps what it was before the last one was handed over', async () => {
     const t = setup('sub_demoFont0001');
     expect(t.person(1).keikogi).toBe('later');
-    await t.press('keikogi_ordered', 1);
-    expect(t.person(1)).toMatchObject({ keikogi: 'later', keikogiOrdered: true });
-    expect(t.waiting().some((x) => x.startsWith('keikogi'))).toBe(false);
+    const was = t.sub.metadata.keikogi;
+    await t.press('keikogi', 1);
+    expect(t.person(1).keikogi).toBe('delivered');
+    await t.press('keikogi_undo', 1);
+    expect(t.sub.metadata.keikogi).toBe(was);
     // Somebody who is not getting one has nothing to order.
     await expect(setup('sub_demoPuig0001').press('keikogi_ordered', 1)).rejects.toThrow();
   });

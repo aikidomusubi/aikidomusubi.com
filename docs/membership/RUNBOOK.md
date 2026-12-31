@@ -52,12 +52,12 @@ The notice says who, which plan, the first charge, and what is left:
 - **Keikogi** (quarterly and annual): the notice says how tall each person is, with a
   **Pedido** button for when it is ordered. The height is asked on the signup form to buy
   the right size and exists only in that email: not in Stripe, the panel or the register.
-  A second email arrives once the first full period is paid and the 14 days are over:
-  that is when it can be handed over. Nobody who was a member before gets one (see below). In Pendiente each keikogi has three steps:
-  **Por pedir** from the day somebody signs up (yellow, it counts in the badge and the
-  daily summary of the 20th repeats it), **Pedido** once it is bought (listed with the
-  date from which it can be handed over, not counted until then), and **Entregado**,
-  which takes it off the list. Only first enrolments: whoever signs up with an invite is
+  A second email arrives once the first full period is paid and the 14 days are over. Nobody who was a member before gets one (see below). In
+  Pendiente and in the app each keikogi has one button at a time: **Pedido** once it is
+  bought, **Recibido** when it arrives and **Entregado** when it is handed over. It stays on
+  the list until then, and no delivery date is shown or waited for. One still **Por pedir**
+  is yellow, counts in the badge and is repeated in the daily summary of the 20th.
+  **Entregado** takes it off the list. Only first enrolments: whoever signs up with an invite is
   a member already, had theirs when they joined, and gets none, whatever period they choose. (Until 25 December 2026 some did; those already
   listed in Pendiente are ordered and handed over as usual.)
 - **An invited member**: the notice says from which month to leave them out of the bank
@@ -402,6 +402,11 @@ each household's switch month.
 ```bash
 npm run invite -- --mode live --email marta@example.com --name "Marta Vidal" --first 2027-02 --send
 ```
+
+A member who signs up without their link is recognised by email and name and gets the
+link's terms; before their link day, if they are paid further ahead, the form tells them to
+wait. Somebody who uses another email, or writes their name differently, is taken as new:
+check the panel's notice for a charge or a keikogi they should not have.
 
 `--first` is the month of the first Stripe charge, on the 5th: the first month the person
 is **not** in the bank remittance. `--csv members.csv` does a list (columns `email,name,lang,first`).

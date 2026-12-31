@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, beforeEach, vi } from 'vitest';
 import Stripe from 'stripe';
 import worker from '../src/index.ts';
 import { FAMILY, post, testEnv } from './helpers.ts';
+import * as R from '../src/roster.ts';
 import { checkInvite, createInvite, markUsed } from '../src/invite.ts';
 import { sign, verify } from '../src/crypto.ts';
 import { outbox } from '../src/email/send.ts';
@@ -54,6 +55,29 @@ describe('POST /checkout', () => {
   it('refuses an oversized body', async () => {
     const res = await worker.fetch(post('/checkout', { ...FAMILY, p1_given: 'x'.repeat(11000) }), testEnv());
     expect(res.status).toBe(400);
+  });
+});
+
+describe('a member signing up without their link', () => {
+  const HEAD = 'familia;nombre;apellidos;email_de_quien_paga;nacimiento_menores;espacio;fecha_alta;cuota_actual;categoria_actual;importe;forma_pago;pagado_desde;pagado_hasta;debe;abono_polideportivo;sigue;notas';
+  const member = async (until: string) => {
+    const env = testEnv();
+    const row = `1;Ana;García López;ana.garcia@example.com;;badalona;2024;anual;adulto;290;efectivo;;${until};0;no;sí;`;
+    await R.load(env, R.fromSheet(`${HEAD}\n${row}`, Date.now()).households, 'test', Date.now());
+    return env;
+  };
+  it('is told to wait when they have paid far beyond today', async () => {
+    const res = await worker.fetch(post('/checkout', FAMILY), await member('2099-10-31'));
+    expect(res.status).toBe(422);
+    const body = await res.json() as { errors: { code: string; message: string }[] };
+    expect(body.errors[0]).toMatchObject({ code: 'member_early' });
+    expect(body.errors[0].message).toContain('te mandaremos tu enlace');
+  });
+  it('goes through once their fee is due, with an invite of theirs made for them', async () => {
+    const env = await member('2026-12-31');
+    const res = await worker.fetch(post('/checkout', FAMILY), env);
+    expect(res.status).toBe(200);
+    expect((await R.all(env))[0].inviteId).toBeTruthy();
   });
 });
 

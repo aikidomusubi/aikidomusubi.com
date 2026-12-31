@@ -33,7 +33,7 @@ import { send } from './email/send.ts';
 export type { AppMember, SheetFill } from './register.ts';
 export interface AppPerson {
   slot: number; name: string; cat: 'adult' | 'youth'; kind: string; venue: string | null; amount: number;
-  paper: 'due' | 'done' | 'none'; keikogi: 'none' | 'later' | 'ready' | 'delivered'; keikogiOrdered: boolean; keikogiHere: boolean;
+  paper: 'due' | 'done' | 'none'; keikogi: 'none' | 'later' | 'ready' | 'delivered'; keikogiOrdered: boolean; keikogiReceived: boolean; keikogiHere: boolean;
   sc: 'pending' | 'verified' | null; ageFrom: string | null;
 }
 export interface AppFamily {
@@ -73,7 +73,7 @@ export function toFamily(sub: Stripe.Subscription, now = Date.now()): AppFamily 
     debit: f.debit && { on: day(f.debit.at)!, n: f.debit.n, fee: f.debit.fee, state: f.debit.state },
     people: f.people.map((p) => ({
       slot: p.slot, name: p.name, cat: p.cat, kind: p.kind ?? '', venue: p.venue ?? null, amount: p.amount,
-      paper: p.paper, keikogi: p.keikogi === 'later' && f.endsAt ? 'none' : p.keikogi, keikogiOrdered: p.keikogiOrdered, keikogiHere: p.keikogiHere,
+      paper: p.paper, keikogi: p.keikogi === 'later' && f.endsAt ? 'none' : p.keikogi, keikogiOrdered: p.keikogiOrdered, keikogiReceived: p.keikogiReceived, keikogiHere: p.keikogiHere,
       sc: (p.sc as AppPerson['sc']) ?? null, ageFrom: day(p.ageFrom)
     }))
   };

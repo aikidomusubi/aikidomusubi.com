@@ -28,7 +28,7 @@ import { log } from './http.ts';
 import { members as metaMembers, slots, type MetaMember } from './meta.ts';
 import { Pricing } from './pricing.ts';
 import { customerOf, periodEnd, stripe } from './stripe.ts';
-import { actionUrl, apply, autoAge, notifyKeikogiReady } from './actions.ts';
+import { actionUrl, apply, autoAge, nextKeikogi, notifyKeikogiReady } from './actions.ts';
 import { admin, todo, dashboard, B, type Todo } from './email/admin.ts';
 import { report as transitionReport } from './transition-report.ts';
 import type { InviteRecord } from './invite.ts';
@@ -199,14 +199,12 @@ async function digest(env: Env, st: Stripe, now: number) {
         items.push({ title: `${m.name}: falta la hoja de inscripción en papel`, sub: `Inscripción del ${date(s.created * 1000, 'es')}.`,
           action: { label: 'Recibida', href: await actionUrl(env, 'paper', s.id, m.slot) } });
       }
-      // Still to buy, or bought and due: a reminder every month until it is handed over.
+      // A reminder every month, with its next step, until it is handed over.
       if (slots(s.metadata.keikogi_due).includes(`m${m.slot}`) && !s.cancel_at && !s.cancel_at_period_end) {
-        const ordered = slots(s.metadata.keikogi_ordered).includes(`m${m.slot}`);
-        if (!ordered || s.metadata.keikogi === 'ready') {
-          const a = ordered ? 'keikogi' : 'keikogi_ordered';
-          items.push({ title: `${m.name}: keikogi por ${ordered ? 'entregar' : 'pedir'}`, sub: `Inscripción del ${date(s.created * 1000, 'es')}.${ordered ? '' : ' La altura está en el correo de su inscripción.'}`,
-            action: { label: ordered ? 'Entregado' : 'Pedido', href: await actionUrl(env, a, s.id, m.slot) } });
-        }
+        const n = nextKeikogi(s.metadata, m.slot);
+        const what = n.a === 'keikogi' ? 'entregar' : n.a === 'keikogi_received' ? 'recibir' : 'pedir';
+        items.push({ title: `${m.name}: keikogi por ${what}`, sub: `Inscripción del ${date(s.created * 1000, 'es')}. ${n.say}`,
+          action: { label: n.label, href: await actionUrl(env, n.a, s.id, m.slot) } });
       }
       if (m.sc === 'pending' && now - s.created * 1000 > 30 * 86400000) {
         items.push({ title: `${m.name}: abono de ${venueName(m.venue, 'es')} sin comprobar`, sub: `Desde el ${date(s.created * 1000, 'es')}.`,

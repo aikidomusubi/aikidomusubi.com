@@ -824,6 +824,12 @@ layouts assign the placeholders in tags first (`{% assign PH_URL = '{url}' %}`).
 Jekyll's `include` also refuses bracketed parameters (`lede=MM.lede[L]`): assign
 first, then pass the variable.
 
+**A current member who signs up without their own link is still recognised** (`unlinked()` in
+`services/membership/src/checkout.ts`): same email and same name as a household waiting to move. They
+get its link's terms, so nothing is charged twice and no new-member keikogi or paper form is asked.
+Before their link day, when they are paid further ahead than that, the signup tells them to wait
+(`member_early`).
+
 **The dojo's back office is `/panel/` on the Worker**, approved from
 `docs/mockups/panel-cuotas.html`. It is for a volunteer, not for whoever maintains
 this repository: Spanish, plain words, one button per thing to do, Deshacer on the
@@ -852,8 +858,9 @@ member gets one, whatever they paid and however long ago. Signup compares each p
 Stripe's past memberships and the register (`formerRow` in `src/register.ts`), so the copy
 says "altas nuevas" wherever it offers the gift.
 
-**The keikogi has two steps, and the height is never kept.** Pedido (`keikogi_ordered`)
-when the treasurer buys it, Entregado when it is handed over; both can be undone. A
+**The keikogi has three steps, and the height is never kept.** Pedido (`keikogi_ordered`)
+when the treasurer buys it, Recibido (`keikogi_received`) when it arrives, Entregado when it is handed
+over; each can be undone, and no delivery date is shown or waited for. A
 quarterly or annual signup asks each person's height, which goes in the admin's welcome
 email and nowhere else: not Stripe, not the register. It waits in KV for at most three
 days, until that email goes out (`src/height.ts`). **A field added to the signup form

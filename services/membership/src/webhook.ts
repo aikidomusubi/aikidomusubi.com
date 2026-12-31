@@ -148,7 +148,7 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
   for (const m of metaMembers(meta).filter((x) => slots(meta.keikogi_due).includes(`m${x.slot}`))) {
     const cm = heights[`m${m.slot}`];
     items.push({ title: `Pedir el keikogi de ${m.name}: ${cm ? `mide ${cm} cm` : 'pregúntale la altura'}`,
-      sub: `Se entrega cuando se cobre la primera cuota completa (${date(anchor, 'es')}) y pasen los 14 días para desistir; ese día llega otro aviso.${cm ? ' La altura solo está en este correo: no se guarda en ningún otro sitio.' : ''}`,
+      sub: `Cuando lo compres, pulsa Pedido; después, Recibido y Entregado.${cm ? ' La altura solo está en este correo: no se guarda en ningún otro sitio.' : ''}`,
       action: { label: 'Pedido', href: await actionUrl(env, 'keikogi_ordered', sub.id, m.slot) } });
   }
   for (const name of noGift) {

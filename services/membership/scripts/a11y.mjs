@@ -191,11 +191,14 @@ async function panel(page, width) {
   await submit(page, 'li.task[data-k=paper] form button[type=submit]');
   await expectText(page, '.toast', 'recibida', 'pressing Recibida');
   await stop(page, 'pendiente-hecho', width);
-  // The keikogi's two steps: ordered keeps it on the list, with a mark.
+  // The keikogi's three steps: ordered, received, handed over; each keeps it on
+  // the list until the last, and the last taken back leaves it received.
   await submit(page, 'form:has(input[name=a][value=keikogi_ordered]) button');
-  await expectText(page, '.toast', 'pedido. Sigue aquí', 'pressing Pedido');
+  await expectText(page, '.toast', 'pedido. Cuando llegue', 'pressing Pedido');
+  await submit(page, 'form:has(input[name=a][value=keikogi_received]) button');
+  await expectText(page, '.toast', 'recibido. Sigue aquí', 'pressing Recibido');
   await submit(page, '.toast form button');
-  await expectText(page, '.toast', 'vuelve a estar por pedir', 'undoing Pedido');
+  await expectText(page, '.toast', 'vuelve a estar por recibir', 'undoing Recibido');
   await submit(page, 'li.task[data-k=paper] form button[type=submit]');
   await submit(page, '.toast form button');
   await expectText(page, '.toast', 'Deshecho', 'pressing Deshacer');

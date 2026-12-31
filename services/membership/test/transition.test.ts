@@ -6,7 +6,7 @@ import { run, step } from '../src/transition.ts';
 import * as T from '../src/transition.ts';
 import * as M from '../src/email/transition.ts';
 import { checkInvite, inviteView, markUsed } from '../src/invite.ts';
-import { metadata } from '../src/checkout.ts';
+import { metadata, unlinked } from '../src/checkout.ts';
 import { validate } from '../src/validate.ts';
 import { CATALOG } from '../src/data.ts';
 import { Pricing } from '../src/pricing.ts';
@@ -447,5 +447,30 @@ describe('the morning report to admin@', () => {
     await R.load(env, households, 'test', NOW);
     await report(env, D('2026-12-14T08:00:00Z'));
     expect(outbox).toHaveLength(0);
+  });
+});
+
+// 31 December 2026: a member signed up from the website instead of their link,
+// was promised a keikogi and was left to be reminded again.
+describe('a member who signs up without their link', () => {
+  const person = (given: string, family: string) => ({ given, family });
+  const loaded = async () => {
+    const env = testEnv();
+    await R.load(env, R.fromSheet(SHEET, NOW).households, 'test', NOW);
+    return env;
+  };
+  it('is known by their email and one of their names, however they are typed', async () => {
+    const env = await loaded();
+    const h = await unlinked(env, { email: ' Laia@Example.com', members: [person('laia', 'ROCA PUIG')] } as never);
+    expect(h?.key).toBe('2');
+  });
+  it('is not taken for one by the email or the name alone, nor once signed or gone', async () => {
+    const env = await loaded();
+    expect(await unlinked(env, { email: 'laia@example.com', members: [person('Nil', 'Roca Puig')] } as never)).toBeNull();
+    expect(await unlinked(env, { email: 'someone@example.com', members: [person('Laia', 'Roca Puig')] } as never)).toBeNull();
+    expect(await unlinked(env, { email: 'pere@example.com', members: [person('Pere', 'Gil Roig')] } as never)).toBeNull();
+    const h = (await R.all(env)).find((x) => x.key === '2')!;
+    await R.put(env, { ...h, status: 'signed' });
+    expect(await unlinked(env, { email: 'laia@example.com', members: [person('Laia', 'Roca Puig')] } as never)).toBeNull();
   });
 });

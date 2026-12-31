@@ -428,6 +428,11 @@ errors:
     ca: "Amb aquest correu ja hi ha una quota en marxa. Per afegir algú, <a href=\"{url}\">escriu-nos</a> i ho sumem a aquesta quota, amb el descompte familiar: així no pagueu dues quotes completes."
     en: "There is already an active membership with this email. To add someone, <a href=\"{url}\">write to us</a> and we will add them to it with the family discount, so you do not pay two full fees."
     ja: "このメールアドレスにはすでに有効な会費があります。ご家族を追加する場合は<a href=\"{url}\">ご連絡ください</a>。家族割を適用して同じ会費に追加します。"
+  member_early:
+    es: "Ya hay una cuota tuya en curso en el dojo, así que todavía no tienes que darte de alta aquí: te mandaremos tu enlace por correo cuando toque. Si quieres cambiar antes, <a href=\"{url}\">escríbenos</a>."
+    ca: "Ja hi ha una quota teva en curs al dojo, així que encara no t'has de donar d'alta aquí: t'enviarem el teu enllaç per correu quan toqui. Si vols canviar abans, <a href=\"{url}\">escriu-nos</a>."
+    en: "You already have a fee running at the dojo, so there is no need to sign up here yet: we will email you your link when the time comes. If you would like to change sooner, <a href=\"{url}\">write to us</a>."
+    ja: "道場の現在の会費がまだ有効なため、今はここで登録する必要はありません。時期が来ましたら、登録用リンクをメールでお送りします。早めに切り替えたい場合は<a href=\"{url}\">ご連絡ください</a>。"
   invite_invalid:   { es: "Esta invitación no es válida. Escríbenos y te mandamos otra.", ca: "Aquesta invitació no és vàlida. Escriu-nos i te n'enviem una altra.", en: "This invitation is not valid. Write to us and we will send another.", ja: "この招待リンクは無効です。ご連絡いただければ再送します。" }
   invite_expired:   { es: "Esta invitación ha caducado. Escríbenos y te mandamos otra.", ca: "Aquesta invitació ha caducat. Escriu-nos i te n'enviem una altra.", en: "This invitation has expired. Write to us and we will send another.", ja: "この招待リンクは有効期限切れです。ご連絡いただければ再送します。" }
   invite_used:      { es: "Esta invitación ya se ha usado.", ca: "Aquesta invitació ja s'ha fet servir.", en: "This invitation has already been used.", ja: "この招待リンクはすでに使用されています。" }
