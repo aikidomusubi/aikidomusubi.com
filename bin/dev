@@ -164,8 +164,12 @@ cmd_start() {
   local started=0
   alive jekyll || {
     # _config.dev.yml is layered on top for the server only; see the note in it.
-    start_one jekyll bundle exec jekyll serve --config _config.yml,_config.dev.yml \
-      --destination "$DEST" --port "$PORT" --livereload-port 35729 && started=1
+    #
+    # --destination MUST STAY DIRECTLY AFTER `serve`: pattern() looks for those
+    # words side by side. With another flag between them the running server is
+    # not seen, and every start launches one more.
+    start_one jekyll bundle exec jekyll serve --destination "$DEST" \
+      --config _config.yml,_config.dev.yml --port "$PORT" --livereload-port 35729 && started=1
   }
   alive gulp || {
     start_one gulp npx gulp watch && started=1
