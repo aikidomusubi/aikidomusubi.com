@@ -57,16 +57,9 @@ places:
   # one in L'Hospitalet de Llobregat, not the Montjuïc site, which is why the
   # town here is not Barcelona and why the name says Gran Via.
   #
-  # The address is the dojo's, given twice: Carrer del Foc, 9, Sants-Montjuïc,
-  # 08038 Barcelona.
-  #
-  # THE TOWN CHANGED WITH IT, and that is the one thing not dictated. It read
-  # L'Hospitalet de Llobregat, inferred from "Gran Via"; 08038 is a Barcelona
-  # postcode and no PostalAddress may carry a postcode from a municipality it
-  # does not name. Address and town now agree with each other.
-  #
-  # The name was confirmed on 2026-09-09 as "Fira de Barcelona - Gran Via", so
-  # both halves are the dojo's own and the record is closed.
+  # ADDRESS, 2026-12-31: as the fair publishes it for Gate 4 / Porta 4,
+  # https://www.manga-barcelona.com/es/info.cfm. It replaces "Carrer del Foc, 9,
+  # 08038 Barcelona", which is in another municipality and never matched Gran Via.
   - id: fira-barcelona-h6
     name:
       es: "Fira de Barcelona - Gran Via, Pabellón 6"
@@ -75,9 +68,9 @@ places:
       ja: "フィラ・デ・バルセロナ グランビア会場 第6ホール"
     url: "https://www.firabarcelona.com/es/gran-via/"
     postal:
-      street:   "Carrer del Foc, 9"
-      postcode: "08038"
-      town:     "Barcelona"
+      street:   "Carrer de la Botànica, 64"
+      postcode: "08908"
+      town:     "L'Hospitalet de Llobregat"
       region:   "Barcelona"
       country:  "ES"
 
