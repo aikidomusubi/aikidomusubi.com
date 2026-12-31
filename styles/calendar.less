@@ -357,6 +357,15 @@
   &:empty { display: none; }
 }
 
+// The list is every entry since 2020, over 300 rows. Laying them all out at once
+// took about 250 ms on a phone after tapping "Lista"; a row off screen is now
+// laid out only as it comes near. The 8rem stands in for a row not yet drawn.
+// A focused row is left out, so containment cannot clip its focus ring.
+.cal-list-items > li:not(:focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 8rem;
+}
+
 .cal-list-head:has(+ .cal-list-items:empty) { display: none; }
 
 .cal-item {
@@ -512,6 +521,11 @@
   .cal-item {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+
+    // The wide layout puts everything but the date in column 2. Without this
+    // line that rule opens a second column here too, and the labels are printed
+    // over the date.
+    > * { grid-column: 1; }
   }
 
   .cal-item-date {
