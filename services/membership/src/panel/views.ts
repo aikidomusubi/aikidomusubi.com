@@ -859,6 +859,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['31 de diciembre', 'En el móvil, <b>Miembros</b> ya no se sale de la pantalla y el iPhone ya no amplía la página al escribir en un campo.'],
   ['31 de diciembre', 'El código para entrar tiene ahora un <b>máximo al día</b>: 5 desde la misma conexión y 20 por correo. Con entrar una vez basta: la sesión dura 30 días.'],
   ['31 de diciembre', '«Pendiente» tiene <b>tres vistas</b>, a prueba: por lugar, por urgencia y por persona. Se cambia con los tres botones de arriba a la derecha. Las tareas son las mismas.'],
   ['31 de diciembre', 'Arriba a la derecha ya no sale tu nombre, solo tu papel: <b>Superadmin</b> o <b>Admin</b>.'],

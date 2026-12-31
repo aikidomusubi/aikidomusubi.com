@@ -399,7 +399,10 @@
     text-decoration: underline;
     font-size: inherit;
     color: @Black;
+    position: relative;
   }
+  // A text button is 24-28px tall. The finger gets 36 or more, and nothing moves.
+  .su-link::after, .su-rm::after { content: ""; position: absolute; inset: -.4rem -.2rem; }
 
   .su-side {
     background: @su-paper;
@@ -637,6 +640,12 @@
     thead th { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: @su-mute; }
     td:last-child, th:last-child { text-align: right; white-space: nowrap; }
     tfoot th, tfoot td { border-top: 2px solid @Black; border-bottom: 0; font-weight: 700; font-size: 1rem; }
+    // The narrowest phones: four columns in 280px.
+    @media (max-width: 359.98px) {
+      font-size: .8rem;
+      th, td { padding-left: .15rem; padding-right: .15rem; }
+      thead th { font-size: .66rem; letter-spacing: 0; }
+    }
   }
   .su-rv-edit { font-size: .82rem; margin: .7rem 0 1rem; max-width: none; }
   .su-tl {

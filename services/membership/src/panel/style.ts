@@ -130,7 +130,7 @@ h1.hello{font:700 1.6rem/1.2 var(--display);margin:0 0 .25rem}
 .help svg{flex:none;width:18px;height:18px;margin-top:.15rem}
 
 .search{display:flex;gap:.5rem;margin:0 0 .9rem}
-.search label{flex:1;display:flex;align-items:center;gap:.6rem;background:#fff;border:1.5px solid #7b878c;border-radius:10px;padding:0 .9rem;min-height:48px}
+.search label{flex:1;min-width:0;display:flex;align-items:center;gap:.6rem;background:#fff;border:1.5px solid #7b878c;border-radius:10px;padding:0 .9rem;min-height:48px}
 .search label:focus-within{outline:3px solid var(--blue);outline-offset:1px}
 .search svg{width:18px;height:18px;color:var(--mute);flex:none}
 .search input{flex:1;border:0;font:inherit;font-size:1rem;background:none;min-width:0;padding:.6rem 0}
@@ -362,6 +362,9 @@ h1.page{font:700 1.5rem/1.2 var(--display);margin:0 0 1rem}
   .top .who{display:none}
   .nav a{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top .sheetlink span:not(.sr){display:none}
+  /* Under 16px an iPhone zooms the page on focus. */
+  .tin,.pickers .tin{font-size:1rem}
+  .how summary{padding:.55rem 0}
 }
 @media (max-width:599px){
   .task{flex-wrap:wrap;row-gap:.55rem}
