@@ -30,6 +30,7 @@ var autoprefixer = require('autoprefixer');
 var fs           = require('fs');
 var path         = require('path');
 var { spawn }    = require('child_process');
+var { Transform } = require('stream');
 
 // The scripts this repo authors. Vendor bundles (bootstrap, glightbox) and
 // build output (*.min.js) is deliberately absent — it is not ours to lint and
@@ -76,6 +77,21 @@ function lessStream(glob) {
     .pipe(cleanCSS());
 }
 
+// EVERY BUNDLE CARRIES THE TIME IT WAS WRITTEN, so pipe this in before every
+// gulp.dest. Left alone, gulp copies the SOURCE file's mtime onto its output:
+// all.min.css was dated by default.less however often nav.less changed, and
+// `jekyll serve`, which recopies a static file only when its mtime moves, went
+// on serving the old one.
+function touch() {
+  return new Transform({
+    objectMode: true,
+    transform: function (file, encoding, done) {
+      file.stat.atime = file.stat.mtime = new Date();
+      done(null, file);
+    }
+  });
+}
+
 function requireSite() {
   if (!fs.existsSync('_site') || fs.readdirSync('_site').length < 5) {
     throw new Error('needs a built _site — run `npx gulp jekyll` first');
@@ -108,6 +124,7 @@ gulp.task('scripts', function () {
   return gulp.src(['scripts/default.js'])
     .pipe(concat('all.min.js'))
     .pipe(terser())
+    .pipe(touch())
     .pipe(gulp.dest('scripts'));
 });
 
@@ -118,6 +135,7 @@ gulp.task('page-scripts', function () {
   return gulp.src(PAGE_SCRIPTS)
     .pipe(terser())
     .pipe(rename({ suffix: '.min' }))
+    .pipe(touch())
     .pipe(gulp.dest('scripts'));
 });
 
@@ -128,6 +146,7 @@ gulp.task('page-scripts', function () {
 gulp.task('styles', function () {
   return lessStream('styles/default.less')
     .pipe(rename('all.min.css'))
+    .pipe(touch())
     .pipe(gulp.dest('styles'));
 });
 
@@ -139,6 +158,7 @@ gulp.task('page-styles', function () {
     .pipe(rename(function (path) {
       path.basename = path.basename.replace(/^page-/, '') + '.min';
     }))
+    .pipe(touch())
     .pipe(gulp.dest('styles'));
 });
 
@@ -223,6 +243,7 @@ gulp.task('purge', function () {
   return gulp.src('styles/all.min.css')
     .pipe(postcss([purgeOptions()]))
     .pipe(cleanCSS())
+    .pipe(touch())
     .pipe(gulp.dest('styles'))
     // _site holds a copy Jekyll made before the purge. Refreshing it here means
     // the dev server serves what will ship without a second 30-second build.
