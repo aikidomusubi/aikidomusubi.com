@@ -704,7 +704,7 @@ function banner(f: Family): string {
     ? `Paga en efectivo y tiene ${m(f.cashDue.amount)} por pagar desde el ${short(f.cashDue.by)}. Ya ha recibido un recordatorio; habla con la familia en su próxima clase.`
     : `Paga en efectivo: ${m(f.cashDue.amount)} por cobrar, hasta el ${short(f.cashDue.by)}. Cuando te paguen, pulsa Cobrado, abajo.`]);
   if (f.status === 'failed') items.push(['bad', `Cobro pendiente${f.failedAmount != null ? ` de ${m(f.failedAmount)}` : ''}. Stripe lo reintenta cuando el banco lo permite; si no pasa, habla con la familia.`]);
-  if (f.before.length) items.push(['info', `Ya fue miembro ${f.before.map(span).join(' y ')}. No recibe otro keikogi: es uno por persona.`]);
+  if (f.before.length) items.push(['info', `Ya fue miembro ${f.before.map(span).join(' y ')}. No recibe otro keikogi: el regalo es solo para altas nuevas.`]);
   return items.map(([k, t]) => `<p class="banner ${k}">${icon(k === 'bad' ? 'alert' : 'info')}<span>${esc(t)}</span></p>`).join('');
 }
 
@@ -859,6 +859,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['31 de diciembre', 'El keikogi de regalo es <b>solo para altas nuevas</b>. Quien ya ha estado apuntado antes no lo recibe, tuviera la cuota que tuviera y haga el tiempo que haga. La web lo comprueba sola con la hoja de socios, y el correo de la inscripción te dice a quién no le toca.'],
   ['31 de diciembre', 'En el móvil, <b>Miembros</b> ya no se sale de la pantalla y el iPhone ya no amplía la página al escribir en un campo.'],
   ['31 de diciembre', 'El código para entrar tiene ahora un <b>máximo al día</b>: 5 desde la misma conexión y 20 por correo. Con entrar una vez basta: la sesión dura 30 días.'],
   ['31 de diciembre', '«Pendiente» tiene <b>tres vistas</b>, a prueba: por lugar, por urgencia y por persona. Se cambia con los tres botones de arriba a la derecha. Las tareas son las mismas.'],
@@ -913,7 +914,7 @@ const FAQ: [string, Faq[]][] = [
 <li><b>Lo pides</b> a la tienda y pulsas <b>Pedido</b>, en ese mismo correo, en «Pendiente» o en su ficha. Puedes pedirlo ya o esperar al paso 3. Si lo pides antes y desiste en los 14 días, el keikogi se queda en el dojo.</li>
 <li><b>Le toca</b> cuando se cobra el primer trimestre o año completo y han pasado los 14 días. Hasta entonces pone la fecha desde la que se le puede dar. Ese día te llega un aviso y la familia recibe un correo.</li>
 <li><b>Se lo das</b> y pulsas <b>Entregado</b>. Sale de la lista.</li></ol>
-<p>Es uno por persona, solo en la primera inscripción. Quien ya tuvo el suyo no aparece, ni tampoco quien ya era miembro y se ha inscrito con su enlace.</p>` },
+<p>Es uno por persona, solo en la primera inscripción. Quien ya había estado apuntado antes no aparece, aunque nunca tuviera uno: la web lo compara con la hoja de socios, y el correo de la inscripción te lo dice. Si es otra persona con el mismo nombre, o la apuntaste a mano en la hoja antes de que se inscribiera y es nueva, dáselo tú.</p>` },
     { q: '¿Cómo funciona el pago en efectivo?', a: `<p>Hay familias que pagan la cuota en mano, en el dojo, en lugar de con tarjeta o domiciliación. Pagan <b>del día 1 al 5</b> de cada mes (o trimestre, o año); la primera vez, en los 5 días después de inscribirse.</p>
 <p>Cuando alguien te pague, cuenta el dinero con la persona delante y pulsa <b>Cobrado…</b>: en «Pendiente», en la línea de la familia, o en su ficha. Te enseña el importe, que sale de Stripe. Al confirmar queda apuntado y la familia recibe el recibo por correo. <b>No se puede deshacer desde aquí</b>: si te equivocas, avisa a info@.</p>
 <p>Si pierden el recibo, abre su ficha y pulsa <b>Reenviar el último recibo</b>.</p>
@@ -949,7 +950,7 @@ const FAQ: [string, Faq[]][] = [
     { q: 'Ha llegado un desistimiento', a: `<p>Aparece en <b>Pendiente</b>, y es lo primero que hay que resolver. Pulsa <b>Resolver…</b>: verás lo que se devuelve, ya calculado. Al confirmar se devuelve el dinero por el mismo medio de pago, la cuota termina y la familia recibe un correo con el importe. No hace falta entrar en Stripe.</p>
 <p>El importe se calcula a la hora en que lo pidieron, así que no cambia aunque lo resuelvas otro día. Eso sí, hay que hacerlo antes de 14 días desde la solicitud.</p>
 <p>Si llega pasados los 14 días, ya no es un desistimiento sino una baja: el panel te lo dice y te ofrece darles de baja al final del periodo.</p>` },
-    { q: 'Alguien que se dio de baja quiere volver', a: `<p>Que se inscriba otra vez en la web, con el mismo correo. Su historia sigue junta, y en su ficha verás «Ya fue miembro». No recibe otro keikogi si ya tuvo uno. Las cuotas que terminaron están en <b>Miembros → Antiguos miembros</b>.</p>` },
+    { q: 'Alguien que se dio de baja quiere volver', a: `<p>Que se inscriba otra vez en la web, con el mismo correo. Su historia sigue junta, y en su ficha verás «Ya fue miembro». No recibe keikogi de regalo, tuviera la cuota que tuviera y haga el tiempo que haga. Las cuotas que terminaron están en <b>Miembros → Antiguos miembros</b>.</p>` },
     { q: 'Quieren añadir o quitar a alguien, o cambiar a trimestral o anual', a: `<p>Hay que recalcular la cuota de toda la familia, y de momento lo hace quien mantiene la web. Pásale el nombre de la familia y lo que piden.</p>` },
     { q: 'Los miembros de antes de 2027', a: `<p>Se pasan al sistema nuevo con un enlace personal que reciben por correo. En <b>Transición</b> ves quién lo ha hecho ya, a quién le falta y hasta cuándo tiene pagado cada uno; desde ahí puedes reenviar el enlace o marcar que alguien no sigue. La pestaña desaparece cuando hayan pasado todos.</p>
 <p>Enero es un <b>mes de gracia</b>: quien se inscribe con su enlace después del día 5 paga entera la cuota que elija (mes, trimestre o año) y cuenta desde el 5 de enero, o desde el 1 si paga en efectivo.</p>` }

@@ -199,10 +199,10 @@ offer:
   title:   { es: "El keikogi, de regalo", ca: "El keikogi, de regal",
              en: "The keikogi is on us", ja: "稽古着を進呈" }
   body:
-    es: "Si te apuntas por trimestre o por año en lugar de mes a mes, el keikogi lo pone el dojo. Vale para todas las cuotas y en todos los espacios."
-    ca: "Si t'apuntes per trimestre o per any en comptes de mes a mes, el keikogi el posa el dojo. Val per a totes les quotes i a tots els espais."
-    en: "Sign up by the quarter or the year instead of month by month, and the dojo provides the keikogi. It applies to every fee, at every space."
-    ja: "月払いではなく3か月払い・年払いでお申し込みの方には、道場から稽古着を一式お渡しします。すべての区分・すべての稽古場所が対象です。"
+    es: "Si te apuntas por primera vez, y por trimestre o por año en lugar de mes a mes, el keikogi lo pone el dojo. Vale para todas las cuotas y en todos los espacios. Quien ya se había apuntado antes no lo recibe, aunque haya pasado mucho tiempo."
+    ca: "Si t'apuntes per primera vegada, i per trimestre o per any en comptes de mes a mes, el keikogi el posa el dojo. Val per a totes les quotes i a tots els espais. Qui ja s'havia apuntat abans no el rep, encara que hagi passat molt de temps."
+    en: "Sign up for the first time, by the quarter or the year instead of month by month, and the dojo provides the keikogi. It applies to every fee, at every space. Anyone who has signed up before does not get one, however long ago."
+    ja: "月払いではなく3か月払い・年払いでお申し込みの方には、道場から稽古着を一式お渡しします。すべての区分・すべての稽古場所が対象です。新たに入会される方に限り、以前に入会されたことのある方は、時期にかかわらず対象外です。"
   # What one keikogi costs the dojo to buy. When a quarterly or annual member
   # leaves early and asks for the months not started back (the terms, section
   # 8), a keikogi already handed over is deducted: it was bought for them and

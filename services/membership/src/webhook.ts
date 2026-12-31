@@ -117,13 +117,14 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
     return Pricing.minAge(y, mo, now) < 18;
   });
   const keikogi = slots(meta.keikogi_due).length;
+  const noGift = metaMembers(meta).filter((m) => slots(meta.keikogi_no).includes(`m${m.slot}`)).map((m) => m.name);
   const scVenues = [...new Set(metaMembers(meta).filter((m) => m.rate === 'sc' && m.venue).map((m) => m.venue!))];
 
   const ctx = ctxFor(env, sub);
   if (ctx) {
     await member.confirmation(ctx, {
       people, period, signupMs, anchorMs: anchor, todayAmount, method: method(sub), processing,
-      under18, keikogi, scVenues, withdrawBy: Date.parse(meta.withdraw_by + 'T12:00:00Z'), termsVersion: meta.terms_version,
+      under18, keikogi, noKeikogi: noGift, scVenues, withdrawBy: Date.parse(meta.withdraw_by + 'T12:00:00Z'), termsVersion: meta.terms_version,
       invited: !!meta.invite_id, graceMs: grace,
       ...(cash && inv ? { cashFirstBy: payByMs(inv) } : {})
     });
@@ -149,6 +150,10 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
     items.push({ title: `Pedir el keikogi de ${m.name}: ${cm ? `mide ${cm} cm` : 'pregúntale la altura'}`,
       sub: `Se entrega cuando se cobre la primera cuota completa (${date(anchor, 'es')}) y pasen los 14 días para desistir; ese día llega otro aviso.${cm ? ' La altura solo está en este correo: no se guarda en ningún otro sitio.' : ''}`,
       action: { label: 'Pedido', href: await actionUrl(env, 'keikogi_ordered', sub.id, m.slot) } });
+  }
+  for (const name of noGift) {
+    items.push({ title: `Sin keikogi para ${name}: ya consta como socio o socia de antes`,
+      sub: 'El regalo es solo para altas nuevas. Si es otra persona con el mismo nombre, dáselo igualmente.' });
   }
   if (meta.invite_id) {
     items.push({ title: `Remesa del banco: no incluyas a ${customerOf(sub)?.name ?? 'esta familia'} desde ${date(first, 'es').replace(/^\d+ de /, '')}`,

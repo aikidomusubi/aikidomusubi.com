@@ -60,6 +60,7 @@ import { members as metaMembers, memberUpdate } from './meta.ts';
 import { activity, setLang } from './actions.ts';
 import { LANG_LABEL, isLang, isoDay } from './data.ts';
 import { phoneFormat } from './phone.ts';
+import { Pricing } from './pricing.ts';
 
 const SNAP = 'reg:snap';      // the sheet as last sent
 const OUT = 'reg:out';        // approved sheet changes not yet made
@@ -222,6 +223,36 @@ function rowOf(f: Family, p: Family['people'][number], name: { nombre: string; a
   const pays = p.slot === f.holderSlot;
   return { ...row, alta_dojo: isoDay(f.created), email: pays ? f.email : '',
     ...(pays ? { telefono: f.phone } : p.cat === 'youth' ? { tutor_nombre: f.holder, tutor_telefono: f.phone, tutor_email: f.email } : {}) };
+}
+
+// ---------------------------------------------------------------------------
+// Has this person been a member before? The free keikogi is only for a first
+// enrolment (31 December 2026), whatever they paid then and however long ago,
+// and the sheet keeps everybody, bajas included. A name is not proof, so: the
+// same given name, and either the rest of the name or the same email or phone.
+// The birth month tells apart two people who share those.
+export function formerRow(rows: Row[], p: { name: string; birth: string | null; email: string; phone: string }, now = Date.now()): Row | undefined {
+  const given = fold(p.name).split(' ')[0];
+  const mail = p.email.toLowerCase(), tel = phoneKey(p.phone);
+  return rows.find((r) => {
+    const contact = (!!mail && [r.email_de_quien_paga, r.email].some((x) => (x ?? '').toLowerCase() === mail))
+      || (tel.length >= 9 && [r.telefono, r.tutor_telefono].some((x) => phones(x ?? '').some((n) => phoneKey(n) === tel)));
+    if (!similar(r, p.name) && !(contact && fold(full(r)).split(' ')[0] === given)) return false;
+    const born = ymOf(r.nacimiento ?? '');
+    if (!born) return true;
+    // Only under 17s give a birth month, so no month means an adult: not the
+    // child of that name in the sheet.
+    if (!p.birth) return Pricing.minAge(Number(born.slice(0, 4)), Number(born.slice(5)), now) >= 16;
+    // A month typed differently is forgiven to the same email or phone; years
+    // apart are a parent and a child.
+    return born === p.birth || (contact && Math.abs(Number(born.slice(0, 4)) - Number(p.birth.slice(0, 4))) <= 1);
+  });
+}
+
+// Everybody in the sheet as last sent, with what waits to be written into it.
+export async function everyMember(env: Env): Promise<Row[]> {
+  const snap = await snapshot(env);
+  return snap ? overlay(snap.rows, await ops(env)) : [];
 }
 
 interface MRow { id: string; nombre: string; apellidos: string; familia: string; payer: string }

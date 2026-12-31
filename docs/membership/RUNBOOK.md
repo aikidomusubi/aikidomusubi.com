@@ -53,7 +53,7 @@ The notice says who, which plan, the first charge, and what is left:
   **Pedido** button for when it is ordered. The height is asked on the signup form to buy
   the right size and exists only in that email: not in Stripe, the panel or the register.
   A second email arrives once the first full period is paid and the 14 days are over:
-  that is when it can be handed over. In Pendiente each keikogi has three steps:
+  that is when it can be handed over. Nobody who was a member before gets one (see below). In Pendiente each keikogi has three steps:
   **Por pedir** from the day somebody signs up (yellow, it counts in the badge and the
   daily summary of the 20th repeats it), **Pedido** once it is bought (listed with the
   date from which it can be handed over, not counted until then), and **Entregado**,
@@ -295,9 +295,16 @@ with how it ended (baja, desistimiento, impago). Nothing can be pressed there.
 
 Coming back is just signing up again **with the same email**. Stripe keeps one customer,
 so the history is together, and the new membership says "Ya fue miembro de … a …".
-Under the terms (section 14) the keikogi is one per person: whoever had theirs handed
-over the first time is not promised another. A paper form is asked again, as for any
-signup. A different email is a new person as far as Stripe knows.
+Under the terms (section 14) the keikogi is for a **first enrolment only**: somebody who
+was a member before gets none, whatever they paid then and however long ago, whether or
+not they ever had one. Signup checks each person against Stripe's past memberships under
+that email and against the register, bajas included (`formerRow` in `src/register.ts`):
+the same given name, plus the surname or the same email or phone, with the birth month
+telling a parent from a child. The dojo's notice and the family's email say who gets none.
+It cannot catch somebody who changes both their name and their email and phone, and it
+takes anybody typed into the register before signing up as a member already: in either
+case the treasurer decides and hands one over, or not, by hand. A paper form is asked
+again, as for any signup.
 
 ## Editing the metadata by hand
 
@@ -309,6 +316,7 @@ When a button has expired. Dashboard → Subscriptions → the subscription → 
 | `m1_name` … | the person's name |
 | `keikogi` | `due` → `paid` → `ready` → `delivered` |
 | `keikogi_due` | who has not had theirs yet: `m1,m3` |
+| `keikogi_no` | who gets none, having been a member before: `m1` |
 | `keikogi_ordered` | whose has been bought: `m1`. It stays after the handover |
 | `paper_due` | whose paper form is still to collect: `m2,m3`. Absent for an invited member |
 | `debit_fails` | direct debits the bank refused: invoice, day, `c` charged to the family or `w` the dojo's. Better changed with the panel's buttons |

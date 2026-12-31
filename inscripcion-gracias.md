@@ -6,7 +6,7 @@ description: "Lo que queda después de inscribirte: el correo, la hoja de inscri
 permalink: /inscripcion/gracias/
 lang: es
 i18n-ref: signup-thanks-Hx4pL7tV
-last_modified: 2026-10-14
+last_modified: 2026-12-31
 no_analytics: true
 sitemap: false
 ---

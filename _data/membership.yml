@@ -15,7 +15,7 @@
 
 # The membership terms in force. Every signup records it; a new version of the
 # terms page is a new value here AND a new page, with the old one kept.
-terms_version: "2027-01.3"
+terms_version: "2027-01.4"
 
 max_people: 6
 
@@ -203,10 +203,10 @@ ui:
     en: "<b>Why monthly only:</b> someone is on a sports-centre rate, which is monthly, and a household pays together on one period. To pay by the quarter or the year, choose the general fee for everyone."
     ja: "<b>月払いのみの理由：</b>市立施設の会員料金（月払いのみ）の方が含まれており、世帯は同じ期間でまとめて支払うためです。3か月払い・年払いにするには、全員を一般料金にしてください。"
   keikogi_cond:
-    es: "Con trimestral o anual, cada persona recibe un keikogi en su primera inscripción. Lo damos en el dojo cuando se ha cobrado el primer trimestre o año completo y han pasado los 14 días para desistir."
-    ca: "Amb trimestral o anual, cada persona rep un keikogi en la seva primera inscripció. El donem al dojo quan s'ha cobrat el primer trimestre o any complet i han passat els 14 dies per desistir."
-    en: "On a quarterly or annual plan, each person receives a keikogi on their first enrolment. We hand it over at the dojo once the first full quarter or year has been paid and the 14 days to withdraw are over."
-    ja: "3か月払い・年払いでは、初回入会時にお一人ずつ稽古着を差し上げます。最初の3か月分・1年分のお支払いが済み、14日間のクーリングオフ期間が過ぎたあと、道場でお渡しします。"
+    es: "El keikogi de regalo es solo para altas nuevas con cuota trimestral o anual. Quien ya se había apuntado con nosotros antes no lo recibe, tuviera la cuota que tuviera y haga el tiempo que haga. Lo damos en el dojo cuando se ha cobrado el primer trimestre o año completo y han pasado los 14 días para desistir."
+    ca: "El keikogi de regal és només per a altes noves amb quota trimestral o anual. Qui ja s'havia apuntat amb nosaltres abans no el rep, fos quina fos la quota i faci el temps que faci. El donem al dojo quan s'ha cobrat el primer trimestre o any complet i han passat els 14 dies per desistir."
+    en: "The free keikogi is only for new members on a quarterly or annual plan. Anyone who has signed up with us before does not get one, whatever their plan was and however long ago. We hand it over at the dojo once the first full quarter or year has been paid and the 14 days to withdraw are over."
+    ja: "稽古着の進呈は、3か月払い・年払いで新たに入会される方が対象です。以前に入会されたことのある方は、当時の支払い方法や時期にかかわらず対象外です。最初の3か月分・1年分のお支払いが済み、14日間のクーリングオフ期間が過ぎたあと、道場でお渡しします。"
   # Asked in step 2 of a quarter or a year, to order the right size. It reaches
   # the dojo in one email and is not kept: services/membership/src/height.ts.
   height: { es: "Altura, para la talla del keikogi", ca: "Alçada, per a la talla del keikogi", en: "Height, for the keikogi size", ja: "身長（稽古着のサイズ用）" }
@@ -318,7 +318,7 @@ ui:
   tl_cash_then_q: { es: "Después, {amount} del 1 al 5 de {months}, en el dojo", ca: "Després, {amount} de l'1 al 5 de {months}, al dojo", en: "Then {amount} from the 1st to the 5th of {months}, at the dojo", ja: "以降、{months}の1日～5日に道場で{amount}" }
   method_line:   { es: "Pago: {method}", ca: "Pagament: {method}", en: "Payment: {method}", ja: "お支払い：{method}" }
   tl_first:      { es: "primera cuota completa", ca: "primera quota completa", en: "first full fee", ja: "最初の全額のお支払い" }
-  tl_keikogi:    { es: "Después, los keikogi", ca: "Després, els keikogi", en: "Then the keikogi", ja: "その後、稽古着をお渡し" }
+  tl_keikogi:    { es: "Después, los keikogi (solo altas nuevas)", ca: "Després, els keikogi (només altes noves)", en: "Then the keikogi (new members only)", ja: "その後、稽古着をお渡し（新規入会の方のみ）" }
   tl_then:       { es: "Después, {amount} cada día 5", ca: "Després, {amount} cada dia 5", en: "Then {amount} on every 5th", ja: "以降、毎回5日に{amount}" }
   tl_then_q:     { es: "Después, {amount} cada 5 de {months}", ca: "Després, {amount} cada 5 de {months}", en: "Then {amount} every 5 {months}", ja: "以降、{months}の5日に{amount}" }
   not_included:
@@ -464,10 +464,10 @@ thanks:
       en: "<b>If you paid by direct debit</b>, the charge takes a few days to confirm. You need do nothing: if the bank turns it down, we will write to you."
       ja: "<b>口座振替でお支払いの場合</b>、引き落としの確定には数日かかります。手続きは不要です。銀行で引き落としができなかった場合はご連絡します。"
     - tag: kk
-      es: "<b>Si has elegido trimestre o año</b>, el keikogi te espera en el dojo cuando se cobre el primer periodo completo. Te avisamos por correo."
-      ca: "<b>Si has triat trimestre o any</b>, el keikogi t'espera al dojo quan es cobri el primer període complet. T'avisem per correu."
-      en: "<b>If you chose a quarter or a year</b>, your keikogi will be waiting at the dojo once the first full period has been paid. We will email you."
-      ja: "<b>3か月払い・年払いをお選びの場合</b>、最初の期間のお支払いが済んだら、稽古着を道場でお渡しします。メールでお知らせします。"
+      es: "<b>Si es tu primera inscripción, por trimestre o por año</b>, el keikogi te espera en el dojo cuando se cobre el primer periodo completo. Te avisamos por correo."
+      ca: "<b>Si és la teva primera inscripció, per trimestre o per any</b>, el keikogi t'espera al dojo quan es cobri el primer període complet. T'avisem per correu."
+      en: "<b>If this is your first signup, by the quarter or the year</b>, your keikogi will be waiting at the dojo once the first full period has been paid. We will email you."
+      ja: "<b>初めての入会で3か月払い・年払いをお選びの場合</b>、最初の期間のお支払いが済んだら、稽古着を道場でお渡しします。メールでお知らせします。"
   # After a cash signup (/checkout sends people to #efectivo): no Stripe
   # receipt, and the first payment to make at the dojo. The other two steps
   # (the paper form, the keikogi) are the same as above.

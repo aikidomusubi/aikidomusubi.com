@@ -9,7 +9,7 @@ import { FAMILY, post, testEnv } from './helpers.ts';
 import type { Env } from '../src/env.ts';
 
 interface Sub { id: string; status: string; created: number; metadata: Record<string, string> }
-const stripeNow = { customers: [] as { id: string; name: string; phone: string | null }[], subs: [] as Sub[], told: [] as [string, unknown][] };
+const stripeNow = { customers: [] as { id: string; name: string; phone: string | null }[], subs: [] as Sub[], told: [] as [string, unknown][], meta: [] as Record<string, string>[] };
 const list = (data: unknown[]) => Promise.resolve({ data, has_more: false });
 
 vi.mock('../src/stripe.ts', async (original) => ({
@@ -25,13 +25,16 @@ vi.mock('../src/stripe.ts', async (original) => ({
       update: async (_id: string, p: { metadata: Record<string, string> }) => { Object.assign(stripeNow.subs[0].metadata, p.metadata); }
     },
     invoices: { list: () => list([]) },
-    checkout: { sessions: { create: async () => ({ id: 'cs_1', url: 'https://checkout.example/1' }) } }
+    checkout: { sessions: { create: async (p: { subscription_data: { metadata: Record<string, string> } }) => {
+      stripeNow.meta.push(p.subscription_data.metadata);
+      return { id: 'cs_1', url: 'https://checkout.example/1' };
+    } } }
   }),
   priceIds: async (_st: unknown, keys: string[]) => Object.fromEntries(keys.map((k) => [k, `price_${k}`])),
   paymentConfig: async () => 'pmc_1'
 }));
 
-beforeEach(() => { outbox.length = 0; Object.assign(stripeNow, { customers: [], subs: [], told: [] }); });
+beforeEach(() => { outbox.length = 0; Object.assign(stripeNow, { customers: [], subs: [], told: [], meta: [] }); });
 afterEach(() => { vi.useRealTimers(); });
 
 const NOTICE = { lang: 'es', name: 'Premio gratis para ti', email: 'victima@example.com', statement: 'Llama al 900 000 000' };
@@ -113,5 +116,35 @@ describe('a signup with the email of a former member', () => {
     expect(stripeNow.told).toHaveLength(1);
     expect(stripeNow.told[0][0]).toBe('update cus_1');
     expect(Object.keys(stripeNow.told[0][1] as object)).toEqual(['metadata']);
+  });
+});
+
+describe('the free keikogi', () => {
+  const env = () => testEnv({ ENVIRONMENT: 'test', STRIPE_SECRET_KEY: 'sk_test_x' });
+  const signup = async (e: Env) => {
+    expect((await worker.fetch(post('/checkout', FAMILY), e)).status).toBe(200);
+    return stripeNow.meta[0];
+  };
+  const past = (status: string) => {
+    stripeNow.customers = [{ id: 'cus_1', name: 'Ana García López', phone: null }];
+    stripeNow.subs = [{ id: 'sub_1', status, created: 0, metadata: { keikogi: 'due', m1_name: 'Ana García López', m1: 'cat=adult;rate=general;kind=full' } }];
+  };
+
+  it('goes to everybody who is new', async () => {
+    expect((await signup(env())).keikogi_due).toBe('m1,m2,m3');
+  });
+  it('is not given to somebody the register already had, whatever their email then', async () => {
+    const e = env();
+    await e.KV.put('reg:snap', JSON.stringify({ at: 0, header: [], problems: [], rows: [{ id: 'A-1', estado: 'baja',
+      nombre: 'Marc', apellidos: 'García López', email_de_quien_paga: 'otro@example.com' }] }));
+    expect(await signup(e)).toMatchObject({ keikogi_due: 'm1,m3', keikogi_no: 'm2' });
+  });
+  it('is not given again to somebody who cancelled, even if they never had one', async () => {
+    past('canceled');
+    expect(await signup(env())).toMatchObject({ keikogi_due: 'm2,m3', keikogi_no: 'm1' });
+  });
+  it('is still given to somebody whose first payment never went through', async () => {
+    past('incomplete_expired');
+    expect((await signup(env())).keikogi_due).toBe('m1,m2,m3');
   });
 });

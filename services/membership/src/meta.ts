@@ -12,7 +12,7 @@
 // Both are readable in the Stripe Dashboard, which is where the dojo looks.
 // The household-level keys:
 //
-//   catalog_version period lang signup_id holder terms_version terms_at
+//   catalog_version period lang signup_id holder terms_version terms_at keikogi_no
 //   early_start_at adult_at guardian_at invite_id withdraw_by
 //   keikogi        ""|due|paid|ready|delivered — see src/keikogi.ts
 //   keikogi_due    "m1,m2,m3": who has not had theirs yet

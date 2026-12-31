@@ -5,7 +5,7 @@ description: Qué datos personales tratamos, con qué finalidad y base legal, du
 permalink: /politica-privacidad/
 lang: es
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-27
+last_modified: 2026-12-31
 ---
 
 # Política de Privacidad
@@ -49,7 +49,7 @@ Tratamos los datos personales según la relación que usted mantenga con la Asoc
 - **Datos de quienes entrenan:** nombre y apellidos, grupo de edad, cuota aplicada y, solo para quienes tienen hasta 16 años, el mes y el año de nacimiento.
 - **Datos de la aceptación:** versión de las condiciones aceptadas, fecha y hora de la aceptación, de la petición de empezar antes de que acabe el plazo de desistimiento y de las declaraciones de mayoría de edad y de patria potestad o tutela.
 - **Datos técnicos:** dirección IP y navegador, en los registros del servicio que recibe la inscripción, durante un máximo de 30 días, solo para la seguridad del servicio.
-- **Finalidad:** gestionar la inscripción, cobrar la cuota, enviar los recibos, los avisos de renovación y las confirmaciones, atender las bajas y los desistimientos, y aplicar el cambio de cuota a los 17 años.
+- **Finalidad:** gestionar la inscripción, cobrar la cuota, enviar los recibos, los avisos de renovación y las confirmaciones, atender las bajas y los desistimientos, y aplicar el cambio de cuota a los 17 años, y comprobar en el registro de socios si alguien ya se había inscrito antes, porque el keikogi de regalo es solo para altas nuevas.
 - **Base jurídica:** el contrato de cuota del que usted es parte (art. 6.1.b RGPD); el cumplimiento de obligaciones legales de consumo y fiscales (art. 6.1.c RGPD) para la prueba de la aceptación y la conservación de los recibos; y el interés legítimo en la seguridad del servicio (art. 6.1.f RGPD) para los datos técnicos.
 - **Dónde se guardan:** en Stripe, que procesa los pagos. El mes y el año de nacimiento se borran en cuanto se aplica la cuota de 17 años o más. En la cuota trimestral o anual pedimos además la altura de cada persona, solo para encargar el keikogi de su talla: llega a la Asociación en el aviso de la inscripción y no se guarda en ningún registro.
 
@@ -82,6 +82,7 @@ Para la inscripción de menores de 14 años, es imprescindible el **consentimien
 
 - Los datos de **consultas** se conservarán durante el tiempo necesario para atenderlas y, posteriormente, hasta un máximo de 1 año, salvo que usted solicite su supresión antes.
 - Los datos de **socios y alumnos** se conservarán mientras se mantenga la relación asociativa y, una vez finalizada, durante los plazos legalmente exigidos para atender posibles responsabilidades (con carácter general, hasta 4 años en materia fiscal y otros plazos según la normativa aplicable).
+- Para esa comprobación del keikogi de regalo, el **nombre, el mes y año de nacimiento, el correo y el teléfono** de cada persona se mantienen en el registro de socios después de la baja mientras exista ese regalo, salvo que usted solicite su supresión (interés legítimo, art. 6.1.f RGPD).
 - Los datos de la **cuota en línea** se conservarán mientras sea miembro y, después, durante los plazos legales (con carácter general, hasta 4 años en materia fiscal). Las solicitudes de desistimiento se conservan como prueba durante el mismo tiempo. Los datos técnicos, 30 días como máximo.
 - Las **imágenes y vídeos** se conservarán mientras no se revoque el consentimiento y se mantenga el interés en la difusión de las actividades.
 

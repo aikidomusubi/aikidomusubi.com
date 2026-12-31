@@ -1,7 +1,8 @@
 // Validation (spec 6.2) and the metadata it produces (6.6).
 import { describe, expect, it } from 'vitest';
 import { validate, unknownFields } from '../src/validate.ts';
-import { keikogiGiven, metadata } from '../src/checkout.ts';
+import { metadata } from '../src/checkout.ts';
+import { formerRow } from '../src/register.ts';
 import { members } from '../src/meta.ts';
 import { CATALOG } from '../src/data.ts';
 import { Pricing } from '../src/pricing.ts';
@@ -58,9 +59,9 @@ describe('the height, for the keikogi', () => {
   it('never reaches Stripe, and is gone once the notice is sent', async () => {
     const s = ok(TALL);
     const priced = Pricing.price({ period: s.period, members: s.members.map((m) => ({ cat: m.cat, rate: m.rate, venue: m.venue })) }, CATALOG).perMember;
-    const meta = metadata(s, priced, 'x'.repeat(24), NOW, null, new Set(['marc garcia lopez']));
+    const meta = metadata(s, priced, 'x'.repeat(24), NOW, null, new Set([2]));
     expect(JSON.stringify(meta)).not.toMatch(/172|180|141|height/);
-    // Marc had a keikogi before: nothing to order, so his is not even kept.
+    // Marc was a member before: nothing to order, so his is not even kept.
     const h = heightsOf(s, meta.keikogi_due);
     expect(h).toEqual({ m1: 172, m3: 141 });
     const env = testEnv();
@@ -197,19 +198,14 @@ describe('metadata', () => {
     expect(metadata(r.value, priced.perMember, 'sid_0123456789abcdef', NOW, null).paper_due).toBe('m1,m2,m3');
     expect(metadata(r.value, priced.perMember, 'sid_0123456789abcdef', NOW, 'inv_123').paper_due).toBe('');
   });
-  it('gives a returning member no second keikogi, matching names without accents or case', () => {
+  it('gives nobody who was a member before a keikogi, and notes who', () => {
     const r = validate(FAMILY, NOW);
     if (!r.ok) throw new Error('invalid');
     const priced = Pricing.price({ period: 'quarterly', members: r.value.members.map((m) => ({ cat: m.cat, rate: m.rate, venue: m.venue })) }, CATALOG);
-    // Ana had hers in an earlier membership; Marc was still waiting for his when it ended.
-    const before = { keikogi: 'delivered', keikogi_due: 'm2', m1: 'cat=adult;rate=general;kind=full', m1_name: 'ANA GARCIA LÓPEZ',
-      m2: 'cat=adult;rate=general;kind=family', m2_name: 'Marc García López' };
-    const had = new Set(keikogiGiven(before));
-    expect([...had]).toEqual(['ana garcia lopez']);
-    const meta = metadata(r.value, priced.perMember, 'sid_0123456789abcdef', NOW, null, had);
-    expect(meta.keikogi_due).toBe('m2,m3');
-    expect(meta.keikogi).toBe('due');
-    expect(keikogiGiven({ ...before, keikogi: 'due' })).toEqual([]);
+    const meta = metadata(r.value, priced.perMember, 'sid_0123456789abcdef', NOW, null, new Set([1]));
+    expect(meta).toMatchObject({ keikogi: 'due', keikogi_due: 'm2,m3', keikogi_for: 'm2,m3', keikogi_no: 'm1' });
+    const all = metadata(r.value, priced.perMember, 'sid_0123456789abcdef', NOW, null, new Set([1, 2, 3]));
+    expect(all).toMatchObject({ keikogi: '', keikogi_due: '', keikogi_for: '', keikogi_no: 'm1,m2,m3' });
   });
   it('renumbers people when the form had a gap', () => {
     const gap = { ...FAMILY, p2_given: '', p2_family: '', p2_cat: '', p2_rate: '', holder: 'p3',
@@ -234,5 +230,34 @@ describe('payment method', () => {
   });
   it('refuses anything else', () => {
     expect(codes({ ...FAMILY, method: 'bitcoin' })).toContain('method:method_required');
+  });
+});
+
+describe('who was a member before', () => {
+  const row = (o: Record<string, string> = {}) => ({ id: 'A-1', estado: 'baja', nombre: 'Laia', apellidos: 'Roca Puig', nacimiento: '',
+    email_de_quien_paga: 'laia@example.com', telefono: '611 111 111', tutor_telefono: '', ...o });
+  const who = (o: Partial<{ name: string; birth: string | null; email: string; phone: string }> = {}) =>
+    ({ name: 'Laia Roca Puig', birth: null, email: 'nueva@example.com', phone: '', ...o });
+  const found = (r: Record<string, string>, p: ReturnType<typeof who>) => Boolean(formerRow([r], p, NOW));
+
+  it('finds them under another email, with one surname, without accents', () => {
+    expect(found(row(), who())).toBe(true);
+    expect(found(row(), who({ name: 'LAIA ROCA' }))).toBe(true);
+    expect(found(row({ nombre: 'Laía' }), who())).toBe(true);
+  });
+  it('finds a changed surname by the same email or phone', () => {
+    expect(found(row(), who({ name: 'Laia Serra', email: 'LAIA@example.com' }))).toBe(true);
+    expect(found(row(), who({ name: 'Laia Serra', phone: '+34611111111' }))).toBe(true);
+  });
+  it('does not take another person for them', () => {
+    expect(found(row(), who({ name: 'Laia Serra' }))).toBe(false);
+    expect(found(row(), who({ name: 'Marc Roca Puig', email: 'laia@example.com' }))).toBe(false);
+  });
+  it('tells a parent from a child of the same name', () => {
+    const child = row({ nacimiento: '2015-03-01' });
+    expect(found(child, who({ email: 'laia@example.com' }))).toBe(false);
+    expect(found(child, who({ birth: '2015-03' }))).toBe(true);
+    expect(found(child, who({ birth: '2018-03' }))).toBe(false);
+    expect(found(child, who({ birth: '2015-04', email: 'laia@example.com' }))).toBe(true);
   });
 });

@@ -5,7 +5,7 @@ description: What personal data we process, for what purpose and legal basis, fo
 permalink: /en/privacy-policy/
 lang: en
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-27
+last_modified: 2026-12-31
 ---
 
 # Privacy Policy
@@ -51,7 +51,7 @@ We process personal data according to your relationship with the Association:
 - **Data of the people who train:** full name, age group, the fee applied and, only for those aged up to 16, the month and year of birth.
 - **Acceptance data:** the version of the terms accepted, and the date and time of the acceptance, of the request to start before the withdrawal period ends, and of the declarations of being an adult and a parent or guardian.
 - **Technical data:** IP address and browser, in the logs of the service that receives the signup, for at most 30 days and only for the security of the service.
-- **Purpose:** to handle the signup, collect the fee, send receipts, renewal notices and confirmations, handle cancellations and withdrawals, and apply the change of fee at 17.
+- **Purpose:** to handle the signup, collect the fee, send receipts, renewal notices and confirmations, handle cancellations and withdrawals, apply the change of fee at 17, and check in the member register whether somebody has signed up before, because the free keikogi is only for new members.
 - **Legal basis:** the membership contract to which you are a party (Art. 6(1)(b) GDPR); compliance with consumer and tax obligations (Art. 6(1)(c) GDPR) for evidence of acceptance and keeping receipts; and the legitimate interest in the security of the service (Art. 6(1)(f) GDPR) for the technical data.
 - **Where it is kept:** at Stripe, which processes the payments. The month and year of birth are deleted as soon as the 17-and-over fee applies. For the quarterly or annual fee we also ask how tall each person is, only to order a keikogi of the right size: it reaches the Association in the notice of the signup and is not kept in any record.
 
@@ -84,6 +84,7 @@ For the registration of minors under 14 years of age, the **consent of the paren
 
 - **Enquiry** data will be kept for as long as necessary to handle it and, thereafter, for up to 1 year, unless you request its deletion sooner.
 - **Member and student** data will be kept for as long as the membership relationship lasts and, once ended, for the periods legally required to address possible liabilities (generally up to 4 years for tax matters, and other periods as required by applicable law).
+- For that keikogi check, each person's **name, month and year of birth, email and telephone** are kept in the member register after they leave for as long as the gift exists, unless you ask for them to be deleted (legitimate interest, Art. 6(1)(f) GDPR).
 - **Online membership** data will be kept while you are a member and then for the legal periods (generally up to 4 years for tax matters). Withdrawal requests are kept as evidence for the same time. Technical data, for at most 30 days.
 - **Images and videos** will be kept for as long as consent is not withdrawn and there is an interest in promoting the activities.
 

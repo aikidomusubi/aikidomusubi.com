@@ -6,7 +6,7 @@ description: "お申し込み後の手続き：確認メール、入会申込書
 permalink: /ja/sign-up/thank-you/
 lang: ja
 i18n-ref: signup-thanks-Hx4pL7tV
-last_modified: 2026-10-14
+last_modified: 2026-12-31
 no_analytics: true
 sitemap: false
 ---

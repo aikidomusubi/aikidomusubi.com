@@ -6,7 +6,7 @@ description: "What is left after signing up: the email, the enrolment form and t
 permalink: /en/sign-up/thank-you/
 lang: en
 i18n-ref: signup-thanks-Hx4pL7tV
-last_modified: 2026-10-14
+last_modified: 2026-12-31
 no_analytics: true
 sitemap: false
 ---

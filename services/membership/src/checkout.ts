@@ -7,7 +7,7 @@ import type Stripe from 'stripe';
 import type { Env } from './env.ts';
 import { CATALOG, M, date, esc, isoDay, money, periodName, periodUnit, t, url, type Lang } from './data.ts';
 import { randomId, sha256 } from './crypto.ts';
-import { encodeMember, members, slots, type Meta } from './meta.ts';
+import { encodeMember, members, type Meta } from './meta.ts';
 import { Pricing } from './pricing.ts';
 import { checkInvite } from './invite.ts';
 import { errorPage, fromSite, json, limited, log, readBody, redirect, wantsJson } from './http.ts';
@@ -15,6 +15,7 @@ import { stripe, priceIds, paymentConfig } from './stripe.ts';
 import { toMember, unknownFields, validate, type FieldError, type Signup } from './validate.ts';
 import { welcome } from './webhook.ts';
 import { heightsOf, keepHeights } from './height.ts';
+import { everyMember, formerRow, type Row } from './register.ts';
 
 const LIVE_STATUSES = new Set(['active', 'trialing', 'past_due', 'unpaid', 'incomplete']);
 
@@ -85,8 +86,8 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     // One active membership per email: a second signup would be a second
     // subscription at full price and the family discount would be lost.
     // A former member coming back is the same Customer again, so their whole
-    // history stays in one place, and whoever had a keikogi already is not
-    // promised another (the terms, section 14: one per person).
+    // history stays in one place, and nobody who was a member before is
+    // promised a keikogi (the terms, section 14: a first enrolment only).
     const customers = await st.customers.list({ email: s.email, limit: 10 });
     //
     // NOBODY HAS PROVED this email is theirs, unless they came with an invite
@@ -95,14 +96,14 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
     // former member's email could rename them and change their phone.
     const holderName = `${s.holder.given} ${s.holder.family}`;
     let reuse: Stripe.Customer | null = null;
-    const hadKeikogi = new Set<string>();
+    const past: Row[] = [];
     for (const c of customers.data) {
       const subs = await st.subscriptions.list({ customer: c.id, status: 'all', limit: 20 });
       if (subs.data.some((x) => LIVE_STATUSES.has(x.status))) {
         log({ route: 'checkout', sid, outcome: 'existing_subscription' });
         return fail(env, req, lang, [{ field: 'email', code: 'existing' }]);
       }
-      for (const old of subs.data) keikogiGiven(old.metadata ?? {}).forEach((n) => hadKeikogi.add(n));
+      for (const old of subs.data) past.push(...pastPeople(old, c, s.email));
       if (inviteId || foldName(c.name ?? '') === foldName(holderName)) reuse ??= c;
     }
 
@@ -126,7 +127,18 @@ export async function checkout(req: Request, env: Env, now = Date.now()): Promis
           { idempotencyKey: `cust-${sid}-${(await sha256(JSON.stringify(customerParams))).slice(0, 16)}` });
 
     const ids = await priceIds(st, result.lineItems.map((l) => l.lookupKey));
-    const meta = metadata(s, result.perMember, sid, now, inviteId, hadKeikogi);
+    const former = new Set<number>();
+    if (s.period !== 'monthly' && !inviteId) {
+      // Stripe knows past memberships under this email; the sheet knows every
+      // member there has been, whatever address they use now.
+      const everyone = await everyMember(env);
+      if (!everyone.length) log({ route: 'checkout', sid, outcome: 'no_register' });
+      s.members.forEach((p, i) => {
+        const birth = p.birth ? `${p.birth.y}-${String(p.birth.m).padStart(2, '0')}` : null;
+        if (formerRow([...past, ...everyone], { name: `${p.given} ${p.family}`, birth, email: s.email, phone: s.phone }, now)) former.add(i + 1);
+      });
+    }
+    const meta = metadata(s, result.perMember, sid, now, inviteId, former);
     // The day the first period counts from, when it is before the signup: early
     // leavers, withdrawals and the emails read it (src/leave.ts, src/refund.ts).
     if (grace) meta.grace = isoDay(grace.start);
@@ -268,20 +280,22 @@ function peopleWord(n: number, lang: 'es' | 'en' | 'ja') {
   return n === 1 ? '1 persona' : `${n} personas`;
 }
 
-// Whose keikogi a past membership handed over: everyone in it once the dojo
-// marked them ready, except those still listed as due. Names, folded, are the
-// only thing that links a person across two memberships.
 export const foldName = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-export function keikogiGiven(meta: Meta): string[] {
-  if (meta.keikogi !== 'ready' && meta.keikogi !== 'delivered') return [];
-  const due = slots(meta.keikogi_due);
-  return members(meta).filter((m) => !due.includes(`m${m.slot}`)).map((m) => foldName(m.name));
+
+// The people of a membership Stripe remembers, as rows like the sheet's. One
+// whose first payment never went through was never a member.
+function pastPeople(sub: Stripe.Subscription, c: Stripe.Customer, email: string): Row[] {
+  if (sub.status === 'incomplete_expired') return [];
+  return members(sub.metadata ?? {}).map((m) => ({
+    nombre: m.name, apellidos: '', nacimiento: m.bym ?? '', email_de_quien_paga: email, telefono: c.phone ?? ''
+  }));
 }
 
 export function metadata(s: Signup, priced: { slot: number; kind: 'full' | 'family' | 'sc' }[], sid: string, now: number, inviteId: string | null,
-  hadKeikogi: Set<string> = new Set()): Meta {
+  former: Set<number> = new Set()): Meta {
   const iso = new Date(now).toISOString();
-  // The keikogi is a gift on a FIRST enrolment, and whoever comes with an
+  // The keikogi is a gift on a FIRST enrolment. `former` numbers the people who
+  // were members before (formerRow in src/register.ts). And whoever comes with an
   // invite is a member already: they had theirs when they joined. So an
   // invited signup carries none, with no exceptions (decided 25 December
   // 2026). There was one, for people who joined from 1 October; a membership
@@ -307,7 +321,7 @@ export function metadata(s: Signup, priced: { slot: number; kind: 'full' | 'fami
   };
   if (s.minors) meta.guardian_at = iso;
   if (inviteId) meta.invite_id = inviteId;
-  const keikogiSlots: string[] = [];
+  const keikogiSlots: string[] = [], noGift: string[] = [];
   // Members are renumbered 1..n in the order given: the form's slot numbers
   // can have gaps (person 2 removed, person 3 kept), the metadata does not.
   s.members.forEach((p, i) => {
@@ -318,7 +332,7 @@ export function metadata(s: Signup, priced: { slot: number; kind: 'full' | 'fami
       sc: p.rate === 'sc' ? 'pending' : null,
       bym: p.birth ? `${p.birth.y}-${String(p.birth.m).padStart(2, '0')}` : null
     }));
-    if (gift && !hadKeikogi.has(foldName(`${p.given} ${p.family}`))) keikogiSlots.push(`m${n}`);
+    if (gift) (former.has(n) ? noGift : keikogiSlots).push(`m${n}`);
     if (s.holder.slot === p.slot) meta.holder = `m${n}`;
   });
   meta.keikogi_due = keikogiSlots.join(',');
@@ -327,6 +341,9 @@ export function metadata(s: Signup, priced: { slot: number; kind: 'full' | 'fami
   // which a refund for leaving early has to know (src/leave.ts).
   meta.keikogi_for = keikogiSlots.join(',');
   if (!keikogiSlots.length) meta.keikogi = '';
+  // Who gets none because they were a member before: the confirmation and the
+  // dojo's notice say so.
+  if (noGift.length) meta.keikogi_no = noGift.join(',');
   if (!inviteId) meta.paper_due = s.members.map((_, i) => `m${i + 1}`).join(',');
   return meta;
 }

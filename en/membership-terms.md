@@ -7,7 +7,7 @@ description: "The terms of the training membership: what it covers, how and when
 permalink: /en/membership-terms/
 lang: en
 i18n-ref: membership-terms-Rb9vF6sJ
-last_modified: 2026-12-26
+last_modified: 2026-12-31
 no_analytics: true
 ---
 {%- assign MS = site.data.membership -%}
@@ -22,7 +22,7 @@ no_analytics: true
 
 # Membership terms
 
-Version {{ MS.terms_version }}, in force from 1 January 2027. These are the terms you accept when you sign up online. We also email them to you when you sign up. Two things have changed since version 2027-01: the family discount on the quarterly and annual plans (section 3), which was 45 € less a quarter and 180 € less a year, and, from version 2027-01.3, who pays the cost of a direct debit the bank cannot collect (section 5). If you signed up under an earlier version, that second change does not apply to you until we have told you by email, at least one month ahead (section 11). The Spanish version prevails if the two ever differ.
+Version {{ MS.terms_version }}, in force from 1 January 2027. These are the terms you accept when you sign up online. We also email them to you when you sign up. Two things have changed since version 2027-01: the family discount on the quarterly and annual plans (section 3), which was 45 € less a quarter and 180 € less a year, and, from version 2027-01.3, who pays the cost of a direct debit the bank cannot collect (section 5). If you signed up under an earlier version, that second change does not apply to you until we have told you by email, at least one month ahead (section 11). From version 2027-01.4 it is also made clear that the free keikogi is only for new members (section 14). The Spanish version prevails if the two ever differ.
 
 {% if page.review_pending %}<p class="mb-draft">Draft awaiting the legal advisor's review.</p>{% endif %}
 
@@ -130,7 +130,7 @@ Sports insurance is compulsory for training, and it comes with the federation li
 
 ## 14. The free keikogi
 
-On a quarterly or annual plan, each person receives a keikogi on their first enrolment. We hand it over at the dojo once the first full quarter or year has been paid and the 14 days to withdraw are over. It is one per person: a change of period or a new enrolment does not include another, and it cannot be exchanged for money. If you leave the plan early and ask for the months not started back, what it cost is deducted (section 8).
+On a quarterly or annual plan, each person receives a keikogi on their first enrolment. Anyone who has signed up with us before does not get one, whatever their plan was and however long ago, even if they did not receive one then; we check this against our member register. We hand it over at the dojo once the first full quarter or year has been paid and the 14 days to withdraw are over. It is one per person: a change of period does not include another, and it cannot be exchanged for money. If you leave the plan early and ask for the months not started back, what it cost is deducted (section 8).
 
 ## 15. Minors, and pictures
 

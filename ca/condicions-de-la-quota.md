@@ -7,7 +7,7 @@ description: "Les condicions de la quota d'entrenament: què cobreix, com i quan
 permalink: /ca/condicions-de-la-quota/
 lang: ca
 i18n-ref: membership-terms-Rb9vF6sJ
-last_modified: 2026-12-26
+last_modified: 2026-12-31
 no_analytics: true
 ---
 {%- assign MS = site.data.membership -%}
@@ -22,7 +22,7 @@ no_analytics: true
 
 # Condicions de la quota
 
-Versió {{ MS.terms_version }}, en vigor des de l'1 de gener de 2027. Són les condicions que acceptes en inscriure't en línia. També te les enviem per correu en inscriure't. Respecte a la versió 2027-01 canvien dues coses: el descompte familiar de les quotes trimestral i anual (apartat 3), que era de 45 € menys al trimestre i 180 € menys l'any, i, des de la versió 2027-01.3, qui paga la despesa d'una domiciliació que el banc no pot cobrar (apartat 5). Si et vas inscriure amb una versió anterior, aquest segon canvi no se t'aplica fins que t'avisem per correu, amb almenys un mes d'antelació (apartat 11).
+Versió {{ MS.terms_version }}, en vigor des de l'1 de gener de 2027. Són les condicions que acceptes en inscriure't en línia. També te les enviem per correu en inscriure't. Respecte a la versió 2027-01 canvien dues coses: el descompte familiar de les quotes trimestral i anual (apartat 3), que era de 45 € menys al trimestre i 180 € menys l'any, i, des de la versió 2027-01.3, qui paga la despesa d'una domiciliació que el banc no pot cobrar (apartat 5). Si et vas inscriure amb una versió anterior, aquest segon canvi no se t'aplica fins que t'avisem per correu, amb almenys un mes d'antelació (apartat 11). Des de la versió 2027-01.4 es precisa a més que el keikogi de regal és només per a altes noves (apartat 14).
 
 {% if page.review_pending %}<p class="mb-draft">Esborrany pendent de la revisió de l'assessor legal.</p>{% endif %}
 
@@ -130,7 +130,7 @@ Per entrenar és obligatòria l'assegurança esportiva, que va amb la llicència
 
 ## 14. El keikogi de regal
 
-Amb una quota trimestral o anual, cada persona rep un keikogi en la seva primera inscripció. El lliurem al dojo quan s'ha cobrat el primer trimestre o any complet i han passat els 14 dies de desistiment. És un per persona: un canvi de període o una nova inscripció no n'inclou un altre, i no es canvia per diners. Si deixes la quota abans d'hora i demanes la devolució dels mesos no començats, es descompta el que va costar (apartat 8).
+Amb una quota trimestral o anual, cada persona rep un keikogi en la seva primera inscripció. Qui ja s'havia inscrit amb nosaltres abans no el rep, fos quina fos la quota i hagi passat el temps que hagi passat, encara que llavors no en rebés cap; ho comprovem al nostre registre de socis. El lliurem al dojo quan s'ha cobrat el primer trimestre o any complet i han passat els 14 dies de desistiment. És un per persona: un canvi de període no n'inclou un altre, i no es canvia per diners. Si deixes la quota abans d'hora i demanes la devolució dels mesos no començats, es descompta el que va costar (apartat 8).
 
 ## 15. Persones menors d'edat, i imatges
 

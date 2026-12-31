@@ -5,7 +5,7 @@ description: Quines dades personals tractem, amb quina finalitat i base legal, d
 permalink: /ca/politica-privadesa/
 lang: ca
 i18n-ref: privacy-policy-EgFc1Qem
-last_modified: 2026-12-27
+last_modified: 2026-12-31
 ---
 
 # Política de Privadesa
@@ -49,7 +49,7 @@ Tractem les dades personals segons la relació que mantingueu amb l'Associació:
 - **Dades de qui entrena:** nom i cognoms, grup d'edat, quota aplicada i, només per a qui té fins a 16 anys, el mes i l'any de naixement.
 - **Dades de l'acceptació:** versió de les condicions acceptades, data i hora de l'acceptació, de la petició de començar abans que acabi el termini de desistiment i de les declaracions de majoria d'edat i de pàtria potestat o tutela.
 - **Dades tècniques:** adreça IP i navegador, als registres del servei que rep la inscripció, durant un màxim de 30 dies, només per a la seguretat del servei.
-- **Finalitat:** gestionar la inscripció, cobrar la quota, enviar els rebuts, els avisos de renovació i les confirmacions, atendre les baixes i els desistiments, i aplicar el canvi de quota als 17 anys.
+- **Finalitat:** gestionar la inscripció, cobrar la quota, enviar els rebuts, els avisos de renovació i les confirmacions, atendre les baixes i els desistiments, i aplicar el canvi de quota als 17 anys, i comprovar al registre de socis si algú ja s'havia inscrit abans, perquè el keikogi de regal és només per a altes noves.
 - **Base jurídica:** el contracte de quota del qual sou part (art. 6.1.b RGPD); el compliment d'obligacions legals de consum i fiscals (art. 6.1.c RGPD) per a la prova de l'acceptació i la conservació dels rebuts; i l'interès legítim en la seguretat del servei (art. 6.1.f RGPD) per a les dades tècniques.
 - **On es guarden:** a Stripe, que processa els pagaments. El mes i l'any de naixement s'esborren tan bon punt s'aplica la quota de 17 anys o més. En la quota trimestral o anual demanem a més l'alçada de cada persona, només per encarregar el keikogi de la seva talla: arriba a l'Associació en l'avís de la inscripció i no es guarda en cap registre.
 
@@ -82,6 +82,7 @@ Per a la inscripció de menors de 14 anys, és imprescindible el **consentiment 
 
 - Les dades de **consultes** es conservaran durant el temps necessari per atendre-les i, posteriorment, fins a un màxim d'1 any, llevat que en sol·liciteu la supressió abans.
 - Les dades de **socis i alumnes** es conservaran mentre es mantingui la relació associativa i, un cop finalitzada, durant els terminis legalment exigits per atendre possibles responsabilitats (amb caràcter general, fins a 4 anys en matèria fiscal i altres terminis segons la normativa aplicable).
+- Per a aquesta comprovació del keikogi de regal, el **nom, el mes i l'any de naixement, el correu i el telèfon** de cada persona es mantenen al registre de socis després de la baixa mentre existeixi aquest regal, llevat que en sol·liciteu la supressió (interès legítim, art. 6.1.f RGPD).
 - Les dades de la **quota en línia** es conservaran mentre sigueu membres i, després, durant els terminis legals (amb caràcter general, fins a 4 anys en matèria fiscal). Les sol·licituds de desistiment es conserven com a prova durant el mateix temps. Les dades tècniques, 30 dies com a màxim.
 - Les **imatges i vídeos** es conservaran mentre no es revoqui el consentiment i es mantingui l'interès en la difusió de les activitats.
 

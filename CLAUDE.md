@@ -847,6 +847,11 @@ because the panel shipped with a sign-in form that refused itself: under
 said no, and all 89 unit tests passed because they wrote the Origin header by hand.
 **A test that sets the headers a browser would set is not testing the browser.**
 
+**The keikogi is for a first enrolment only** (31 December 2026): nobody who was ever a
+member gets one, whatever they paid and however long ago. Signup compares each person with
+Stripe's past memberships and the register (`formerRow` in `src/register.ts`), so the copy
+says "altas nuevas" wherever it offers the gift.
+
 **The keikogi has two steps, and the height is never kept.** Pedido (`keikogi_ordered`)
 when the treasurer buys it, Entregado when it is handed over; both can be undone. A
 quarterly or annual signup asks each person's height, which goes in the admin's welcome

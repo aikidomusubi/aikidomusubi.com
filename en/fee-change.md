@@ -5,7 +5,7 @@ description: "What the 2027 fees mean for current members: what you have paid is
 permalink: /en/fee-change/
 lang: en
 i18n-ref: fee-change-Q7mVt3Lk
-last_modified: 2026-12-27
+last_modified: 2026-12-31
 sitemap: false
 ---
 
@@ -28,7 +28,7 @@ In January the fees change, and so does the way of paying them. This is what it 
 
 **If you have paid for a period that ends in 2027:** there is nothing to do now. In December we write to confirm how long you have paid for. On the 10th of your last paid month your link arrives, and from the following month you pay the new fee. The half-year plan no longer exists: you then choose month, quarter or year.
 
-**If you started in October or November 2026:** you move in January, like those who pay each month. If you choose a quarter or a year, the dojo provides the keikogi.
+**If you started in October or November 2026:** you move in January, like those who pay each month. As you already train with us, no free keikogi is included: it is only for new members.
 
 **If you are 12 to 16 and were paying the adult fee:** from your move to the new system you pay the fee for those up to 16, which is lower.
 

@@ -74,6 +74,11 @@ confirmation:
     ca: "Els <b>{n} keikogi</b> de regal t'esperen al dojo quan s'hagi cobrat la primera quota completa, el {date}, i hagin passat els 14 dies per desistir. T'escriurem."
     en: "Your <b>{n} free keikogi</b> will be waiting at the dojo once the first full fee has been paid, on {date}, and the 14 days to withdraw are over. We will write to you."
     ja: "進呈する<b>稽古着{n}着</b>は、{date}の初回全額のお支払いが済み、14日間のクーリングオフ期間が過ぎたあと、道場でお渡しします。改めてご連絡します。"
+  keikogi_none:
+    es: "El keikogi de regalo es solo para quien se apunta con nosotros por primera vez, así que esta inscripción no lo incluye para: {names}. Si crees que es un error, contesta a este correo."
+    ca: "El keikogi de regal és només per a qui s'apunta amb nosaltres per primera vegada, així que aquesta inscripció no l'inclou per a: {names}. Si creus que és un error, contesta aquest correu."
+    en: "The free keikogi is only for people joining us for the first time, so this signup does not include one for: {names}. If you think that is a mistake, reply to this email."
+    ja: "稽古着の進呈は初めて入会される方が対象のため、今回のお申し込みでは次の方は対象外です：{names}。誤りと思われる場合は、このメールに返信してください。"
   sc_note:
     es: "Recuerda traer el abono de {venue} a la primera clase: la cuota con abono depende de él."
     ca: "Recorda portar l'abonament de {venue} a la primera classe: la quota amb abonament en depèn."

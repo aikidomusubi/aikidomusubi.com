@@ -145,6 +145,19 @@ describe('emails', () => {
     expect(m.text).toContain('Formulario de desistimiento');
     expect(m.text).not.toMatch(/<(p|table|td|a) /);
   });
+  it('tells somebody who was a member before that there is no keikogi, in every language', async () => {
+    const who = { slot: 1, name: 'Ana <García>', cat: 'adult' as const, rate: 'general' as const, kind: 'full' as const, venue: null, sc: null, bym: null, amount: 135 };
+    for (const lang of ['es', 'ca', 'en', 'ja'] as const) {
+      outbox.length = 0;
+      await member.confirmation({ env, lang, to: 'ana@example.com', toName: 'Ana', hello: 'Ana' }, {
+        people: [who], period: 'quarterly', signupMs: Date.parse('2027-01-20T17:04:00Z'), anchorMs: Date.parse('2027-02-05T08:00:00Z'),
+        todayAmount: 0, method: { type: 'card', last4: '4242' }, processing: false, under18: false, keikogi: 0, noKeikogi: [who.name],
+        scVenues: [], withdrawBy: Date.parse('2027-02-03T12:00:00Z'), termsVersion: '2027-01.4'
+      });
+      expect(outbox[0].text).toContain({ es: 'por primera vez', ca: 'per primera vegada', en: 'for the first time', ja: '初めて入会される方' }[lang]);
+      expect(outbox[0].html).toContain('Ana &lt;García&gt;');
+    }
+  });
   it('asks a new member for the paper form, and a current member (invite) for nothing', async () => {
     const base = {
       people: [{ slot: 1, name: 'Ana García', cat: 'adult' as const, rate: 'general' as const, kind: 'full' as const, venue: null, sc: null, bym: null, amount: 53 }],

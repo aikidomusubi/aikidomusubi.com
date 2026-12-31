@@ -5,7 +5,7 @@ description: "Què canvia per als socis actuals amb les quotes 2027: el que has 
 permalink: /ca/canvi-de-quotes/
 lang: ca
 i18n-ref: fee-change-Q7mVt3Lk
-last_modified: 2026-12-27
+last_modified: 2026-12-31
 sitemap: false
 ---
 
@@ -28,7 +28,7 @@ Al gener canvien les quotes i la manera de pagar-les. Per a tu, això és el que
 
 **Si tens pagat un període que acaba el 2027:** no has de fer res ara. Al desembre t'escrivim per confirmar fins quan el tens pagat. El dia 10 del teu últim mes pagat t'arriba el teu enllaç, i a partir del mes següent pagues la quota nova. El semestre ja no existeix: aleshores tries mes, trimestre o any.
 
-**Si vas començar a l'octubre o al novembre de 2026:** passes al gener, com qui paga cada mes. Si tries trimestre o any, el keikogi el posa el dojo.
+**Si vas començar a l'octubre o al novembre de 2026:** passes al gener, com qui paga cada mes. Com que ja entrenes amb nosaltres, no inclou keikogi de regal: és només per a altes noves.
 
 **Si tens entre 12 i 16 anys i pagaves la quota d'adult:** des del teu pas al sistema nou pagues la quota fins a 16 anys, que és més baixa.
 

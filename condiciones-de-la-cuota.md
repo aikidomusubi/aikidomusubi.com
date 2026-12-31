@@ -7,7 +7,7 @@ description: "Las condiciones de la cuota de entrenamiento: qué cubre, cómo y 
 permalink: /condiciones-de-la-cuota/
 lang: es
 i18n-ref: membership-terms-Rb9vF6sJ
-last_modified: 2026-12-26
+last_modified: 2026-12-31
 no_analytics: true
 ---
 {%- assign MS = site.data.membership -%}
@@ -22,7 +22,7 @@ no_analytics: true
 
 # Condiciones de la cuota
 
-Versión {{ MS.terms_version }}, en vigor desde el 1 de enero de 2027. Son las condiciones que aceptas al inscribirte en línea. Te las enviamos también por correo al inscribirte. Respecto a la versión 2027-01 cambian dos cosas: el descuento familiar de las cuotas trimestral y anual (apartado 3), que era de 45 € menos al trimestre y 180 € menos al año, y, desde la versión 2027-01.3, quién paga el gasto de una domiciliación que el banco no puede cobrar (apartado 5). Si te inscribiste con una versión anterior, este segundo cambio no se te aplica hasta que te avisemos por correo, con al menos un mes de antelación (apartado 11).
+Versión {{ MS.terms_version }}, en vigor desde el 1 de enero de 2027. Son las condiciones que aceptas al inscribirte en línea. Te las enviamos también por correo al inscribirte. Respecto a la versión 2027-01 cambian dos cosas: el descuento familiar de las cuotas trimestral y anual (apartado 3), que era de 45 € menos al trimestre y 180 € menos al año, y, desde la versión 2027-01.3, quién paga el gasto de una domiciliación que el banco no puede cobrar (apartado 5). Si te inscribiste con una versión anterior, este segundo cambio no se te aplica hasta que te avisemos por correo, con al menos un mes de antelación (apartado 11). Desde la versión 2027-01.4 se precisa además que el keikogi de regalo es solo para altas nuevas (apartado 14).
 
 {% if page.review_pending %}<p class="mb-draft">Borrador pendiente de la revisión del asesor legal.</p>{% endif %}
 
@@ -130,7 +130,7 @@ Para entrenar es obligatorio el seguro deportivo, que va con la licencia federat
 
 ## 14. El keikogi de regalo
 
-Con una cuota trimestral o anual, cada persona recibe un keikogi en su primera inscripción. Lo entregamos en el dojo cuando se ha cobrado el primer trimestre o año completo y han pasado los 14 días de desistimiento. Es uno por persona: un cambio de periodo o una nueva inscripción no incluye otro, y no se cambia por dinero. Si dejas la cuota antes de tiempo y pides la devolución de los meses no empezados, se descuenta lo que costó (apartado 8).
+Con una cuota trimestral o anual, cada persona recibe un keikogi en su primera inscripción. Quien ya se había inscrito con nosotros antes no lo recibe, tuviera la cuota que tuviera y haya pasado el tiempo que haya pasado, aunque entonces no recibiera ninguno; lo comprobamos en nuestro registro de socios. Lo entregamos en el dojo cuando se ha cobrado el primer trimestre o año completo y han pasado los 14 días de desistimiento. Es uno por persona: un cambio de periodo no incluye otro, y no se cambia por dinero. Si dejas la cuota antes de tiempo y pides la devolución de los meses no empezados, se descuenta lo que costó (apartado 8).
 
 ## 15. Personas menores de edad, e imágenes
 

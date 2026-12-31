@@ -5,7 +5,7 @@ description: "Qué cambia para los socios actuales con las cuotas 2027: lo pagad
 permalink: /cambio-de-cuotas/
 lang: es
 i18n-ref: fee-change-Q7mVt3Lk
-last_modified: 2026-12-27
+last_modified: 2026-12-31
 # TEMPORARY: the move of current members to the 2027 fee system. Out of the
 # sitemap and the index. Delete these four pages, and the band on /cuotas/
 # (fees.yml, current_url / current_until), once every current member has
@@ -32,7 +32,7 @@ En enero cambian las cuotas y la forma de pagarlas. Para ti, esto es lo que sign
 
 **Si tienes pagado un periodo que acaba en 2027:** no tienes que hacer nada ahora. En diciembre te escribimos para confirmar hasta cuándo lo tienes pagado. El día 10 de tu último mes pagado te llega tu enlace, y desde el mes siguiente pagas la cuota nueva. El semestre ya no existe: entonces eliges mes, trimestre o año.
 
-**Si empezaste en octubre o noviembre de 2026:** pasas en enero, como quien paga cada mes. Si eliges trimestre o año, el keikogi lo pone el dojo.
+**Si empezaste en octubre o noviembre de 2026:** pasas en enero, como quien paga cada mes. Como ya entrenas con nosotros, no incluye keikogi de regalo: es solo para altas nuevas.
 
 **Si tienes entre 12 y 16 años y pagabas la cuota de adulto:** desde tu paso al sistema nuevo pagas la cuota hasta 16 años, que es más baja.
 
