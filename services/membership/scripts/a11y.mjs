@@ -308,7 +308,7 @@ async function panel(page, width) {
   await expectText(page, 'h1', 'Transición', 'the transition page');
   await page.$$eval('details.fix', (ds) => ds.forEach((d) => { d.open = true; }));
   await stop(page, 'transicion', width);
-  await expectText(page, '.top', 'Tesorero', 'the treasurer is shown as Tesorero');
+  await expectText(page, '.top .role', 'Admin', 'the header shows the role and no name');
   await page.goto(`${PANEL}/panel/registro`, { waitUntil: 'networkidle0' });
   await expectText(page, 'h1', 'No encontrado', 'Registro is the maintainer\'s only');
   await page.goto(`${PANEL}/__empty`, { waitUntil: 'networkidle0' });

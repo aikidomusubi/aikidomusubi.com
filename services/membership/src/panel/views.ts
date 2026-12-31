@@ -97,7 +97,7 @@ ${navLink('/panel/ayuda', 'Ayuda', 'help', s.tab === 'h')}
 </nav>` : '';
   const sheetLink = isSuper(s.user) && nav?.sheet
     ? `<a class="sheetlink" href="${esc(nav.sheet)}" target="_blank" rel="noopener noreferrer">${icon('sheet')}<span>Registro de socios</span><span class="sr"> (se abre en Google Sheets, en otra pestaña)</span></a>` : '';
-  const who = s.user ? `${sheetLink}<span class="who">${esc(s.user.name || s.user.email.split('@')[0])}${isSuper(s.user) ? ' <span class="role">Superadmin</span>' : ''}</span>
+  const who = s.user ? `${sheetLink}<span class="who"><span class="role">${isSuper(s.user) ? 'Superadmin' : 'Admin'}</span></span>
 <form method="post" action="/panel/salir"><input type="hidden" name="csrf" value="${esc(s.user.csrf)}"><button class="out" type="submit">Salir</button></form>` : '';
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -792,6 +792,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['31 de diciembre', 'Arriba a la derecha ya no sale tu nombre, solo tu papel: <b>Superadmin</b> o <b>Admin</b>.'],
   ['27 de diciembre', 'Quien ya es miembro y se inscribe con su enlace <b>durante enero</b>, aunque sea después del día 5, puede elegir cualquier cuota. La paga entera y cuenta <b>desde el 5 de enero</b> (desde el 1 si paga en efectivo), como si se hubiera inscrito a tiempo.'],
   ['27 de diciembre', 'Quien se inscribe en la web por primera vez <b>aparece solo</b> en el Registro de socios y en la app del dojo, unos minutos después. Si se parece a alguien que ya está, espera a que se revise. No le llega la invitación a la app hasta que dirección la envía desde su ficha.'],
   ['26 de diciembre', 'Nuevo en «Pendiente»: <b>Recibos devueltos</b>. Cada domiciliación que el banco no paga nos cuesta 3,50 €. La primera en 12 meses la asume el dojo; desde la segunda, un botón los <b>añade a su próximo pago y les escribe el correo</b>, y otro los deja a cargo del dojo. Los dos se pueden deshacer.'],

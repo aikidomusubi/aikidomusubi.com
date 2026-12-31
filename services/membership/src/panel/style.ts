@@ -181,7 +181,7 @@ code{font:.86em ui-monospace,Menlo,monospace;background:var(--greybg);border-rad
 .top .sheetlink{display:inline-flex;align-items:center;gap:.4rem;color:#fff;font-size:.82rem;text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:.35rem .6rem;min-height:36px}
 .top .sheetlink:hover{background:rgba(255,255,255,.1)}
 .top .sheetlink svg{width:17px;height:17px;flex:none}
-.top .role{font:700 .62rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--yellow);margin-left:.35rem}
+.top .role{font:700 .62rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--yellow)}
 .done-list{margin:0;padding:.9rem 1.1rem;font-size:.9rem;color:var(--ink)}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:sticky;top:1rem}
