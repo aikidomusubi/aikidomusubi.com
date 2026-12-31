@@ -66,6 +66,13 @@ name = "RL_FORMS"
 namespace_id = "1001"
 simple = { limit = 10, period = 60 }
 
+# One a minute for each key: sign-in codes, and the withdrawal notices that
+# match no membership or repeat one. In front of a daily count (src/http.ts).
+[[ratelimits]]
+name = "RL_ONCE"
+namespace_id = "1003"
+simple = { limit = 1, period = 60 }
+
 [env.live]
 name = "membership"
 routes = [{ pattern = "api.aikidomusubi.com", custom_domain = true }]
@@ -104,3 +111,7 @@ crons = ["0 8 * * *"]
 name = "RL_FORMS"
 namespace_id = "1002"
 simple = { limit = 10, period = 60 }
+[[env.live.ratelimits]]
+name = "RL_ONCE"
+namespace_id = "1004"
+simple = { limit = 1, period = 60 }

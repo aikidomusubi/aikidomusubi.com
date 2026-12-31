@@ -7,15 +7,17 @@
 // the list.
 //
 // THE CODE is kept only as a hash, for ten minutes, and allows five tries;
-// a new one is not sent while the last is less than a minute old, so the form
-// cannot be used to flood the dojo's inbox.
+// a new one is not sent while the last is less than a minute old, and there
+// are only so many a day: five from one network, twenty for one address. So
+// the form cannot be used to flood the dojo's inbox or use up the day's email,
+// and nobody gets more than a hundred guesses a day at an account.
 //
 // THE SESSION is a signed cookie naming a session id that must also exist in
 // KV: signing out deletes it, and removing an address from PANEL_USERS ends
 // every session it has, at the next page.
 import type { Env } from '../env.ts';
 import { randomId, sha256, sign, verify } from '../crypto.ts';
-import { limited, limitedFor } from '../http.ts';
+import { dailyCap, limited, limitedFor, tooSoon } from '../http.ts';
 import { B, render } from '../email/layout.ts';
 import { send } from '../email/send.ts';
 
@@ -32,6 +34,8 @@ const COOKIE = '__Host-cuotas';
 const SESSION_DAYS = 30;
 const CODE_MIN = 10;
 const TRIES = 5;
+const CODES_PER_NETWORK = 5;
+const CODES_PER_ADDRESS = 20;
 
 export const normEmail = (s: string) => s.trim().toLowerCase().slice(0, 254);
 
@@ -121,6 +125,11 @@ export async function sendCode(req: Request, env: Env, emailIn: string): Promise
   const key = await codeKey(email);
   const prev = await env.KV.get(key);
   if (prev && Date.now() - (JSON.parse(prev) as CodeRecord).at < 60_000) return;
+  if (await tooSoon(env, `code:${key}`)) return;
+  // The network first: one that has had its five cannot use up the address's.
+  const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
+  if (await dailyCap(env, `code-from:${await sha256(ip)}`, CODES_PER_NETWORK)) return;
+  if (await dailyCap(env, `code:${key}`, CODES_PER_ADDRESS)) return;
   const code = sixDigits();
   const salt = randomId(9);
   await env.KV.put(key, JSON.stringify({ h: await sha256(`${salt}:${code}`), salt, tries: 0, at: Date.now() } satisfies CodeRecord),

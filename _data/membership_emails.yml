@@ -14,6 +14,7 @@
 
 common:
   hello:      { es: "Hola, {name}:", ca: "Hola, {name}:", en: "Hello {name},", ja: "{name}様" }
+  hello_plain: { es: "Hola:", ca: "Hola:", en: "Hello,", ja: "こんにちは。" }
   footer:
     es: "Te escribimos porque tienes una cuota con nosotros. Para responder, contesta a este correo: llega a {reply}."
     ca: "T'escrivim perquè tens una quota amb nosaltres. Per respondre, contesta aquest correu: arriba a {reply}."

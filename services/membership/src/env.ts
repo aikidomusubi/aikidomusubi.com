@@ -7,6 +7,8 @@ export interface Env {
   // KV: KV allows a thousand writes a day on the free plan, and a limiter that
   // writes on every request is a way to use them up.
   RL_FORMS?: RateLimit;
+  // One a minute for each key: what must not be fired in bursts (src/http.ts).
+  RL_ONCE?: RateLimit;
 
   ENVIRONMENT: 'dev' | 'test' | 'live' | string;
   SITE_ORIGIN: string;
