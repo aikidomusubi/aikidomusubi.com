@@ -10,6 +10,14 @@
 #     bin/dev logs       follow both logs (Ctrl-C to stop following)
 #     bin/dev doctor     check the environment and say what is wrong
 #
+# EACH CHECKOUT RUNS ITS OWN. The main one and every git worktree see, count and
+# stop only the processes that run in that checkout. The port is
+# the one thing they share: the first server takes 4000, and in a second checkout
+# `start` runs gulp watch only, says who holds the port, and leaves it alone. To
+# run a second server, give it another port:
+#
+#     JEKYLL_PORT=4001 bin/dev start
+#
 # ---------------------------------------------------------------------------
 # WHY THIS EXISTS, and what it replaces.
 #
@@ -72,14 +80,61 @@ logfile() { echo "$RUN/$1.log"; }
 # `status` reported them stopped, which is the worst possible answer — it
 # invites you to start a second copy of something that is already up.
 #
-# pgrep against a pattern only this script produces cannot drift from reality,
-# and it also sees a server started by hand in another terminal, which a
-# pidfile never would.
-pattern() {
-  case "$1" in
-    jekyll) echo "jekyll serve --destination $DEST" ;;
-    gulp)   echo "gulp watch" ;;
+# Reading the table cannot drift from reality, and it also sees a server started
+# by hand in another terminal, which a pidfile never would.
+#
+# WHOSE PROCESS IT IS, IS WHICH CHECKOUT IT RUNS IN. `gulp watch` reads the same
+# in every one, so matching the words alone made a worktree report the main
+# checkout's watcher as its own, start none, and kill it on `stop`. Two ways to
+# tell, in this order:
+#
+#   - this script's server names its checkout: `--destination <checkout>/_dev`;
+#   - anything else is asked for its working directory, and belongs to the
+#     nearest folder above that holding `.git`. Nearest, because worktrees live
+#     inside the main checkout.
+#
+# THE SERVER'S WORKING DIRECTORY CANNOT BE TRUSTED: Jekyll changes into each
+# folder as it reads it, so halfway through a build it was seen in images/.
+# Asked by directory alone it would look stopped, and `stop` would miss it.
+#
+# THE MATCH IS ANCHORED AT THE START OF THE COMMAND LINE. `ps` lists every
+# command line, including the shell asking the question, so a plain substring
+# match finds anything that merely mentions "gulp watch" — reporting a dead
+# server as running, and killing that shell on `stop`.
+LSOF="$(command -v lsof || echo /usr/sbin/lsof)"
+
+# Prints "kind pid command" for every dev process on the machine.
+candidates() {
+  ps -Awwo pid=,command= 2>/dev/null | awk '
+    {
+      pid = $1
+      cmd = $0
+      sub(/^ *[0-9]+ +/, "", cmd)
+      sub(/ +$/, "", cmd)
+    }
+    cmd ~ /^([^ ]*\/)?(ruby[0-9.]* )?(([^ ]*\/)?bundle exec )?([^ ]*\/)?jekyll serve( |$)/ {
+      print "jekyll", pid, cmd
+    }
+    cmd ~ /^([^ ]*\/)?(node )?(([^ ]*\/)?(npm exec|npx) )?([^ ]*\/)?gulp(\.js)? watch( |$)/ {
+      print "gulp", pid, cmd
+    }
+    cmd ~ /^([^ ]*\/)?(node )?(([^ ]*\/)?(npm exec|npx) )?([^ ]*\/)?gulp(\.js)? (build|qa)( |$)/ {
+      print "build", pid, cmd
+    }'
+}
+
+# Both set DIR rather than print it: a $( ) is one more process.
+served_from() {
+  case "$1 " in
+    *"jekyll serve --destination "*"/_dev "*)
+      DIR="${1#*--destination }"; DIR="${DIR%/_dev*}"; return 0 ;;
   esac
+  return 1
+}
+
+checkout_above() {
+  DIR="$1"
+  while [ -n "$DIR" ] && [ ! -e "$DIR/.git" ]; do DIR="${DIR%/*}"; done
 }
 
 # ONE PASS OVER THE PROCESS TABLE, NOT ONE PER QUESTION.
@@ -88,34 +143,103 @@ pattern() {
 # UserPromptSubmit hook — on every message. Measured here with a load average
 # around 40: a single `pgrep` took 1.2 s and even `bash -c "exit 0"` took
 # 0.75 s, so the three pgreps the fast path used to do were most of a
-# four-second no-op. The table is read once and matched in the shell.
-# THE SNAPSHOT EXCLUDES THIS SCRIPT AND THE SHELL THAT LAUNCHED IT, and it has
-# to: `ps` lists every command line, including the one asking the question. Run
-# `bin/dev status` from a shell whose own command line happens to contain the
-# words "gulp watch" — which is what happens when anything greps for them — and
-# a plain substring match finds itself and reports a dead server as running.
-# That is worse than no check at all: it invites you to trust an environment
-# that is not there. pgrep avoids this by excluding itself; reading the table
-# by hand means doing it by hand.
-PS_SNAP=""
+# four-second no-op. The table is read once, `lsof` is asked once about all the
+# candidates together, and the rest is matched in the shell.
+OWN=""      # "kind pid command", this checkout's processes only
+SNAPPED=""
 snapshot() {
-  [ -n "$PS_SNAP" ] && return 0
-  PS_SNAP="$(ps -Ao pid=,command= 2>/dev/null \
-    | grep -v -e "^[[:space:]]*$$[[:space:]]" -e "^[[:space:]]*$PPID[[:space:]]")"
+  [ -n "$SNAPPED" ] && return 0
+  SNAPPED=1
+  OWN=""
+  local all kind pid cmd line ask="" mine=" "
+  all="$(candidates)"
+  [ -n "$all" ] || return 0
+  # -ef compares the folders themselves, so a symlink or a differently cased
+  # path to the same checkout still counts as it.
+  while read -r kind pid cmd; do
+    if served_from "$cmd"; then
+      [ "$DIR" -ef "$ROOT" ] && mine="$mine$pid "
+    else
+      ask="$ask,$pid"
+    fi
+  done <<<"$all"
+  [ -z "$ask" ] || while read -r line; do
+    case "$line" in
+      p*) pid="${line#p}" ;;
+      n*) checkout_above "${line#n}"; [ "$DIR" -ef "$ROOT" ] && mine="$mine$pid " ;;
+    esac
+  done <<<"$("$LSOF" -a -d cwd -Fpn -p "${ask#,}" 2>/dev/null)"
+  while read -r kind pid cmd; do
+    case "$mine" in *" $pid "*) OWN="$OWN$kind $pid $cmd"$'\n' ;; esac
+  done <<<"$all"
 }
 
+# A jekyll serving into _site is not this dev server; `stop` still ends it.
 alive() {
   snapshot
-  case "$PS_SNAP" in *"$(pattern "$1")"*) return 0 ;; *) return 1 ;; esac
+  local kind pid cmd
+  while read -r kind pid cmd; do
+    [ "$kind" = "$1" ] || continue
+    [ "$1" = jekyll ] || return 0
+    served_from "$cmd" && return 0
+  done <<<"$OWN"
+  return 1
 }
 
-building() {
+pids_of() {
   snapshot
-  case "$PS_SNAP" in *"gulp build"*|*"gulp qa"*) return 0 ;; *) return 1 ;; esac
+  local kind pid cmd
+  while read -r kind pid cmd; do
+    [ "$kind" = "$1" ] && echo "$pid"
+  done <<<"$OWN"
+}
+
+count_of() {
+  local n=0 pid
+  for pid in $(pids_of "$1"); do n=$((n + 1)); done
+  echo "$n"
+}
+
+building() { alive build; }
+
+# The port this checkout's server was started on, which need not be $PORT.
+running_port() {
+  snapshot
+  local kind pid cmd
+  while read -r kind pid cmd; do
+    [ "$kind" = jekyll ] && served_from "$cmd" || continue
+    case "$cmd" in
+      *"--port "*) cmd="${cmd##*--port }"; echo "${cmd%% *}"; return 0 ;;
+    esac
+  done <<<"$OWN"
+  return 1
+}
+
+# Whoever listens on the port, or a jekyll that has claimed it and is still
+# building: it opens the port only when the first build is done, half a minute in.
+port_holder() {
+  local pid
+  pid="$("$LSOF" -nP -t -iTCP:"$PORT" -sTCP:LISTEN 2>/dev/null | head -n 1)"
+  [ -n "$pid" ] || pid="$(candidates \
+    | awk -v want="--port $PORT " '$1 == "jekyll" && index($0 " ", want) { print $2; exit }')"
+  echo "$pid"
+}
+
+# Where a process of any checkout is running from, for the message below.
+where_is() {
+  DIR=""
+  served_from "$(ps -ww -o command= -p "$1" 2>/dev/null)" && return 0
+  checkout_above "$("$LSOF" -a -d cwd -Fn -p "$1" 2>/dev/null | sed -n 's/^n//p')"
+}
+
+port_taken_message() {
+  where_is "$1"
+  echo "${c_no}No server here:${c_off} port $PORT is taken by pid $1, running in ${DIR:-an unknown folder}."
+  echo "  To run a second one: JEKYLL_PORT=$((PORT + 1)) bin/dev start"
 }
 
 # After starting or stopping something the snapshot is stale and has to go.
-refresh() { PS_SNAP=""; }
+refresh() { SNAPPED=""; }
 
 start_one() {
   local name="$1"; shift
@@ -161,15 +285,18 @@ cmd_start() {
     return 0
   fi
 
-  local started=0
+  local started=0 holder=""
   alive jekyll || {
+    holder="$(port_holder)"
     # _config.dev.yml is layered on top for the server only; see the note in it.
     #
-    # --destination MUST STAY DIRECTLY AFTER `serve`: pattern() looks for those
+    # --destination MUST STAY DIRECTLY AFTER `serve`: alive() looks for those
     # words side by side. With another flag between them the running server is
     # not seen, and every start launches one more.
-    start_one jekyll bundle exec jekyll serve --destination "$DEST" \
-      --config _config.yml,_config.dev.yml --port "$PORT" --livereload-port 35729 && started=1
+    [ -n "$holder" ] || {
+      start_one jekyll bundle exec jekyll serve --destination "$DEST" \
+        --config _config.yml,_config.dev.yml --port "$PORT" --livereload-port 35729 && started=1
+    }
   }
   alive gulp || {
     start_one gulp npx gulp watch && started=1
@@ -181,19 +308,35 @@ cmd_start() {
 
   if [ -z "$quiet" ]; then
     cmd_status
+    [ -z "$holder" ] || return 1
   elif [ "$started" = "1" ]; then
-    echo "dev server started — bin/dev status"
+    # Exit 0 either way: this is the hook's path, and a taken port is not an
+    # error to raise on every message.
+    if [ -n "$holder" ]; then
+      echo "gulp watch started, no server: port $PORT is taken — bin/dev status"
+    else
+      echo "dev server started — bin/dev status"
+    fi
   fi
+  return 0
 }
 
+# Every process of this kind in this checkout, including one started by hand:
+# that collides just as badly.
 stop_one() {
-  local name="$1"
-  alive "$name" || return 0
-  pkill -f "$(pattern "$name")" 2>/dev/null
-  local n=0
+  local name="$1" pids n=0
   refresh
-  while alive "$name" && [ "$n" -lt 10 ]; do sleep 0.5; refresh; done
-  alive "$name" && pkill -9 -f "$(pattern "$name")" 2>/dev/null
+  pids="$(pids_of "$name")"
+  [ -n "$pids" ] || return 0
+  kill $pids 2>/dev/null
+  while [ "$n" -lt 10 ]; do
+    sleep 0.5
+    refresh
+    pids="$(pids_of "$name")"
+    [ -n "$pids" ] || return 0
+    n=$((n + 1))
+  done
+  kill -9 $pids 2>/dev/null
   return 0
 }
 
@@ -201,32 +344,36 @@ cmd_stop() {
   rm -f "$RUN/ok"
   stop_one jekyll
   stop_one gulp
-  # A server started by hand, or one left from before this script existed,
-  # collides just as badly. Catch those too.
-  pkill -f "jekyll serve" 2>/dev/null
-  pkill -f "gulp watch"   2>/dev/null
-  sleep 1
   echo "stopped"
 }
 
+# A restart keeps the port the server was on, unless one is asked for.
+cmd_restart() {
+  local was
+  was="$(running_port)" && [ -z "${JEKYLL_PORT:-}" ] && PORT="$was"
+  cmd_stop
+  cmd_start
+}
+
 cmd_status() {
-  local j g
+  local j g port holder=""
+  refresh
+  snapshot
+  port="$(running_port)" || port="$PORT"
   alive jekyll && j="${c_ok}running${c_off}" || j="${c_no}stopped${c_off}"
   alive gulp   && g="${c_ok}running${c_off}" || g="${c_no}stopped${c_off}"
-  echo "  jekyll serve   $j   ${c_dim}http://localhost:$PORT  ->  _dev/${c_off}"
+  echo "  jekyll serve   $j   ${c_dim}http://localhost:$port  ->  _dev/${c_off}"
   echo "  gulp watch     $g   ${c_dim}styles/ and scripts/ only${c_off}"
   echo "  ${c_dim}logs: .dev/jekyll.log  .dev/gulp.log     bin/dev logs${c_off}"
+  alive jekyll || holder="$(port_holder)"
+  [ -z "$holder" ] || port_taken_message "$holder"
   # Counted per process, not as one total. `npx gulp watch` legitimately shows
   # up twice — npm's wrapper and gulp itself — so a bare count of everything
   # matching reads three as a stray when three is normal. What is actually
   # wrong is two SERVERS, which is the thing that used to stack.
   local nj ng
-  # `pgrep -c` is a Linux extension and macOS does not have it: it prints a
-  # usage message to stderr and nothing to stdout, so the count came back empty
-  # and the comparison below errored. Counting the lines works on both.
-  snapshot
-  nj="$(printf '%s\n' "$PS_SNAP" | grep -c 'jekyll serve')"
-  ng="$(printf '%s\n' "$PS_SNAP" | grep -c 'gulp watch')"
+  nj="$(count_of jekyll)"
+  ng="$(count_of gulp)"
   if [ "$nj" -gt 1 ] || [ "$ng" -gt 2 ]; then
     echo "  ${c_no}stacked: $nj jekyll, $ng gulp — bin/dev stop, then bin/dev start${c_off}"
   fi
@@ -265,8 +412,11 @@ cmd_doctor() {
   else echo "${c_no}NOT ignored${c_off} — add _dev/ and .dev/ to .gitignore"; bad=1; fi
 
   printf '  %-34s' "port $PORT free or ours"
-  if alive jekyll || ! lsof -ti ":$PORT" >/dev/null 2>&1; then echo "${c_ok}ok${c_off}"
-  else echo "${c_no}in use by something else${c_off} — lsof -ti :$PORT"; bad=1; fi
+  local holder=""
+  alive jekyll || holder="$(port_holder)"
+  if [ -z "$holder" ]; then echo "${c_ok}ok${c_off}"
+  else where_is "$holder"
+       echo "${c_no}in use by pid $holder${c_off} in ${DIR:-an unknown folder}"; bad=1; fi
 
   printf '  %-34s' "committed CSS is the purged one"
   if (cd "$ROOT" && git diff --quiet -- styles/all.min.css 2>/dev/null); then echo "${c_ok}ok${c_off}"
@@ -280,7 +430,7 @@ cmd_doctor() {
 case "${1:-status}" in
   start)   cmd_start "${2:-}" ;;
   stop)    cmd_stop ;;
-  restart) cmd_stop; cmd_start ;;
+  restart) cmd_restart ;;
   status)  cmd_status ;;
   logs)    cmd_logs ;;
   doctor)  cmd_doctor ;;
