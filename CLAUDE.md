@@ -196,6 +196,13 @@ bin/dev stop
 bin/dev doctor     # check the environment and say what is wrong
 ```
 
+**Each checkout runs its own.** `bin/dev` in the main checkout or in a git
+worktree sees, counts and stops only the processes running in that checkout. The
+first server takes port 4000; elsewhere `start` runs gulp watch only and says who
+holds it, and `JEKYLL_PORT=4001 bin/dev start` runs a second server. **Do not
+identify a server by its working directory**: Jekyll changes it as it reads the
+source, so `bin/dev` reads the server's `--destination` instead.
+
 **The dev server writes to `_dev`, never to `_site`.** That is the whole point
 of it and it is not a preference: `jekyll serve` rewrites its destination as it
 watches, `npx gulp build` wipes and rewrites the same directory, and run
