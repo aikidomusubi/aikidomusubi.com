@@ -111,10 +111,10 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
   const inv = sub.latest_invoice && typeof sub.latest_invoice !== 'string' ? sub.latest_invoice : null;
   const todayAmount = inv ? inv.amount_due / 100 : null;
   const now = Date.now();
-  const under14 = metaMembers(meta).some((m) => {
+  const under18 = metaMembers(meta).some((m) => {
     if (!m.bym) return false;
     const [y, mo] = m.bym.split('-').map(Number);
-    return Pricing.minAge(y, mo, now) < 14;
+    return Pricing.minAge(y, mo, now) < 18;
   });
   const keikogi = slots(meta.keikogi_due).length;
   const scVenues = [...new Set(metaMembers(meta).filter((m) => m.rate === 'sc' && m.venue).map((m) => m.venue!))];
@@ -123,7 +123,7 @@ export async function welcome(env: Env, st: Stripe, id: string, processing: bool
   if (ctx) {
     await member.confirmation(ctx, {
       people, period, signupMs, anchorMs: anchor, todayAmount, method: method(sub), processing,
-      under14, keikogi, scVenues, withdrawBy: Date.parse(meta.withdraw_by + 'T12:00:00Z'), termsVersion: meta.terms_version,
+      under18, keikogi, scVenues, withdrawBy: Date.parse(meta.withdraw_by + 'T12:00:00Z'), termsVersion: meta.terms_version,
       invited: !!meta.invite_id, graceMs: grace,
       ...(cash && inv ? { cashFirstBy: payByMs(inv) } : {})
     });

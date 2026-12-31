@@ -131,7 +131,7 @@ describe('emails', () => {
         { slot: 3, name: 'Lía García', cat: 'youth', rate: 'general', kind: 'family', venue: null, sc: null, bym: '2014-03', amount: 30 }
       ],
       period: 'quarterly', signupMs: Date.parse('2027-01-20T17:04:00Z'), anchorMs: Date.parse('2027-02-05T08:00:00Z'),
-      todayAmount: 30.99, method: { type: 'sepa_debit', last4: '3000' }, processing: true, under14: true, keikogi: 3,
+      todayAmount: 30.99, method: { type: 'sepa_debit', last4: '3000' }, processing: true, under18: true, keikogi: 3,
       scVenues: [], withdrawBy: Date.parse('2027-02-03T12:00:00Z'), termsVersion: '2027-01'
     });
     const m = outbox[0];
@@ -149,7 +149,7 @@ describe('emails', () => {
     const base = {
       people: [{ slot: 1, name: 'Ana García', cat: 'adult' as const, rate: 'general' as const, kind: 'full' as const, venue: null, sc: null, bym: null, amount: 53 }],
       period: 'monthly' as const, signupMs: Date.parse('2026-12-17T17:04:00Z'), anchorMs: Date.parse('2027-01-05T08:00:00Z'),
-      todayAmount: 0, method: { type: 'card' as const, last4: '4242' }, processing: false, under14: true, keikogi: 0,
+      todayAmount: 0, method: { type: 'card' as const, last4: '4242' }, processing: false, under18: true, keikogi: 0,
       scVenues: [], withdrawBy: Date.parse('2026-12-31T12:00:00Z'), termsVersion: '2027-01'
     };
     const ctx = { env, lang: 'es' as const, to: 'ana@example.com', toName: 'Ana', hello: 'Ana' };
@@ -273,7 +273,7 @@ describe('an invited member who signs up around the first of January', () => {
     for (const lang of ['es', 'ca', 'en', 'ja'] as const) for (const cash of [false, true]) {
       await member.confirmation({ env: testEnv(), lang, to: 'x@example.com', toName: 'X', hello: 'X' }, {
         people: [{ slot: 1, name: 'X Y', cat: 'adult', rate: 'general', kind: 'full', venue: null, sc: null, bym: null, amount: 99 }], period: 'quarterly',
-        signupMs: Date.parse('2027-01-12T12:00:00Z'), anchorMs: Date.parse('2027-04-05T08:00:00Z'), todayAmount: 99, method: { type: 'card', last4: '4242' }, processing: false, under14: false, keikogi: 0,
+        signupMs: Date.parse('2027-01-12T12:00:00Z'), anchorMs: Date.parse('2027-04-05T08:00:00Z'), todayAmount: 99, method: { type: 'card', last4: '4242' }, processing: false, under18: false, keikogi: 0,
         scVenues: [], withdrawBy: Date.parse('2027-01-26T12:00:00Z'), termsVersion: '2027-01.3', invited: true, graceMs: Date.parse(cash ? '2027-01-01T08:00:00Z' : '2027-01-05T08:00:00Z'), ...(cash ? { cashFirstBy: Date.parse('2027-01-17T12:00:00Z') } : {}) });
     }
     for (const m of outbox) expect(m.subject + m.text).not.toMatch(/[{}]|undefined|NaN/);

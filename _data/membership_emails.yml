@@ -64,10 +64,10 @@ confirmation:
     en: "Bring the <b>signed enrolment form</b> to the dojo, one per person, and the image release. They are on the <a href=\"{resources}\">Resources</a> page."
     ja: "<b>署名した入会申込書</b>（お一人につき1枚）と肖像使用の同意書を道場にお持ちください。書類は<a href=\"{resources}\">資料</a>ページにあります。"
   todo_minor:
-    es: "Para menores de 14, también la autorización para menores, firmada por madre, padre, tutora o tutor."
-    ca: "Per a menors de 14, també l'autorització per a menors, signada per la mare, el pare, la tutora o el tutor."
-    en: "For anyone under 14, also the consent for minors, signed by a parent or guardian."
-    ja: "14歳未満の方は、保護者が署名した保護者同意書もお持ちください。"
+    es: "Para menores de 18, también la autorización para menores, firmada por madre, padre, tutora o tutor."
+    ca: "Per a menors de 18, també l'autorització per a menors, signada per la mare, el pare, la tutora o el tutor."
+    en: "For anyone under 18, also the consent for minors, signed by a parent or guardian."
+    ja: "18歳未満の方は、保護者が署名した保護者同意書もお持ちください。"
   keikogi:
     es: "Los <b>{n} keikogi</b> de regalo te esperan en el dojo cuando se haya cobrado la primera cuota completa, el {date}, y hayan pasado los 14 días para desistir. Te escribiremos."
     ca: "Els <b>{n} keikogi</b> de regal t'esperen al dojo quan s'hagi cobrat la primera quota completa, el {date}, i hagin passat els 14 dies per desistir. T'escriurem."

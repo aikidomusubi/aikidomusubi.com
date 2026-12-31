@@ -35,7 +35,7 @@ const link = (ctx: Ctx, kind: string) => {
 // ---------------------------------------------------------------------------
 export async function confirmation(ctx: Ctx, o: {
   people: Priced[]; period: PeriodId; signupMs: number; anchorMs: number; todayAmount: number | null;
-  method: Method | null; processing: boolean; under14: boolean; keikogi: number; scVenues: string[];
+  method: Method | null; processing: boolean; under18: boolean; keikogi: number; scVenues: string[];
   withdrawBy: number; termsVersion: string;
   // A cash signup: the last day for the first payment. Its dates read "pay
   // by" rather than "charged on", and the method line says how cash works.
@@ -57,7 +57,7 @@ export async function confirmation(ctx: Ctx, o: {
   // invite page itself says is not needed.
   const todo: Block[] = [
     ...(o.invited ? [] : [B.p(t(c.todo, L, { resources: esc(url('resources', L, true, ctx.env.SITE_ORIGIN)) }))]),
-    ...(o.under14 && !o.invited ? [B.p(esc(t(c.todo_minor, L)))] : []),
+    ...(o.under18 && !o.invited ? [B.p(esc(t(c.todo_minor, L)))] : []),
     ...(o.keikogi ? [B.p(t(c.keikogi, L, { n: o.keikogi, date: date(o.anchorMs, L) }))] : []),
     ...o.scVenues.map((v) => B.p(esc(t(c.sc_note, L, { venue: venueName(v, L) })))),
   ];
