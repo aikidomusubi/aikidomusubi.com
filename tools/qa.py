@@ -685,6 +685,30 @@ def check_a11y_rendered():
             fail('a11y (rendered, axe)', l.replace('FAIL ', ''))
 
 
+def check_one_line():
+    """A label is one line at phone widths, on every page, in four languages.
+
+    Titles and sentences may wrap; buttons, menu items, tabs, chips and small
+    spaced-out labels may not, and two buttons that sit side by side stay so.
+    Juanma's rule (31 December 2026), and the reason it is measured and not
+    remembered: a new font or a longer translation breaks it silently.
+    """
+    pkg = os.path.join('services', 'membership')
+    if not os.path.isdir(os.path.join(pkg, 'node_modules', 'puppeteer-core')):
+        warn('one-line labels not checked', 'run `npm install` in services/membership')
+        return
+    try:
+        r = subprocess.run(['node', 'scripts/one-line.mjs', os.path.abspath(SITE)], cwd=pkg,
+                           capture_output=True, text=True, timeout=600)
+    except Exception as e:  # noqa: BLE001 — a tool failure is a warning, not a verdict
+        warn('one-line labels not checked', str(e))
+        return
+    if r.returncode != 0:
+        lines = [l.strip() for l in r.stdout.splitlines() if l.startswith('FAIL')]
+        for l in lines[:15] or [(r.stdout + r.stderr).strip()[-200:]]:
+            fail('one-line label', l.replace('FAIL ', ''))
+
+
 def check_a11y(pages):
     found = Counter()
     for p, raw in pages:
@@ -981,6 +1005,7 @@ def main():
     check_fee_descriptions(pages)
     check_a11y(pages)
     check_a11y_rendered()
+    check_one_line()
     check_seo(pages)
     check_build_output()
     check_redirects()

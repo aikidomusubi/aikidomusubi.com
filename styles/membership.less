@@ -452,7 +452,10 @@
     letter-spacing: .06em;
     text-transform: uppercase;
     cursor: pointer;
+    @media (max-width: @bp-sm - .02px) { padding: .8rem 1rem; font-size: .86rem; letter-spacing: .02em; }
     &::after { content: "→"; }
+    // No room for the arrow on the narrowest phones; the words matter more.
+    @media (max-width: 359.98px) { padding: .8rem .5rem; font-size: .8rem; letter-spacing: 0; &::after { content: none; } }
     &:hover { background: lighten(@Black, 14%); }
     &:focus-visible { .su-focus; }
     &:disabled { opacity: .7; cursor: progress; }

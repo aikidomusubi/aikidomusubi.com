@@ -90,6 +90,17 @@
   overflow-wrap: anywhere;
 }
 
+@media (max-width: @bp-sm - .02px) {
+  .ct-row { gap: .7rem; padding: .9rem .75rem; }
+  .ct-l { letter-spacing: 0; }
+  .ct-v { font-size: .95rem; }
+}
+@media (max-width: 359.98px) {
+  .ct-row { gap: .55rem; padding: .85rem .6rem; }
+  .ct-i { width: 2.25rem; height: 2.25rem; }
+  .ct-v { font-size: .88rem; }
+}
+
 // ---- social, deliberately quieter -----------------------------------------
 .ct-social {
   display: flex;

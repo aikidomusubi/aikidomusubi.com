@@ -100,7 +100,14 @@ the script, not to a list somewhere.
 11. **Build hygiene** — no `.less` or unminified `.js` in `_site`.
 12. **Dead CSS** (informational) — classes with no matching markup anywhere.
 13. **Page weight** (informational) — gzipped total and render-blocking bytes.
-14. **`last_modified`** (asks, does not assert) — it can see the source changed;
+14. **One-line labels** — at 320, 360 and 390px, on every page in the four
+    languages, no button, menu item, tab, chip or small spaced-out label runs
+    to two lines, and buttons that are side by side on a desktop stay so.
+    Titles and sentences may wrap; a title that is styled like a label says so
+    with `data-wraps`. The fix is, in order: tighter tracking or padding on the
+    phone, a column instead of a row, then shorter words. The panel's walk in
+    check 9 applies the same rule (`services/membership/scripts/one-line*.mjs`).
+15. **`last_modified`** (asks, does not assert) — it can see the source changed;
     it cannot see whether the *rendered* page did. Most large diffs here are
     refactors that move content into a layout and render identically. Bump only
     where the reader would notice.

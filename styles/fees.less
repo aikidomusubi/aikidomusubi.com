@@ -582,6 +582,14 @@
     text-transform: uppercase;
     color: lighten(@Dark, 18%);
     border-bottom-width: 2px;
+    white-space: nowrap;
+  }
+
+  // On a phone the headings give their spare room back to the names.
+  @media (max-width: @bp-sm - .02px) {
+    th, td { padding-left: .3rem; padding-right: .3rem; }
+    td { white-space: nowrap; }
+    thead th { font-size: .66rem; letter-spacing: 0; }
   }
 
   tbody th[scope="row"] {

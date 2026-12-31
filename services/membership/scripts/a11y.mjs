@@ -31,6 +31,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { createRequire } from 'node:module';
 import puppeteer from 'puppeteer-core';
+import { broken, WIDTHS } from './one-line-page.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -118,9 +119,26 @@ async function audit(page, label) {
   }
 }
 
+// On a phone, every button and tag of the panel stays on one line.
+async function oneLine(page, name, width) {
+  if (width > 400) return;
+  const was = page.viewport();
+  for (const w of WIDTHS) {
+    await page.setViewport({ ...was, width: w });
+    for (const f of (await page.evaluate(broken)).wraps) {
+      const key = `one-line|${f.what}|${f.text}`;
+      if (seen.has(key)) continue;
+      seen.add(key); failures++;
+      console.log(`  FAIL /panel/${name} @${w}: two lines: «${f.text}» ${f.what}`);
+    }
+  }
+  await page.setViewport(was);
+}
+
 // One stop in the panel: audited, checked for sideways scroll, photographed.
 async function stop(page, name, width) {
   await audit(page, `/panel/${name} @${width}`);
+  await oneLine(page, name, width);
   if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) {
     failures++; console.log(`  FAIL /panel/${name} @${width}: the page scrolls sideways`);
   }
@@ -162,7 +180,15 @@ async function panel(page, width) {
   await submit(page, 'form button[type=submit]');
   await expectText(page, 'h1', 'Buen', 'the code form');
   await stop(page, 'pendiente', width);
-  await submit(page, '[aria-labelledby=g-paper] .task form button[type=submit]');
+  // Pendiente's other two arrangements, each with the same lines to press, and back.
+  const lines = () => page.$$eval('li.task form, li.task a.btn', (x) => x.length);
+  const here = await lines();
+  for (const v of ['urgencia', 'persona', 'lugar']) {
+    await page.goto(`${PANEL}/panel/?vista=${v}`, { waitUntil: 'networkidle0' });
+    if ((await lines()) !== here) throw new Error(`the ${v} view does not offer the same buttons`);
+    await stop(page, `pendiente-${v}`, width);
+  }
+  await submit(page, 'li.task[data-k=paper] form button[type=submit]');
   await expectText(page, '.toast', 'recibida', 'pressing Recibida');
   await stop(page, 'pendiente-hecho', width);
   // The keikogi's two steps: ordered keeps it on the list, with a mark.
@@ -170,7 +196,7 @@ async function panel(page, width) {
   await expectText(page, '.toast', 'pedido. Sigue aquí', 'pressing Pedido');
   await submit(page, '.toast form button');
   await expectText(page, '.toast', 'vuelve a estar por pedir', 'undoing Pedido');
-  await submit(page, '[aria-labelledby=g-paper] .task form button[type=submit]');
+  await submit(page, 'li.task[data-k=paper] form button[type=submit]');
   await submit(page, '.toast form button');
   await expectText(page, '.toast', 'Deshecho', 'pressing Deshacer');
   // The cash: what to take to the bank, Ingresado, and back from "Hecho hace poco".
@@ -278,8 +304,8 @@ async function panel(page, width) {
   await stop(page, 'familia-efectivo', width);
   // A returned debit: asked about on Pendiente, confirmed with its amounts, and on the family's page.
   await page.goto(`${PANEL}/panel/`, { waitUntil: 'networkidle0' });
-  await expectText(page, '[aria-labelledby=g-debit]', 'Lo asume el dojo', 'the returned debits');
-  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('[aria-labelledby=g-debit] a.btn')]);
+  await expectText(page, '[aria-labelledby=g-decide]', 'Lo asume el dojo', 'the returned debits');
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('li.task[data-k=debit] a.btn')]);
   await expectText(page, 'h1', '3,50', 'the returned debit confirmation');
   await stop(page, 'recibo-devuelto', width);
   await submit(page, '.sheet form button[type=submit]');

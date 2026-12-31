@@ -178,6 +178,12 @@ main {
   color: @White;
 
   @media (max-width: @bp-md - .02px) { grid-template-columns: 1fr 1fr; }
+  @media (max-width: @bp-sm - .02px) {
+    grid-template-columns: 1fr;
+    > div { padding: .8rem 1rem; border-left: 0 !important; }
+    > div + div { border-top: 1px solid fade(@White, 12%) !important; }
+    span { letter-spacing: .05em !important; }
+  }
 
   > div {
     padding: 1.15rem 1rem;
@@ -832,6 +838,14 @@ main {
   .lo-gal .t3 { grid-column: 1; grid-row: 3; }
   .lo-gal .t4 { grid-column: 2; grid-row: 3; }
   .lo-gal .t5 { display: none; }
+}
+
+// A caption is one line, so on a small phone every photograph takes the width.
+@media (max-width: @bp-sm - .02px) {
+  .lo-gal { grid-template-columns: 1fr !important; grid-template-rows: 15rem 11rem 11rem 11rem !important; }
+  .lo-gal .t1, .lo-gal .t2, .lo-gal .t3, .lo-gal .t4 { grid-column: 1; }
+  .lo-gal .t3 { grid-row: 3; }
+  .lo-gal .t4 { grid-row: 4; }
 }
 
 // ---------------------------------------------------------------------------
