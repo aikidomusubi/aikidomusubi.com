@@ -907,10 +907,10 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-01-11"
     type: change
@@ -926,29 +926,21 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-01-13"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-01-18"
     type: change
@@ -964,29 +956,21 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-01-20"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-01-25"
     type: change
@@ -1002,29 +986,21 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-01-27"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-02-01"
     type: change
@@ -1040,10 +1016,10 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-02-02"
     type: change
@@ -1065,23 +1041,15 @@ entries:
       ja: "火・木曜18:30の稽古は、当面の間ジョアン・マネル モリナが指導します。"
 
   - date: "2027-02-03"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-02-04"
     type: change
@@ -1116,10 +1084,10 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-02-09"
     type: change
@@ -1141,23 +1109,15 @@ entries:
       ja: "火・木曜18:30の稽古は、当面の間ジョアン・マネル モリナが指導します。"
 
   - date: "2027-02-10"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-02-11"
     type: change
@@ -1192,10 +1152,10 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-02-16"
     type: change
@@ -1217,23 +1177,15 @@ entries:
       ja: "火・木曜18:30の稽古は、当面の間ジョアン・マネル モリナが指導します。"
 
   - date: "2027-02-17"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-02-18"
     type: change
@@ -1268,10 +1220,10 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-02-23"
     type: change
@@ -1293,23 +1245,15 @@ entries:
       ja: "火・木曜18:30の稽古は、当面の間ジョアン・マネル モリナが指導します。"
 
   - date: "2027-02-24"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-02-25"
     type: change
@@ -1344,10 +1288,10 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-03-02"
     type: change
@@ -1369,23 +1313,15 @@ entries:
       ja: "火・木曜18:30の稽古は、当面の間ジョアン・マネル モリナが指導します。"
 
   - date: "2027-03-03"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-03-04"
     type: change
@@ -1420,10 +1356,10 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-03-09"
     type: change
@@ -1445,23 +1381,15 @@ entries:
       ja: "火・木曜18:30の稽古は、当面の間ジョアン・マネル モリナが指導します。"
 
   - date: "2027-03-10"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-03-11"
     type: change
@@ -1496,10 +1424,10 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-03-16"
     type: change
@@ -1521,23 +1449,15 @@ entries:
       ja: "火・木曜18:30の稽古は、当面の間ジョアン・マネル モリナが指導します。"
 
   - date: "2027-03-17"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-03-18"
     type: change
@@ -1572,10 +1492,10 @@ entries:
       en: "Class with J. M. Pérez"
       ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "La clase de lunes en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
+      ca: "La classe de dilluns a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
+      en: "The Monday class at Marina-Besòs, taught for now by J. M. Pérez."
+      ja: "マリナ・バゾスの月曜の稽古は、当面の間フアンマ ペレスが指導します。"
 
   - date: "2027-03-23"
     type: change
@@ -1597,23 +1517,15 @@ entries:
       ja: "火・木曜18:30の稽古は、当面の間ジョアン・マネル モリナが指導します。"
 
   - date: "2027-03-24"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-03-25"
     type: change
@@ -1654,23 +1566,15 @@ entries:
       ja: "火・木曜18:30の稽古は、当面の間ジョアン・マネル モリナが指導します。"
 
   - date: "2027-03-31"
-    type: change
+    type: cancellation
     routine: true
     location: sant-adria
     affects: { category: aikido, start: "18:30" }
-    start: "18:30"
-    end:   "19:30"
-    instructors: [perez]
-    title:
-      es: "Clase con J. M. Pérez"
-      ca: "Classe amb J. M. Pérez"
-      en: "Class with J. M. Pérez"
-      ja: "稽古（フアンマ ペレス）"
     note:
-      es: "La clase de lunes y miércoles en Marina-Besòs, temporalmente a cargo de J. M. Pérez."
-      ca: "La classe de dilluns i dimecres a Marina-Besòs, temporalment a càrrec de J. M. Pérez."
-      en: "The Monday and Wednesday class at Marina-Besòs, taught for now by J. M. Pérez."
-      ja: "マリナ・バゾスの月・水曜の稽古は、当面の間フアンマ ペレスが指導します。"
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   # -------------------------------------------------------------------------
   # Monday 7 December: no iaijutsu
@@ -3314,6 +3218,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-04-07"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-04-12"
     type: cancellation
     routine: true
@@ -3335,6 +3250,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-04-14"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-04-19"
     type: cancellation
@@ -3358,6 +3284,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-04-21"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-04-26"
     type: cancellation
     routine: true
@@ -3379,6 +3316,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-04-28"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-05-03"
     type: cancellation
@@ -3402,6 +3350,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-05-05"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-05-10"
     type: cancellation
     routine: true
@@ -3423,6 +3382,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-05-12"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-05-17"
     type: cancellation
@@ -3446,6 +3416,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-05-19"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-05-24"
     type: cancellation
     routine: true
@@ -3467,6 +3448,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-05-26"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-05-31"
     type: cancellation
@@ -3490,6 +3482,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-06-02"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-06-07"
     type: cancellation
     routine: true
@@ -3511,6 +3514,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-06-09"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-06-14"
     type: cancellation
@@ -3534,6 +3548,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-06-16"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-06-21"
     type: cancellation
     routine: true
@@ -3555,6 +3580,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-06-23"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-06-28"
     type: cancellation
@@ -3578,6 +3614,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-06-30"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-07-05"
     type: cancellation
     routine: true
@@ -3599,6 +3646,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-07-07"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-07-12"
     type: cancellation
@@ -3622,6 +3680,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-07-14"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-07-19"
     type: cancellation
     routine: true
@@ -3643,6 +3712,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-07-21"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-07-26"
     type: cancellation
@@ -3666,6 +3746,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-07-28"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-09-01"
     type: cancellation
     routine: true
@@ -3676,6 +3767,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-09-01"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-09-06"
     type: cancellation
@@ -3699,6 +3801,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-09-08"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-09-13"
     type: cancellation
     routine: true
@@ -3720,6 +3833,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-09-15"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-09-20"
     type: cancellation
@@ -3743,6 +3867,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-09-22"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-09-27"
     type: cancellation
     routine: true
@@ -3764,6 +3899,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-09-29"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-10-04"
     type: cancellation
@@ -3787,6 +3933,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-10-06"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-10-11"
     type: cancellation
     routine: true
@@ -3808,6 +3965,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-10-13"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-10-18"
     type: cancellation
@@ -3831,6 +3999,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-10-20"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-10-25"
     type: cancellation
     routine: true
@@ -3853,6 +4032,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-10-27"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-11-03"
     type: cancellation
     routine: true
@@ -3863,6 +4053,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-11-03"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-11-08"
     type: cancellation
@@ -3886,6 +4087,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-11-10"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-11-15"
     type: cancellation
     routine: true
@@ -3907,6 +4119,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-11-17"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-11-22"
     type: cancellation
@@ -3930,6 +4153,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-11-24"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-11-29"
     type: cancellation
     routine: true
@@ -3951,6 +4185,17 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-12-01"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
 
   - date: "2027-12-06"
     type: cancellation
@@ -3985,6 +4230,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-12-15"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-12-20"
     type: cancellation
     routine: true
@@ -4007,6 +4263,17 @@ entries:
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
 
+  - date: "2027-12-22"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
+
   - date: "2027-12-27"
     type: cancellation
     routine: true
@@ -4028,3 +4295,14 @@ entries:
       en: "Classes at the UB are suspended until further notice."
       ja: "バルセロナ大学の稽古は、当面の間お休みです。"
     location: ub
+
+  - date: "2027-12-29"
+    type: cancellation
+    routine: true
+    location: sant-adria
+    affects: { category: aikido, start: "18:30" }
+    note:
+      es: "Clases de los miércoles en Marina-Besòs suspendidas hasta nuevo aviso."
+      ca: "Classes dels dimecres a Marina-Besòs suspeses fins a nou avís."
+      en: "Wednesday classes at Marina-Besòs are suspended until further notice."
+      ja: "マリナ・バゾスの水曜の稽古は、当面の間お休みです。"
