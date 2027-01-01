@@ -332,7 +332,7 @@ classes:
 
   - { category: iaijutsu, location: musubi,     level: all,       days: [mon],      start: "20:00", end: "21:30", instructor: zafra }
   # Added January 2027. No `instructor`: the site shows names for aikido only.
-  - { category: iaijutsu, location: musubi,     level: all,       days: [fri],      start: "17:30", end: "19:00" }
+  - { category: iaijutsu, location: musubi,     level: all,       days: [fri],      start: "17:30", end: "19:00", instructor: zafra }
   # THE MONTHLY SATURDAY IAIJUTSU SESSION IS NOT HERE, AND THAT IS DELIBERATE.
   #
   # It used to sit here as `frequency: monthly`, which kept it out of the
