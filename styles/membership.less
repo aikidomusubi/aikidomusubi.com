@@ -83,11 +83,10 @@
       display: inline-grid;
       place-items: center;
       flex: none;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 2px solid currentColor;     // 1.5px drew a ragged ring
-      font-size: .875rem;
+      width: 2rem;
+      height: 2rem;
+      border: 2px solid currentColor;
+      font-size: 1.125rem;
       line-height: 1;
       font-variant-numeric: lining-nums tabular-nums;
     }
@@ -103,6 +102,10 @@
       color: @Black;
       font-weight: 700;
       border-bottom-color: @Black;
+    }
+    li.is-current .su-step-n {
+      background: @Yellow;
+      border-color: @Yellow;
     }
     @media (max-width: (@bp-sm - 1)) {
       li { flex: none; }
@@ -728,22 +731,14 @@ html:has(.su), html:has(.mb-form) {
     li {
       counter-increment: h;
       display: grid;
-      grid-template-columns: 2.2rem 1fr;
+      grid-template-columns: 2rem 1fr;
       gap: .7rem;
       margin: 0 0 1rem;
       font-size: .875rem;
       line-height: 1.55;
       &::before {
+        .mn-step();
         content: counter(h);
-        .Jost; .bold;
-        display: grid;
-        place-items: center;
-        width: 1.9rem;
-        height: 1.9rem;
-        border-radius: 50%;
-        background: @Yellow;
-        color: @Black;
-        font-size: .875rem;
       }
     }
   }

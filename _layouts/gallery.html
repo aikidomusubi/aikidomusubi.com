@@ -80,10 +80,7 @@
     </fieldset>
 
     {%- comment -%}
-      The years, as a rule rather than as pills. Seventeen pilled years ran to
-      two rows and took more room than the other two filters together, and the
-      pill chrome gave 2008 — two posts — the same weight as 2024's ninety-six.
-      Same radios, same behaviour, one row.
+      The years, as chips like the other two filters.
     {%- endcomment -%}
     <fieldset class="gx-filter gx-filter-years">
       <legend>{{ G.ui.when[L] }}</legend>
@@ -92,7 +89,6 @@
           <input type="radio" name="year" value="all" checked>
           <span>{{ G.ui.all[L] }}</span>
         </label>
-        <span class="gx-rail-sep" aria-hidden="true"></span>
         {%- for y in year_list -%}
         {%- if y != '' -%}
         <label class="gx-year">

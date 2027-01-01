@@ -124,39 +124,29 @@
   }
 }
 
-// ---- the year rail ---------------------------------------------------------
-// Same radios as before, without the pill chrome: a single rule of years with
-// the active one underlined in @Yellow. Seventeen pills wrapped to two rows and
-// weighed every year the same, which is misleading when 2008 holds two posts
-// and 2024 holds ninety-six.
+// ---- the years -------------------------------------------------------------
+// Chips like the filters above them. From a tablet up they wrap; on a phone
+// eighteen years would be five rows between the filters and the pictures, so
+// there they stay on one line that scrolls sideways.
 .gx-filter-years { flex: 1 1 100%; }
 
 .gx-rail {
   display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 0;
-  overflow-x: auto;
-  border-top: 1px solid fadeout(@Black, 88%);
-  border-bottom: 1px solid fadeout(@Black, 88%);
-  padding: .15rem 0;
+  flex-wrap: wrap;
+  gap: .5rem;
 
-  // No scrollbar gutter stealing height on the platforms that reserve one; the
-  // row is short and the years are short, so it only scrolls on small screens.
-  scrollbar-width: thin;
-}
-
-.gx-rail-sep {
-  flex: 0 0 auto;
-  width: 1px;
-  height: .85rem;
-  margin: 0 .25rem;
-  background-color: fadeout(@Black, 88%);
+  @media (max-width: @bp-md - .02px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: .25rem .125rem .5rem;   // room for the focus ring and the bar
+    scrollbar-width: thin;
+  }
 }
 
 .gx-year {
   flex: 0 0 auto;
   position: relative;
+  margin: 0;
   cursor: pointer;
   white-space: nowrap;
 
@@ -168,37 +158,27 @@
   }
 
   > span {
+    .NotoSans; .bold;
     display: inline-flex;
     align-items: center;
-    min-height: 1.9rem;         // 30px of vertical target on a short rule
-    padding: .3rem .4rem;
+    min-height: 2.25rem;
+    padding: 0 .875rem;
+    border-radius: 99px;
+    box-shadow: inset 0 0 0 1px fadeout(@Black, 75%);
     font-size: .875rem;
     font-variant-numeric: tabular-nums;
-    color: @Dark;               // 8.6:1 on white
-    border-radius: 4px;
+    color: @Black;
   }
 
   &:hover > span { background-color: fadeout(@Black, 94%); }
 
   > input:checked + span {
-    .bold;
-    color: @Black;
-    box-shadow: inset 0 -2px 0 @Yellow;
+    background-color: @Black;
+    box-shadow: none;
+    color: @White;
   }
 
-  // The ring has to be visible against a rule with no border of its own.
   > input:focus-visible + span { outline: 2px solid @Blue; outline-offset: 1px; }
-}
-
-// Noto Sans across the whole rail, "Todo" included. Futura on a row that is
-// otherwise digits made the one word in it look like it belonged to a different
-// control.
-.gx-year > span { .NotoSans; }
-
-.gx-year-all > span {
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  font-size: .75rem;
 }
 
 // ---- counts on the chips ---------------------------------------------------

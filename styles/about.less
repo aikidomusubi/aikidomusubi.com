@@ -163,17 +163,12 @@
       line-height: 1.75;
       color: @Dark;
 
-      // decimal-leading-zero, so 01 through 08 are the same width and the text
-      // beside them starts on one line rather than two.
       &::before {
-        content: counter(abs, decimal-leading-zero);
+        .mn-step();
+        content: counter(abs);
         position: absolute;
         left: 0;
-        top: .95rem;
-        .Jost;
-        font-size: .75rem;
-        letter-spacing: .14em;
-        color: @Rust;
+        top: .65rem;
       }
 
       b { font-weight: 400; color: @Black; }

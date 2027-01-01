@@ -410,8 +410,8 @@ export function pendingPage(user: Session, fams: Family[], list: Task[], now: nu
   const body = groups || `<div class="empty"><div class="okc">${icon('check')}</div><h2>Todo al día</h2>
 <p>No hay nada pendiente. Cuando alguien se inscriba, o haya un cumpleaños, aparecerá aquí.</p></div>
 <p class="help">${icon('info')}<span>El día 20 llega además un resumen por correo con lo que siga pendiente.</span></p>`;
-  const views = `<nav class="vistas" aria-label="Cambiar de vista"><span>Vista ${esc(VISTAS.find(([k]) => k === vista)![1].toLowerCase())}</span>${VISTAS.map(([k, label, ic]) =>
-    `<a href="/panel/?vista=${k}" title="${label}"${k === vista ? ' aria-current="true"' : ''}>${icon(ic)}<span class="sr">${label}</span></a>`).join('')}</nav>`;
+  const views = `<nav class="vistas" aria-label="Cambiar de vista"><span>Vista ${esc(VISTAS.find(([k]) => k === vista)![1].toLowerCase())}</span><div>${VISTAS.map(([k, label, ic]) =>
+    `<a href="/panel/?vista=${k}" title="${label}"${k === vista ? ' aria-current="true"' : ''}>${icon(ic)}<span class="sr">${label}</span></a>`).join('')}</div></nav>`;
   return `${ins.toast}${toast(flash, c)}<h1 class="hello">${esc(greeting(now, isSuper(user) ? user.name : ''))}</h1>
 <p class="sub">${n ? `Hay <b>${n} ${n === 1 ? 'cosa' : 'cosas'}</b> por hacer.` : 'Nada por hacer ahora mismo.'}</p>
 <p class="facts"><a href="/panel/miembros">${fams.length} cuotas activas</a> · <a href="/panel/miembros">${people} personas entrenando</a> · ${thisMonth} ${thisMonth === 1 ? 'inscripción' : 'inscripciones'} este mes · <a href="/panel/miembros?f=bajas">${ending} ${ending === 1 ? 'baja en curso' : 'bajas en curso'}</a></p>
@@ -868,6 +868,7 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['1 de enero', 'Las tres vistas de «Pendiente» se eligen ahora en un solo <b>selector redondeado</b>, como el del calendario de la web. Hacen lo mismo.'],
   ['1 de enero', 'El panel tiene ahora las mismas <b>letras, colores y esquinas</b> que la web y la app, y el texto que seleccionas se marca en amarillo. Nada cambia de sitio.'],
   ['31 de diciembre', 'Los <b>iconos</b> se han redibujado, todos con las puntas y las esquinas redondeadas. Cada botón hace lo mismo que antes.'],
   ['31 de diciembre', 'En el historial de una familia, todos los puntos van rellenos: negro, verde o rojo.'],

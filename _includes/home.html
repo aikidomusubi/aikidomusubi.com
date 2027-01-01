@@ -120,7 +120,7 @@
     <div class="hm-steps">
       {%- for st in s.steps %}
       <div class="hm-step">
-        <p class="n">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</p>
+        <p class="n">{{ forloop.index }}</p>
         <h3>{{ st.heading[L] }}</h3>
         <p>{{ st.text[L] }}</p>
       </div>

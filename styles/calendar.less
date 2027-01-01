@@ -91,29 +91,30 @@
   .btn-shape(2rem);
 }
 
-// Same segmented shape as the venue control on the timetable.
+// The manual's switch between views: a sunk well, the chosen one raised in it.
 .cal-views {
   display: inline-flex;
-  border: 1px solid fadeout(@Black, 88%);
-  border-radius: 4px;
-  overflow: hidden;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background-color: @Sunk;
 }
 
 .cal-view-btn {
-  min-height: 2rem;
+  .bold;
+  min-height: 2.25rem;
   padding: .25rem .9rem;
   border: 0;
-  border-right: 1px solid fadeout(@Black, 92%);
-  background-color: @White;
+  border-radius: 8px;
+  background-color: transparent;
   color: @Black;
   font-size: .875rem;
   cursor: pointer;
-  transition: background-color .2s cubic-bezier(.2,.7,.2,1), color .2s cubic-bezier(.2,.7,.2,1);
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1);
 
-  &:last-child { border-right: 0; }
-  &[aria-selected="true"] { background-color: @Accent; color: @White; }
-  &:hover[aria-selected="false"] { background-color: fadeout(@Black, 96%); }
-  &:focus-visible { outline: 2px solid @Blue; outline-offset: -2px; }
+  &[aria-selected="true"] { background-color: @White; box-shadow: 0 0 0 1px @mn-line; }
+  &:hover[aria-selected="false"] { background-color: fadeout(@Black, 94%); }
+  &:focus-visible { .mn-ring(); }
 }
 
 // ---------------------------------------------------------------------------

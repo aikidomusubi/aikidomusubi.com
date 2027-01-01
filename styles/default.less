@@ -3215,10 +3215,8 @@ body.index-8oGCaMDs {
   // then reverted. The current page is marked by weight, colour and a rule
   // beneath it; the others carry none of the three.
   > a {
-    .NotoSans;
-    font-size: .875rem;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    .NotoSans; .bold;
+    font-size: 1rem;
     // Same reason as above.
     color: @strip-mute !important;   // 5.9:1 on white
     text-decoration: none !important;
@@ -3232,8 +3230,11 @@ body.index-8oGCaMDs {
     &:focus-visible { outline: 2px solid @Blue; outline-offset: 2px; }
   }
 
+  @media (max-width: @bp-sm - .02px) {
+    > a { font-size: .875rem; }
+  }
+
   > a[aria-current="page"] {
-    .bold;
     color: @Black !important;
     box-shadow: inset 0 -2px 0 @Accent;
   }

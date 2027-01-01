@@ -67,8 +67,9 @@ h1.hello{font:600 1.75rem/1.2 var(--display);margin:0 0 .25rem}
 .facts{margin:-1.1rem 0 1rem;font-size:.875rem;color:var(--mute)}.facts a{color:inherit}
 .vistas{display:flex;align-items:center;justify-content:flex-end;gap:.35rem;margin:0 0 .8rem}
 .vistas>span{font-size:.875rem;color:var(--mute);margin-right:.35rem}
-.vistas a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--black)}
-.vistas a[aria-current]{background:var(--black);border-color:var(--black);color:#fff}
+.vistas>div{display:flex;gap:4px;padding:4px;border-radius:12px;background:#e6e9e9}
+.vistas a{display:flex;align-items:center;justify-content:center;width:44px;height:36px;border-radius:8px;color:var(--black)}
+.vistas a[aria-current]{background:var(--card);box-shadow:0 0 0 1px var(--line)}
 .vistas svg{width:20px;height:20px}
 .one{max-width:52rem;margin:0 auto}
 .two{display:grid;gap:0 1.1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,28rem),1fr));align-items:start}

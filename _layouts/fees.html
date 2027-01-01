@@ -132,24 +132,24 @@
       <p class="fee-offer-eyebrow">{{ FM.eyebrow[L] }}</p>
       <h2 class="fee-offer-h">{{ FM.title[L] }}</h2>
       <p class="fee-offer-b">{{ fm_body }}</p>
-      <table class="fee-table fee-fam-table">
-        <thead>
-          <tr>
-            <th scope="col"></th>
-            <th scope="col">{{ F.ui.th_fee[L] }}</th>
-            <th scope="col">{{ F.ui.th_without[L] }}</th>
+      <table class="fee-table fee-fam-table" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader"></th>
+            <th scope="col" role="columnheader">{{ F.ui.th_fee[L] }}</th>
+            <th scope="col" role="columnheader">{{ F.ui.th_without[L] }}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {%- for ex in FM.examples -%}
             {%- assign sum = 0 -%}
             {%- for who in ex.people %}{% assign sum = sum | plus: F.prices.monthly[who].fee %}{% endfor -%}
             {%- assign extra = ex.people.size | minus: 1 | times: FM.amount -%}
             {%- assign tot = sum | minus: extra %}
-          <tr>
-            <th scope="row">{{ ex.label[L] }}</th>
-            <td>{{ tot }}{{ F.symbol }} <span class="fee-th-who">{{ F.periods[0].unit[L] }}</span></td>
-            <td><s>{{ sum }}{{ F.symbol }}</s></td>
+          <tr role="row">
+            <th scope="row" role="rowheader">{{ ex.label[L] }}</th>
+            <td role="cell">{{ tot }}{{ F.symbol }} <span class="fee-th-who">{{ F.periods[0].unit[L] }}</span></td>
+            <td role="cell"><s>{{ sum }}{{ F.symbol }}</s></td>
           </tr>
           {%- endfor %}
         </tbody>
@@ -160,19 +160,19 @@
         up, which is what scripts/pricing.js charges (familyFee). Liquid's
         `round` rounds half away from zero, so 52.5 is 53 here too.
       {%- endcomment -%}
-      <table class="fee-table fee-mem-table fee-fam-each">
-        <thead>
-          <tr>
-            <th scope="col">{{ FM.th_each[L] }}</th>
+      <table class="fee-table fee-mem-table fee-fam-each" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">{{ FM.th_each[L] }}</th>
             {%- for c in F.categories %}
-            <th scope="col">{{ c.name[L] }}</th>
+            <th scope="col" role="columnheader">{{ c.name[L] }}</th>
             {%- endfor %}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {%- for per in F.periods %}
-          <tr>
-            <th scope="row">{{ per.name[L] }}</th>
+          <tr role="row">
+            <th scope="row" role="rowheader">{{ per.name[L] }}</th>
             {%- for c in F.categories -%}
               {%- assign base = F.prices[per.id][c.id].fee -%}
               {%- if per.months == 1 -%}
@@ -181,7 +181,7 @@
                 {%- assign keep = 100 | minus: FM.percent -%}
                 {%- assign each = base | times: keep | divided_by: 100.0 | round -%}
               {%- endif %}
-            <td>{{ each }}{{ F.symbol }} <span class="fee-th-who">{{ per.unit[L] }}</span></td>
+            <td role="cell">{{ each }}{{ F.symbol }} <span class="fee-th-who">{{ per.unit[L] }}</span></td>
             {%- endfor %}
           </tr>
           {%- endfor %}
@@ -199,23 +199,23 @@
       <p class="fee-offer-eyebrow">{{ MB.eyebrow[L] }}</p>
       <h2 class="fee-offer-h">{{ MB.title[L] }}</h2>
       <p class="fee-offer-b">{{ MB.body[L] }}</p>
-      <table class="fee-table fee-mem-table">
-        <thead>
-          <tr>
-            <th scope="col">{{ F.ui.th_venue[L] }}</th>
+      <table class="fee-table fee-mem-table" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">{{ F.ui.th_venue[L] }}</th>
             {%- for c in F.categories %}
-            <th scope="col">{{ c.name[L] }}</th>
+            <th scope="col" role="columnheader">{{ c.name[L] }}</th>
             {%- endfor %}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {%- for r in MB.rows -%}
             {%- assign slo = site.data.schedule.locations | where: 'id', r.venue | first -%}
             {%- assign mv = site.data.venues.venues | where: 'id', slo.slug | first %}
-          <tr>
-            <th scope="row">{{ mv.name[L] }} <span class="fee-th-who">{{ mv.facility[L] }}</span></th>
+          <tr role="row">
+            <th scope="row" role="rowheader">{{ mv.name[L] }} <span class="fee-th-who">{{ mv.facility[L] }}</span></th>
             {%- for c in F.categories %}
-            <td>{% if r[c.id] %}{{ r[c.id] }}{{ F.symbol }} <span class="fee-th-who">{{ F.periods[0].unit[L] }}</span>{% else %}<span aria-hidden="true">—</span><span class="sr-only">{{ F.ui.no_class[L] }}</span>{% endif %}</td>
+            <td role="cell">{% if r[c.id] %}{{ r[c.id] }}{{ F.symbol }} <span class="fee-th-who">{{ F.periods[0].unit[L] }}</span>{% else %}<span aria-hidden="true">—</span><span class="sr-only">{{ F.ui.no_class[L] }}</span>{% endif %}</td>
             {%- endfor %}
           </tr>
           {%- endfor %}

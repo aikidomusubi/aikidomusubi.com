@@ -442,10 +442,8 @@
 // ---------------------------------------------------------------------------
 // The standing offer
 //
-// The one thing on this page that is not a price, so it does not look like a
-// card: no border-radius shared with them, no white ground, a rule down the
-// side in @fee-deal — the same green the discounted cards already carry, which
-// is what the offer is about.
+// The one thing on this page that is not a price: the manual's card, one line
+// around it, with no coloured bar and no tint. The eyebrow carries the colour.
 //
 // `.page main .fee-offer-h` and not `.fee-offer-h`: the prose layer styles
 // `.page main h2` at (0,1,2) and a single class is (0,1,0), so the size and
@@ -453,13 +451,10 @@
 // ---------------------------------------------------------------------------
 .fee-offer {
   margin: 2.5rem 0 0;
-  padding: 1.4rem 1.5rem;
-  border-left: 4px solid @fee-deal;
-  border-radius: 8px;
-  // 4% of the green rather than a grey: the tint belongs to the accent so the
-  // box reads as one object. @fee-deal at 4% over white is #f5faf6, and every
-  // colour below is measured against that, not against white.
-  background-color: fadeout(@fee-deal, 96%);
+  padding: 1.5rem;
+  // A border and not the card's inset shadow: shadows are dropped in print.
+  border: 1px solid @mn-line;
+  border-radius: 12px;
 
   @media (max-width: @bp-sm - .02px) { padding: 1.2rem 1.1rem; }
 }
@@ -473,8 +468,7 @@
     font-size: .75rem;
     letter-spacing: .2em;
     text-transform: uppercase;
-    // 5.1:1 on the tint. The green is the label's whole job here, so it has to
-    // clear AA at this size on the ground it actually sits on.
+    // The green is the label's whole job here, so it is darkened to clear AA.
     color: darken(@fee-deal, 6%);
     text-align: left;
   }
@@ -507,10 +501,6 @@
     padding: 0;
     font-size: .875rem;
     text-align: left;
-    // NOT the site's usual lighten(@Dark, 18%). That token is measured on
-    // white, and on the 4% green tint it lands at 4.56:1 — six hundredths over
-    // the floor, which is the margin this codebase keeps losing. 8% is 6.8:1
-    // on the tint and still reads as small print.
     color: @Black;
   }
 }
@@ -676,9 +666,8 @@
 }
 
 @media print {
-  // The offer is a real term of the fee, so it prints — but flat, without the
-  // tint that would come out as a grey block.
-  .fee-offer { background: none; border-left: 3px solid @Grey; break-inside: avoid; }
+  // The offer is a real term of the fee, so it prints.
+  .fee-offer { break-inside: avoid; }
 
   .fee-periods { display: none; }
   .fee-panel { display: block !important; }
@@ -692,10 +681,8 @@
 // ---------------------------------------------------------------------------
 // The family and members' blocks: the offer box, with a table inside.
 //
-// The table's greys are measured on white; inside the 4% tint the usual
-// lighten(@Dark, 18%) lands at 4.56:1, so these use the darker 8% the offer's
-// own small print already uses. The members' block takes the blue, not the
-// green: it is a condition, not a saving on every card.
+// The members' block takes the blue for its eyebrow, not the green: it is a
+// condition, not a saving on every card.
 // ---------------------------------------------------------------------------
 .page main .fee-offer .fee-table {
   max-width: 36rem;
@@ -706,9 +693,24 @@
 
 .page main .fee-offer .fee-th-who { color: @Black; }
 
-.fee-members {
-  border-left-color: @Blue;
-  background-color: fadeout(@Blue, 96%);
+// On a phone these tables were wider than the screen and the whole page
+// scrolled sideways. The name of each row takes a line of its own there, and the
+// two prices sit under their headings; no heading has to take two lines. The
+// roles in fees.html keep them tables for a screen reader once the display changes.
+@media (max-width: @bp-sm - .02px) {
+  .page main .fee-offer { padding: 1rem .75rem; }
+
+  .page main .fee-offer .fee-table {
+    display: block;
+
+    thead, tbody { display: block; }
+    tr { display: grid; grid-template-columns: 1fr 1fr; }
+    th, td { padding-left: 0; padding-right: 0; }
+    td + td { padding-left: .5rem; }
+    thead th { text-transform: none; letter-spacing: 0; }
+    th:first-child { grid-column: 1 / -1; text-align: left; border-bottom: 0; padding-bottom: 0; }
+    thead th:first-child:empty { display: none; }
+  }
 }
 
 .page main .fee-members .fee-offer-eyebrow { color: @Blue; }
