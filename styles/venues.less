@@ -23,7 +23,7 @@
     .NotoSans; .bold;
     float: none;
     width: auto;
-    font-size: .7rem;
+    font-size: .75rem;
     letter-spacing: .06em;
     text-transform: uppercase;
     color: fadeout(@Black, 40%);
@@ -42,18 +42,18 @@
   padding: .3rem 1rem;
   margin: 0;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: 2rem;
-  font-size: .85rem;
+  border-radius: 99px;
+  font-size: .875rem;
   line-height: 1.2;
   cursor: pointer;
   user-select: none;
   background-color: @White;
-  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), border-color .2s cubic-bezier(.2,.7,.2,1), color .2s cubic-bezier(.2,.7,.2,1);
 
   > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
 
   &:has(input:checked) { background-color: @Accent; border-color: @Accent; color: @White; }
-  &:has(input:not(:checked)) { color: lighten(@Dark, 18%); }   // 5.9:1
+  &:has(input:not(:checked)) { color: @Grey; }   // 5.9:1
   &:hover { border-color: fadeout(@Black, 70%); }
   &:has(input:focus-visible) { outline: 2px solid @Blue; outline-offset: 2px; }
 }
@@ -114,7 +114,7 @@
 .vn-town {
   .NotoSans; .bold;
   margin-left: auto;
-  font-size: .68rem;
+  font-size: .75rem;
   letter-spacing: .16em;
   text-transform: uppercase;
   color: fadeout(@Black, 35%);   // 5.8:1 — 45% measured 4.12:1 at 10.88px bold
@@ -146,18 +146,18 @@
     display: flex;
     align-items: center;
     gap: .45rem;
-    font-size: .85rem;
-    color: lighten(@Dark, 18%);   // 5.9:1
+    font-size: .875rem;
+    color: @Grey;   // 5.9:1
   }
 
-  svg { width: .85rem; height: .85rem; flex: 0 0 auto; color: @vn-tick; }
+  svg { width: 1rem; height: 1rem; flex: 0 0 auto; color: @vn-tick; }
 }
 
 .vn-map {
   aspect-ratio: 16 / 9;
 
   > iframe,
-  .mp-facade { width: 100%; height: 100%; border: 0; border-radius: .375rem; }
+  .mp-facade { width: 100%; height: 100%; border: 0; border-radius: 8px; }
 }
 
 // Pushed to the bottom of the card rather than following the copy, so the three
@@ -184,12 +184,12 @@
   min-height: 2.5rem;
   padding: .5rem 1rem;
   border: 1px solid @Accent;
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @Accent;
   color: @White;
   .NotoSans; .bold;
-  font-size: .85rem;
-  transition: background-color .2s ease;
+  font-size: .875rem;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1);
 }
 
 .vn-btn-o { background-color: @White; color: @Black; border-color: fadeout(@Black, 85%); }
@@ -218,7 +218,7 @@
   // under the text rather than a box that stops at the last word.
   min-height: 8.5rem;
   border: 1px solid fadeout(@Black, 90%);
-  border-radius: .375rem;
+  border-radius: 8px;
   background-color: @White;
 }
 
@@ -232,7 +232,7 @@
   border: 0;
   background: none;
   cursor: zoom-in;
-  border-radius: .25rem;
+  border-radius: 4px;
   line-height: 0;
 
   &:focus-visible { outline: 2px solid @Blue; outline-offset: 2px; }
@@ -241,7 +241,7 @@
 .vn-dialog {
   padding: 0;
   border: 0;
-  border-radius: .375rem;
+  border-radius: 8px;
   background-color: @White;
   max-width: min(90vw, 40rem);
   max-height: 90vh;
@@ -257,16 +257,16 @@
     height: auto;
     max-height: calc(90vh - 3rem);
     object-fit: contain;
-    border-radius: .375rem .375rem 0 0;
+    border-radius: 8px 8px 0 0;
   }
 }
 
 .vn-dialog-cap {
   margin: 0 !important;
   padding: .7rem .9rem;
-  font-size: .85rem;
+  font-size: .875rem;
   line-height: 1.4;
-  color: lighten(@Dark, 18%);
+  color: @Grey;
 }
 
 .vn-dialog-x {
@@ -282,11 +282,11 @@
   border: 1px solid fadeout(@Black, 88%);
   border-radius: 50%;
   background-color: @White;
-  box-shadow: 0 2px 8px fadeout(@Black, 65%);
+  box-shadow: 0 12px 32px fade(@Black, 18%);
   cursor: pointer;
   color: @Black;
 
-  > svg { width: .8rem; height: .8rem; }
+  > svg { width: 1rem; height: 1rem; }
 
   &:focus-visible { outline: 2px solid @Blue; outline-offset: 2px; }
 }
@@ -300,14 +300,14 @@
   background-color: @Accent;
   color: @White;
   .NotoSans; .bold;
-  font-size: .72rem;
+  font-size: .75rem;
   flex: 0 0 auto;
 }
 
 .vn-plan {
   margin: 0;
 
-  img { width: 100%; height: auto; display: block; border-radius: .375rem; }
+  img { width: 100%; height: auto; display: block; border-radius: 8px; }
 }
 
 // ---------------------------------------------------------------------------
@@ -372,7 +372,7 @@
   width: max-content;
   max-width: 8rem;
   .NotoSans; .bold;
-  font-size: .66rem;
+  font-size: .75rem;
   line-height: 1.2;
   letter-spacing: .01em;
   text-align: center;
@@ -389,7 +389,7 @@
   &[data-kind="site"] {
     max-width: 11rem;
     .regular;
-    font-size: .62rem;
+    font-size: .75rem;
     letter-spacing: .04em;
     text-transform: uppercase;
   }
@@ -417,10 +417,10 @@
     background-color: var(--hl-door, @Green);
     color: @White;
     .NotoSans; .bold;
-    font-size: .8rem;
+    font-size: .875rem;
     cursor: pointer;
     list-style: none;          // Firefox
-    transition: transform .12s ease-out;
+    transition: transform .12s cubic-bezier(.2,.7,.2,1)-out;
 
     &::-webkit-details-marker { display: none; }
     &::marker { content: ""; }
@@ -445,10 +445,10 @@
     width: max-content;
     max-width: 13rem;
     padding: .5rem .65rem;
-    border-radius: .3rem;
+    border-radius: 8px;
     background-color: @White;
-    box-shadow: 0 2px 10px fadeout(@Black, 72%);
-    font-size: .8rem;
+    box-shadow: 0 12px 32px fade(@Black, 18%);
+    font-size: .875rem;
     line-height: 1.4;
     color: @Black;
     text-align: left;
@@ -479,7 +479,7 @@
     width: 6.5rem;
     height: 6.5rem;
     object-fit: cover;
-    border-radius: .25rem;
+    border-radius: 4px;
     display: block;
   }
 
@@ -487,14 +487,14 @@
     width: 100%;
     height: auto;
     display: block;
-    border-radius: .375rem;
+    border-radius: 8px;
   }
 
   .vn-name {
     .NotoSans; .bold;
     margin: 0;
     padding: 0;
-    font-size: 1.35rem;
+    font-size: 1.375rem;
     line-height: 1.3;
     color: @Black;
     text-align: left;
@@ -504,7 +504,7 @@
     .NotoSans; .bold;
     margin: 0 0 1rem;
     padding: 0;
-    font-size: .72rem;
+    font-size: .75rem;
     letter-spacing: .06em;
     text-transform: uppercase;
     color: fadeout(@Black, 40%);
@@ -520,12 +520,12 @@
     text-align: left;
   }
 
-  .vn-address { font-size: .95rem; line-height: 1.55; }
+  .vn-address { font-size: 1rem; line-height: 1.55; }
 
   .vn-note {
-    font-size: .85rem;
+    font-size: .875rem;
     line-height: 1.55;
-    color: lighten(@Dark, 18%);
+    color: @Grey;
   }
 
   .vn-step-name {
@@ -533,12 +533,12 @@
     display: flex;
     align-items: center;
     gap: .45rem;
-    font-size: .9rem;
+    font-size: .875rem;
     line-height: 1.3;
     margin-bottom: .2rem;
   }
 
-  .vn-step-desc { font-size: .82rem; line-height: 1.45; color: lighten(@Dark, 18%); }
+  .vn-step-desc { font-size: .875rem; line-height: 1.45; color: @Grey; }
 
   .vn-btn {
     text-decoration: none;
@@ -594,11 +594,11 @@
 .page main .vn-more {
   margin: 1.4rem 0 0;
   max-width: none;
-  font-size: .88rem;
+  font-size: .875rem;
 
   a {
-    .Futura;
-    font-size: .68rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .14em;
     text-transform: uppercase;
     text-decoration: none;

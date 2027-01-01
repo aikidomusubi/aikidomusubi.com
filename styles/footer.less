@@ -24,8 +24,8 @@
 //   56% -> mix(@Black, @White, 44.3%)  6.3:1 on @Black   column headings
 // ---------------------------------------------------------------------------
 
-@ft-text:  mix(@White, @Black, 62%);
-@ft-quiet: mix(@White, @Black, 56%);
+@ft-text:  #a3acaf;
+@ft-quiet: #a3acaf;
 @ft-rule:  mix(@White, @Black, 12%);
 @ft-strip-h: 30px;
 @ft-strip-h-narrow: 52px;   // two rows, below 768px, where the strip is not pinned
@@ -74,7 +74,7 @@
 // charged and whether they may sit and watch are both on the Visitors page,
 // where someone looking for them will be.
 .ft-band {
-  background-color: lighten(@Black, 3%);
+  background-color: #1b1e1f;
   border-bottom: 1px solid @ft-rule;
 }
 
@@ -87,8 +87,8 @@
 }
 
 .ft-band-h {
-  .Futura;
-  font-size: 1.22rem;
+  .Jost;
+  font-size: 1.125rem;
   font-weight: 600;
   letter-spacing: .07em;   // uppercase needs a touch more air between letters
   text-transform: uppercase;
@@ -101,15 +101,15 @@
 html[lang="ja"] .ft-band-h { text-transform: none; letter-spacing: .04em; }
 
 .ft-band-p {
-  font-size: .85rem;
+  font-size: .875rem;
   max-width: 56ch;
 }
 
 .ft-cta {
   flex: 0 0 auto;
   margin-left: auto;
-  .Futura;
-  font-size: .8rem;
+  .Jost;
+  font-size: .875rem;
   letter-spacing: .1em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -216,13 +216,13 @@ html[lang="ja"] .ft-band-h { text-transform: none; letter-spacing: .04em; }
 
 .ft-addr {
   margin-top: 1rem !important;
-  font-size: .82rem;
+  font-size: .875rem;
   line-height: 1.7;
 }
 
 .ft-reach {
   margin-top: .6rem !important;
-  font-size: .82rem;
+  font-size: .875rem;
 
   > li { line-height: 1.7; }
 }
@@ -247,8 +247,8 @@ html[lang="ja"] .ft-band-h { text-transform: none; letter-spacing: .04em; }
 }
 
 .ft-colh {
-  .Futura;
-  font-size: .74rem !important;
+  .Jost;
+  font-size: .75rem !important;
   font-weight: 400 !important;
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -281,7 +281,7 @@ html[lang="ja"] .ft-band-h { text-transform: none; letter-spacing: .04em; }
   > ul > li > a {
     display: inline-block;
     padding: .34rem 0;
-    font-size: .84rem;
+    font-size: .875rem;
   }
 }
 
@@ -317,14 +317,14 @@ html[lang="ja"] .ft-band-h { text-transform: none; letter-spacing: .04em; }
     display: inline-flex;
     align-items: center;
     height: @ft-strip-h;   // the whole strip height is the target
-    font-size: .72rem;
+    font-size: .75rem;
     letter-spacing: .01em;
     white-space: nowrap;
   }
 }
 
 .ft-cr {
-  font-size: .72rem;
+  font-size: .75rem;
   color: @ft-quiet;
   white-space: nowrap;
 }
@@ -364,7 +364,7 @@ html[lang="ja"] .ft-band-h { text-transform: none; letter-spacing: .04em; }
     > li > a { height: 1.55rem; }
   }
 
-  .ft-cr { font-size: .68rem; line-height: 1.4; }
+  .ft-cr { font-size: .75rem; line-height: 1.4; }
 }
 
 // Below 460px the five links no longer fit one row of the content column, so
@@ -396,7 +396,7 @@ html[lang="ja"] .ft-band-h { text-transform: none; letter-spacing: .04em; }
 html[lang="ja"] {
   .ft-band-h,
   .ft-colh,
-  .ft-cta { .MPlus1p; }
+  .ft-cta { .JostJP; }
 
   // Uppercase and wide tracking do nothing for kana and hurt legibility.
   .ft-colh, .ft-cta { text-transform: none; letter-spacing: .04em; }

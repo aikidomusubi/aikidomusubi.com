@@ -46,8 +46,7 @@ Vitest (vitest.dev)
 Wrangler (developers.cloudflare.com/workers/wrangler)
 
 FONTS
-Futura (linotype.com/1212991/futura-family.html)
-M PLUS 1p (github.com/coz-m/MPLUS_FONTS)
+Jost (github.com/indestructible-type/Jost)
 Noto Sans and Noto Sans JP (fonts.google.com/noto)
 
 GRAPHICS

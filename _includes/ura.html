@@ -684,7 +684,7 @@
       <details name="ura-years"{% if forloop.first %} open{% endif %}>
         <summary><span class="y">{{ g.name }}</span>
           <span class="c">{{ g.items | size }} {{ U.ui.sessions[L] }}</span>
-          <span class="ch" aria-hidden="true">+</span></summary>
+          <span class="ch" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
         <div class="ur-ev-list">
           {%- for e in g.items -%}
             {%- assign slug = e.path | split: '/' | last -%}
@@ -1067,12 +1067,12 @@
       are always visible, always clickable, and nothing overlaps.
     {%- endcomment -%}
     <button type="button" class="ur-modal-nav" data-ura-modal-prev>
-      <span class="sr-only">{{ U.ui.prev_img[L] }}</span><span aria-hidden="true">&#8249;</span>
+      <span class="sr-only">{{ U.ui.prev_img[L] }}</span><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>
     </button>
 
     <div class="ur-modal-box">
       <button type="button" class="ur-modal-x" data-ura-modal-close>
-        <span class="sr-only">{{ U.ui.close_img[L] }}</span><span aria-hidden="true">&times;</span>
+        <span class="sr-only">{{ U.ui.close_img[L] }}</span><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
       </button>
       <img alt="" data-ura-modal-img>
       <div class="ur-modal-foot">
@@ -1090,7 +1090,7 @@
     </div>
 
     <button type="button" class="ur-modal-nav" data-ura-modal-next>
-      <span class="sr-only">{{ U.ui.next_img[L] }}</span><span aria-hidden="true">&#8250;</span>
+      <span class="sr-only">{{ U.ui.next_img[L] }}</span><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6"/></svg></span>
     </button>
   </dialog>
 

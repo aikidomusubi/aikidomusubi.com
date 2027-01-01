@@ -250,7 +250,7 @@
             ISO date, and the visible text stays in the reader's language.
           {%- endcomment -%}
           <p class="seminar-when">
-            <svg aria-hidden="true" focusable="false" viewBox="0 0 448 512"><path fill="currentColor" d="M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192h80v56H48V192zm0 104h80v64H48V296zm128 0h96v64H176V296zm144 0h80v64H320V296zm80-48H320V192h80v56zm0 160v40c0 8.8-7.2 16-16 16H320V408h80zm-128 0v56H176V408h96zm-144 0v56H64c-8.8 0-16-7.2-16-16V408h80zM272 248H176V192h96v56z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.7C4 7.4 5.8 5.5 8.2 5.5h7.6C18.2 5.5 20 7.4 20 9.7V16c0 2.3-1.8 4.2-4.2 4.2H8.2C5.8 20.2 4 18.3 4 16ZM4 10.2H20M8.2 3.2V7M15.8 3.2V7"/></svg>
             <time datetime="{{ event.date_from }}">{% include date.html date=event.date_from %}</time>
             {%- unless event.date_to == "blank" or event.date_to == event.date_from %}
               <span aria-hidden="true">–</span>
@@ -268,7 +268,7 @@
               {%- if state == 'upcoming' %}
             <a class="seminar-btn seminar-btn-primary" href="{{ event.registration_link }}"
                target="_blank" rel="noopener">
-              <svg aria-hidden="true" focusable="false" viewBox="0 0 640 640"><path fill="currentColor" d="M128.1 64C92.8 64 64.1 92.7 64.1 128L64.1 512C64.1 547.3 92.8 576 128.1 576L274.3 576L285.2 521.5C289.5 499.8 300.2 479.9 315.8 464.3L448 332.1L448 234.6C448 217.6 441.3 201.3 429.3 189.3L322.8 82.7C310.8 70.7 294.5 64 277.6 64L128.1 64zM389.6 240L296.1 240C282.8 240 272.1 229.3 272.1 216L272.1 122.5L389.6 240zM332.3 530.9L320.4 590.5C320.2 591.4 320.1 592.4 320.1 593.4C320.1 601.4 326.6 608 334.7 608C335.7 608 336.6 607.9 337.6 607.7L397.2 595.8C409.6 593.3 421 587.2 429.9 578.3L548.8 459.4L468.8 379.4L349.9 498.3C341 507.2 334.9 518.6 332.4 531zM600.1 407.9C622.2 385.8 622.2 350 600.1 327.9C578 305.8 542.2 305.8 520.1 327.9L491.3 356.7L571.3 436.7L600.1 407.9z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3.5h8a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2ZM9 8h6M9 12h6M9 16h3"/></svg>
               {% if L == 'ca' %}Inscriu-t'hi{% elsif L == 'en' %}Sign up{% elsif L == 'ja' %}申し込む{% else %}Inscríbete{% endif %}<span class="seminar-sr"> {% if L == 'ca' %}a {% elsif L == 'en' %}for {% elsif L == 'ja' %}：{% else %}en {% endif %}{{ title }}</span>
             </a>
               {%- else %}
@@ -280,7 +280,7 @@
                 anchor without href is not focusable and needs no aria state.
               {%- endcomment -%}
             <span class="seminar-btn seminar-btn-disabled" aria-disabled="true">
-              <svg aria-hidden="true" focusable="false" viewBox="0 0 640 640"><path fill="currentColor" d="M128.1 64C92.8 64 64.1 92.7 64.1 128L64.1 512C64.1 547.3 92.8 576 128.1 576L274.3 576L285.2 521.5C289.5 499.8 300.2 479.9 315.8 464.3L448 332.1L448 234.6C448 217.6 441.3 201.3 429.3 189.3L322.8 82.7C310.8 70.7 294.5 64 277.6 64L128.1 64zM389.6 240L296.1 240C282.8 240 272.1 229.3 272.1 216L272.1 122.5L389.6 240zM332.3 530.9L320.4 590.5C320.2 591.4 320.1 592.4 320.1 593.4C320.1 601.4 326.6 608 334.7 608C335.7 608 336.6 607.9 337.6 607.7L397.2 595.8C409.6 593.3 421 587.2 429.9 578.3L548.8 459.4L468.8 379.4L349.9 498.3C341 507.2 334.9 518.6 332.4 531zM600.1 407.9C622.2 385.8 622.2 350 600.1 327.9C578 305.8 542.2 305.8 520.1 327.9L491.3 356.7L571.3 436.7L600.1 407.9z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3.5h8a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2ZM9 8h6M9 12h6M9 16h3"/></svg>
               {% if L == 'ca' %}Inscriu-t'hi{% elsif L == 'en' %}Sign up{% elsif L == 'ja' %}申し込む{% else %}Inscríbete{% endif %}
             </span>
               {%- endif %}
@@ -288,13 +288,13 @@
             {%- assign elk = 'event_link_' | append: L -%}{%- assign elink = event[elk] | default: event.event_link -%}
             {%- if elink and elink != '' %}
             <a class="seminar-btn" href="{{ elink }}" target="_blank" rel="noopener">
-              <svg aria-hidden="true" focusable="false" viewBox="0 0 640 640"><path fill="currentColor" d="M480 96C515.3 96 544 124.7 544 160L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 160C96 124.7 124.7 96 160 96L480 96zM368 360C368 373.3 378.7 384 392 384C405.3 384 416 373.3 416 360L416 248C416 234.7 405.3 224 392 224L280 224C266.7 224 256 234.7 256 248C256 261.3 266.7 272 280 272L334.1 272L231.1 375C221.7 384.4 221.7 399.6 231.1 408.9C240.5 418.2 255.7 418.3 265 408.9L368 305.9L368 360z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17ZM12 11v5.5M12 7.3v.4"/></svg>
               {% if L == 'ca' %}Més informació{% elsif L == 'en' %}More information{% elsif L == 'ja' %}詳細{% else %}Más información{% endif %}<span class="seminar-sr"> {% if L == 'ca' %}sobre {% elsif L == 'en' %}about {% elsif L == 'ja' %}：{% else %}sobre {% endif %}{{ title }}</span>
             </a>
             {%- endif %}
             {%- if file and file != "" %}
             <a class="seminar-btn seminar-btn-ghost" href="/files/{{ file }}" target="_blank" rel="noopener">
-              <svg aria-hidden="true" focusable="false" viewBox="0 0 640 640"><path fill="currentColor" d="M176 544C96.5 544 32 479.5 32 400C32 336.6 73 282.8 129.9 263.5C128.6 255.8 128 248 128 240C128 160.5 192.5 96 272 96C327.4 96 375.5 127.3 399.6 173.1C413.8 164.8 430.4 160 448 160C501 160 544 203 544 256C544 271.7 540.2 286.6 533.5 299.7C577.5 320 608 364.4 608 416C608 486.7 550.7 544 480 544L176 544zM409 377C418.4 367.6 418.4 352.4 409 343.1C399.6 333.8 384.4 333.7 375.1 343.1L344.1 374.1L344.1 272C344.1 258.7 333.4 248 320.1 248C306.8 248 296.1 258.7 296.1 272L296.1 374.1L265.1 343.1C255.7 333.7 240.5 333.7 231.2 343.1C221.9 352.5 221.8 367.7 231.2 377L303.2 449C312.6 458.4 327.8 458.4 337.1 449L409.1 377z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4V15.4M7.6 11.2 12 15.6 16.4 11.2M4.6 20H19.4"/></svg>
               {% if L == 'ca' %}Descarregar{% elsif L == 'en' %}Download{% elsif L == 'ja' %}ダウンロード{% else %}Descargar{% endif %}<span class="seminar-sr"> {% if L == 'ca' %}el cartell de {% elsif L == 'en' %}the poster for {% elsif L == 'ja' %}：{% else %}el cartel de {% endif %}{{ title }}</span>
             </a>
             {%- endif %}

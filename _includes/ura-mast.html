@@ -28,12 +28,10 @@
       because there it is true.
     {%- endcomment -%}
     <button class="ur-x" type="button" data-ura-close>
-      <i lang="ja" aria-hidden="true">{{ U.ui.home_kanji }}</i>
       <span>{{ U.ui.close_img[L] }}</span>
     </button>
     {%- else %}
     <a class="ur-x" href="{% if L == 'es' %}/{% else %}/{{ L }}/{% endif %}">
-      <i lang="ja" aria-hidden="true">{{ U.ui.home_kanji }}</i>
       <span>{{ U.ui.back[L] }}</span>
     </a>
     {%- endif %}

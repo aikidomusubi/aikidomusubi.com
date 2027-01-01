@@ -20,7 +20,7 @@
 // The fallback is only there so a discipline added without a matching category
 // still draws a rule rather than nothing.
 @cl-line: fadeout(@Black, 90%);
-@cl-mute: lighten(@Dark, 18%);   // 5.9:1 on white
+@cl-mute: @Grey;   // 5.9:1 on white
 
 .classes { margin: 0 0 3rem; }
 
@@ -31,7 +31,7 @@
   align-items: center;
   gap: .7rem;
   margin: 2.4rem 0 1.1rem !important;
-  font-size: .7rem;
+  font-size: .75rem;
   letter-spacing: .06em;
   text-transform: uppercase;
   color: fadeout(@Black, 30%);   // 6.9:1 — 45% measured 4.11:1 at 11.2px
@@ -55,7 +55,7 @@
   .NotoSans; .bold;
   margin: 0 0 .1rem;
   padding: 0;
-  font-size: 1.4rem;
+  font-size: 1.375rem;
   line-height: 1.15;
   text-align: left;
   color: @Black;
@@ -63,13 +63,13 @@
 
 .cl-jp {
   margin: 0 0 .8rem !important;
-  font-size: .86rem;
+  font-size: .875rem;
   color: @cl-mute;
 }
 
 .cl-text {
   margin: 0 0 .7rem !important;
-  font-size: .92rem;
+  font-size: .875rem;
   line-height: 1.62;
   color: @Dark;
 }
@@ -82,7 +82,7 @@
   margin: .5rem 0 1rem !important;
   padding: .1rem 0 .1rem .9rem;
   border-left: 2px solid @Accent;
-  font-size: .86rem;
+  font-size: .875rem;
   line-height: 1.6;
   color: @Black;
 
@@ -91,7 +91,7 @@
 
 .cl-who {
   margin: 0 0 .8rem !important;
-  font-size: .8rem;
+  font-size: .875rem;
   line-height: 1.5;
   color: @cl-mute;
 
@@ -112,13 +112,13 @@
   min-height: 2.5rem;
   padding: .5rem 1rem;
   border: 1px solid @Accent;
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @Accent;
   color: @White;
   .NotoSans; .bold;
-  font-size: .83rem;
+  font-size: .875rem;
   text-decoration: none;
-  transition: background-color .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1);
 }
 
 .cl-btn-o { background-color: @White; color: @Black; border-color: @cl-line; }
@@ -140,12 +140,12 @@
   padding: 1.5rem;
   border: 1px solid @cl-line;
   border-top: 5px solid var(--cl-colour, @cl-line);
-  border-radius: .375rem;
+  border-radius: 8px;
   background-color: fadeout(@Black, 98.5%);
   margin-bottom: 2.6rem;
 
-  .cl-name { font-size: 1.9rem; }
-  .cl-text { font-size: .97rem; }
+  .cl-name { font-size: 1.75rem; }
+  .cl-text { font-size: 1rem; }
 }
 
 // The other three carry the same category rule, thinner. The tier hierarchy is
@@ -172,7 +172,7 @@
 .cl-prog {
   padding: .9rem 1rem;
   border: 1px solid @cl-line;
-  border-radius: .3rem;
+  border-radius: 8px;
   background-color: @White;
 
   // Suspended, not deleted: the copy still explains what the class is, because
@@ -193,25 +193,25 @@
   gap: .5rem;
   margin: 0 0 .3rem;
   padding: 0;
-  font-size: .97rem;
+  font-size: 1rem;
   line-height: 1.25;
   color: @Black;
 }
 
 .cl-prog-text {
   margin: 0 0 .5rem !important;
-  font-size: .86rem;
+  font-size: .875rem;
   line-height: 1.55;
   color: @Dark;
 }
 
 .cl-badge {
   .NotoSans; .bold;
-  font-size: .62rem;
+  font-size: .75rem;
   letter-spacing: .05em;
   text-transform: uppercase;
   padding: .16rem .45rem;
-  border-radius: .2rem;
+  border-radius: 4px;
   background-color: fadeout(@Accent, 91%);
   color: @Accent;
   white-space: nowrap;
@@ -236,7 +236,7 @@
     grid-column: 1 / -1;
     margin: 0;
     padding: 0;
-    font-size: 1.05rem;
+    font-size: 1rem;
     text-align: left;
     color: @Black;
   }
@@ -246,8 +246,8 @@
   border-left: 3px solid @Accent;
   padding-left: .8rem;
 
-  > b { .bold; display: block; font-size: .88rem; margin-bottom: .15rem; color: @Black; }
-  > span { display: block; font-size: .82rem; line-height: 1.5; color: @Dark; }
+  > b { .bold; display: block; font-size: .875rem; margin-bottom: .15rem; color: @Black; }
+  > span { display: block; font-size: .875rem; line-height: 1.5; color: @Dark; }
 }
 
 // ---- the site's prose rules ------------------------------------------------
@@ -274,7 +274,7 @@
     width: 100%;
     height: auto;
     display: block;
-    border-radius: .3rem;
+    border-radius: 8px;
     aspect-ratio: 3 / 2;
     object-fit: cover;
   }

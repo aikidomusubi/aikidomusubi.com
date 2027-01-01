@@ -1,10 +1,10 @@
 // /app/guia/, the members' guide to the app (_layouts/appguide.html).
 // One prefix, `.page main`, as everywhere else.
-@ag-ink: #3D4A50;
+@ag-ink: @Black;
 .page main .ag-ph{border:5px solid @Black;border-radius:26px;overflow:hidden;background:#fff}
 .page main .ag-ph picture{display:block;margin:0;padding:0}
 .page main .ag-ph img{display:block;width:100%;height:auto;margin:0;padding:0;max-width:none}
-.page main a.ag-btn{.Futura;font-weight:700;display:inline-flex;align-items:center;min-height:3.4rem;padding:.85rem 2rem;background:@Yellow;color:@Black;text-decoration:none;font-size:1.1rem;border-radius:.25rem}
+.page main a.ag-btn{.Jost;font-weight:700;display:inline-flex;align-items:center;min-height:3.4rem;padding:.85rem 2rem;background:@Yellow;color:@Black;text-decoration:none;font-size:1.125rem;border-radius:4px}
 .page main a.ag-btn:hover{background:#fff;color:@Black}
 .page main a.ag-dark{background:@Black;color:#fff}
 .page main a.ag-dark:hover{background:#fff;color:@Black}
@@ -13,83 +13,83 @@
 .page main .ag-hero{display:grid;gap:2.4rem;margin:0 0 4rem;padding:2.4rem 1.6rem 0;background:@Black;color:#fff;overflow:hidden}
 .page main .ag-hero h1{margin:0 0 1rem;color:#fff;text-align:left;text-wrap:balance}
 // Japanese breaks where the words do: only at the <wbr>s in _data/appguide.yml
-html[lang="ja"] .page main{.ag-hero h1,.ag-n,.ag-t h2,.ag-t h3,.ag-t h4,.ag-band h2{word-break:keep-all;overflow-wrap:anywhere}.ag-t h2,.ag-t h3,.ag-t h4{font-size:1.1rem}}
-.page main .ag-hero p{margin:0 0 1.8rem;padding:0;max-width:30rem;color:#fff;font-size:1.2rem;line-height:1.5;text-align:left}
+html[lang="ja"] .page main{.ag-hero h1,.ag-n,.ag-t h2,.ag-t h3,.ag-t h4,.ag-band h2{word-break:keep-all;overflow-wrap:anywhere}.ag-t h2,.ag-t h3,.ag-t h4{font-size:1.125rem}}
+.page main .ag-hero p{margin:0 0 1.8rem;padding:0;max-width:30rem;color:#fff;font-size:1.125rem;line-height:1.5;text-align:left}
 .page main .ag-go{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.6rem}
-.page main a.ag-link{color:#fff;font-size:1.05rem;padding:.6rem 0}
+.page main a.ag-link{color:#fff;font-size:1rem;padding:.6rem 0}
 .page main .ag-facts{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;max-width:none;margin:1.8rem 0 0;padding:0;list-style:none}
-.page main .ag-facts li{display:flex;align-items:baseline;margin:0;padding:0;font-size:.95rem;color:#C6CDCF}
+.page main .ag-facts li{display:flex;align-items:baseline;margin:0;padding:0;font-size:1rem;color:#eef1f1}
 .page main .ag-facts li::before{content:"";flex:none;width:.5rem;height:.5rem;margin-right:.55rem;background:@Yellow}
 .page main .ag-duo{display:grid;grid-template-columns:1fr 1.16fr;gap:1rem;align-items:end;max-width:25rem;width:100%;justify-self:center;height:16rem}
-.page main .ag-duo .ag-ph{align-self:start;border-color:#3D4A50}
+.page main .ag-duo .ag-ph{align-self:start;border-color:@Black}
 .page main .ag-duo .ag-ph:first-child{margin-top:3rem}
 
 .page main .ag-sec{margin:0 0 4.5rem}
 .page main #ag-start{scroll-margin-top:@anchor-clear}
 .page main .ag-sec>h2{margin:0 0 .8rem;text-align:left;text-wrap:balance}
-.page main .ag-sub{max-width:@measure;margin:0 0 1.6rem;padding:0;color:@ag-ink;text-align:left;font-size:1.05rem}
-.page main .ag-n{display:flex;align-items:center;gap:.9rem;margin:2.6rem 0 .8rem;font-size:1.5rem;line-height:1.25;text-align:left}
-.page main .ag-n i{.Futura;flex:none;display:grid;place-items:center;width:2.7rem;height:2.7rem;background:@Yellow;color:@Black;font-style:normal;font-weight:700;font-size:1.35rem}
+.page main .ag-sub{max-width:@measure;margin:0 0 1.6rem;padding:0;color:@ag-ink;text-align:left;font-size:1rem}
+.page main .ag-n{display:flex;align-items:center;gap:.9rem;margin:2.6rem 0 .8rem;font-size:1.375rem;line-height:1.25;text-align:left}
+.page main .ag-n i{.Jost;flex:none;display:grid;place-items:center;width:2.7rem;height:2.7rem;background:@Yellow;color:@Black;font-style:normal;font-weight:700;font-size:1.375rem}
 
 .page main .ag-os{display:grid;grid-template-columns:1fr 1fr;margin:0;padding:0;border:0;min-width:0}
 .page main .ag-os>input{position:absolute;opacity:0;width:1px;height:1px}
-.page main .ag-os>label{.Futura;grid-row:1;display:grid;place-items:center;min-height:3.2rem;margin:0;border:2px solid @Black;font-weight:700;font-size:1.1rem;color:@Black;cursor:pointer}
+.page main .ag-os>label{.Jost;grid-row:1;display:grid;place-items:center;min-height:3.2rem;margin:0;border:2px solid @Black;font-weight:700;font-size:1.125rem;color:@Black;cursor:pointer}
 .page main .ag-os>input:checked+label{background:@Black;color:#fff}
 .page main .ag-os>input:focus-visible+label{outline:3px solid @Blue;outline-offset:2px}
 .page main .ag-how{grid-column:1/-1;display:none;padding:1.4rem 0 0}
 .page main #ag-ios:checked~.ag-how-ios,.page main #ag-droid:checked~.ag-how-droid{display:block}
-.page main .ag-how h4{margin:0 0 1rem;font-weight:700;font-size:1.25rem;text-align:left}
+.page main .ag-how h4{margin:0 0 1rem;font-weight:700;font-size:1.125rem;text-align:left}
 .page main .ag-how h4 span{font-weight:400;font-size:1rem;color:@ag-ink;margin-left:.3rem}
 .page main .ag-how ol{display:grid;gap:1.5rem;max-width:none;margin:0;padding:0;list-style:none;counter-reset:ag}
 .page main .ag-how li{display:grid;gap:.7rem;margin:0;padding:0 0 0 2.2rem;position:relative;counter-increment:ag}
-.page main .ag-how li::before{.Futura;content:counter(ag);position:absolute;left:0;top:0;font-weight:700;font-size:1.25rem;line-height:1.5;color:@Black}
-.page main .ag-how li p{margin:0;padding:0;max-width:none;font-size:1.05rem;line-height:1.5;color:@ag-ink;text-align:left}
+.page main .ag-how li::before{.Jost;content:counter(ag);position:absolute;left:0;top:0;font-weight:700;font-size:1.125rem;line-height:1.5;color:@Black}
+.page main .ag-how li p{margin:0;padding:0;max-width:none;font-size:1rem;line-height:1.5;color:@ag-ink;text-align:left}
 .page main .ag-how li p b{color:@Black}
 // the phone's own menus, drawn: grey like a system bar, the thing to tap in yellow
-.page main .ag-ui{display:flex;align-items:center;gap:.8rem;min-height:3.5rem;max-width:22rem;padding:.4rem .9rem;background:#EEF0F0;border-radius:14px;color:@Black;font-size:1rem}
+.page main .ag-ui{display:flex;align-items:center;gap:.8rem;min-height:3.5rem;max-width:22rem;padding:.4rem .9rem;background:@Sunk;border-radius:12px;color:@Black;font-size:1rem}
 .page main .ag-ui span{flex:1;min-width:0}
-.page main .ag-bar span{padding:.45rem 1rem;background:#fff;border-radius:99px;text-align:center;font-size:.95rem;color:#4C585D}
-.page main .ag-bar b{font-size:1.5rem;line-height:1}
-.page main .ag-bar .ag-hit{display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:50%;background:@Yellow;font-size:.8rem;letter-spacing:.08em}
+.page main .ag-bar span{padding:.45rem 1rem;background:#fff;border-radius:99px;text-align:center;font-size:1rem;color:@Grey}
+.page main .ag-bar b{font-size:1.375rem;line-height:1}
+.page main .ag-bar .ag-hit{display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:50%;background:@Yellow;font-size:.875rem;letter-spacing:.08em}
 .page main .ag-bar .ag-v{transform:rotate(90deg)}
 .page main .ag-row{background:@Yellow}
 .page main .ag-row span{font-weight:700}
 .page main .ag-row svg{flex:none}
-.page main .ag-add img{display:block;width:40px;height:40px;margin:0;padding:0;border-radius:10px}
+.page main .ag-add img{display:block;width:40px;height:40px;margin:0;padding:0;border-radius:12px}
 .page main .ag-add b{padding:.55rem 1.1rem;border-radius:99px;background:@Yellow}
 
 .page main .ag-grid{display:grid;gap:2rem;max-width:none;margin:1.4rem 0 0;padding:0;list-style:none;counter-reset:ab}
 .page main .ag-grid>li{display:grid;grid-template-columns:46% 1fr;gap:1.2rem;align-items:center;margin:0;padding:0}
-.page main .ag-t h3,.page main .ag-t h4,.page main .ag-t h2{margin:0 0 .4rem;font-weight:700;font-size:1.25rem;line-height:1.25;text-align:left;text-wrap:balance}
-.page main .ag-t p{margin:0;padding:0;max-width:none;font-size:1.02rem;line-height:1.5;color:@ag-ink;text-align:left}
+.page main .ag-t h3,.page main .ag-t h4,.page main .ag-t h2{margin:0 0 .4rem;font-weight:700;font-size:1.125rem;line-height:1.25;text-align:left;text-wrap:balance}
+.page main .ag-t p{margin:0;padding:0;max-width:none;font-size:1rem;line-height:1.5;color:@ag-ink;text-align:left}
 
 .page main .ag-band{display:grid;gap:2rem;padding:2.2rem 1.6rem 0;background:@Black;color:#fff;overflow:hidden}
 .page main .ag-band h2,.page main .ag-band h3,.page main .ag-band p,.page main .ag-band li{color:#fff;text-align:left}
 .page main .ag-band h2{margin:0 0 1.4rem;text-wrap:balance}
-.page main .ag-band h3{margin:2rem 0 .5rem;font-size:1.25rem}
-.page main .ag-band p{margin:0;padding:0;max-width:36rem;font-size:1.05rem;line-height:1.55}
+.page main .ag-band h3{margin:2rem 0 .5rem;font-size:1.125rem}
+.page main .ag-band p{margin:0;padding:0;max-width:36rem;font-size:1rem;line-height:1.55}
 .page main .ag-count{display:grid;gap:.8rem;max-width:none;margin:0 0 1.4rem;padding:0;list-style:none;counter-reset:ag}
-.page main .ag-count li{display:flex;align-items:center;gap:.9rem;margin:0;padding:0;font-size:1.15rem;counter-increment:ag}
-.page main .ag-count li::before{.Futura;content:counter(ag);flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;background:@Yellow;color:@Black;font-weight:700}
-.page main .ag-band .ag-ph{width:min(70%,17rem);height:24rem;justify-self:center;border-color:#3D4A50;border-bottom:0;border-radius:26px 26px 0 0}
+.page main .ag-count li{display:flex;align-items:center;gap:.9rem;margin:0;padding:0;font-size:1.125rem;counter-increment:ag}
+.page main .ag-count li::before{.Jost;content:counter(ag);flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;background:@Yellow;color:@Black;font-weight:700}
+.page main .ag-band .ag-ph{width:min(70%,17rem);height:24rem;justify-self:center;border-color:@Black;border-bottom:0;border-radius:26px 26px 0 0}
 
 .page main .ag-two{display:grid;gap:2.4rem}
 .page main .ag-two>div{display:grid;grid-template-columns:46% 1fr;gap:1.2rem;align-items:center}
 
 .page main .ag-faq{display:grid;gap:1.5rem 3rem;max-width:none;margin:1.2rem 0 0;padding:0}
 .page main .ag-faq div{border-top:2px solid @Black;padding:.8rem 0 0}
-.page main .ag-faq dt{.Futura;font-weight:700;font-size:1.1rem;line-height:1.3;color:@Black;margin:0 0 .3rem}
-.page main .ag-faq dd{margin:0;font-size:1.02rem;line-height:1.5;color:@ag-ink;overflow-wrap:anywhere}
+.page main .ag-faq dt{.Jost;font-weight:700;font-size:1.125rem;line-height:1.3;color:@Black;margin:0 0 .3rem}
+.page main .ag-faq dd{margin:0;font-size:1rem;line-height:1.5;color:@ag-ink;overflow-wrap:anywhere}
 .page main .ag-end{margin:0 0 3rem;padding:2.2rem 1.6rem;background:@Yellow}
 .page main .ag-end h2{margin:0 0 .6rem;color:@Black;text-align:left}
-.page main .ag-end p{margin:0 0 1.4rem;padding:0;max-width:none;color:@Black;font-size:1.1rem;text-align:left}
+.page main .ag-end p{margin:0 0 1.4rem;padding:0;max-width:none;color:@Black;font-size:1.125rem;text-align:left}
 .page main .ag-end p a{color:@Black}
 
 @media(min-width:@bp-md){
  .page main .ag-hero{grid-template-columns:1fr minmax(0,27rem);gap:2rem;padding:3.4rem 3rem 0;align-items:start}
  .page main .ag-hero-t{padding:1.6rem 0 3.4rem}
  .page main .ag-duo{max-width:none;height:27rem}
- .page main .ag-sec>h2{font-size:2.1rem}
+ .page main .ag-sec>h2{font-size:2.25rem}
  .page main .ag-os>input,.page main .ag-os>label{display:none}
  .page main .ag-os{gap:3rem}
  .page main .ag-how,.page main #ag-ios:checked~.ag-how-ios,.page main #ag-droid:checked~.ag-how-droid{display:block;grid-column:auto;padding:1.4rem 0 0;border-top:3px solid @Black}

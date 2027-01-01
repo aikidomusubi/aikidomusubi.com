@@ -21,8 +21,8 @@
 @su-err:   @VandykeRed;   // 9.45:1 on white
 @su-line:  fadeout(@Black, 86%);
 @su-field: #6E7A7F;       // input borders: 4.6:1 on white, over the 3:1 UI minimum
-@su-paper: #FBFAF7;
-@su-mute:  #4C585D;       // hints: 7.4:1 on white
+@su-paper: @Sunk;
+@su-mute:  @Grey;       // hints: 7.4:1 on white
 @su-focus: @Blue;
 
 .su-focus() {
@@ -34,13 +34,13 @@
 
   // ---- the page around the form ------------------------------------------
   .su-member {
-    font-size: .88rem;
+    font-size: .875rem;
     margin: -3.5rem 0 2.5rem;
     text-align: center;
     color: @su-mute;
   }
   .su-nojs {
-    font-size: .85rem;
+    font-size: .875rem;
     color: @su-mute;
     border-left: 3px solid @GlaucousBlue;
     padding: .5rem .9rem;
@@ -74,20 +74,22 @@
       gap: .5rem;
       padding: .6rem 0 .75rem;
       margin-bottom: -1px;
-      font-size: .85rem;
+      font-size: .875rem;
       color: @su-mute;
       border-bottom: 3px solid transparent;
     }
     .su-step-n {
-      .Futura; .bold;
+      .Jost; .bold;
       display: inline-grid;
       place-items: center;
       flex: none;
-      width: 1.5rem;
-      height: 1.5rem;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      border: 1.5px solid currentColor;
-      font-size: .75rem;
+      border: 2px solid currentColor;     // 1.5px drew a ragged ring
+      font-size: .875rem;
+      line-height: 1;
+      font-variant-numeric: lining-nums tabular-nums;
     }
     li.is-done { color: @Black; }
     li.is-done .su-step-n {
@@ -95,7 +97,7 @@
       border-color: @Black;
       color: @White;
       font-size: 0;
-      &::before { content: "✓"; font-size: .75rem; }
+      &::before { .glyph(@g-check; 1rem); }
     }
     li.is-current {
       color: @Black;
@@ -115,12 +117,12 @@
     border-left: 4px solid @Blue;
     padding: .8rem 1rem;
     margin: 0 0 1.75rem;
-    p { margin: 0; font-size: .9rem; max-width: none; }
+    p { margin: 0; font-size: .875rem; max-width: none; }
     .su-notice-h { font-weight: 700; }
   }
   .su-errors {
     border: 2px solid @su-err;
-    border-radius: .3rem;
+    border-radius: 8px;
     padding: .9rem 1.1rem;
     margin: 0 0 1.75rem;
     &:focus { .su-focus; }
@@ -130,7 +132,7 @@
       color: @su-err;
       margin: 0 0 .5rem;
     }
-    ul { margin: 0; padding-left: 1.2rem; font-size: .9rem; }
+    ul { margin: 0; padding-left: 1.2rem; font-size: .875rem; }
     li { margin: 0 0 .25rem; }
     a { color: @su-err; }
   }
@@ -144,11 +146,11 @@
     @media (min-width: @bp-lg) { grid-template-columns: minmax(0, 1fr) 17rem; }
   }
   .su-h2 {
-    .Futura; .bold;
+    .Jost; .bold;
     display: flex;
     align-items: baseline;
     gap: .6rem;
-    font-size: 1.5rem;
+    font-size: 1.375rem;
     line-height: 1.25;
     letter-spacing: .02em;
     margin: 0 0 .4rem;
@@ -160,17 +162,17 @@
   }
   .su-js .su-h2-n { display: none; }
   .su-h2-n {
-    .Futura;
-    font-size: .85rem;
+    .Jost;
+    font-size: .875rem;
     color: @su-mute;
   }
   .su-h3 {
-    .Futura; .bold;
-    font-size: 1.15rem;
+    .Jost; .bold;
+    font-size: 1.125rem;
     margin: 0 0 .8rem;
   }
   .su-sub {
-    font-size: .9rem;
+    font-size: .875rem;
     color: @su-mute;
     margin: 0 0 1.25rem;
     max-width: @measure;
@@ -180,16 +182,16 @@
     float: none;
     width: auto;
     padding: 0;
-    font-size: .85rem;
+    font-size: .875rem;
     line-height: 1.4;
     margin: 0 0 .5rem;
     color: @Black;
   }
-  .su-mini { font-size: .8rem; margin: 0 0 .35rem; }
+  .su-mini { font-size: .875rem; margin: 0 0 .35rem; }
   // A legend's own top margin does not reliably push a fieldset down, so the
   // space above "Age" and "Fee" is the fieldset's.
   .su-person .su-chips { margin-top: .9rem; }
-  .su-req { font-weight: 400; color: @su-mute; font-size: .8rem; }
+  .su-req { font-weight: 400; color: @su-mute; font-size: .875rem; }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
   // ---- fields -------------------------------------------------------------------
@@ -202,7 +204,7 @@
     min-width: 0;
     label {
       display: block;
-      font-size: .8rem;
+      font-size: .875rem;
       font-weight: 700;
       margin: 0 0 .25rem;
     }
@@ -213,7 +215,7 @@
     min-height: 2.75rem;
     padding: .5rem .7rem;
     border: 1px solid @su-field;
-    border-radius: .25rem;
+    border-radius: 4px;
     background: @White;
     color: @Black;
     font: inherit;
@@ -229,28 +231,18 @@
   .su-err {
     display: flex;
     gap: .4rem;
-    font-size: .82rem;
+    font-size: .875rem;
     font-weight: 700;
     color: @su-err;
     margin: .3rem 0 0;
     max-width: none;
     &::before {
-      content: "!";
-      display: inline-grid;
-      place-items: center;
-      flex: none;
-      width: 1.05rem;
-      height: 1.05rem;
-      margin-top: .1rem;
-      border-radius: 50%;
-      background: @su-err;
-      color: @White;
-      font-size: .7rem;
+      .glyph(@g-alert; 1.25rem);
     }
     &[hidden] { display: none; }
   }
   .su-hint {
-    font-size: .8rem;
+    font-size: .875rem;
     line-height: 1.45;
     color: @su-mute;
     margin: .3rem 0 0;
@@ -283,8 +275,8 @@
       min-height: 2.5rem;
       padding: .35rem 1rem;
       border: 1px solid @su-field;
-      border-radius: 2rem;
-      font-size: .88rem;
+      border-radius: 99px;
+      font-size: .875rem;
       line-height: 1.2;
       background: @White;
     }
@@ -296,7 +288,7 @@
   // ---- step 1: people --------------------------------------------------------------
   .su-person {
     border: 1px solid @su-line;
-    border-radius: .375rem;
+    border-radius: 8px;
     padding: 1rem 1.1rem 1.15rem;
     margin: 0 0 .8rem;
     background: @White;
@@ -308,7 +300,7 @@
     .NotoSans; .bold;
     float: left;
     width: 100%;
-    font-size: .95rem;
+    font-size: 1rem;
     padding: 0;
     margin: 0 0 .75rem;
   }
@@ -325,7 +317,7 @@
     padding: 0;
     border: 0;
     background: none;
-    font-size: .8rem;
+    font-size: .875rem;
     text-decoration: underline;
     color: @Black;
     cursor: pointer;
@@ -340,7 +332,7 @@
   .su-birth .su-hint { grid-column: 1 / -1; margin-top: 0; }
   .su-sc { margin-top: .75rem; }
   .su-cond {
-    font-size: .82rem;
+    font-size: .875rem;
     line-height: 1.45;
     color: @Black;
     background: @su-paper;
@@ -360,13 +352,13 @@
       align-items: center;
       padding: .45rem 1rem;
       border: 1px dashed @Dark;
-      border-radius: .3rem;
+      border-radius: 8px;
       font-weight: 700;
-      font-size: .9rem;
+      font-size: .875rem;
       cursor: pointer;
       list-style: none;
       &::-webkit-details-marker { display: none; }
-      &::before { content: "+ "; .Futura; }
+      &::before { .glyph(@g-plus; 1.1rem); margin-right: .35rem; vertical-align: -.2em; }
       &:focus-visible { .su-focus; }
     }
     &[open] > summary { margin-bottom: .6rem; }
@@ -385,11 +377,11 @@
     min-height: 2.75rem;
     padding: .45rem 1rem;
     border: 1px dashed @Dark;
-    border-radius: .3rem;
+    border-radius: 8px;
     background: @White;
     font-weight: 700;
-    font-size: .9rem;
-    &::before { content: "+"; .Futura; .bold; font-size: 1.1rem; }
+    font-size: .875rem;
+    &::before { .glyph(@g-plus; 1.1rem); }
     &[hidden] { display: none; }
   }
   .su-link {
@@ -408,19 +400,19 @@
     background: @su-paper;
     border: 1px solid @su-line;
     padding: 1.1rem 1.2rem;
-    font-size: .85rem;
+    font-size: .875rem;
     align-self: start;
     @media (min-width: @bp-lg) { position: sticky; top: calc(@nv-h-small + 1rem); }
     .su-side-h {
-      .Futura; .bold;
-      font-size: .8rem;
+      .Jost; .bold;
+      font-size: .875rem;
       letter-spacing: .1em;
       text-transform: uppercase;
       margin: 0 0 .7rem;
     }
     ul { margin: 0; padding-left: 1.1rem; }
     li { margin: 0 0 .4rem; }
-    p { margin: .8rem 0 0; font-size: .85rem; }
+    p { margin: .8rem 0 0; font-size: .875rem; }
   }
 
   // ---- navigation within the steps ----------------------------------------------------
@@ -436,11 +428,11 @@
     border: 0;
     background: none;
     text-decoration: underline;
-    font-size: .9rem;
+    font-size: .875rem;
     &[hidden] { display: none; }
   }
   .su-btn {
-    .Futura; .bold;
+    .Jost; .bold;
     display: inline-flex;
     justify-content: center;
     align-items: center;
@@ -448,18 +440,18 @@
     min-height: 3rem;
     padding: .8rem 1.6rem;
     border: 0;
-    border-radius: .25rem;
+    border-radius: 4px;
     background: @Black;
     color: @White;
-    font-size: .95rem;
+    font-size: 1rem;
     letter-spacing: .06em;
     text-transform: uppercase;
     cursor: pointer;
-    @media (max-width: @bp-sm - .02px) { padding: .8rem 1rem; font-size: .86rem; letter-spacing: .02em; }
-    &::after { content: "→"; }
+    @media (max-width: @bp-sm - .02px) { padding: .8rem 1rem; font-size: .875rem; letter-spacing: .02em; }
+    &::after { .glyph(@g-arrow; 1.1rem); margin-left: .5rem; vertical-align: -.2em; }
     // No room for the arrow on the narrowest phones; the words matter more.
-    @media (max-width: 359.98px) { padding: .8rem .5rem; font-size: .8rem; letter-spacing: 0; &::after { content: none; } }
-    &:hover { background: lighten(@Black, 14%); }
+    @media (max-width: 359.98px) { padding: .8rem .5rem; font-size: .875rem; letter-spacing: 0; &::after { content: none; } }
+    &:hover { background: #2b2f31; }
     &:focus-visible { .su-focus; }
     &:disabled { opacity: .7; cursor: progress; }
     &[hidden] { display: none; }
@@ -468,28 +460,28 @@
   // ---- step 2: periods ------------------------------------------------------------------
   .su-who {
     border: 1px solid @su-line;
-    border-radius: .3rem;
+    border-radius: 8px;
     background: @su-paper;
     padding: .7rem 1rem;
     margin: 0 0 1.5rem;
-    font-size: .88rem;
+    font-size: .875rem;
   }
   .su-who-in {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: .5rem 1rem;
-    .su-link { margin-left: auto; font-size: .85rem; }
+    .su-link { margin-left: auto; font-size: .875rem; }
   }
   .su-who-l {
     display: flex;
     flex-wrap: wrap;
     gap: .35rem;
     span {
-      font-size: .78rem;
+      font-size: .875rem;
       background: @White;
       border: 1px solid @su-line;
-      border-radius: 1rem;
+      border-radius: 12px;
       padding: .1rem .55rem;
     }
   }
@@ -507,15 +499,15 @@
     margin: 0;
     padding: 1rem 1rem 1rem .9rem;
     border: 1px solid @su-line;
-    border-radius: .375rem;
+    border-radius: 8px;
     background: @White;
-    font-size: .85rem;
+    font-size: .875rem;
     cursor: pointer;
     > input {
       grid-row: 1 / span 6;
-      width: 1.15rem;
-      height: 1.15rem;
-      margin: .2rem 0 0;
+      width: 20px;          // the manual's size; whole pixels draw a true circle
+      height: 20px;
+      margin: 1px 0 0;
       accent-color: @Black;
       &:focus-visible { .su-focus; }
     }
@@ -524,32 +516,32 @@
     &.is-off {
       cursor: not-allowed;
       color: @su-mute;
-      background: repeating-linear-gradient(135deg, @White 0 6px, #F4F4F1 6px 12px);
+      background: repeating-linear-gradient(135deg, @White 0 6px, @Sunk 6px 12px);
     }
     &[hidden] { display: none; }
   }
-  .su-card-name { font-weight: 700; font-size: .95rem; }
+  .su-card-name { font-weight: 700; font-size: 1rem; }
   .su-card-price { display: block; margin: .15rem 0; }
-  .su-card-amount { .Futura; .bold; font-size: 1.6rem; line-height: 1.1; }
-  .su-card-unit { font-size: .78rem; color: @su-mute; }
-  .su-card-static, .su-card-per, .su-card-sub { font-size: .78rem; color: @su-mute; }
-  .su-card-save { font-size: .8rem; font-weight: 700; color: @Green; }
-  .su-card-gift { font-size: .78rem; }
-  .su-card-off { font-size: .8rem; }
+  .su-card-amount { .Jost; .bold; font-size: 1.75rem; line-height: 1.1; }
+  .su-card-unit { font-size: .875rem; color: @su-mute; }
+  .su-card-static, .su-card-per, .su-card-sub { font-size: .875rem; color: @su-mute; }
+  .su-card-save { font-size: .875rem; font-weight: 700; color: @Green; }
+  .su-card-gift { font-size: .875rem; }
+  .su-card-off { font-size: .875rem; }
   .su-card-flag {
-    .Futura; .bold;
+    .Jost; .bold;
     position: absolute;
     top: -.65rem;
     right: .75rem;
     padding: .25rem .45rem;
     background: @Yellow;
     color: @Black;
-    font-size: .64rem;
+    font-size: .75rem;
     letter-spacing: .09em;
     text-transform: uppercase;
   }
   .su-why {
-    font-size: .85rem;
+    font-size: .875rem;
     border: 1px solid @su-line;
     border-left: 3px solid @Rust;
     padding: .6rem .85rem;
@@ -560,7 +552,7 @@
   .su-periods ~ .su-cond { margin-top: .9rem; }
   .su-more {
     border-top: 1px solid @su-line;
-    font-size: .88rem;
+    font-size: .875rem;
     margin: 0;
     &:last-of-type { border-bottom: 1px solid @su-line; }
     > summary {
@@ -572,18 +564,18 @@
       cursor: pointer;
       list-style: none;
       &::-webkit-details-marker { display: none; }
-      &::after { content: "+"; .Futura; .bold; font-size: 1.1rem; }
+      &::after { .glyph(@g-plus; 1.1rem); }
       &:focus-visible { .su-focus; }
     }
-    &[open] > summary::after { content: "−"; }
-    p { font-size: .88rem; max-width: @measure; margin: 0 0 .8rem; }
+    &[open] > summary::after { .glyph(@g-minus; 1.1rem); }
+    p { font-size: .875rem; max-width: @measure; margin: 0 0 .8rem; }
     &[hidden] { display: none; }
   }
   .su-periods ~ .su-more:first-of-type { margin-top: 1.25rem; }
   .su-mini-t {
     width: 100%;
     border-collapse: collapse;
-    font-size: .85rem;
+    font-size: .875rem;
     font-variant-numeric: tabular-nums;
     margin: 0 0 .5rem;
     td { padding: .35rem .2rem; border-bottom: 1px solid @su-line; }
@@ -593,7 +585,7 @@
 
   // ---- step 3: who pays ------------------------------------------------------------------
   .su-cards-h { margin-bottom: .25rem; }
-  .su-card-h .su-card-name { font-size: .92rem; }
+  .su-card-h .su-card-name { font-size: .875rem; }
   .su-other { margin: 1rem 0 0; }
   .su-other[hidden] { display: none; }
   .su-row + .su-row { margin-top: 1.25rem; }
@@ -606,18 +598,18 @@
     gap: .55rem;
     align-items: start;
     margin: 0 0 .6rem;
-    font-size: .9rem;
+    font-size: .875rem;
     cursor: pointer;
     input {
-      width: 1.2rem;
-      height: 1.2rem;
-      margin: .15rem 0 0;
+      width: 20px;
+      height: 20px;
+      margin: 1px 0 0;
       accent-color: @Black;
       &:focus-visible { .su-focus; }
     }
     small {
       display: block;
-      font-size: .8rem;
+      font-size: .875rem;
       color: @su-mute;
       margin-top: .15rem;
     }
@@ -634,20 +626,20 @@
   .su-rv {
     width: 100%;
     border-collapse: collapse;
-    font-size: .88rem;
+    font-size: .875rem;
     font-variant-numeric: tabular-nums;
     th, td { text-align: left; padding: .5rem .3rem; border-bottom: 1px solid @su-line; }
-    thead th { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: @su-mute; }
+    thead th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: @su-mute; }
     td:last-child, th:last-child { text-align: right; white-space: nowrap; }
     tfoot th, tfoot td { border-top: 2px solid @Black; border-bottom: 0; font-weight: 700; font-size: 1rem; }
     // The narrowest phones: four columns in 280px.
     @media (max-width: 359.98px) {
-      font-size: .8rem;
+      font-size: .875rem;
       th, td { padding-left: .15rem; padding-right: .15rem; }
-      thead th { font-size: .66rem; letter-spacing: 0; }
+      thead th { font-size: .75rem; letter-spacing: 0; }
     }
   }
-  .su-rv-edit { font-size: .82rem; margin: .7rem 0 1rem; max-width: none; }
+  .su-rv-edit { font-size: .875rem; margin: .7rem 0 1rem; max-width: none; }
   .su-tl {
     list-style: none;
     margin: 0 0 1rem;
@@ -656,7 +648,7 @@
     li {
       position: relative;
       padding: 0 0 .75rem 1rem;
-      font-size: .86rem;
+      font-size: .875rem;
       line-height: 1.45;
       &::before {
         content: "";
@@ -673,9 +665,9 @@
       &.is-now::before { background: @Black; box-shadow: 0 0 0 2px @White, 0 0 0 4px @Black; }
     }
   }
-  .su-small { font-size: .84rem; line-height: 1.5; margin: 0 0 .8rem; max-width: none; }
+  .su-small { font-size: .875rem; line-height: 1.5; margin: 0 0 .8rem; max-width: none; }
   .su-priv {
-    font-size: .76rem;
+    font-size: .75rem;
     line-height: 1.5;
     border: 1px solid @su-line;
     background: @su-paper;
@@ -684,7 +676,7 @@
     max-width: none;
   }
   .su-pay { width: 100%; min-height: 3.25rem; }
-  .su-paynote { font-size: .8rem; color: @su-mute; text-align: center; margin: .6rem 0 0; max-width: none; }
+  .su-paynote { font-size: .875rem; color: @su-mute; text-align: center; margin: .6rem 0 0; max-width: none; }
   .su-err-form { margin: 0 0 .8rem; }
 
   // ---- the steps, once the script is running ------------------------------------------------
@@ -712,16 +704,12 @@ html:has(.su), html:has(.mb-form) {
     justify-content: center;
     gap: .8rem;
     &::before {
-      content: "✓";
-      display: grid;
-      place-items: center;
+      content: "";
       flex: none;
       width: 2.6rem;
       height: 2.6rem;
       border-radius: 50%;
-      background: @Green;
-      color: @White;
-      font-size: 1.3rem;
+      background: @Green url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.8 12.6 9.6 17.4 19.2 7'/%3E%3C/svg%3E") center / 1.6rem no-repeat;
     }
   }
   .mb-lede {
@@ -741,11 +729,11 @@ html:has(.su), html:has(.mb-form) {
       grid-template-columns: 2.2rem 1fr;
       gap: .7rem;
       margin: 0 0 1rem;
-      font-size: .92rem;
+      font-size: .875rem;
       line-height: 1.55;
       &::before {
         content: counter(h);
-        .Futura; .bold;
+        .Jost; .bold;
         display: grid;
         place-items: center;
         width: 1.9rem;
@@ -753,7 +741,7 @@ html:has(.su), html:has(.mb-form) {
         border-radius: 50%;
         background: @Yellow;
         color: @Black;
-        font-size: .85rem;
+        font-size: .875rem;
       }
     }
   }
@@ -764,26 +752,26 @@ html:has(.su), html:has(.mb-form) {
     @media (min-width: @bp-md) { grid-template-columns: 1fr 1fr; }
   }
   .mb-box {
-    background: #FBFAF7;
+    background: @Sunk;
     border: 1px solid fadeout(@Black, 86%);
     padding: 1.1rem 1.25rem;
-    font-size: .9rem;
+    font-size: .875rem;
     p { margin: 0 0 .8rem; }
   }
   // /app/: only there while the app cannot be reached
   #mb-app-down { margin: 0 0 2.5rem; p { margin: 0; } }
   .mb-box-h, .mb-h2 {
-    .Futura; .bold;
-    font-size: .85rem;
+    .Jost; .bold;
+    font-size: .875rem;
     letter-spacing: .1em;
     text-transform: uppercase;
     margin: 0 0 .7rem;
   }
-  .mb-h2 { font-size: 1.05rem; letter-spacing: .02em; text-transform: none; margin: 0 0 .8rem; }
-  .mb-arrow::after { content: " →"; }
+  .mb-h2 { font-size: 1rem; letter-spacing: .02em; text-transform: none; margin: 0 0 .8rem; }
+  .mb-arrow::after { .glyph(@g-arrow; 1.1rem); margin-left: .35rem; vertical-align: -.2em; }
   .mb-cta { text-align: center; margin: -2.5rem 0 3rem; max-width: none; }
   a.mb-btn {
-    .Futura; .bold;
+    .Jost; .bold;
     display: inline-flex;
     align-items: center;
     gap: .6rem;
@@ -794,9 +782,9 @@ html:has(.su), html:has(.mb-form) {
     text-decoration: none;
     letter-spacing: .06em;
     text-transform: uppercase;
-    border-radius: .25rem;
-    &::after { content: "↗"; }
-    &:hover { background: lighten(@Black, 14%); color: @White; }
+    border-radius: 4px;
+    &::after { .glyph(@g-out; 1.1rem); margin-left: .5rem; vertical-align: -.2em; }
+    &:hover { background: #2b2f31; color: @White; }
     &:focus-visible { outline: 3px solid @Blue; outline-offset: 2px; }
   }
   .mb-soon {
@@ -813,27 +801,27 @@ html:has(.su), html:has(.mb-form) {
       position: relative;
       padding: .45rem 0 .45rem 1.6rem;
       border-bottom: 1px solid fadeout(@Black, 88%);
-      font-size: .9rem;
-      &::before { content: "✓"; position: absolute; left: 0; font-weight: 700; color: @Green; }
+      font-size: .875rem;
+      &::before { .glyph(@g-check; 1rem); position: absolute; left: 0; top: .7rem; color: @Green; }
     }
   }
-  .mb-ask li::before { content: "→"; color: @Dark; }
-  .mb-small { font-size: .85rem; margin: .8rem 0 0; }
-  .mb-after { text-align: center; font-size: .9rem; margin: -3.5rem 0 2.5rem; max-width: none; }
+  .mb-ask li::before { .glyph(@g-arrow; 1rem); position: absolute; left: 0; top: .7rem; color: @Dark; }
+  .mb-small { font-size: .875rem; margin: .8rem 0 0; }
+  .mb-after { text-align: center; font-size: .875rem; margin: -3.5rem 0 2.5rem; max-width: none; }
   .mb-form { max-width: 44rem; }
   .mb-area { min-height: 7rem; resize: vertical; line-height: 1.5; }
   .mb-confirm { margin: 1.25rem 0 .5rem; }
   .mb-stamp {
     display: inline-block;
     font-family: ui-monospace, Menlo, monospace;
-    font-size: .88rem;
-    background: #FBFAF7;
+    font-size: .875rem;
+    background: @Sunk;
     border: 1px solid fadeout(@Black, 86%);
     padding: .45rem .8rem;
     margin: 0 0 2rem;
   }
   .mb-draft {
-    .Futura; .bold;
+    .Jost; .bold;
     display: inline-block;
     background: @Rust;
     color: @White;
@@ -849,17 +837,17 @@ html:has(.su), html:has(.mb-form) {
 // blockquote as a large pull quote; this one is a form to copy, so it is set
 // in the body size, in a box, like a document.
 .page main.mb-terms blockquote {
-  font-size: .95rem;
+  font-size: 1rem;
   font-style: normal;
   line-height: 1.55;
   max-width: 43.25rem;
-  background: #FBFAF7;
+  background: @Sunk;
   border: 1px solid fadeout(@Black, 80%);
   border-left: 4px solid @Black;
   padding: 1rem 1.25rem;
   margin: 0 0 1.75rem;
   p { margin: 0 0 .5rem; font-size: inherit; }
-  p:last-child { margin: 0; font-size: .9rem; }
+  p:last-child { margin: 0; font-size: .875rem; }
 }
 
 // ---------------------------------------------------------------------------
@@ -880,7 +868,7 @@ html:has(.su), html:has(.mb-form) {
     padding: .8rem 1rem;
     border-left: 3px solid @Green;
     background: @su-paper;
-    font-size: .88rem;
+    font-size: .875rem;
     max-width: none;
     &[hidden] { display: none; }
     ul { margin: .35rem 0 0; padding-left: 1.1rem; max-width: none; }

@@ -29,6 +29,9 @@
 #                                August evenings genuinely have two. It is
 #                                what becomes `performer` in the schema.org
 #                                Event, and nothing else reads it yet.
+#                                Aikido only: the site names no judo,
+#                                karate or iaijutsu teacher, here or in a
+#                                title or a note.
 #
 #                                WRITE IT ONLY WHERE THE DOJO KNOWS. A name in
 #                                a `note` is not evidence: "por la masterclass
@@ -389,11 +392,10 @@ entries:
     location: musubi
     start: "18:00"
     end:   "19:00"
-    instructors: [molina]
     title:
-      es: "Judo con A. Molina"
-      ca: "Judo amb A. Molina"
-      en: "Judo with A. Molina"
+      es: "Judo"
+      ca: "Judo"
+      en: "Judo"
       ja: "柔道"
     note:
       es: "La clase del lunes 16 de noviembre, que pasa a este viernes por la masterclass de Manolo García Shihan."
@@ -406,12 +408,11 @@ entries:
     location: musubi
     start: "19:00"
     end:   "20:30"
-    instructors: [zafra]
     title:
-      es: "Iaijutsu con J. L. Zafra"
-      ca: "Iaijutsu amb J. L. Zafra"
-      en: "Iaijutsu with J. L. Zafra"
-      ja: "居合術（ホセ・ルイス サフラ）"
+      es: "Iaijutsu"
+      ca: "Iaijutsu"
+      en: "Iaijutsu"
+      ja: "居合術"
     note:
       es: "La clase del lunes 16 de noviembre, que pasa a este viernes por la masterclass de Manolo García Shihan."
       ca: "La classe del dilluns 16 de novembre, que passa a aquest divendres per la masterclass de Manolo García Shihan."
@@ -434,7 +435,6 @@ entries:
     affects: { category: karate, start: "20:00" }
     start: "20:30"
     end:   "22:00"
-    instructors: [llorens]
     title:
       es: "Karate"
       ca: "Karate"
@@ -1882,7 +1882,6 @@ entries:
     affects: { category: karate, start: "11:00" }
     start: "10:00"
     end:   "12:00"
-    instructors: [llorens]
     title:
       es: "Karate"
       ca: "Karate"
@@ -1901,7 +1900,6 @@ entries:
     affects: { category: karate, start: "11:00" }
     start: "10:00"
     end:   "12:00"
-    instructors: [llorens]
     title:
       es: "Karate"
       ca: "Karate"
@@ -1920,7 +1918,6 @@ entries:
     affects: { category: karate, start: "11:00" }
     start: "10:00"
     end:   "12:00"
-    instructors: [llorens]
     title:
       es: "Karate"
       ca: "Karate"
@@ -1968,12 +1965,11 @@ entries:
     location: musubi
     start: "08:30"
     end:   "10:30"
-    instructors: [serra]
     title:
-      es: "Iaijutsu con X. Serra"
-      ca: "Iaijutsu amb X. Serra"
-      en: "Iaijutsu with X. Serra"
-      ja: "居合術（シャビ セラ）"
+      es: "Iaijutsu"
+      ca: "Iaijutsu"
+      en: "Iaijutsu"
+      ja: "居合術"
     note:
       es: "La sesión de Iaijutsu que se hace una vez al mes, de 8:30 a 10:30."
       ca: "La sessió d'Iaijutsu que es fa un cop al mes, de 8:30 a 10:30."
@@ -2009,12 +2005,11 @@ entries:
     location: musubi
     start: "08:30"
     end:   "10:30"
-    instructors: [serra]
     title:
-      es: "Iaijutsu con X. Serra"
-      ca: "Iaijutsu amb X. Serra"
-      en: "Iaijutsu with X. Serra"
-      ja: "居合術（シャビ セラ）"
+      es: "Iaijutsu"
+      ca: "Iaijutsu"
+      en: "Iaijutsu"
+      ja: "居合術"
     note:
       es: "La sesión de Iaijutsu que se hace una vez al mes, de 8:30 a 10:30."
       ca: "La sessió d'Iaijutsu que es fa un cop al mes, de 8:30 a 10:30."
@@ -2046,7 +2041,6 @@ entries:
     affects: { category: karate, start: "11:00" }
     start: "10:00"
     end:   "12:00"
-    instructors: [llorens]
     title:
       es: "Karate"
       ca: "Karate"

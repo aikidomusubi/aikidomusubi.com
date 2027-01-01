@@ -13,7 +13,7 @@
 // rather than rewritten, so the same sentence never exists in two versions.
 // ---------------------------------------------------------------------------
 
-@hm-mute: lighten(@Dark, 18%);   // 5.9:1 on white, same token the About pages use
+@hm-mute: @Grey;   // 5.9:1 on white, same token the About pages use
 @hm-line: fadeout(@Black, 87%);
 
 .hm { --hm-ink: @Black; }
@@ -36,38 +36,38 @@
   width: 100%;
   max-width: none;
   margin: 0 auto 1.1rem;
-  font-size: 3.4rem;
+  font-size: 3rem;
   line-height: 1;
   letter-spacing: .08em;
   text-align: center;
   color: @Black;
 
-  @media (max-width: @bp-md - .02px) { font-size: 2.6rem; }
+  @media (max-width: @bp-md - .02px) { font-size: 2.25rem; }
 }
 
 .page main .hm-top h1 {
-  .Futura; .regular;
+  .Jost; .regular;
   margin: 0 0 1.6rem;
   padding: 0;
-  font-size: 2.9rem;
+  font-size: 3rem;
   line-height: 1.1;
   letter-spacing: .06em;
   text-transform: uppercase;
   text-align: center;
   color: @Black;
 
-  @media (max-width: @bp-md - .02px) { font-size: 2.1rem; }
+  @media (max-width: @bp-md - .02px) { font-size: 2.25rem; }
 }
 
 .page main .hm-top .hm-lede {
   max-width: 36rem;
   margin: 0 auto;
-  font-size: 1.16rem;
+  font-size: 1.125rem;
   line-height: 1.72;
   text-align: center;
   color: @Dark;
 
-  @media (max-width: @bp-md - .02px) { font-size: 1.02rem; }
+  @media (max-width: @bp-md - .02px) { font-size: 1rem; }
 }
 
 .page main .hm-top hr {
@@ -88,11 +88,11 @@
 }
 
 .page main .hm-lab {
-  .Futura;
+  .Jost;
   margin: 0 0 .8rem;
   padding-top: 1.4rem;
   border-top: 1px solid @hm-line;
-  font-size: .62rem;
+  font-size: .75rem;
   letter-spacing: .26em;
   text-transform: uppercase;
   color: @hm-mute;
@@ -103,10 +103,10 @@
 }
 
 .page main .hm-sec h2 {
-  .Futura; .regular;
+  .Jost; .regular;
   margin: 0 0 1.3rem;
   padding: 0;
-  font-size: 1.6rem;
+  font-size: 1.75rem;
   line-height: 1.2;
   letter-spacing: .07em;
   text-transform: uppercase;
@@ -146,7 +146,7 @@
   margin: -.6rem 0 1.2rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid @hm-line;
-  font-size: .82rem;
+  font-size: .875rem;
   line-height: 1.6;
   color: @hm-mute;
 
@@ -173,7 +173,7 @@
 
 .page main .hm-ven small {
   display: block;
-  font-size: .78rem;
+  font-size: .875rem;
   line-height: 1.5;
   color: @hm-mute;
 }
@@ -193,13 +193,13 @@
 .page main .hm-ven b {
   display: block;
   margin-top: .8rem;
-  font-size: .95rem;
+  font-size: 1rem;
   color: @Black;
 }
 
 .page main .hm-ven small {
   display: block;
-  font-size: .8rem;
+  font-size: .875rem;
   line-height: 1.55;
   color: @hm-mute;
 }
@@ -219,18 +219,18 @@
 }
 
 .page main .hm-step .n {
-  .Futura;
+  .Jost;
   margin: 0 0 .6rem;
-  font-size: .66rem;
+  font-size: .75rem;
   letter-spacing: .2em;
   color: @hm-mute;
 }
 
 .page main .hm-step h3 {
-  .Futura; .regular;
+  .Jost; .regular;
   margin: 0 0 .45rem;
   padding: 0;
-  font-size: 1.05rem;
+  font-size: 1rem;
   letter-spacing: .05em;
   text-transform: uppercase;
   text-align: left;
@@ -239,7 +239,7 @@
 
 .page main .hm-step p {
   margin: 0;
-  font-size: .88rem;
+  font-size: .875rem;
   line-height: 1.7;
   color: @hm-mute;
 }
@@ -253,7 +253,7 @@
   margin: 1.8rem 0 0;
   padding-top: 1.4rem;
   border-top: 1px solid @hm-line;
-  font-size: .9rem;
+  font-size: .875rem;
 
   @media (max-width: @bp-sm - .02px) {
     grid-template-columns: 1fr;
@@ -262,9 +262,9 @@
 }
 
 .page main .hm-facts dt {
-  .Futura;
+  .Jost;
   padding-top: .24rem;
-  font-size: .62rem;
+  font-size: .75rem;
   letter-spacing: .16em;
   text-transform: uppercase;
   color: @hm-mute;
@@ -286,8 +286,8 @@
   margin-top: 1.4rem;
   padding-bottom: .25rem;
   border-bottom: 2px solid @Yellow;
-  .Futura;
-  font-size: .66rem;
+  .Jost;
+  font-size: .75rem;
   letter-spacing: .15em;
   text-transform: uppercase;
   text-decoration: none;
@@ -321,7 +321,7 @@
   position: relative;
   .full-bleed();
   margin-top: 4rem;
-  background: lighten(@Black, 3%);
+  background: #1b1e1f;
   overflow: hidden;
 }
 
@@ -368,19 +368,19 @@
   .mk .ura-mark { width: 2.1rem; height: 2.1rem; color: @Yellow; }
 
   .k {
-    .Futura;
+    .Jost;
     margin: 0 0 .6rem;
-    font-size: .62rem;
+    font-size: .75rem;
     letter-spacing: .26em;
     text-transform: uppercase;
     color: @Yellow;
   }
 
   h2 {
-    .Futura; .regular;
+    .Jost; .regular;
     margin: 0;
     padding: 0;
-    font-size: 2rem;
+    font-size: 1.75rem;
     line-height: 1;
     letter-spacing: .02em;
     text-transform: none;
@@ -391,12 +391,12 @@
   .d {
     max-width: 30ch;
     margin-top: .9rem;
-    font-size: .95rem;
+    font-size: 1rem;
     line-height: 1.7;
-    color: mix(@White, @Dark, 60.5%);
+    color: #a3acaf;
   }
 
-  @media (max-width: @bp-sm - .02px) { h2 { font-size: 1.6rem; } }
+  @media (max-width: @bp-sm - .02px) { h2 { font-size: 1.75rem; } }
 }
 
 // The link is an <a> to /ura/, so it needs the same depth as `.page main a`
@@ -410,8 +410,8 @@
   color: @Black;
   cursor: pointer;
   text-decoration: none;
-  .Futura;
-  font-size: .68rem;
+  .Jost;
+  font-size: .75rem;
   letter-spacing: .16em;
   text-transform: uppercase;
 
@@ -441,16 +441,16 @@
 
 .page main .hm-rows {
   .k {
-    .Futura;
+    .Jost;
     margin: 0;
-    font-size: .58rem;
+    font-size: .75rem;
     letter-spacing: .16em;
     text-transform: uppercase;
     color: var(--c);
   }
 
-  .v { margin: 0; font-size: .95rem; line-height: 1.4; color: @White; }
-  .v small { display: block; margin-top: .15rem; font-size: .78rem; color: mix(@White, @Dark, 56%); }
+  .v { margin: 0; font-size: 1rem; line-height: 1.4; color: @White; }
+  .v small { display: block; margin-top: .15rem; font-size: .875rem; color: #a3acaf; }
 }
 
 // ══ the panel ═════════════════════════════════════════════════════════════

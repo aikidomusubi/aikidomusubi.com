@@ -411,10 +411,7 @@
     ].join('\r\n');
   }
 
-  var CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
-    '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>' +
-    '<path d="M12 13v5M9.5 15.5h5"/></svg>';
+  var CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.7C4 7.4 5.8 5.5 8.2 5.5h7.6C18.2 5.5 20 7.4 20 9.7V16c0 2.3-1.8 4.2-4.2 4.2H8.2C5.8 20.2 4 18.3 4 16ZM4 10.2H20M12 12.6V17.8M9.4 15.2H14.6M8.2 3.2V7M15.8 3.2V7"/></svg>';
 
   function download(text, filename) {
     var blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
@@ -501,13 +498,8 @@
   var actions = document.getElementById('tt-actions');
 
   if (actions) {
-    var ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M12 3v13M8 7l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
-    var ICON_PRINT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/>' +
-      '<path d="M6 17h12v4H6z"/></svg>';
+    var ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5V3.8M7.8 7.8 12 3.6 16.2 7.8M8 11H6.8c-.7 0-1.3.6-1.3 1.3v4.8c0 1.9 1.5 3.4 3.4 3.4h6.2c1.9 0 3.4-1.5 3.4-3.4v-4.8c0-.7-.5-1.3-1.2-1.3H16"/></svg>';
+    var ICON_PRINT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.5V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3.5M7 17H6a2 2 0 0 1-2-2v-4.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-1M8 14h8a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z"/></svg>';
 
     function makeAction(label, icon) {
       var b = document.createElement('button');

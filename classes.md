@@ -6,7 +6,7 @@ description: "Aikido para todos los niveles en Barcelona, Badalona y Sant Adrià
 permalink: /clases/
 lang: es
 i18n-ref: classes-CJc2lhFv
-last_modified: 2026-10-06
+last_modified: 2027-01-01
 ---
 
 # Clases

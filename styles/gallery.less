@@ -38,7 +38,7 @@
     .NotoSans; .bold;
     float: none;
     width: auto;
-    font-size: .7rem;
+    font-size: .75rem;
     letter-spacing: .06em;
     text-transform: uppercase;
     color: fadeout(@Black, 40%);
@@ -62,13 +62,13 @@
   padding: .25rem .7rem;
   margin: 0;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: 2rem;
-  font-size: .8rem;
+  border-radius: 99px;
+  font-size: .875rem;
   line-height: 1.2;
   cursor: pointer;
   user-select: none;
   background-color: @White;
-  transition: background-color .2s ease, border-color .2s ease, opacity .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), border-color .2s cubic-bezier(.2,.7,.2,1), opacity .2s cubic-bezier(.2,.7,.2,1);
 
   > input {
     position: absolute;
@@ -94,7 +94,7 @@
   // and the label steps back to a colour that measures 5.9:1.
   &:has(input:not(:checked)) {
     background-color: transparent;
-    color: lighten(@Dark, 18%);
+    color: @Grey;
 
     .gx-chip-dot { background-color: transparent; box-shadow: inset 0 0 0 1px currentColor; }
   }
@@ -120,7 +120,7 @@
   &:has(input:not(:checked)) {
     opacity: 1;
     background-color: transparent;
-    color: lighten(@Dark, 18%);   // 5.9:1
+    color: @Grey;   // 5.9:1
   }
 }
 
@@ -172,10 +172,10 @@
     align-items: center;
     min-height: 1.9rem;         // 30px of vertical target on a short rule
     padding: .3rem .4rem;
-    font-size: .78rem;
+    font-size: .875rem;
     font-variant-numeric: tabular-nums;
     color: @Dark;               // 8.6:1 on white
-    border-radius: .15rem;
+    border-radius: 4px;
   }
 
   &:hover > span { background-color: fadeout(@Black, 94%); }
@@ -198,7 +198,7 @@
 .gx-year-all > span {
   text-transform: uppercase;
   letter-spacing: .08em;
-  font-size: .7rem;
+  font-size: .75rem;
 }
 
 // ---- counts on the chips ---------------------------------------------------
@@ -206,9 +206,9 @@
 // line, and "Seminarios 76" read as two things is worse than one.
 .gx-chip-n {
   margin-left: .1rem;
-  font-size: .68rem;
+  font-size: .75rem;
   font-variant-numeric: tabular-nums;
-  color: lighten(@Dark, 18%);   // 5.9:1 on white
+  color: @Grey;   // 5.9:1 on white
 }
 
 .gx-chip > input:checked ~ .gx-chip-n { color: inherit; }
@@ -219,8 +219,8 @@
   margin: 0;
   flex: 1 1 100%;
   align-self: flex-start;
-  font-size: .8rem;
-  color: lighten(@Dark, 18%);
+  font-size: .875rem;
+  color: @Grey;
 }
 
 .gx-count-facets { color: @Black; }
@@ -231,7 +231,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: .76rem;
+  font-size: .75rem;
   color: @Blue;                 // 8.9:1 on white
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -257,7 +257,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  border-radius: .375rem;
+  border-radius: 8px;
   background-color: fadeout(@Black, 94%);
   grid-row: span 1;
 
@@ -303,9 +303,9 @@
   z-index: 2;
   top: .6rem; left: .6rem;
   padding: .2rem .5rem;
-  border-radius: 2rem;
+  border-radius: 99px;
   .NotoSans; .bold;
-  font-size: .62rem;
+  font-size: .75rem;
   letter-spacing: .05em;
   text-transform: uppercase;
   background-color: fadeout(@White, 6%);
@@ -317,9 +317,9 @@
   z-index: 2;
   top: .6rem; right: .6rem;
   padding: .2rem .5rem;
-  border-radius: 2rem;
+  border-radius: 99px;
   .NotoSans; .bold;
-  font-size: .65rem;
+  font-size: .75rem;
   background-color: fadeout(@Black, 40%);
   color: @White;
 }
@@ -335,11 +335,11 @@
   background-color: fadeout(@White, 10%);
   display: grid;
   place-items: center;
-  transition: transform .25s ease, background-color .25s ease;
+  transition: transform .2s cubic-bezier(.2,.7,.2,1), background-color .2s cubic-bezier(.2,.7,.2,1);
 
   > svg {
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 1.5rem;
+    height: 1.5rem;
     margin-left: .15rem;
     color: @Black;
   }
@@ -356,7 +356,7 @@
 .gx-name {
   .NotoSans; .bold;
   display: block;
-  font-size: .9rem;
+  font-size: .875rem;
   line-height: 1.25;
   // The scrim carries most of it; this is for the few frames that are bright
   // right where the text sits.
@@ -365,7 +365,7 @@
 
 .gx-date {
   display: block;
-  font-size: .72rem;
+  font-size: .75rem;
   opacity: .85;
   margin-top: .1rem;
 }
@@ -389,7 +389,7 @@
   grid-column: 1 / -1;
   margin: 2rem 0;
   text-align: center;
-  color: lighten(@Dark, 18%);
+  color: @Grey;
 }
 
 // ---------------------------------------------------------------------------
@@ -412,7 +412,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform .5s ease;
+    transition: transform .3s cubic-bezier(.2,.7,.2,1);
   }
 
   .gx-tile:hover img,

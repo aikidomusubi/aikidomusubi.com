@@ -10,7 +10,7 @@
 // ---------------------------------------------------------------------------
 
 @ab-line: fadeout(@Black, 90%);
-@ab-mute: lighten(@Dark, 18%);   // 5.9:1 on white
+@ab-mute: @Grey;   // 5.9:1 on white
 
 .about { margin: 0 0 3rem; }
 
@@ -36,11 +36,11 @@
 // simply discarded — the heading rendered as bold Noto Sans and looked like
 // nothing had changed. Two classes beat it. Same arithmetic as styles/ura.less.
 .about .ab-h {
-  .Futura; .regular;
+  .Jost; .regular;
   margin: 2.8rem 0 1rem;
   padding-top: 1.5rem;
   border-top: 1px solid @ab-line;
-  font-size: 1.2rem;
+  font-size: 1.125rem;
   line-height: 1.3;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -51,7 +51,7 @@
 
 .ab-p {
   margin: 0 0 1rem !important;
-  font-size: .95rem;
+  font-size: 1rem;
   line-height: 1.8;
   color: @Dark;
 }
@@ -64,11 +64,11 @@
   margin: 1.4rem 0 0;
   padding-top: 1.2rem;
   border-top: 1px solid @ab-line;
-  font-size: .88rem;
+  font-size: .875rem;
 
   > dt {
     .NotoSans; .bold;
-    font-size: .7rem;
+    font-size: .75rem;
     letter-spacing: .14em;
     text-transform: uppercase;
     color: @ab-mute;
@@ -109,7 +109,7 @@
     width: 100%;
     height: auto;
     display: block;
-    border-radius: .375rem;
+    border-radius: 8px;
     aspect-ratio: 3 / 2;
     object-fit: cover;
   }
@@ -121,7 +121,7 @@
   .ab-group a {
     display: block;
     padding: .45rem 0;
-    font-size: .9rem;
+    font-size: .875rem;
     color: @Dark;
     text-decoration: none;
     border-bottom: 1px solid @ab-line;
@@ -159,7 +159,7 @@
       margin: 0;
       padding: .75rem 0 .75rem 3.2rem;
       border-bottom: 1px solid @ab-line;
-      font-size: .95rem;
+      font-size: 1rem;
       line-height: 1.75;
       color: @Dark;
 
@@ -170,8 +170,8 @@
         position: absolute;
         left: 0;
         top: .95rem;
-        .Futura;
-        font-size: .66rem;
+        .Jost;
+        font-size: .75rem;
         letter-spacing: .14em;
         color: @Rust;
       }
@@ -194,21 +194,21 @@
     .k {
       margin: 0;
       font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif;
-      font-size: 1.5rem;
+      font-size: 1.375rem;
       line-height: 1.2;
       color: @Black;
     }
 
     .r {
       margin: .35rem 0 .45rem;
-      .Futura;
-      font-size: .62rem;
+      .Jost;
+      font-size: .75rem;
       letter-spacing: .18em;
       text-transform: uppercase;
       color: @Rust;
     }
 
-    p { margin: 0; font-size: .82rem; line-height: 1.65; color: @ab-mute; }
+    p { margin: 0; font-size: .875rem; line-height: 1.65; color: @ab-mute; }
 
     @media (max-width: @bp-sm - .02px) { grid-template-columns: 1fr; }
   }
@@ -229,8 +229,8 @@
       border-bottom: 1px solid @ab-line;
     }
 
-    b { font-weight: 400; font-size: .95rem; color: @Black; }
-    span { font-size: .78rem; color: @ab-mute; white-space: nowrap; }
+    b { font-weight: 400; font-size: 1rem; color: @Black; }
+    span { font-size: .875rem; color: @ab-mute; white-space: nowrap; }
 
     @media (max-width: @bp-sm - .02px) { grid-template-columns: 1fr; }
   }
@@ -261,8 +261,8 @@
       filter: saturate(.86) contrast(1.06) sepia(.09);
     }
 
-    b { display: block; margin-top: .6rem; font-size: .92rem; font-weight: 400; color: @Black; }
-    small { display: block; font-size: .78rem; line-height: 1.5; color: @ab-mute; }
+    b { display: block; margin-top: .6rem; font-size: .875rem; font-weight: 400; color: @Black; }
+    small { display: block; font-size: .875rem; line-height: 1.5; color: @ab-mute; }
 
     @media (max-width: @bp-sm - .02px) { grid-template-columns: 1fr; }
   }
@@ -285,7 +285,7 @@
       padding: 1rem 2.2rem 1rem 0;
       cursor: pointer;
       list-style: none;
-      font-size: 1.02rem;
+      font-size: 1rem;
       line-height: 1.5;
       color: @Black;
 
@@ -295,11 +295,10 @@
       // A rotating + rather than an arrow: it reads as open/closed at a
       // glance and needs no second glyph for the two states.
       &::after {
-        content: '+';
+        .glyph(@g-plus; 1.1rem);
         position: absolute;
         right: .3rem;
-        top: .95rem;
-        font-size: 1.1rem;
+        top: 1.15rem;
         color: @ab-mute;
         transition: transform .2s;
       }
@@ -314,7 +313,7 @@
 
     .a p {
       margin: 0 0 .8rem;
-      font-size: .94rem;
+      font-size: .875rem;
       line-height: 1.8;
       color: @Dark;
 
@@ -329,7 +328,7 @@
   // Where a block hands off to another page.
   .ab-more {
     margin: 1.2rem 0 0 !important;
-    font-size: .88rem;
+    font-size: .875rem;
 
     > span { margin: 0 .1rem; color: @ab-mute; }
   }
@@ -378,9 +377,9 @@
   }
 
   .ab-it-eyebrow {
-    .Futura;
+    .Jost;
     margin: 0 0 1rem;
-    font-size: .68rem;
+    font-size: .75rem;
     letter-spacing: .24em;
     text-transform: uppercase;
     color: @Yellow;
@@ -390,11 +389,11 @@
   // (0,1,1) and `.page main h2` is (0,1,2), so the heading came out in Noto
   // Sans bold at 1.5rem. Measured, not guessed.
   .ab-it-say h2 {
-    .Futura; .regular;
+    .Jost; .regular;
     margin: 0 0 1.1rem;
     padding: 0;
     border: 0;
-    font-size: 1.9rem;
+    font-size: 1.75rem;
     line-height: 1.15;
     letter-spacing: .5px;
     text-transform: uppercase;
@@ -404,28 +403,28 @@
   .ab-it-lede {
     .NotoSans;
     margin: 0 0 1.1rem;
-    font-size: 1.02rem;
+    font-size: 1rem;
     line-height: 1.55;
     color: @White;
   }
 
   // Flat colours on a flat ground, never opacity on text over a tint — that
-  // pattern is what put .tt-axis-break at 2.26:1. #c9d0d3 on @Black is 11.9:1,
+  // pattern is what put .tt-axis-break at 2.26:1. #eef1f1 on @Black is 11.9:1,
   // #9aa2a5 is 7.2:1.
   .ab-it-body {
     .NotoSans;
     margin: 0 0 1.2rem;
-    font-size: .9rem;
+    font-size: .875rem;
     line-height: 1.6;
-    color: #c9d0d3;
+    color: #eef1f1;
   }
 
   .ab-it-tt {
     .NotoSans;
     margin: 0 0 1.8rem;
-    font-size: .82rem;
+    font-size: .875rem;
     line-height: 1.5;
-    color: #9aa2a5;
+    color: #a3acaf;
 
     b { .NotoSans; .regular; color: @White; }
   }
@@ -439,14 +438,14 @@
   // `.page main a:hover` is (0,2,2); `.ab-it .ab-it-cta:hover` is (0,3,0) and
   // wins on class count, so the hover underline it adds stays off.
   .ab-it-cta {
-    .Futura;
+    .Jost;
     display: inline-block;
     padding-bottom: .25rem;
     border: 0;
     border-bottom: 2px solid @Yellow;
     background-color: transparent;
     color: @White;
-    font-size: .66rem;
+    font-size: .75rem;
     letter-spacing: .15em;
     text-transform: uppercase;
     text-decoration: none;
@@ -473,11 +472,11 @@
     @media (max-width: (@bp-md - 0.02px)) { grid-template-columns: 1fr; }
 
     h3 {
-      .Futura; .regular;
+      .Jost; .regular;
       margin: 0 0 .7rem;
       padding-bottom: .4rem;
       border-bottom: 1px solid fadeout(@White, 78%);
-      font-size: .68rem;
+      font-size: .75rem;
       letter-spacing: .18em;
       text-transform: uppercase;
       color: @Yellow;
@@ -486,9 +485,9 @@
     p {
       .NotoSans;
       margin: 0 0 .55rem;
-      font-size: .86rem;
+      font-size: .875rem;
       line-height: 1.6;
-      color: #c9d0d3;
+      color: #eef1f1;
 
       &:last-child { margin-bottom: 0; }
     }

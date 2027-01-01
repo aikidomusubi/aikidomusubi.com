@@ -22,11 +22,3 @@
   font-display: swap;
   src: url(/fonts/noto-sans-jp-700-g5.woff2) format('woff2');
 }
-
-@font-face {
-  font-family: 'M PLUS 1p';
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url(/fonts/m-plus-1p-900-g5.woff2) format('woff2');
-}

@@ -43,11 +43,11 @@
   height: 2rem;
   padding: 0;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @White;
   color: @Black;
   cursor: pointer;
-  transition: background-color .2s ease, border-color .2s ease, opacity .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), border-color .2s cubic-bezier(.2,.7,.2,1), opacity .2s cubic-bezier(.2,.7,.2,1);
 
   > svg { width: 1rem; height: 1rem; }
 
@@ -67,7 +67,7 @@
   .NotoSans; .bold;
   margin: 0;
   min-width: 9rem;
-  font-size: .95rem;
+  font-size: 1rem;
   line-height: 1.2;
   text-align: center;
   color: @Black;
@@ -78,13 +78,13 @@
   margin-left: .35rem;
   padding: .25rem .75rem;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @White;
   color: @Black;
-  font-size: .78rem;
+  font-size: .875rem;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color .2s ease, border-color .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), border-color .2s cubic-bezier(.2,.7,.2,1);
 
   &:hover { background-color: fadeout(@Black, 96%); border-color: fadeout(@Black, 70%); }
   &:focus-visible { outline: 2px solid @Blue; outline-offset: 2px; }
@@ -94,7 +94,7 @@
 .cal-views {
   display: inline-flex;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: .25rem;
+  border-radius: 4px;
   overflow: hidden;
 }
 
@@ -105,9 +105,9 @@
   border-right: 1px solid fadeout(@Black, 92%);
   background-color: @White;
   color: @Black;
-  font-size: .8rem;
+  font-size: .875rem;
   cursor: pointer;
-  transition: background-color .2s ease, color .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), color .2s cubic-bezier(.2,.7,.2,1);
 
   &:last-child { border-right: 0; }
   &[aria-selected="true"] { background-color: @Accent; color: @White; }
@@ -157,7 +157,7 @@
 
   .cal-item-title {
     .NotoSans; .bold;
-    font-size: .95rem;
+    font-size: 1rem;
     line-height: 1.3;
     margin: 0 0 .15rem;
     text-align: left;
@@ -174,7 +174,7 @@
 .cal-dow {
   .NotoSans; .bold;
   padding: .25rem 0;
-  font-size: .7rem;
+  font-size: .75rem;
   letter-spacing: .04em;
   text-align: center;
   text-transform: uppercase;
@@ -189,7 +189,7 @@
   min-height: @cal-cell-min;
   padding: .3rem;
   border: 1px solid fadeout(@Black, 92%);
-  border-radius: .2rem;
+  border-radius: 4px;
   background-color: @White;
 
   // Days outside the month keep their space so the grid stays rectangular,
@@ -233,17 +233,17 @@
 .cal-daynum {
   .NotoSans; .bold;
   margin: 0;
-  font-size: .72rem;
+  font-size: .75rem;
   line-height: 1.2;
   color: fadeout(@Black, 30%);
 }
 
 .cal-entry {
   border-left: 3px solid var(--colour);
-  border-radius: .15rem;
+  border-radius: 4px;
   padding: .2rem .35rem;
   background-color: fadeout(@Black, 97%);
-  font-size: .68rem;
+  font-size: .75rem;
   line-height: 1.25;
 
   > .cal-entry-link {
@@ -254,7 +254,7 @@
 
   .cal-entry-type {
     display: block;
-    font-size: .6rem;
+    font-size: .75rem;
     letter-spacing: .04em;
     text-transform: uppercase;
     color: var(--colour);
@@ -269,7 +269,7 @@
 
   .cal-entry-time {
     display: block;
-    font-size: .62rem;
+    font-size: .75rem;
     color: fadeout(@Black, 35%);
   }
 
@@ -306,7 +306,7 @@
 }
 
 .cal-entry {
-  transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s cubic-bezier(.2,.7,.2,1), transform .2s cubic-bezier(.2,.7,.2,1);
 
   // Only entries that lead somewhere respond to the pointer.
   &:has(.cal-entry-link):hover,
@@ -328,9 +328,9 @@
   margin: 2rem 0;
   padding: 2rem;
   border: 1px dashed fadeout(@Black, 85%);
-  border-radius: .25rem;
+  border-radius: 4px;
   text-align: center;
-  font-size: .85rem;
+  font-size: .875rem;
   color: fadeout(@Black, 35%);
 
   &[hidden] { display: none; }
@@ -386,21 +386,21 @@
   grid-row: 1 / span 2;
   .NotoSans; .bold;
   margin: 0;
-  font-size: .85rem;
+  font-size: .875rem;
   line-height: 1.35;
   color: @Black;
 
   .cal-item-year {
     display: block;
     .regular;
-    font-size: .72rem;
+    font-size: .75rem;
     color: fadeout(@Black, 40%);
   }
 }
 
 .cal-item-type {
   margin: 0 0 .1rem;
-  font-size: .65rem;
+  font-size: .75rem;
   letter-spacing: .05em;
   text-transform: uppercase;
   color: var(--colour);
@@ -418,13 +418,13 @@
 
 .cal-item-meta {
   margin: 0;
-  font-size: .78rem;
+  font-size: .875rem;
   color: fadeout(@Black, 35%);
 }
 
 .cal-item-note {
   margin: .25rem 0 0;
-  font-size: .78rem;
+  font-size: .875rem;
   line-height: 1.45;
   color: fadeout(@Black, 25%);
 }
@@ -455,7 +455,7 @@
     &.is-empty { min-height: 0; }
   }
 
-  .cal-daynum { font-size: .65rem; }
+  .cal-daynum { font-size: .75rem; }
 
   // In the grid, entries shrink to a colour bar: the day number plus the bar
   // says "something is on", which is all 45mm of column can carry. Tapping the
@@ -474,7 +474,7 @@
   .cal-grid .cal-entry {
     padding: 0;
     border-left-width: 0;
-    border-radius: 1px;
+    border-radius: 4px;
     height: .35rem;
     background-color: var(--colour);
     overflow: hidden;
@@ -488,7 +488,7 @@
     margin: .85rem 0 0;
     padding: .85rem;
     border: 1px solid fadeout(@Black, 88%);
-    border-radius: .25rem;
+    border-radius: 4px;
     background-color: fadeout(@Black, 98%);
 
     &[hidden] { display: none; }
@@ -496,7 +496,7 @@
     .cal-daypeek-date {
       .NotoSans; .bold;
       margin: 0 0 .5rem;
-      font-size: .85rem;
+      font-size: .875rem;
       color: @Black;
     }
 
@@ -506,15 +506,15 @@
       padding: .5rem .7rem;
       margin-bottom: .4rem;
       border-left: 4px solid var(--colour);
-      border-radius: .15rem;
+      border-radius: 4px;
       background-color: @White;
-      font-size: .82rem;
+      font-size: .875rem;
 
       &:last-child { margin-bottom: 0; }
 
-      .cal-entry-type { display: block; font-size: .65rem; }
-      .cal-entry-title { display: block; font-size: .9rem; line-height: 1.3; }
-      .cal-entry-time { display: block; font-size: .78rem; }
+      .cal-entry-type { display: block; font-size: .75rem; }
+      .cal-entry-title { display: block; font-size: .875rem; line-height: 1.3; }
+      .cal-entry-time { display: block; font-size: .875rem; }
     }
   }
 
@@ -537,7 +537,7 @@
   }
 
   .cal-controls { gap: .6rem 1rem; }
-  .cal-current { min-width: 7.5rem; font-size: .85rem; }
+  .cal-current { min-width: 7.5rem; font-size: .875rem; }
 }
 
 // ---------------------------------------------------------------------------
@@ -593,7 +593,7 @@
 .cal-week-label {
   .NotoSans; .bold;
   margin: 0;
-  font-size: .95rem;
+  font-size: 1rem;
   color: @Black;
 }
 
@@ -626,13 +626,13 @@
   .cal-week-dow {
     .NotoSans; .bold;
     display: block;
-    font-size: .9rem;
+    font-size: .875rem;
     color: @Black;
   }
 
   .cal-week-date {
     display: block;
-    font-size: .78rem;
+    font-size: .875rem;
     color: fadeout(@Black, 35%);
   }
 }
@@ -647,18 +647,18 @@
   // so the type label, title and time all get their own scale back.
   .cal-entry {
     padding: .5rem .7rem;
-    font-size: .82rem;
+    font-size: .875rem;
     border-left-width: 4px;
 
-    .cal-entry-type { font-size: .65rem; }
-    .cal-entry-title { font-size: .9rem; line-height: 1.3; }
-    .cal-entry-time { font-size: .78rem; }
+    .cal-entry-type { font-size: .75rem; }
+    .cal-entry-title { font-size: .875rem; line-height: 1.3; }
+    .cal-entry-time { font-size: .875rem; }
   }
 }
 
 .cal-week-none {
   margin: 0;
-  font-size: .85rem;
+  font-size: .875rem;
   color: fadeout(@Black, 60%);
 }
 
@@ -666,9 +666,9 @@
   margin: 1.5rem 0 0;
   padding: 1.5rem;
   border: 1px dashed fadeout(@Black, 85%);
-  border-radius: .25rem;
+  border-radius: 4px;
   text-align: center;
-  font-size: .85rem;
+  font-size: .875rem;
   color: fadeout(@Black, 35%);
 
   &[hidden] { display: none; }
@@ -733,8 +733,8 @@
 
   background-color: @White;
   border: 1px solid fadeout(@Black, 86%);
-  border-radius: .3rem;
-  box-shadow: 0 10px 30px fadeout(@Black, 82%);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px fade(@Black, 18%);
   overflow: hidden;
   text-align: left;
   cursor: default;
@@ -764,12 +764,12 @@
   height: 1.75rem;
   padding: 0;
   border: 0;
-  border-radius: .2rem;
+  border-radius: 4px;
   background: none;
-  color: lighten(@Dark, 18%);   // 5.9:1 on white
+  color: @Grey;   // 5.9:1 on white
   cursor: pointer;
 
-  > svg { width: .7rem; height: .7rem; }
+  > svg { width: 1rem; height: 1rem; }
 
   &:hover { color: @Black; background-color: fadeout(@Black, 94%); }
   &:focus-visible { outline: 2px solid @Blue; outline-offset: 1px; }
@@ -778,9 +778,9 @@
 .cal-pop-in { padding: .8rem .9rem .95rem; }
 
 .cal-pop-type {
-  .Futura;
+  .Jost;
   margin: 0 1.5rem .15rem 0;    // clears the close button
-  font-size: .62rem;
+  font-size: .75rem;
   letter-spacing: .13em;
   text-transform: uppercase;
   color: var(--colour);
@@ -789,7 +789,7 @@
 .cal-pop-title {
   .NotoSans; .bold;
   margin: 0 0 .5rem !important;
-  font-size: .95rem;
+  font-size: 1rem;
   line-height: 1.2;
   color: @Black;
 }
@@ -799,14 +799,14 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: .1rem .6rem;
   margin: 0 0 .55rem;
-  font-size: .78rem;
+  font-size: .875rem;
 
   > dt {
-    .Futura;
-    font-size: .6rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .1em;
     text-transform: uppercase;
-    color: lighten(@Dark, 18%);
+    color: @Grey;
     padding-top: .18rem;
   }
 
@@ -815,7 +815,7 @@
 
 .cal-pop-desc {
   margin: 0 0 .7rem !important;
-  font-size: .78rem;
+  font-size: .875rem;
   line-height: 1.5;
   color: @Dark;                 // 8.6:1 on white
 }
@@ -827,9 +827,9 @@
   padding: .45rem .9rem;
   background-color: @Accent;
   color: @White !important;     // 18.6:1; the prose rule would paint it @Black
-  border-radius: .2rem;
-  .Futura;
-  font-size: .7rem;
+  border-radius: 4px;
+  .Jost;
+  font-size: .75rem;
   letter-spacing: .1em;
   text-transform: uppercase;
   text-decoration: none !important;
@@ -847,7 +847,7 @@
 }
 
 html[lang="ja"] {
-  .cal-pop-type, .cal-pop-cta, .cal-pop-facts > dt { .MPlus1p; letter-spacing: .04em; }
+  .cal-pop-type, .cal-pop-cta, .cal-pop-facts > dt { .JostJP; letter-spacing: .04em; }
   .cal-pop-cta, .cal-pop-facts > dt { text-transform: none; }
 }
 

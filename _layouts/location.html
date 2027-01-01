@@ -130,7 +130,7 @@
           cannot disagree with the association page the day somebody grades.
         {%- endcomment -%}
         {%- assign who = '' -%}{%- assign grade = '' -%}
-        {%- if c.instructor -%}
+        {%- if c.instructor and c.category == 'aikido' -%}
           {%- assign p = S.instructors | where: 'id', c.instructor | first -%}
           {%- if p.name.es %}{% assign who = p.name[L] %}
           {%- elsif L == 'ja' and p.ja %}{% assign who = p.ja %}

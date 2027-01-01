@@ -29,7 +29,7 @@ meta:
   bands:
     - start: "07:30"
       end:   "13:00"
-    - start: "18:30"
+    - start: "17:30"
       end:   "22:30"
 
 # Day keys used by `classes.days`. This is the canonical order and the one the
@@ -331,6 +331,8 @@ classes:
   - { category: aikido,   location: musubi,     level: all,       days: [sat],      start: "07:30", end: "09:00", instructor: villar }
 
   - { category: iaijutsu, location: musubi,     level: all,       days: [mon],      start: "20:00", end: "21:30", instructor: zafra }
+  # Added January 2027. No `instructor`: the site shows names for aikido only.
+  - { category: iaijutsu, location: musubi,     level: all,       days: [fri],      start: "17:30", end: "19:00" }
   # THE MONTHLY SATURDAY IAIJUTSU SESSION IS NOT HERE, AND THAT IS DELIBERATE.
   #
   # It used to sit here as `frequency: monthly`, which kept it out of the

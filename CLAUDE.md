@@ -629,6 +629,12 @@ karate, exams, open mat, masterclass — five things in alphabetical order of a
 word the reader never sees. An entry with no time sorts first, which is where an
 all-day entry belongs.
 
+**Only aikido teachers are named** (1 January 2027). The timetable, the location
+pages and the calendar name nobody for judo, karate or iaijutsu: no
+`instructors:` on their calendar entries and no name in a title or a note. The
+`instructor:` fields in `_data/schedule.yml` stay, and the templates filter on the
+category. Gallery captions and the statutes are records and keep their names.
+
 **A cancellation has no title, and whatever renders one has to build it.** What
 is cancelled is the class named in `affects`, so the title is the category plus
 the hour: "Sin clase: Aikido 19:30". The label comes from the calendar's own
@@ -1109,7 +1115,10 @@ Japanese in the copy (dōjō, jūdō, Ōsensei) uses U+014D, U+016B and U+014C,
 which are outside the latin range. Splitting it keeps pages that use no macron
 at ~26 KB of font.
 
-`_includes/preload.html` preloads only the two roman latin faces. Do not add
+**Headings, labels and big figures are Jost** (500/600, self-hosted, `fonts/jost-*`),
+as the design manual has it. Futura is only the logo, which is an SVG.
+
+`_includes/preload.html` preloads the two roman latin faces and Jost. Do not add
 the italic or latin-ext faces: preloading a face the page never paints costs a
 download for nothing. The `crossorigin` attribute is required even though the
 fonts are same-origin — without it the preload and the CSS request use
@@ -1170,13 +1179,13 @@ renders identically, so nobody breaks and nobody gains until their cache turns
 over — but it would NOT be harmless for a face whose glyphs changed. If that
 ever happens, rename the file rather than trusting a purge.
 
-**Japanese (`/ja/` pages only).** `Noto Sans JP` and `M PLUS 1p` are applied
+**Japanese (`/ja/` pages only).** `Noto Sans JP` is applied
 exclusively inside `html[lang="ja"]` blocks in `default.less`, so they are
 declared on Japanese pages and nowhere else. This matters: the old single
 Google stylesheet described all three families, so every Spanish page parsed
 ~90 KB (gzipped) of rules for fonts it could never use.
 
-The three faces are **subset to the glyphs the site actually uses**, by
+The faces are **subset to the glyphs the site actually uses**, by
 `tools/subset-ja-fonts.py`. Served whole, these are CJK fonts — ~6 MB across
 ~250 `unicode-range` chunks, with ~300 KB of `@font-face` CSS just to describe
 the chunking. Subsetting takes that to three files totalling ~430 KB and under

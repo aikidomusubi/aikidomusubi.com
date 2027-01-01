@@ -19,14 +19,14 @@ last_modified: 2026-09-13
 <ul class="vs-paths">
 
   <li class="vs-path" style="--vs-colour:#084F6F">
-    <span class="vs-icon"><svg aria-hidden="true" viewBox="0 0 576 512" fill="currentColor"><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.2-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.3 3.3 13.1 3.3 20.2z"/></svg></span>
+    <span class="vs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c2.3-4 5.3-6 9-6s6.7 2 9 6c-2.3 4-5.3 6-9 6s-6.7-2-9-6ZM12 9.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z"/></svg></span>
     <h3 class="vs-title">稽古を見学する</h3>
     <p class="vs-when">前日までにご連絡ください</p>
     <p class="vs-lead">道場が初めての方、ご滞在が短い方、まずは様子を見たい方は、見学いただけます。ご希望の日と稽古をお知らせのうえ、開始の<b>15分前</b>にお越しください。</p>
   </li>
 
   <li class="vs-path" style="--vs-colour:#1b6e43">
-    <span class="vs-icon"><svg aria-hidden="true" viewBox="0 0 512 512" fill="currentColor"><path d="M200 32c-13.3 0-24 10.7-24 24v72h48V80h64v48h48V56c0-13.3-10.7-24-24-24H200zM80 128c-26.5 0-48 21.5-48 48v224c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V176c0-26.5-21.5-48-48-48H80z"/></svg></span>
+    <span class="vs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.5h10a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7.5a2 2 0 0 1 2-2ZM9 8.5v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></span>
     <h3 class="vs-title">出稽古する</h3>
     <p class="vs-when">事前にご連絡を</p>
     <p class="vs-lead">どなたでも畳の上へ。まず<a href="/ja/training-schedule/">稽古時間</a>でご滞在中の稽古をご確認のうえ、次の内容をお知らせください。</p>
@@ -34,7 +34,7 @@ last_modified: 2026-09-13
   </li>
 
   <li class="vs-path" style="--vs-colour:#B04E17">
-    <span class="vs-icon"><svg aria-hidden="true" viewBox="0 0 640 512" fill="currentColor"><path d="M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3zM504 312V248H440c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V136c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H552v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg></span>
+    <span class="vs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a3.3 3.3 0 1 1 0 6.6A3.3 3.3 0 0 1 10 5ZM4 20v-3a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 1 16 17v3M19 6v6M16 9h6"/></svg></span>
     <h3 class="vs-title">入会する</h3>
     <p class="vs-when">道場で直接、またはメールで</p>
     <p class="vs-lead">合気道が初めての方は、まず<b>初心者向けの稽古</b>へ。基本動作・礼法・安全について学びます。経験は不要です。他道場で稽古されている方は、次の内容をお知らせください。</p>
@@ -44,6 +44,6 @@ last_modified: 2026-09-13
 </ul>
 
 <div class="vs-note">
-  <svg aria-hidden="true" viewBox="0 0 512 512" fill="currentColor"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17ZM12 11v5.5M12 7.3v.4"/></svg>
   <p>入会金は無料、ご家族割引もあり、<b>体験稽古2回</b>を無料でご用意しています。<a href="/ja/fees/">料金</a>をご覧ください。</p>
 </div>

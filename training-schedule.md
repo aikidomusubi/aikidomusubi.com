@@ -6,7 +6,7 @@ description: "Clases de aikido de lunes a sábado en Badalona, Barcelona y Sant 
 permalink: /horarios/
 lang: es
 i18n-ref: training-schedule-IFMn5oCc
-last_modified: 2026-12-14
+last_modified: 2027-01-01
 ---
 
 # Horarios

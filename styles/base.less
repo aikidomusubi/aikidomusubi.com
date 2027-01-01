@@ -127,6 +127,27 @@
   width: calc(~"100% - @{double}") @imp;
 }
 
+// Jost, the manual's face for headings, labels and big figures. Two weights only:
+// the range below turns any lighter request into 500 and any heavier into 600.
+// The euro sign is left out of it, so prices show Noto Sans's, not a geometric
+// one that looks like Futura's.
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('/fonts/jost-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F;
+}
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('/fonts/jost-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2122, U+2212;
+}
+
 .NotoSans { font-family: 'Noto Sans', sans-serif; }
 // ---------------------------------------------------------------------------
 // 産靈 — two glyphs, and a face of their own
@@ -158,9 +179,9 @@
 .NotoSerif { font-family: 'Noto Serif', sans-serif; }
 .NotoSerifJP { font-family: 'Noto Serif JP', sans-serif; }
 
-.Futura { font-family: Futura, Trebuchet MS, Arial, sans-serif; }
+.Jost { font-family: 'Jost', 'Noto Sans', 'Noto Sans JP', sans-serif; }
 
-.MPlus1p { font-family: "M PLUS 1p", sans-serif; }
+.JostJP { font-family: 'Noto Sans JP', sans-serif; }
 
 .thin { font-weight: 100; }
 .extra_light { font-weight: 200; }
@@ -267,12 +288,39 @@
   margin-right: calc(50% - ((100vw - var(--sbw, 0px)) / 2));
 }
 
+// The icon set's shape where a character used to be. A mask, so it takes the
+// colour of the words beside it. @d is a path on the 24 grid.
+.glyph(@d; @size) {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: @size;
+  height: @size;
+  background-color: currentColor;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='@{d}'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='@{d}'/%3E%3C/svg%3E");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+@g-plus: ~"M12 5v14M5 12h14";
+@g-minus: ~"M5 12h14";
+@g-check: ~"M4.8 12.6 9.6 17.4 19.2 7";
+@g-arrow: ~"M4 12h15M13 6l6 6-6 6";
+@g-out: ~"M8 16 17 7M9.5 7H17v7.5";
+@g-alert: ~"M12 4 21 19.5H3ZM12 10v4M12 16.7v.4";
+
 @Black: #111314;   // Sanzo Wada "Black" — was #121315, ΔE 0.8
 @White: #ffffff;
 
-@Dark: #34454C;    // Sanzo Wada "Slate Color" — was #343a40
+@Dark: #111314;    // the manual's ink: words, main buttons, black bars
+@Grey: #586469;    // the manual's grey: secondary words
+@Sunk: #f3f5f5;    // the manual's sunk ground
 
-@Red: #da525d;     // Sanzo Wada "Eugenia Red | B"
+@Red: #82241f;     // the manual's red
 
 // The same red one step lighter. @Red measures 4.40:1 on Ura's card ground —
 // just under the floor at the size the dates are set — and this clears it at
@@ -310,7 +358,7 @@
 // It was #B04E17 from the mockups. Burnt Sienna is ΔE 1.9 from that — an
 // invisible move — and it was already in the site as the calendar's "change"
 // colour, so taking it collapsed three near-identical browns into one.
-@Rust: #ae5224;    // Sanzo Wada "Burnt Sienna". 5.21:1 on white
+@Rust: #8a3a12;    // the manual's rust
 
 // ---------------------------------------------------------------------------
 // Shades of the above, and why they are not new colours
@@ -454,8 +502,8 @@
   --font-sans-jp:    'Noto Sans JP', sans-serif;
   --font-serif:      'Noto Serif', sans-serif;
   --font-serif-jp:   'Noto Serif JP', sans-serif;
-  --font-display:    Futura, Trebuchet MS, Arial, sans-serif;
-  --font-display-jp: 'M PLUS 1p', sans-serif;
+  --font-display:    'Jost', 'Noto Sans', 'Noto Sans JP', sans-serif;
+  --font-display-jp: 'Noto Sans JP', sans-serif;
 }
 
 

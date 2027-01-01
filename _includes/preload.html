@@ -21,7 +21,7 @@
 {% endif %}
 <link rel="preload" href="/styles/all.min.css?v={{ site.data.assets["all.min.css"] }}" as="style">
 {% comment %}
-  Only the two roman latin faces are preloaded. They are what body copy and
+  Only the two roman latin faces of Noto Sans and the headings' Jost are preloaded. They are what body copy and
   headings paint with on every page, and the browser cannot discover them
   until it has parsed the stylesheet, so preloading buys a full round trip.
 
@@ -35,3 +35,4 @@
 {% endcomment %}
 <link rel="preload" href="/fonts/noto-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/noto-sans-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>

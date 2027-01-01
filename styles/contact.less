@@ -42,9 +42,9 @@
   gap: 1rem;
   padding: 1rem 1.15rem;
   border: 1px solid fadeout(@Black, 90%);
-  border-radius: .375rem;
+  border-radius: 8px;
   background-color: @White;
-  transition: border-color .2s ease, background-color .2s ease;
+  transition: border-color .2s cubic-bezier(.2,.7,.2,1), background-color .2s cubic-bezier(.2,.7,.2,1);
 }
 
 // The one most people actually use. Swap this class to move the emphasis.
@@ -65,7 +65,7 @@
   border-radius: 50%;
   background-color: fadeout(@Accent, 92%);
 
-  > svg { width: 1.15rem; height: 1.15rem; color: @Accent; }
+  > svg { width: 1.25rem; height: 1.25rem; color: @Accent; }
   // drawn with room round it, so its box is larger for the same size of mark
   > svg.ct-wa { width: 1.3rem; height: 1.3rem; }
 }
@@ -75,17 +75,17 @@
 .ct-l {
   .NotoSans; .bold;
   display: block;
-  font-size: .7rem;
+  font-size: .75rem;
   letter-spacing: .06em;
   text-transform: uppercase;
-  color: lighten(@Dark, 18%);   // 5.9:1
+  color: @Grey;   // 5.9:1
   line-height: 1.4;
 }
 
 .ct-v {
   .NotoSans; .bold;
   display: block;
-  font-size: 1.02rem;
+  font-size: 1rem;
   line-height: 1.4;
   color: @Black;
   // An email address has nowhere good to break on a narrow screen.
@@ -95,12 +95,12 @@
 @media (max-width: @bp-sm - .02px) {
   .ct-row { gap: .7rem; padding: .9rem .75rem; }
   .ct-l { letter-spacing: 0; }
-  .ct-v { font-size: .95rem; }
+  .ct-v { font-size: 1rem; }
 }
 @media (max-width: 359.98px) {
   .ct-row { gap: .55rem; padding: .85rem .6rem; }
   .ct-i { width: 2.25rem; height: 2.25rem; }
-  .ct-v { font-size: .88rem; }
+  .ct-v { font-size: .875rem; }
 }
 
 // ---- social, deliberately quieter -----------------------------------------
@@ -120,19 +120,19 @@
   min-height: 2.25rem;
   padding: .4rem .9rem;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: 2rem;
+  border-radius: 99px;
   background-color: @White;
   .NotoSans;
-  font-size: .82rem;
-  transition: border-color .2s ease, background-color .2s ease;
+  font-size: .875rem;
+  transition: border-color .2s cubic-bezier(.2,.7,.2,1), background-color .2s cubic-bezier(.2,.7,.2,1);
 
-  svg { width: 1.1rem; height: 1.1rem; color: lighten(@Dark, 18%); }
+  svg { width: 1.1rem; height: 1.1rem; color: @Grey; }
 }
 
 // ---- address and map ------------------------------------------------------
 .ct-aside {
   border: 1px solid fadeout(@Black, 90%);
-  border-radius: .375rem;
+  border-radius: 8px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -155,10 +155,10 @@
   min-height: 2.4rem;
   padding: .45rem 1rem;
   border: 1px solid fadeout(@Black, 85%);
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @White;
   .NotoSans; .bold;
-  font-size: .85rem;
+  font-size: .875rem;
 }
 
 .page main {
@@ -186,7 +186,7 @@
   .ct-addr-lines {
     margin: .3rem 0 .85rem;
     padding: 0;
-    font-size: .95rem;
+    font-size: 1rem;
     line-height: 1.55;
     text-align: left;
   }
@@ -194,8 +194,8 @@
   .ct-hours {
     margin: .85rem 0 0;
     padding: 0;
-    font-size: .8rem;
-    color: lighten(@Dark, 18%);
+    font-size: .875rem;
+    color: @Grey;
     text-align: left;
   }
 }
@@ -227,7 +227,7 @@
 // same 8% black.
 // ---------------------------------------------------------------------------
 main {
-  --ct-mute: mix(@White, @Dark, 13.1%);   // 6.8:1 on white
+  --ct-mute: @Grey;   // 6.8:1 on white
   --ct-hair: fade(@Black, 8%);
 }
 
@@ -236,8 +236,8 @@ main {
 .page main .ct-lab {
   margin: 0 0 .5rem;
   max-width: none;
-  .Futura;
-  font-size: .62rem;
+  .Jost;
+  font-size: .75rem;
   letter-spacing: .2em;
   text-transform: uppercase;
   color: var(--ct-mute);
@@ -250,14 +250,14 @@ main {
   margin: 0 0 1.2rem;
   padding: 0;
   border: 0;
-  .Futura; .regular;
-  font-size: 1.6rem;
+  .Jost; .regular;
+  font-size: 1.75rem;
   letter-spacing: .05em;
   text-transform: uppercase;
   text-align: left;
   color: @Black;
 
-  @media (max-width: @bp-md - .02px) { font-size: 1.3rem; }
+  @media (max-width: @bp-md - .02px) { font-size: 1.375rem; }
 }
 
 // `.lo-facts`. The label column is 11rem there and here.
@@ -271,8 +271,8 @@ main {
   dt {
     padding: .95rem 1.5rem .95rem 0;
     border-bottom: 1px solid var(--ct-hair);
-    .Futura;
-    font-size: .62rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .16em;
     text-transform: uppercase;
     color: var(--ct-mute);
@@ -282,7 +282,7 @@ main {
     margin: 0;
     padding: .95rem 0;
     border-bottom: 1px solid var(--ct-hair);
-    font-size: .92rem;
+    font-size: .875rem;
     line-height: 1.7;
     color: @Dark;
 
@@ -329,8 +329,8 @@ main {
     display: inline-block;
     padding-bottom: .25rem;
     border-bottom: 2px solid @Yellow;
-    .Futura;
-    font-size: .66rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .15em;
     text-transform: uppercase;
   }
@@ -338,7 +338,7 @@ main {
   small {
     display: block;
     margin-top: .45rem;
-    font-size: .78rem;
+    font-size: .875rem;
     line-height: 1.5;
     color: var(--ct-mute);
   }

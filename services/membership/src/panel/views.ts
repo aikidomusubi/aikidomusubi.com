@@ -19,28 +19,28 @@ import { cashBy as cashByMs } from '../email/member.ts';
 // Icons: simple strokes, drawn here so the panel loads nothing from elsewhere.
 const PATHS: Record<string, string> = {
   paper: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
-  keikogi: '<path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/><path d="M12 6v15"/>',
+  keikogi: '<path d="M8.4 3.8L15.6 3.8L20.61 7.08C21.05 7.37 21.24 7.98 21.03 8.47L19.97 10.93C19.76 11.42 19.21 11.65 18.71 11.46L17 10.8L17 19.45C17 19.98 16.58 20.4 16.05 20.4L7.95 20.4C7.42 20.4 7 19.98 7 19.45L7 10.8L5.29 11.46C4.79 11.65 4.24 11.42 4.03 10.93L2.97 8.47C2.76 7.98 2.95 7.37 3.39 7.08Z"/><path d="M9.2 3.8L14.2 14"/><path d="M14.8 3.8L12 9.6"/><path d="M7 15L17 15"/>',
   sc: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
-  age: '<path d="M4 21h16v-7H4zM4 17h16M12 14V9M12 5v.01"/>',
+  age: '<path d="M6 12.5h12a2 2 0 0 1 2 2V21H4v-6.5a2 2 0 0 1 2-2ZM4 16l2.7 1.6L9.3 16l2.7 1.6 2.7-1.6 2.7 1.6L20 16M7.5 12.5V9M12 12.5V9M16.5 12.5V9"/><path d="M7.5 3.6 8.8 5.6 7.5 7 6.2 5.6ZM12 3.6l1.3 2L12 7l-1.3-1.4ZM16.5 3.6l1.3 2-1.3 1.4-1.3-1.4Z" fill="currentColor" stroke="none"/>',
   chart: '<path d="M4 4v16h16M8 16v-5M12 16V7M16 16v-3"/>',
   bank: '<path d="M4 9l8-5 8 5zM5 20h14M7 12v5M12 12v5M17 12v5"/>',
   debit: '<path d="M4 7h11a5 5 0 0 1 0 10H8M8 3 4 7l4 4"/>',
   money: '<path d="M17 6a7 7 0 1 0 0 12M5 10h9M5 14h9"/>',
-  check: '<path d="M5 12l4 4 10-10"/>',
-  search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  check: '<path d="M4.8 12.6 9.6 17.4 19.2 7"/>',
+  search: '<path d="M4.5 10.8a6.3 6.3 0 1 1 12.6 0a6.3 6.3 0 1 1 -12.6 0Z"/><path d="M15.6 15.6L20.2 20.2"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
-  people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M17 14c2.3.5 4 2.6 4 5"/>',
-  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17h.01"/>',
-  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+  people: '<path d="M5.5 8a3.1 3.1 0 1 1 6.2 0a3.1 3.1 0 1 1 -6.2 0Z"/><path d="M3.75 19.6C3.22 19.6 2.8 19.18 2.8 18.65L2.8 16.8C2.8 15.23 4.03 14 5.6 14L11.6 14C13.17 14 14.4 15.23 14.4 16.8L14.4 18.65C14.4 19.18 13.98 19.6 13.45 19.6Z"/><path d="M14.6 9.7a2.3 2.3 0 1 1 4.6 0a2.3 2.3 0 1 1 -4.6 0Z"/><path d="M17 14.8L19.1 14.8C20.28 14.8 21.2 15.72 21.2 16.9L21.2 19.6"/>',
+  help: '<path d="M3.5 12a8.5 8.5 0 1 1 17 0a8.5 8.5 0 1 1 -17 0Z"/><path d="M9.4 9.8L9.4 8.6C9.4 7.93 9.93 7.4 10.6 7.4L12.8 7.4C13.81 7.4 14.6 8.19 14.6 9.2L14.6 9.68C14.6 10.42 14.03 11.09 13.3 11.2L13.19 11.22C12.52 11.32 12 11.93 12 12.6L12 13.8"/><path d="M12 16.6L12 16.9"/>',
+  ext: '<path d="M8 16 17 7M9.5 7H17v7.5"/>',
   undo: '<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/>',
   door: '<path d="M5 21V4h10v17M15 12h.01M15 4l4 1v16"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
-  alert: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
-  left: '<path d="M15 5l-7 7 7 7"/>',
+  info: '<path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17ZM12 11v5.5M12 7.3v.4"/>',
+  alert: '<path d="M12 4 21 19.5H3ZM12 10v4M12 16.7v.4"/>',
+  left: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
   withdrawal: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
-  cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>',
-  swap: '<path d="M4 7h13l-3-3M20 17H7l3 3"/>',
-  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  cash: '<path d="M3 9.54C3 7.84 4.34 6.5 6.04 6.5L17.96 6.5C19.66 6.5 21 7.84 21 9.54L21 14.46C21 16.16 19.66 17.5 17.96 17.5L6.04 17.5C4.34 17.5 3 16.16 3 14.46Z"/><path d="M9.4 12a2.6 2.6 0 1 1 5.2 0a2.6 2.6 0 1 1 -5.2 0Z"/><path d="M6 12L6.4 12"/><path d="M17.6 12L18 12"/>',
+  swap: '<path d="M4 8.4L19.6 8.4"/><path d="M16 4.8L19.8 8.4L16 12"/><path d="M20 16L4.4 16"/><path d="M8 12.4L4.2 16L8 19.6"/>',
+  mail: '<path d="M3 9.68C3 7.34 4.84 5.5 7.18 5.5L16.82 5.5C19.16 5.5 21 7.34 21 9.68L21 14.32C21 16.66 19.16 18.5 16.82 18.5L7.18 18.5C4.84 18.5 3 16.66 3 14.32Z"/><path d="M3.6 7.2L10.47 12.27C11.33 12.9 12.67 12.9 13.53 12.27L20.4 7.2"/>',
   teach: '<circle cx="8" cy="7" r="3"/><path d="M2.5 19c0-3 2.4-5.5 5.5-5.5 1.3 0 2.5.4 3.4 1.2"/><circle cx="17" cy="16" r="4.5"/><path d="M17 14.2v3.6"/>',
   sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
   sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
@@ -49,8 +49,10 @@ const PATHS: Record<string, string> = {
   vurgent: '<path d="M4 6h16M4 12h11M4 18h6"/>',
   vperson: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>'
 };
+// Round ends and corners, as in the app. The three view icons (v…) are the
+// heavier ones that were approved.
 export const icon = (n: string) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${PATHS[n]}</svg>`;
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n.startsWith('v') ? 2 : 1.75}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${PATHS[n]}</svg>`;
 
 const mark = () => `<span class="mark">${KNOT.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')}</span>`;
 const FAVICON = `data:image/svg+xml,${encodeURIComponent(KNOT)}`;
@@ -866,6 +868,8 @@ export function messagePage(title: string, text: string, link = '/panel/'): stri
 // answer here in the same commit, and says so under Novedades. Newest first,
 // and the oldest go when there are more than six or so.
 const NEWS: [string, string][] = [
+  ['1 de enero', 'El panel tiene ahora las mismas <b>letras, colores y esquinas</b> que la web y la app, y el texto que seleccionas se marca en amarillo. Nada cambia de sitio.'],
+  ['31 de diciembre', 'Los <b>iconos</b> se han redibujado, todos con las puntas y las esquinas redondeadas. Cada botón hace lo mismo que antes.'],
   ['31 de diciembre', 'En el historial de una familia, todos los puntos van rellenos: negro, verde o rojo.'],
   ['31 de diciembre', 'El keikogi tiene ahora <b>tres pasos</b>: <b>Pedido</b> (lo has pedido), <b>Recibido</b> (ha llegado) y <b>Entregado</b> (se lo has dado). Ya no se muestra ni se espera ninguna fecha de entrega.'],
   ['31 de diciembre', 'El keikogi de regalo es <b>solo para altas nuevas</b>. Quien ya ha estado apuntado antes no lo recibe, tuviera la cuota que tuviera y haga el tiempo que haga. La web lo comprueba sola con la hoja de socios, y el correo de la inscripción te dice a quién no le toca.'],

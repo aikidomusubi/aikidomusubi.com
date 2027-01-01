@@ -182,10 +182,10 @@ disciplines:
     # month" here while the timetable shows nothing is the kind of quiet
     # disagreement between two pages this site keeps having to fix.
     schedule_note:
-      es: "Clase semanal los lunes. La sesión larga del sábado se anuncia en el calendario."
-      ca: "Classe setmanal els dilluns. La sessió llarga del dissabte s'anuncia al calendari."
-      en: "A weekly class on Mondays. The long Saturday session is announced in the calendar."
-      ja: "毎週月曜の稽古。土曜の長時間稽古はカレンダーでお知らせします。"
+      es: "Clases los lunes y los viernes. La sesión larga del sábado se anuncia en el calendario."
+      ca: "Classes els dilluns i els divendres. La sessió llarga del dissabte s'anuncia al calendari."
+      en: "Classes on Mondays and Fridays. The long Saturday session is announced in the calendar."
+      ja: "毎週月曜と金曜の稽古。土曜の長時間稽古はカレンダーでお知らせします。"
     instructors: [serra, zafra]
 
   # ---------------------------------------------------------------------------

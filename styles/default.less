@@ -74,9 +74,13 @@
 
 .btn,
 .btn-close {
+  --bs-btn-border-radius: 8px;
   --bs-btn-focus-box-shadow: none;
   --bs-btn-close-focus-shadow: none;
 }
+
+// Bootstrap paints inline code pink and shrinks it under 14px.
+.page main code { color: inherit; font-size: .875rem; }
 
 a,
 button,
@@ -124,8 +128,8 @@ summary,
   background-color: @White;
   color: @Black;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: .25rem;
-  box-shadow: 0 .125rem .5rem fadeout(@Black, 85%);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px fade(@Black, 18%);
   padding: 1.25rem;
   font-size: .875rem;
   line-height: 1.5;
@@ -133,7 +137,7 @@ summary,
 
   transform: translateY(.5rem);
   opacity: 0;
-  transition: transform .25s ease, opacity .25s ease;
+  transition: transform .2s cubic-bezier(.2,.7,.2,1), opacity .2s cubic-bezier(.2,.7,.2,1);
 
   &.is-open {
     transform: translateY(0);
@@ -153,7 +157,7 @@ summary,
     @media (max-width: @bp-sm - .02px) {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      > button { padding-left: .2rem; padding-right: .2rem; font-size: .8rem; letter-spacing: 0; }
+      > button { padding-left: .2rem; padding-right: .2rem; font-size: .875rem; letter-spacing: 0; }
       > a { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
     }
   }
@@ -208,8 +212,8 @@ summary,
   background-color: @White;
   color: @Black;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: .25rem;
-  box-shadow: 0 .125rem .5rem fadeout(@Black, 85%);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px fade(@Black, 18%);
   padding: 1.25rem;
   margin-bottom: 1.5rem;
   font-size: .875rem;
@@ -234,7 +238,7 @@ summary,
     @media (max-width: @bp-sm - .02px) {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      > button { padding-left: .2rem; padding-right: .2rem; font-size: .8rem; letter-spacing: 0; }
+      > button { padding-left: .2rem; padding-right: .2rem; font-size: .875rem; letter-spacing: 0; }
       > a { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
     }
   }
@@ -269,7 +273,7 @@ summary,
 .event-lightbox img {
   cursor: zoom-in;
   transform: scale(1);
-  transition: transform 0.35s ease;
+  transition: transform 0.3s cubic-bezier(.2,.7,.2,1);
   will-change: transform;
 }
 
@@ -508,7 +512,7 @@ body {
       background-color: @Yellow;
       text-decoration: underline;
 
-      transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+      transition: color .12s cubic-bezier(.2,.7,.2,1),background-color .12s cubic-bezier(.2,.7,.2,1),border-color .12s cubic-bezier(.2,.7,.2,1),box-shadow .12s cubic-bezier(.2,.7,.2,1);
     }
   }
 
@@ -581,8 +585,8 @@ body {
   h2, h3, h4, h5, h6 { text-align: left; }
 
   h1 {
-    .Futura; .medium;
-    font-size: 2rem;
+    .Jost; .medium;
+    font-size: 1.75rem;
     letter-spacing: 1px;
     margin-bottom: 4rem;
     margin: 2rem 0;
@@ -591,7 +595,7 @@ body {
 
   h2 {
     .NotoSans; .bold;
-    font-size: 1.5rem;
+    font-size: 1.375rem;
     margin: 3rem 0 2rem 0;
     text-transform: none;
   }
@@ -612,13 +616,13 @@ body {
 
   img {
     .NotoSans;
-    font-size: .9rem;
+    font-size: .875rem;
     height: auto; width: 100%;
 
   }
 
   > p {
-    font-size: .9rem;
+    font-size: .875rem;
     line-height: 1.5rem;
     // `auto` on the sides, not 0: this rule is what centres the block
     // inside the reading measure set above. Writing it as `0` here
@@ -644,7 +648,7 @@ body {
   }
 
   > ul {
-    font-size: .9rem;
+    font-size: .875rem;
     line-height: 1.5rem;
     margin: 0 auto 1.5rem 0;
     padding: 0 1rem;
@@ -709,14 +713,14 @@ body {
 // the date lines under every event card. lighten(@Dark, 18%) is #5a6570 at
 // 5.9:1, still clearly secondary to the body colour.
 .text-muted {
-  color: lighten(@Dark, 18%) !important;
+  color: @Grey !important;
 
   a {
-    color: lighten(@Dark, 18%) !important;
+    color: @Grey !important;
 
     &:focus,
     &:hover {
-      color: lighten(@Dark, 18%) !important;
+      color: @Grey !important;
     }
   }
 }
@@ -754,7 +758,7 @@ body {
             }
 
             h4 {
-              font-size: 2rem;
+              font-size: 1.75rem;
               margin-bottom: 1rem;
 
               svg {
@@ -769,7 +773,7 @@ body {
             }
 
             p {
-              font-size: .9rem;
+              font-size: .875rem;
 
               svg {
                 height: .9rem; width: auto;
@@ -868,7 +872,7 @@ body.index-8oGCaMDs {
               // tall. Matches what the h5 rendered as.
               > h3 {
                 .bold;
-                font-size: .9rem !important;
+                font-size: .875rem !important;
                 line-height: 1.5rem !important;
                 margin: 0 0 .5rem !important;
               }
@@ -883,7 +887,7 @@ body.index-8oGCaMDs {
             }
 
             > p {
-              font-size: .9rem !important;
+              font-size: .875rem !important;
               line-height: 1.5rem !important;
             }
 
@@ -910,8 +914,8 @@ body.index-8oGCaMDs {
       a {
         color: @Dark;
         opacity: .9;
-        transition: opacity .2s ease;
-        font-size: .8rem;
+        transition: opacity .2s cubic-bezier(.2,.7,.2,1);
+        font-size: .875rem;
         padding: ~"calc(.5rem / 2)" ~"calc(1rem / 2)";
         text-decoration: none;
 
@@ -979,7 +983,7 @@ body.index-8oGCaMDs {
 
     span {
       display: block;
-      font-size: .9rem;
+      font-size: .875rem;
       line-height: 1.5rem;
       text-align: center;
 
@@ -1021,8 +1025,8 @@ body.resources-uStNjtHz {
       a {
         color: @Dark;
         opacity: .9;
-        transition: opacity .2s ease;
-        font-size: .8rem;
+        transition: opacity .2s cubic-bezier(.2,.7,.2,1);
+        font-size: .875rem;
         padding: ~"calc(.5rem / 2)" ~"calc(1rem / 2)";
         text-decoration: none;
 
@@ -1089,8 +1093,8 @@ body.classes-CJc2lhFv {
       a {
         color: @Dark;
         opacity: .9;
-        transition: opacity .2s ease;
-        font-size: .8rem;
+        transition: opacity .2s cubic-bezier(.2,.7,.2,1);
+        font-size: .875rem;
         padding: ~"calc(.5rem / 2)" ~"calc(1rem / 2)";
         text-decoration: none;
 
@@ -1211,7 +1215,7 @@ body.fees-UjbuGtGz {
           > .card-header {
 
             > h4 {
-              font-size: 1.1rem;
+              font-size: 1.125rem;
 
               > small {
                 .show;
@@ -1226,7 +1230,7 @@ body.fees-UjbuGtGz {
 
             > h1.card-title {
               .NotoSans; .regular;
-              font-size: 2rem;
+              font-size: 1.75rem;
 
               > small {
                 text-transform: lowercase;
@@ -1243,7 +1247,7 @@ body.fees-UjbuGtGz {
               color: @White;
               background-color: @Accent;
               border-color: @Accent;
-              font-size: .9rem;
+              font-size: .875rem;
               text-decoration: none;
 
               &:focus {
@@ -1360,7 +1364,7 @@ body.resources-uStNjtHz {
 
             > .alert {
               .bold;
-              font-size: .9rem;
+              font-size: .875rem;
               margin-bottom: 1rem;
 
               > svg {
@@ -1381,7 +1385,7 @@ body.resources-uStNjtHz {
             .card-text {
               .show;
               height: auto; width: 100%;
-              font-size: .9rem;
+              font-size: .875rem;
               line-height: 1.5rem;
               text-align: left;
 
@@ -1392,7 +1396,7 @@ body.resources-uStNjtHz {
               > .btn {
                 .show;
                 color: @White;
-                font-size: .9rem;
+                font-size: .875rem;
                 padding: .5rem .75rem;
                 text-decoration: none;
 
@@ -1494,8 +1498,8 @@ body.access-information-NdxqmVbV {
             a {
               color: @Dark;
               opacity: .9;
-              transition: opacity .2s ease;
-              font-size: .8rem;
+              transition: opacity .2s cubic-bezier(.2,.7,.2,1);
+              font-size: .875rem;
               padding: ~"calc(.5rem / 2)" ~"calc(1rem / 2)";
               text-decoration: none;
 
@@ -1562,7 +1566,7 @@ body.access-information-NdxqmVbV {
           }
 
           h4 {
-            font-size: .9rem;
+            font-size: .875rem;
             text-transform: uppercase;
             font-weight: 600;
             letter-spacing: .05rem;
@@ -1582,13 +1586,13 @@ body.access-information-NdxqmVbV {
 
             .card-title {
               .bold;
-              font-size: .9rem;
+              font-size: .875rem;
               line-height: 1.4rem;
               text-transform: uppercase;
             }
 
             .card-text {
-              font-size: .8rem;
+              font-size: .875rem;
               line-height: 1.25rem;
               margin-bottom: 1rem;
             }
@@ -1614,7 +1618,7 @@ body.access-information-NdxqmVbV {
 
               .card-title {
                 .bold;
-                font-size: .9rem;
+                font-size: .875rem;
                 line-height: 1.5rem;
 
                 > span {
@@ -1623,7 +1627,7 @@ body.access-information-NdxqmVbV {
               }
 
               .card-text {
-                font-size: .8rem;
+                font-size: .875rem;
                 line-height: 1.25rem;
               }
             }
@@ -1806,10 +1810,10 @@ body.resources-uStNjtHz {
       a {
         color: @Dark;
         opacity: .9;
-        font-size: .9rem;
+        font-size: .875rem;
         padding: .5rem 1rem;
         text-decoration: none;
-        transition: opacity .2s ease;
+        transition: opacity .2s cubic-bezier(.2,.7,.2,1);
 
         &:focus,
         &:hover {
@@ -1879,10 +1883,10 @@ body.classes-CJc2lhFv {
       a {
         color: @Dark;
         opacity: .9;
-        font-size: .9rem;
+        font-size: .875rem;
         padding: .5rem 1rem;
         text-decoration: none;
-        transition: opacity .2s ease;
+        transition: opacity .2s cubic-bezier(.2,.7,.2,1);
 
         &:focus,
         &:hover {
@@ -1953,10 +1957,10 @@ body.index-8oGCaMDs {
       a {
         color: @Dark;
         opacity: .9;
-        font-size: .9rem;
+        font-size: .875rem;
         padding: .5rem 1rem;
         text-decoration: none;
-        transition: opacity .2s ease;
+        transition: opacity .2s cubic-bezier(.2,.7,.2,1);
 
         &:focus,
         &:hover {
@@ -2031,8 +2035,8 @@ body.access-information-NdxqmVbV {
             z-index: 99;
 
             a {
-              color: lighten(@Dark, 32%);
-              font-size: .9rem;
+              color: @Grey;
+              font-size: .875rem;
               padding: .5rem 1rem;
               text-decoration: none;
 
@@ -2214,7 +2218,7 @@ body.fees-UjbuGtGz {
           > .card-body {
 
             > h1.card-title {
-              font-size: 1.5rem;
+              font-size: 1.375rem;
             }
           }
         }
@@ -2230,15 +2234,20 @@ body.fees-UjbuGtGz {
 ////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////
 
+// The one highlight, with ink on it (17:1).
 ::-moz-selection {
-  background-color: @Dark;
-  color: @White;
+  background-color: @Yellow;
+  color: @Black;
+  -webkit-text-fill-color: @Black;
 }
 
 ::selection {
-  background-color: @Dark;
-  color: @White;
+  background-color: @Yellow;
+  color: @Black;
+  -webkit-text-fill-color: @Black;
 }
+// On a yellow ground that would not show: there it turns the other way.
+.nf-band ::selection { background-color: @Black; color: @Yellow; -webkit-text-fill-color: @Yellow; }
 
 ////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////
@@ -2288,7 +2297,7 @@ html[lang="ja"] {
           }
 
           h1 {
-            .MPlus1p; .black;
+            .JostJP; .black;
           }
 
           h2 {
@@ -2318,7 +2327,7 @@ html[lang="ja"] {
           .fixedHead-content {
 
             h1 {
-              .MPlus1p; .black;
+              .JostJP; .black;
             }
           }
         }
@@ -2405,14 +2414,14 @@ html[lang="ja"] {
   }
 
   .text-muted {
-    color: lighten(@Dark, 18%) !important;
+    color: @Grey !important;
 
     a {
-      color: lighten(@Dark, 18%) !important;
+      color: @Grey !important;
 
       &:focus,
       &:hover {
-        color: lighten(@Dark, 18%) !important;
+        color: @Grey !important;
       }
     }
   }
@@ -2666,14 +2675,14 @@ html[lang="ja"] {
   }
 
   .text-muted {
-    color: lighten(@Dark, 18%) !important;
+    color: @Grey !important;
 
     a {
-      color: lighten(@Dark, 18%) !important;
+      color: @Grey !important;
 
       &:focus,
       &:hover {
-        color: lighten(@Dark, 18%) !important;
+        color: @Grey !important;
       }
     }
   }
@@ -2925,9 +2934,9 @@ body.index-8oGCaMDs {
 
           h1 {
             .show;
-            .Futura; .bold;
+            .Jost; .bold;
             color: @White;
-            font-size: 2rem;
+            font-size: 1.75rem;
             letter-spacing: 1px;
             text-transform: uppercase;
             margin-bottom: 0;
@@ -3179,7 +3188,7 @@ body.index-8oGCaMDs {
 // Its two colours came with it out of about.less, where they were @ab-line and
 // @ab-mute. Same values, named for what they are now.
 @strip-line: fadeout(@Black, 90%);
-@strip-mute: lighten(@Dark, 18%);   // 5.9:1 on white
+@strip-mute: @Grey;   // 5.9:1 on white
 
 .sec-strip {
   display: flex;
@@ -3198,7 +3207,7 @@ body.index-8oGCaMDs {
   // beneath it; the others carry none of the three.
   > a {
     .NotoSans;
-    font-size: .8rem;
+    font-size: .875rem;
     letter-spacing: .08em;
     text-transform: uppercase;
     // Same reason as above.
@@ -3229,17 +3238,17 @@ body.index-8oGCaMDs {
   border-left: 3px solid @Yellow;
   background-color: mix(@White, @Yellow, 94.4%);
 
-  p { margin: 0 !important; font-size: .95rem; line-height: 1.75; }
+  p { margin: 0 !important; font-size: 1rem; line-height: 1.75; }
 
   b {
     display: block;
     margin-bottom: .5rem;
-    .Futura;
+    .Jost;
     font-weight: 400;
-    font-size: .62rem;
+    font-size: .75rem;
     letter-spacing: .18em;
     text-transform: uppercase;
-    color: lighten(@Dark, 18%);
+    color: @Grey;
   }
 }
 
@@ -3250,15 +3259,15 @@ body.index-8oGCaMDs {
   margin-top: 1.8rem !important;
   padding-top: 1.4rem;
   border-top: 1px solid fadeout(@Black, 87%);
-  font-size: .9rem;
+  font-size: .875rem;
 
   > dt {
-    .Futura;
+    .Jost;
     padding-top: .24rem;
-    font-size: .62rem;
+    font-size: .75rem;
     letter-spacing: .16em;
     text-transform: uppercase;
-    color: lighten(@Dark, 18%);
+    color: @Grey;
   }
 
   > dd { margin: 0; line-height: 1.6; color: @Black; }
@@ -3298,11 +3307,11 @@ body.index-8oGCaMDs {
   top: 1.5rem;
 
   h2 {
-    .Futura; .regular;
+    .Jost; .regular;
     margin: 0 !important;
     padding: 0 0 0 .8rem;
     border-left: 3px solid @Yellow;
-    font-size: .86rem;
+    font-size: .875rem;
     line-height: 1.4;
     letter-spacing: .14em;
     text-transform: uppercase;
@@ -3311,10 +3320,10 @@ body.index-8oGCaMDs {
 
   .n {
     margin: .5rem 0 0 1.05rem !important;
-    .Futura;
-    font-size: .6rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .16em;
-    color: lighten(@Dark, 18%);
+    color: @Grey;
   }
 
   @media (max-width: @bp-lg - .02px) { position: static; }
@@ -3346,7 +3355,7 @@ body.index-8oGCaMDs {
 
   b {
     display: block;
-    .Futura; .regular;
+    .Jost; .regular;
     font-size: 1rem;
     letter-spacing: .02em;
   }
@@ -3355,16 +3364,16 @@ body.index-8oGCaMDs {
     display: block;
     margin-top: .25rem;
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: .68rem;
-    color: lighten(@Dark, 18%);
+    font-size: .75rem;
+    color: @Grey;
   }
 
   .d {
     display: block;
     margin-top: .5rem;
-    font-size: .8rem;
+    font-size: .875rem;
     line-height: 1.6;
-    color: lighten(@Dark, 18%);
+    color: @Grey;
   }
 
   .lg {
@@ -3375,11 +3384,11 @@ body.index-8oGCaMDs {
     span {
       padding: .12rem .3rem;
       border: 1px solid fadeout(@Black, 87%);
-      .Futura;
-      font-size: .54rem;
+      .Jost;
+      font-size: .75rem;
       letter-spacing: .1em;
       text-transform: uppercase;
-      color: lighten(@Dark, 18%);
+      color: @Grey;
     }
   }
 

@@ -281,8 +281,7 @@
       '<div class="sh-scrim" data-sh-close></div>' +
       '<div class="sh-box" role="dialog" aria-modal="true">' +
         '<button class="sh-x" type="button" data-sh-close>' +
-          '<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16">' +
-          '<path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 3l10 10M13 3L3 13"/></svg>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
         '</button>' +
         '<img class="sh-big" alt="">' +
         '<div class="sh-thumbs"></div>' +

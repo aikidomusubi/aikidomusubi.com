@@ -29,7 +29,7 @@
           {%- endfor -%}
         {%- endfor -%}
         {%- if hit %}
-      <li><a href="{{ hit.url[L] }}"><b>{{ hit.label[L] }}</b><span>{{ g.desc[L] }}</span><i aria-hidden="true">→</i></a></li>
+      <li><a href="{{ hit.url[L] }}"><b>{{ hit.label[L] }}</b><span>{{ g.desc[L] }}</span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></i></a></li>
         {%- endif -%}
       {%- endfor %}
     </ul>

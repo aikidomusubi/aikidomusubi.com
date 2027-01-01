@@ -14,13 +14,13 @@
 // ---------------------------------------------------------------------------
 
 .ur {
-  --fg:   mix(@White, @Dark, 79.9%);
+  --fg:   #eef1f1;
   --hi:   #fff;
-  --mute: mix(@White, @Dark, 50.5%);   // 7.1:1 on the ground below, measured
+  --mute: #a3acaf;   // 7.1:1 on the ground below, measured
   --line: rgba(255, 255, 255, .13);
   --acc:  @Yellow;
   --bg:   @Black;
-  --card: mix(@Black, @White, 96.5%);
+  --card: #1b1e1f;
 
   background: var(--bg);
   color: var(--fg);
@@ -46,7 +46,7 @@
   p { margin: 0; }
 
   h1, h2, h3 {
-    .Futura; .regular;
+    .Jost; .regular;
     margin: 0;
     padding: 0;
     color: var(--hi);
@@ -105,9 +105,9 @@ main .ur a {
   // split. The breaks fall on the separators between them.
   p.ur-mono {
     margin-top: 1.1rem;
-    font-size: .68rem;      // a shade under the colophon above it
+    font-size: .75rem;      // a shade under the colophon above it
     letter-spacing: .01em;
-    color: mix(@White, @Dark, 42%);
+    color: #a3acaf;
   }
   p.ur-mono > span { white-space: nowrap; }
 
@@ -139,8 +139,8 @@ main .ur a {
 
   .ur-seal { line-height: 0; color: var(--acc); }
   .ur-seal .ura-mark { width: 1.4rem; height: 1.4rem; }
-  .ur-ttl  { .Futura; font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--hi); }
-  .ur-sub  { font-size: .72rem; color: var(--mute); }
+  .ur-ttl  { .Jost; font-size: .75rem; letter-spacing: .3em; text-transform: uppercase; color: var(--hi); }
+  .ur-sub  { font-size: .75rem; color: var(--mute); }
 
   .ur-x {
     margin-left: auto;
@@ -152,13 +152,13 @@ main .ur a {
     background: none;
     color: var(--fg);
     cursor: pointer;
-    .Futura;
-    font-size: .62rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .14em;
     text-transform: uppercase;
     line-height: 1;
-
-    i { .NotoSansJP; font-style: normal; font-size: .95rem; line-height: 1; color: var(--acc); }
+    white-space: nowrap;
+    min-height: 2.25rem;
 
     &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   }
@@ -169,38 +169,22 @@ main .ur a {
     background-color: var(--acc);
     border-color: var(--acc);
     color: @Black;
-
-    i { color: @Black; }
   }
 
   @media (max-width: @bp-sm - .02px) {
     .ur-sub { display: none; }
-    // sr-only, NOT display:none. The label is the only nameable thing in this
-    // control — the kanji beside it is aria-hidden — so hiding it outright
-    // left a link that a screen reader announces as empty. Lighthouse only
-    // caught it on the mobile run, because that is the only width where the
-    // rule applies.
-    .ur-x > span {
-      position: absolute;
-      width: 1px; height: 1px;
-      padding: 0; margin: -1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-      border: 0;
-    }
   }
 
   // ---- the opening line ------------------------------------------------------
   .ur-intro {
-    .Futura;
+    .Jost;
     max-width: 31ch;
     padding: 3.4rem 0 0;
-    font-size: 1.6rem;
+    font-size: 1.75rem;
     line-height: 1.45;
     color: var(--hi);
 
-    @media (max-width: @bp-sm - .02px) { font-size: 1.25rem; }
+    @media (max-width: @bp-sm - .02px) { font-size: 1.125rem; }
   }
 
   // ---- a section -------------------------------------------------------------
@@ -218,13 +202,13 @@ main .ur a {
     flex-wrap: wrap;
     margin-bottom: 1.6rem;
 
-    h2 { font-size: 1.65rem; }
-    .note { font-size: .85rem; color: var(--mute); }
+    h2 { font-size: 1.75rem; }
+    .note { font-size: .875rem; color: var(--mute); }
   }
 
   .ur-note {
     margin-top: 1.2rem;
-    font-size: .82rem;
+    font-size: .875rem;
     color: var(--mute);
 
   }
@@ -251,15 +235,15 @@ main .ur a {
     b {
       flex: 0 0 auto;
       padding-top: .15rem;
-      .Futura;
+      .Jost;
       font-weight: 400;
-      font-size: .68rem;
+      font-size: .75rem;
       letter-spacing: .14em;
       text-transform: uppercase;
       color: var(--acc);
     }
 
-    p { font-size: .87rem; line-height: 1.6; color: mix(@White, @Dark, 86.4%); }
+    p { font-size: .875rem; line-height: 1.6; color: #eef1f1; }
 
     @media (max-width: @bp-sm - .02px) { flex-direction: column; gap: .35rem; }
   }
@@ -279,9 +263,9 @@ main .ur a {
     min-height: 9rem;
 
     .dn {
-      .Futura;
+      .Jost;
       margin-bottom: 0;
-      font-size: .6rem;
+      font-size: .75rem;
       letter-spacing: .14em;
       text-transform: uppercase;
       color: var(--mute);
@@ -290,9 +274,9 @@ main .ur a {
     // The day number. Hidden by the script when the rendered window has gone
     // stale, because a wrong date is worse than no date.
     .dd {
-      .Futura;
+      .Jost;
       margin: .15rem 0 .7rem;
-      font-size: 1.25rem;
+      font-size: 1.125rem;
       line-height: 1;
       color: var(--hi);
     }
@@ -312,22 +296,22 @@ main .ur a {
     padding: .2rem 0 .25rem .45rem;
     border-left: 2px solid var(--c);
 
-    b { display: block; font-weight: 400; font-size: .74rem; line-height: 1.3; color: var(--hi); }
-    span { display: block; font-size: .64rem; color: var(--mute); }
+    b { display: block; font-weight: 400; font-size: .75rem; line-height: 1.3; color: var(--hi); }
+    span { display: block; font-size: .75rem; color: var(--mute); }
   }
 
-  .ur-rest { font-size: .68rem; color: var(--mute); }
+  .ur-rest { font-size: .75rem; color: var(--mute); }
 
   .ur-off {
-    font-size: .7rem;
+    font-size: .75rem;
     line-height: 1.5;
     color: var(--mute);
 
     b {
       display: block;
-      .Futura;
+      .Jost;
       font-weight: 400;
-      font-size: .6rem;
+      font-size: .75rem;
       letter-spacing: .14em;
       text-transform: uppercase;
       // Eugenia Red | A, not @Red. @Red is Eugenia Red | B, and on Ura's card
@@ -341,9 +325,9 @@ main .ur a {
   // ---- the year strip ---------------------------------------------------------
   // A way into the archive, not a chart of it.
   .ur-lab {
-    .Futura;
+    .Jost;
     margin-bottom: .6rem;
-    font-size: .6rem;
+    font-size: .75rem;
     letter-spacing: .2em;
     text-transform: uppercase;
     color: var(--mute);
@@ -359,8 +343,8 @@ main .ur a {
   .ur-jump a{
     padding: .32rem .55rem;
     background: var(--card);
-    .Futura;
-    font-size: .62rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .06em;
     color: var(--mute);
 
@@ -389,9 +373,9 @@ main .ur a {
     background: var(--card);
     padding: .85rem 1.1rem;
 
-    .d { .Futura; font-size: .72rem; letter-spacing: .06em; color: var(--acc); white-space: nowrap; }
-    .t { font-size: .95rem; color: var(--hi); }
-    .n { font-size: .8rem; color: var(--mute); text-align: right; }
+    .d { .Jost; font-size: .75rem; letter-spacing: .06em; color: var(--acc); white-space: nowrap; }
+    .t { font-size: 1rem; color: var(--hi); }
+    .n { font-size: .875rem; color: var(--mute); text-align: right; }
 
     // Eugenia Red | A, not @Red. @Red is Eugenia Red | B, and on Ura's card
     // ground it measures 4.40:1 — sixteen hundredths under the floor, at
@@ -425,10 +409,10 @@ main .ur a {
       width: 100%;
       aspect-ratio: 1;
       object-fit: cover;
-      background: mix(@Black, @White, 95.2%);
+      background: #1b1e1f;
       filter: grayscale(1) contrast(1.04);
       opacity: .7;
-      transition: filter .25s, opacity .25s, transform .25s;
+      transition: filter .2s, opacity .2s, transform .2s;
     }
 
     &:hover img, &:focus-visible img { filter: none; opacity: 1; }
@@ -445,8 +429,8 @@ main .ur a {
     flex-wrap: wrap;
     margin-top: 1.2rem;
 
-    b { .Futura; display: block; font-size: 1.4rem; line-height: 1; color: var(--hi); }
-    span { font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+    b { .Jost; display: block; font-size: 1.375rem; line-height: 1; color: var(--hi); }
+    span { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
   }
 
   // ---- the seminar log -------------------------------------------------------
@@ -465,9 +449,9 @@ main .ur a {
       padding: .95rem 0;
 
       &::-webkit-details-marker { display: none; }
-      .y { .Futura; min-width: 4rem; font-size: 1.15rem; color: var(--hi); }
+      .y { .Jost; min-width: 4rem; font-size: 1.125rem; color: var(--hi); }
       .c { font-size: .75rem; color: var(--mute); }
-      .ch { margin-left: auto; font-size: .8rem; color: var(--mute); transition: transform .2s; }
+      .ch { margin-left: auto; line-height: 0; color: var(--mute); transition: transform .2s; > svg { width: 1rem; height: 1rem; } }
       &:hover .y { color: var(--acc); }
       &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
     }
@@ -485,12 +469,12 @@ main .ur a {
     padding: .5rem 0 .8rem;
 
     .d { font-size: .75rem; color: var(--mute); white-space: nowrap; }
-    .t { font-size: .9rem; line-height: 1.45; color: var(--fg); }
+    .t { font-size: .875rem; line-height: 1.45; color: var(--fg); }
 
     .t small {
       display: block;
       margin-top: .15rem;
-      font-size: .74rem;
+      font-size: .75rem;
       color: var(--mute);
     }
 
@@ -508,9 +492,9 @@ main .ur a {
 
     &:last-child { border-bottom: 1px solid fade(@White, 8%); }
 
-    .y { font-size: .7rem; color: var(--mute); }
-    .n { font-size: 1.02rem; color: var(--hi); }
-    .n small { display: block; margin-top: .2rem; font-size: .78rem; line-height: 1.5; color: var(--mute); }
+    .y { font-size: .75rem; color: var(--mute); }
+    .n { font-size: 1rem; color: var(--hi); }
+    .n small { display: block; margin-top: .2rem; font-size: .875rem; line-height: 1.5; color: var(--mute); }
 
     // The two affiliation lines are names and must not break mid-name. Below
     // 700px they cannot fit whatever we do, so there they are allowed to wrap.
@@ -519,8 +503,8 @@ main .ur a {
       margin-top: .5rem;
       padding-top: .5rem;
       border-top: 1px solid fade(@White, 9%);
-      font-size: .76rem;
-      color: mix(@White, @Dark, 69.7%);
+      font-size: .75rem;
+      color: #a3acaf;
       white-space: nowrap;
 
       @media (max-width: 699.98px) { white-space: normal; }
@@ -545,9 +529,9 @@ main .ur a {
     background: var(--card);
     padding: 1.2rem 1.1rem 1.3rem;
 
-    .k { .NotoSansJP; font-size: 1.7rem; line-height: 1; letter-spacing: .05em; color: var(--hi); }
-    .r { .Futura; margin: .5rem 0 .55rem; font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--acc); }
-    p { font-size: .82rem; line-height: 1.65; color: var(--mute); }
+    .k { .NotoSansJP; font-size: 1.75rem; line-height: 1; letter-spacing: .05em; color: var(--hi); }
+    .r { .Jost; margin: .5rem 0 .55rem; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--acc); }
+    p { font-size: .875rem; line-height: 1.65; color: var(--mute); }
   }
 
   // The second six sit behind a control rather than lengthening the panel.
@@ -555,7 +539,7 @@ main .ur a {
   .ur-more {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows .35s ease;
+    transition: grid-template-rows .3s cubic-bezier(.2,.7,.2,1);
 
     > div { min-height: 0; overflow: hidden; }
     &[data-open] { grid-template-rows: 1fr; }
@@ -572,8 +556,8 @@ main .ur a {
     background: none;
     color: var(--fg);
     cursor: pointer;
-    .Futura;
-    font-size: .64rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .15em;
     text-transform: uppercase;
 
@@ -609,22 +593,22 @@ main .ur a {
     padding: .7rem 0;
     border-bottom: 1px solid fade(@White, 8%);
 
-    b { display: block; font-weight: 400; font-size: .87rem; line-height: 1.35; color: var(--hi); }
+    b { display: block; font-weight: 400; font-size: .875rem; line-height: 1.35; color: var(--hi); }
 
     > span {
       display: flex;
       gap: .5rem;
       align-items: baseline;
       margin-top: .2rem;
-      font-size: .68rem;
+      font-size: .75rem;
       color: var(--mute);
     }
 
     .k {
       flex: 0 0 auto;
-      .Futura;
+      .Jost;
       font-style: normal;
-      font-size: .5rem;
+      font-size: .75rem;
       letter-spacing: .16em;
       text-transform: uppercase;
       padding: .14rem .4rem;
@@ -661,11 +645,11 @@ main .ur a {
   // three cards, the dojos as a plain three-column list with the country
   // riding on the row, and the rest as headed columns.
   .ur-lk-h {
-    .Futura;
+    .Jost;
     margin-bottom: .9rem;
     padding-bottom: .6rem;
     border-bottom: 1px solid var(--line);
-    font-size: .6rem;
+    font-size: .75rem;
     letter-spacing: .2em;
     text-transform: uppercase;
     color: var(--mute);
@@ -686,17 +670,17 @@ main .ur a {
     a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
     b {
-      .Futura;
+      .Jost;
       display: block;
       font-weight: 400;
-      font-size: .95rem;
+      font-size: 1rem;
       letter-spacing: .02em;
       line-height: 1.35;
       color: var(--hi);
     }
     a:hover > b { color: var(--acc); }
 
-    span { display: block; margin-top: .15rem; font-size: .68rem; color: var(--mute); }
+    span { display: block; margin-top: .15rem; font-size: .75rem; color: var(--mute); }
 
     @media (max-width: @bp-lg - .02px) { grid-template-columns: 1fr 1fr; }
     @media (max-width: @bp-sm - .02px) { grid-template-columns: 1fr; }
@@ -711,7 +695,7 @@ main .ur a {
     a { display: block; padding: .6rem 0; border-bottom: 1px solid fade(@White, 8%); }
     a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
-    b { display: block; font-weight: 400; font-size: .87rem; line-height: 1.35; color: var(--hi); }
+    b { display: block; font-weight: 400; font-size: .875rem; line-height: 1.35; color: var(--hi); }
     a:hover > b { color: var(--acc); }
 
     span {
@@ -719,16 +703,16 @@ main .ur a {
       gap: .5rem;
       align-items: baseline;
       margin-top: .15rem;
-      font-size: .68rem;
+      font-size: .75rem;
       color: var(--mute);
     }
 
     i {
       flex: 0 0 auto;
       min-width: 4.6rem;
-      .Futura;
+      .Jost;
       font-style: normal;
-      font-size: .58rem;
+      font-size: .75rem;
       letter-spacing: .12em;
       text-transform: uppercase;
       color: var(--acc);
@@ -749,11 +733,11 @@ main .ur a {
     a { display: block; padding: .55rem 0; border-bottom: 1px solid fade(@White, 8%); }
     a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
-    b { display: block; font-weight: 400; font-size: .87rem; line-height: 1.35; color: var(--hi); }
+    b { display: block; font-weight: 400; font-size: .875rem; line-height: 1.35; color: var(--hi); }
     a:hover > b { color: var(--acc); }
 
-    em { display: block; margin-top: .12rem; font-style: normal; font-size: .76rem; color: mix(@White, @Dark, 69.7%); }
-    span { display: block; margin-top: .12rem; font-size: .68rem; color: var(--mute); }
+    em { display: block; margin-top: .12rem; font-style: normal; font-size: .75rem; color: #a3acaf; }
+    span { display: block; margin-top: .12rem; font-size: .75rem; color: var(--mute); }
 
     @media (max-width: @bp-lg - .02px) { grid-template-columns: 1fr 1fr; }
     @media (max-width: @bp-sm - .02px) {
@@ -789,7 +773,7 @@ main .ur a {
     padding-right: .6rem;
     margin-left: -.6rem;
     margin-right: -.6rem;
-    transition: background-color .15s;
+    transition: background-color .12s;
 
     &:hover {
       background: fade(@White, 4%);
@@ -822,7 +806,7 @@ main .ur a {
       position: absolute;
       inset: 0;
       box-shadow: inset 0 0 0 2px transparent;
-      transition: box-shadow .15s ease;
+      transition: box-shadow .12s cubic-bezier(.2,.7,.2,1);
     }
     &:hover::after { box-shadow: inset 0 0 0 2px @Yellow; }
   }
@@ -845,27 +829,27 @@ main .ur a {
     background: var(--card);
     padding: 1.3rem 1.2rem 1.5rem;
 
-    h3 { margin-bottom: .9rem; font-size: .95rem; letter-spacing: .05em; text-transform: uppercase; }
+    h3 { margin-bottom: .9rem; font-size: 1rem; letter-spacing: .05em; text-transform: uppercase; }
 
     // Label over value, not beside it. Two columns inside a 310px card left
     // the value about 180px, and "Facultat de Dret, Universitat de Barcelona"
     // came out four lines deep beside a one-word label.
-    dl { margin: 0; font-size: .82rem; }
+    dl { margin: 0; font-size: .875rem; }
 
     // Small, uppercase and letterspaced is where a muted grey stops being
     // readable — the same colour that measures 7.1:1 in running text loses
     // its stroke weight at .6rem. These labels sit two steps brighter.
     dt {
-      .Futura;
-      font-size: .6rem;
+      .Jost;
+      font-size: .75rem;
       letter-spacing: .14em;
       text-transform: uppercase;
-      color: mix(@White, @Dark, 72%);
+      color: #a3acaf;
     }
     dd { margin: .1rem 0 .75rem; line-height: 1.45; color: var(--fg); }
     dd:last-of-type { margin-bottom: 0; }
 
-    p { font-size: .82rem; line-height: 1.65; color: mix(@White, @Dark, 80%); }
+    p { font-size: .875rem; line-height: 1.65; color: #eef1f1; }
   }
 
   .ur-cell a.go {
@@ -873,8 +857,8 @@ main .ur a {
     margin-top: .9rem;
     padding-bottom: .2rem;
     border-bottom: 1px solid fade(@Yellow, 45%);
-    .Futura;
-    font-size: .62rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .14em;
     text-transform: uppercase;
     color: var(--acc);
@@ -892,7 +876,7 @@ main .ur a {
     padding: 2.4rem 0 2.4rem;
     border-top: 1px solid var(--line);
 
-    p { max-width: 48ch; font-size: .76rem; line-height: 1.7; color: var(--mute); }
+    p { max-width: 48ch; font-size: .75rem; line-height: 1.7; color: var(--mute); }
   }
 
   .ur-foot-col { max-width: 48ch; }
@@ -902,9 +886,9 @@ main .ur a {
   // split. The breaks fall on the separators between them.
   p.ur-mono {
     margin-top: 1.1rem;
-    font-size: .68rem;      // a shade under the colophon above it
+    font-size: .75rem;      // a shade under the colophon above it
     letter-spacing: .01em;
-    color: mix(@White, @Dark, 42%);
+    color: #a3acaf;
   }
   p.ur-mono > span { white-space: nowrap; }
 
@@ -921,8 +905,8 @@ main .ur a {
     li { margin: 0; }
 
     a {
-      .Futura;
-      font-size: .6rem;
+      .Jost;
+      font-size: .75rem;
       letter-spacing: .14em;
       text-transform: uppercase;
       color: var(--mute);
@@ -993,8 +977,8 @@ main .ur a {
     width: 0;
     min-width: 100%;
 
-    .t { font-size: .92rem; line-height: 1.4; color: var(--hi); }
-    .m { .Futura; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+    .t { font-size: .875rem; line-height: 1.4; color: var(--hi); }
+    .m { .Jost; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
   }
 
   .ur-modal-cta {
@@ -1002,8 +986,8 @@ main .ur a {
     margin-top: .7rem;
     padding: .55rem 1rem;
     background: var(--acc);
-    .Futura;
-    font-size: .62rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .14em;
     text-transform: uppercase;
     color: @Black;
@@ -1019,10 +1003,10 @@ main .ur a {
     border: 0;
     background: fade(@Black, 40%);
     color: @White;
-    font-size: 1.8rem;
-    line-height: 1;
+    line-height: 0;
     cursor: pointer;
-    transition: background-color .15s ease, color .15s ease;
+    transition: background-color .12s cubic-bezier(.2,.7,.2,1), color .12s cubic-bezier(.2,.7,.2,1);
+    svg { width: 2rem; height: 2rem; }
 
     &:hover { background: var(--acc); color: @Black; }
     &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
@@ -1038,9 +1022,11 @@ main .ur a {
     border: 0;
     background: fade(@Black, 55%);
     color: @White;
-    font-size: 1.3rem;
-    line-height: 1;
+    line-height: 0;
     cursor: pointer;
+    display: grid;
+    place-items: center;
+    svg { width: 1.5rem; height: 1.5rem; }
 
     &:hover { background: @Black; color: var(--acc); }
     &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
@@ -1067,8 +1053,8 @@ main .ur a {
     color: @Black;
     cursor: pointer;
     white-space: nowrap;
-    .Futura;
-    font-size: .66rem;
+    .Jost;
+    font-size: .75rem;
     letter-spacing: .16em;
     text-transform: uppercase;
 
@@ -1120,7 +1106,7 @@ main .ur a {
   background: fade(#000, 60%);
   opacity: 0;
   visibility: hidden;
-  transition: opacity .38s ease, visibility .38s;
+  transition: opacity .38s cubic-bezier(.2,.7,.2,1), visibility .38s;
 }
 
 .ura-panel {

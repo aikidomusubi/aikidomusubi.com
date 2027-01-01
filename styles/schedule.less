@@ -54,7 +54,7 @@
       .NotoSans; .bold;
       float: none;
       width: auto;
-      font-size: .7rem;
+      font-size: .75rem;
       letter-spacing: .06em;
       text-transform: uppercase;
       color: fadeout(@Black, 40%);
@@ -80,13 +80,13 @@
   min-height: 2rem;              // 32px: clears the 24px tap-target minimum
   padding: .25rem .7rem;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: 2rem;
-  font-size: .8rem;
+  border-radius: 99px;
+  font-size: .875rem;
   line-height: 1.2;
   cursor: pointer;
   user-select: none;
   background-color: @White;
-  transition: background-color .2s ease, border-color .2s ease, opacity .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), border-color .2s cubic-bezier(.2,.7,.2,1), opacity .2s cubic-bezier(.2,.7,.2,1);
 
   > input {
     position: absolute;
@@ -114,7 +114,7 @@
   // and the label steps back to a colour that measures 5.9:1.
   &:has(input:not(:checked)) {
     background-color: transparent;
-    color: lighten(@Dark, 18%);
+    color: @Grey;
 
     .tt-chip-dot { background-color: transparent; box-shadow: inset 0 0 0 1px currentColor; }
   }
@@ -151,20 +151,20 @@
   min-width: 12rem;
   padding: .25rem .75rem;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @White;
   color: @Black;
-  font-size: .8rem;
+  font-size: .875rem;
   line-height: 1.2;
   text-align: left;
   cursor: pointer;
-  transition: border-color .2s ease, background-color .2s ease;
+  transition: border-color .2s cubic-bezier(.2,.7,.2,1), background-color .2s cubic-bezier(.2,.7,.2,1);
 
   > svg {
     width: .8rem;
     height: .8rem;
     flex: 0 0 auto;
-    transition: transform .2s ease;
+    transition: transform .2s cubic-bezier(.2,.7,.2,1);
   }
 
   &:hover { border-color: fadeout(@Black, 70%); }
@@ -191,7 +191,7 @@
   min-width: 100%;
   padding: .25rem;
   border: 1px solid fadeout(@Black, 85%);
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @White;
   box-shadow: 0 .25rem .75rem fadeout(@Black, 88%);
   white-space: nowrap;
@@ -201,11 +201,11 @@
   position: relative;
   display: block;
   padding: .4rem .6rem;
-  border-radius: .2rem;
-  font-size: .8rem;
+  border-radius: 4px;
+  font-size: .875rem;
   line-height: 1.3;
   cursor: pointer;
-  transition: background-color .15s ease;
+  transition: background-color .12s cubic-bezier(.2,.7,.2,1);
 
   > input {
     position: absolute;
@@ -275,13 +275,13 @@
   min-height: 2rem;
   padding: .25rem .8rem;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @White;
   color: @Black;
-  font-size: .8rem;
+  font-size: .875rem;
   line-height: 1.2;
   cursor: pointer;
-  transition: background-color .2s ease, border-color .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), border-color .2s cubic-bezier(.2,.7,.2,1);
 
   > svg { width: .85rem; height: .85rem; flex: 0 0 auto; }
 
@@ -316,7 +316,7 @@
   grid-template-rows: repeat(var(--rows), var(--slot-h));
   position: relative;
   padding-top: 2rem;                 // clears the day headings
-  font-size: .7rem;
+  font-size: .75rem;
   // Aria-hidden, so no audit checks it — but it is still read, so it is
   // held to the same 4.5:1 floor as everything else.
   color: fadeout(@Black, 35%);
@@ -340,7 +340,7 @@
     // 2.26:1 on white. Same trap as .tt-time, .vn-town and .cl-days: an alpha
     // on text over a light ground reads as "slightly quieter" in the source and
     // as a contrast failure on the screen.
-    color: lighten(@Dark, 18%);   // 5.9:1 on white
+    color: @Grey;   // 5.9:1 on white
   }
 }
 
@@ -367,7 +367,7 @@
     .NotoSans; .bold;
     height: 2rem;
     margin: 0;
-    font-size: .8rem;
+    font-size: .875rem;
     line-height: 2rem;
     text-align: center;
     text-transform: none;
@@ -439,11 +439,11 @@
   // sitting hard against the top and bottom edges of the tint. There is room
   // for it now that the shortest class on the timetable is 60 minutes.
   padding: .5rem .55rem;
-  border-radius: .2rem;
+  border-radius: 4px;
   background-color: var(--colour);
   color: @Black;
   line-height: 1.14;
-  transition: box-shadow .2s ease;
+  transition: box-shadow .2s cubic-bezier(.2,.7,.2,1);
 
   > p { margin: 0; }
 
@@ -460,7 +460,7 @@
   // slack between them rather than a gap at the bottom.
   .tt-time {
     .bold;
-    font-size: .63rem;
+    font-size: .75rem;
     letter-spacing: .01em;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;   // the columns of digits line up
@@ -468,7 +468,7 @@
 
   .tt-name {
     .bold;
-    font-size: .8rem;
+    font-size: .875rem;
     line-height: 1.1;
     text-transform: uppercase;
     letter-spacing: .015em;
@@ -480,7 +480,7 @@
   }
 
   .tt-level {
-    font-size: .64rem;
+    font-size: .75rem;
     margin-top: .06rem;
   }
 
@@ -492,13 +492,13 @@
   .tt-who {
     .bold;
     margin-top: auto;
-    font-size: .64rem;
+    font-size: .75rem;
     line-height: 1.2;
     color: @Black;
   }
 
   .tt-place {
-    font-size: .65rem;
+    font-size: .75rem;
     // Not opacity. The block colours are light enough that near-black text on
     // them measures 7.5:1 at worst, but faded to 70% it drops under the 4.5:1
     // floor — which is what the audit caught on the wide layout, where this
@@ -518,9 +518,9 @@
     padding: .28rem .55rem;
 
     .tt-who { display: none; }
-    .tt-time { font-size: .6rem; }
-    .tt-name { font-size: .72rem; }
-    .tt-level { font-size: .6rem; margin-top: .02rem; }
+    .tt-time { font-size: .75rem; }
+    .tt-name { font-size: .75rem; }
+    .tt-level { font-size: .75rem; margin-top: .02rem; }
   }
 }
 
@@ -573,12 +573,12 @@
   justify-content: center;
   width: 1.25rem;
   height: 1.25rem;
-  border-radius: .2rem;
+  border-radius: 4px;
   color: @Black;
   opacity: 0;
   text-decoration: none;
   background-color: fadeout(@White, 35%);
-  transition: opacity .15s ease, background-color .15s ease;
+  transition: opacity .12s cubic-bezier(.2,.7,.2,1), background-color .12s cubic-bezier(.2,.7,.2,1);
 
   > svg {
     width: .7rem;
@@ -613,8 +613,8 @@
   grid-row: 1 / -1;
   align-self: center;
   text-align: center;
-  font-size: .7rem;
-  color: lighten(@Dark, 18%);   // 5.9:1 on white; was 2.6:1 as fadeout(@Black, 60%)
+  font-size: .75rem;
+  color: @Grey;   // 5.9:1 on white; was 2.6:1 as fadeout(@Black, 60%)
   margin: 0;
 }
 
@@ -633,7 +633,7 @@
   position: relative;
   padding-left: 1rem;
   margin: 0 0 .35rem;
-  font-size: .78rem;
+  font-size: .875rem;
   line-height: 1.45;
   color: fadeout(@Black, 20%);
 
@@ -660,14 +660,14 @@
   margin: 1.75rem 0 0;
   padding: 1rem 1.25rem;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: fadeout(@Black, 98%);
 }
 
 .tt-export-title {
   .NotoSans; .bold;
   margin: 0 0 .5rem;
-  font-size: .7rem;
+  font-size: .75rem;
   letter-spacing: .06em;
   text-transform: uppercase;
   color: fadeout(@Black, 30%);
@@ -687,13 +687,13 @@
   min-height: 2rem;
   padding: .3rem .85rem;
   border: 1px solid @Accent;
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @Accent;
   color: @White;
-  font-size: .8rem;
+  font-size: .875rem;
   line-height: 1.2;
   text-decoration: none;
-  transition: background-color .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1);
 
   &:hover, &:focus { background-color: lighten(@Accent, 14%); color: @White; text-decoration: none; }
   &:focus-visible { outline: 2px solid @Blue; outline-offset: 2px; }
@@ -711,7 +711,7 @@
 
 .tt-export-hint {
   margin: 0;
-  font-size: .72rem;
+  font-size: .75rem;
   line-height: 1.45;
   // 35% transparency measures 5.8:1 on the card fill; 45% was 4.06:1.
   color: fadeout(@Black, 35%);
@@ -741,14 +741,14 @@
   min-height: 2.25rem;
   padding: .35rem .6rem;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @White;
   color: @Black;
   font-size: .75rem;
   line-height: 1.2;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), color .2s cubic-bezier(.2,.7,.2,1), border-color .2s cubic-bezier(.2,.7,.2,1);
 
   &[aria-selected="true"] {
     background-color: @Accent;
@@ -802,7 +802,7 @@
     width: 100%;
     margin-left: 0;
     padding: .6rem .75rem;
-    font-size: .8rem;
+    font-size: .875rem;
 
     // No hover on a touch screen, so the icon is always shown. It stays in
     // the corner rather than joining the text flow, which keeps the card's
@@ -817,8 +817,8 @@
       > svg { width: .85rem; height: .85rem; }
     }
 
-    .tt-time { font-size: .8rem; }
-    .tt-name { font-size: .85rem; }
+    .tt-time { font-size: .875rem; }
+    .tt-name { font-size: .875rem; }
     .tt-level, .tt-place { font-size: .75rem; }
     .tt-who { font-size: .75rem; }
     .tt-who { display: block; }
@@ -837,7 +837,7 @@
     &[data-tiny] {
       padding: .6rem .75rem;
 
-      .tt-time, .tt-name { display: block; font-size: .8rem; }
+      .tt-time, .tt-name { display: block; font-size: .875rem; }
       .tt-name::before { content: none; }
     }
   }
@@ -1130,7 +1130,7 @@
       opacity: 1;
       letter-spacing: .02em;
       margin-bottom: .5mm;
-      color: #333;
+      color: @Black;
     }
 
     .tt-name {
@@ -1144,7 +1144,7 @@
       line-height: 1.25;
       opacity: 1;
       display: block;
-      color: #333;
+      color: @Black;
     }
 
     .tt-place, .tt-who { display: none; }

@@ -4,7 +4,7 @@ Subset the Japanese webfonts to the glyphs this site actually uses.
 
 Why this exists
 ---------------
-Noto Sans JP and M PLUS 1p are CJK faces. Served whole they are ~6 MB across
+Noto Sans JP is a CJK face. Served whole they are ~6 MB across
 ~250 unicode-range chunks, and the @font-face CSS describing those chunks is
 ~300 KB on its own — which is a render-blocking stylesheet bigger than most
 sites' entire payload. The site's Japanese copy is a few pages, so almost all
@@ -67,7 +67,6 @@ FACES = [
     # (source file,               output name,                        family,         weight)
     ("noto-sans-jp-400.woff2", f"noto-sans-jp-400{SUFFIX}.woff2", "Noto Sans JP", 400),
     ("noto-sans-jp-700.woff2", f"noto-sans-jp-700{SUFFIX}.woff2", "Noto Sans JP", 700),
-    ("m-plus-1p-900.woff2",    f"m-plus-1p-900{SUFFIX}.woff2",    "M PLUS 1p",    900),
 ]
 
 

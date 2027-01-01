@@ -30,7 +30,7 @@
     .NotoSans; .bold;
     float: none;
     width: auto;
-    font-size: .7rem;
+    font-size: .75rem;
     letter-spacing: .06em;
     text-transform: uppercase;
     color: fadeout(@Black, 40%);
@@ -53,13 +53,13 @@
   padding: .3rem 1rem;
   margin: 0;
   border: 1px solid fadeout(@Black, 88%);
-  border-radius: 2rem;
-  font-size: .85rem;
+  border-radius: 99px;
+  font-size: .875rem;
   line-height: 1.2;
   cursor: pointer;
   user-select: none;
   background-color: @White;
-  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), border-color .2s cubic-bezier(.2,.7,.2,1), color .2s cubic-bezier(.2,.7,.2,1);
 
   > input {
     position: absolute;
@@ -74,7 +74,7 @@
     color: @White;
   }
 
-  &:has(input:not(:checked)) { color: lighten(@Dark, 18%); }   // 5.9:1
+  &:has(input:not(:checked)) { color: @Grey; }   // 5.9:1
 
   &:hover { border-color: fadeout(@Black, 70%); }
 
@@ -139,7 +139,7 @@
   flex-direction: column;
   padding: 1.5rem;
   border: 1px solid fadeout(@Black, 90%);
-  border-radius: .375rem;
+  border-radius: 8px;
   background-color: @White;
 
   // The button leaves the text behind and sits at the foot of the card.
@@ -152,8 +152,8 @@
 
   // Under the cards: how the fee is charged, and the members area.
   .fee-billing {
-    font-size: .88rem;
-    color: lighten(@Dark, 8%);
+    font-size: .875rem;
+    color: @Black;
     margin: 1rem 0 2.5rem;
     max-width: @measure;
     text-align: left;
@@ -167,7 +167,7 @@
     max-width: none;
     margin: 0 0 1.25rem;
     padding: .35rem .75rem;
-    font-size: .85rem;
+    font-size: .875rem;
     line-height: 1.4;
     text-align: left;
     background: @Yellow;
@@ -180,7 +180,7 @@
     max-width: none;
     margin: 0 0 1.5rem;
     padding: .6rem .9rem;
-    font-size: .9rem;
+    font-size: .875rem;
     line-height: 1.5;
     text-align: left;
     border-left: 4px solid @Black;
@@ -197,7 +197,7 @@
     .NotoSans; .bold;
     margin: 0 0 .15rem;
     padding: 0;
-    font-size: 1.05rem;
+    font-size: 1rem;
     line-height: 1.3;
     min-height: 2.6em;          // 2 lines
     color: @Black;
@@ -208,10 +208,10 @@
     .NotoSans;
     margin: 0 0 1rem;
     padding: 0;
-    font-size: .8rem;
+    font-size: .875rem;
     line-height: 1.4;
     min-height: 4.2em;          // 3 lines
-    color: lighten(@Dark, 18%);
+    color: @Grey;
     text-align: left;
   }
 
@@ -232,7 +232,7 @@
     .NotoSans;
     margin: 0 0 1.1rem;
     padding: 0;
-    font-size: .82rem;
+    font-size: .875rem;
     line-height: 1.5;
     min-height: 3em;            // the saving plus the "instead of" line
     color: @fee-deal;
@@ -243,15 +243,15 @@
     .NotoSans;
     margin: 1.5rem 0 0;
     padding: 0;
-    font-size: .82rem;
-    color: lighten(@Dark, 18%);
+    font-size: .875rem;
+    color: @Grey;
     text-align: left;
   }
 }
 
 .fee-amount {
   .NotoSans; .bold;
-  font-size: 2.1rem;
+  font-size: 2.25rem;
   line-height: 1;
   color: @Black;
   // Digits of the same width, so the column does not jitter as the period
@@ -261,14 +261,14 @@
 
 .fee-unit {
   .NotoSans;
-  font-size: .82rem;
-  color: lighten(@Dark, 18%);
+  font-size: .875rem;
+  color: @Grey;
 }
 
 .fee-pct {
   display: inline-block;
   padding: .05rem .4rem;
-  border-radius: 2rem;
+  border-radius: 99px;
   background-color: fadeout(@fee-deal, 88%);
   font-size: .75rem;
   .bold;
@@ -276,8 +276,8 @@
 
 .fee-instead {
   display: block;
-  color: lighten(@Dark, 18%);
-  font-size: .78rem;
+  color: @Grey;
+  font-size: .875rem;
 }
 
 .fee-save-none { visibility: hidden; }
@@ -286,26 +286,22 @@
   margin: 0 0 1.25rem;
   padding: 0;
   list-style: none;
-  font-size: .85rem;
+  font-size: .875rem;
 
   > li {
     position: relative;
-    padding-left: 1.15rem;
+    padding-left: 1.5rem;
     margin-bottom: .3rem;
     line-height: 1.45;
 
-    // A tick drawn in CSS rather than an SVG per item — five items × five cards
-    // × four panels is a hundred copies of the same glyph in the markup.
+    // The icon set's tick, as a CSS mask: a hundred copies of the markup would
+    // be the alternative. 16px, centred on the first line.
     &::before {
-      content: "";
+      .glyph(@g-check; 1rem);
       position: absolute;
-      left: .1rem;
-      top: .42em;
-      width: .38rem;
-      height: .2rem;
-      border-left: 2px solid @fee-deal;
-      border-bottom: 2px solid @fee-deal;
-      transform: rotate(-45deg);
+      left: 0;
+      top: calc(.725em - .5rem);
+      color: @fee-deal;
     }
   }
 }
@@ -316,13 +312,13 @@
   justify-content: center;
   min-height: 2.5rem;
   padding: .5rem 1rem;
-  border-radius: .25rem;
+  border-radius: 4px;
   background-color: @Accent;
   color: @White;
   .NotoSans; .bold;
-  font-size: .9rem;
+  font-size: .875rem;
   text-align: center;
-  transition: background-color .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1);
 }
 
 .page main {
@@ -388,9 +384,9 @@
   background-color: @White;
   color: @Black;
   cursor: pointer;
-  transition: background-color .2s ease, border-color .2s ease, opacity .2s ease;
+  transition: background-color .2s cubic-bezier(.2,.7,.2,1), border-color .2s cubic-bezier(.2,.7,.2,1), opacity .2s cubic-bezier(.2,.7,.2,1);
 
-  > svg { width: .85rem; height: .85rem; }
+  > svg { width: 1.25rem; height: 1.25rem; }
 
   &:hover:not(:disabled) { background-color: fadeout(@Black, 96%); border-color: fadeout(@Black, 65%); }
 
@@ -426,7 +422,7 @@
     height: .5rem;
     border-radius: 50%;
     background-color: fadeout(@Black, 75%);
-    transition: background-color .2s ease, transform .2s ease;
+    transition: background-color .2s cubic-bezier(.2,.7,.2,1), transform .2s cubic-bezier(.2,.7,.2,1);
   }
 
   &[aria-current="true"]::before {
@@ -457,7 +453,7 @@
   margin: 2.5rem 0 0;
   padding: 1.4rem 1.5rem;
   border-left: 4px solid @fee-deal;
-  border-radius: .375rem;
+  border-radius: 8px;
   // 4% of the green rather than a grey: the tint belongs to the accent so the
   // box reads as one object. @fee-deal at 4% over white is #f5faf6, and every
   // colour below is measured against that, not against white.
@@ -469,10 +465,10 @@
 .page main {
 
   .fee-offer-eyebrow {
-    .Futura;
+    .Jost;
     margin: 0 0 .5rem;
     padding: 0;
-    font-size: .62rem;
+    font-size: .75rem;
     letter-spacing: .2em;
     text-transform: uppercase;
     // 5.1:1 on the tint. The green is the label's whole job here, so it has to
@@ -485,7 +481,7 @@
     .NotoSans; .bold;
     margin: 0 0 .5rem;
     padding: 0;
-    font-size: 1.15rem;
+    font-size: 1.125rem;
     line-height: 1.25;
     text-transform: none;
     text-align: left;
@@ -497,7 +493,7 @@
     margin: 0;
     padding: 0;
     max-width: 62ch;
-    font-size: .92rem;
+    font-size: .875rem;
     line-height: 1.6;
     text-align: left;
     color: @Black;
@@ -507,13 +503,13 @@
     .NotoSans;
     margin: .55rem 0 0;
     padding: 0;
-    font-size: .8rem;
+    font-size: .875rem;
     text-align: left;
     // NOT the site's usual lighten(@Dark, 18%). That token is measured on
     // white, and on the 4% green tint it lands at 4.56:1 — six hundredths over
     // the floor, which is the margin this codebase keeps losing. 8% is 6.8:1
     // on the tint and still reads as small print.
-    color: lighten(@Dark, 8%);
+    color: @Black;
   }
 }
 
@@ -523,16 +519,16 @@
 .fee-detail {
   margin: 2.5rem 0 0;
   border: 1px solid fadeout(@Black, 90%);
-  border-radius: .375rem;
+  border-radius: 8px;
   background-color: @White;
 
   > summary {
     .NotoSans; .bold;
     padding: 1rem 1.25rem;
-    font-size: .9rem;
+    font-size: .875rem;
     cursor: pointer;
     list-style-position: inside;
-    border-radius: .375rem;
+    border-radius: 8px;
 
     &:focus-visible {
       outline: 2px solid @Blue;
@@ -554,14 +550,14 @@
   width: 100%;
   margin: 1.25rem 0 0;
   border-collapse: collapse;
-  font-size: .84rem;
+  font-size: .875rem;
 
   > caption {
     .NotoSans; .bold;
     caption-side: top;
     text-align: left;
     padding: 0 0 .4rem;
-    font-size: .8rem;
+    font-size: .875rem;
     letter-spacing: .05em;
     text-transform: uppercase;
     color: fadeout(@Black, 40%);
@@ -577,10 +573,10 @@
 
   thead th {
     .NotoSans; .bold;
-    font-size: .74rem;
+    font-size: .75rem;
     letter-spacing: .04em;
     text-transform: uppercase;
-    color: lighten(@Dark, 18%);
+    color: @Grey;
     border-bottom-width: 2px;
     white-space: nowrap;
   }
@@ -589,14 +585,14 @@
   @media (max-width: @bp-sm - .02px) {
     th, td { padding-left: .3rem; padding-right: .3rem; }
     td { white-space: nowrap; }
-    thead th { font-size: .66rem; letter-spacing: 0; }
+    thead th { font-size: .75rem; letter-spacing: 0; }
   }
 
   // The narrowest phones, where the figures still have to stay on one line.
   @media (max-width: 359.98px) {
     font-size: .75rem;
     th, td { padding-left: .12rem; padding-right: .12rem; }
-    thead th { font-size: .6rem; }
+    thead th { font-size: .75rem; }
   }
 
   tbody th[scope="row"] {
@@ -609,8 +605,8 @@
 .fee-th-who {
   display: block;
   font-weight: 400;
-  font-size: .76rem;
-  color: lighten(@Dark, 18%);
+  font-size: .75rem;
+  color: @Grey;
 }
 
 // ---------------------------------------------------------------------------
@@ -680,7 +676,7 @@
 @media print {
   // The offer is a real term of the fee, so it prints — but flat, without the
   // tint that would come out as a grey block.
-  .fee-offer { background: none; border-left: 3px solid #666; break-inside: avoid; }
+  .fee-offer { background: none; border-left: 3px solid @Grey; break-inside: avoid; }
 
   .fee-periods { display: none; }
   .fee-panel { display: block !important; }
@@ -703,10 +699,10 @@
   max-width: 36rem;
   margin: 1rem 0 0;
 
-  thead th { color: lighten(@Dark, 8%); }
+  thead th { color: @Black; }
 }
 
-.page main .fee-offer .fee-th-who { color: lighten(@Dark, 8%); }
+.page main .fee-offer .fee-th-who { color: @Black; }
 
 .fee-members {
   border-left-color: @Blue;
@@ -751,8 +747,8 @@
     @media (min-width: @bp-md) { grid-template-columns: 1fr; gap: .35rem; padding: .9rem 0 0; }
   }
   li::before { content: none; }
-  b { .Futura; font-size: 1.15rem; letter-spacing: .02em; color: @Black; }
-  span { font-size: .95rem; line-height: 1.45; color: @Dark; }
+  b { .Jost; font-size: 1.125rem; letter-spacing: .02em; color: @Black; }
+  span { font-size: 1rem; line-height: 1.45; color: @Dark; }
 
   .fc-key {
     border-top-width: 6px;
@@ -804,7 +800,7 @@
     width: 100%;
     height: auto;
     border: 5px solid @Black;
-    border-radius: 18px;
+    border-radius: 20px;
     background: #fff;
   }
 
@@ -817,12 +813,12 @@
   // The number hangs in a column of its own, so a title that wraps continues
   // under its first word, not under the number.
   .fc-step-txt b {
-    .Futura;
+    .Jost;
     display: grid;
     grid-template-columns: 1.6rem 1fr;
     column-gap: .55rem;
     align-items: start;
-    font-size: 1.02rem;
+    font-size: 1rem;
     line-height: 1.3;
     color: @Black;
   }
@@ -835,17 +831,17 @@
     margin-top: -.15rem;
     border-radius: 50%;
     background: @Yellow;
-    font-size: .85rem;
+    font-size: .875rem;
     line-height: 1;
   }
-  .fc-step-txt > span { font-size: .93rem; line-height: 1.5; color: @Dark; }
+  .fc-step-txt > span { font-size: .875rem; line-height: 1.5; color: @Dark; }
   .fc-nw { white-space: nowrap; }
 }
 
 .page main .fc-note {
   max-width: none;
   margin: 1.25rem 0 0;
-  font-size: .85rem;
+  font-size: .875rem;
   font-style: italic;
   color: @Dark;
 }

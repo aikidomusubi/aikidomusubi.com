@@ -38,6 +38,7 @@ import { cost } from '../debitfee.ts';
 import { invoicePeriod, openInvoices } from '../cash.ts';
 import { APP_JS, FILTERS, peopleIn, type Nav, confirmPage, helpPage, loginPage, membersPage, messagePage, pendingPage, registerPage, setStripeBase, shell, vistaOf, type Filter, type Flash } from './views.ts';
 import { demoSubscriptions } from './demo.ts';
+import { font } from './fonts.ts';
 import { transitionAct, transitionPage } from './transition.ts';
 import { ids as rosterIds } from '../roster.ts';
 import * as Reg from '../register.ts';
@@ -56,7 +57,7 @@ const HEADERS = {
   'cache-control': 'no-store',
   'x-robots-tag': 'noindex, nofollow',
   'x-frame-options': 'DENY',
-  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 };
 
 const html = (body: string, status = 200, extra: Record<string, string> = {}) =>
@@ -123,6 +124,10 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   if (path === '/panel/app.js') {
     return new Response(APP_JS, { headers: { 'content-type': 'text/javascript; charset=utf-8', ...HEADERS } });
   }
+
+  const face = /^\/panel\/f\/([a-z-]+)\.woff2$/.exec(path);
+  const bytes = face && font(face[1]!);
+  if (bytes) return new Response(bytes, { headers: { ...HEADERS, 'content-type': 'font/woff2', 'cache-control': 'public, max-age=604800' } });
 
   // ---- signing in ---------------------------------------------------------
   if (path === '/panel/entrar') {
