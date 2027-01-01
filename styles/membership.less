@@ -42,7 +42,7 @@
   .su-nojs {
     font-size: .875rem;
     color: @su-mute;
-    border-left: 3px solid @GlaucousBlue;
+    .mn-box(@mn-blue-t);
     padding: .5rem .9rem;
     margin: 0 0 2rem;
     max-width: @measure;
@@ -116,8 +116,7 @@
 
   // ---- notices and the error summary -----------------------------------------
   .su-notice {
-    border: 1px solid @su-line;
-    border-left: 4px solid @Blue;
+    .mn-box(@mn-blue-t);
     padding: .8rem 1rem;
     margin: 0 0 1.75rem;
     p { margin: 0; font-size: .875rem; max-width: none; }
@@ -338,8 +337,7 @@
     font-size: .875rem;
     line-height: 1.45;
     color: @Black;
-    background: @su-paper;
-    border-left: 3px solid @GlaucousBlue;
+    .mn-box(@mn-blue-t);
     padding: .55rem .85rem;
     margin: .6rem 0 0;
     max-width: none;
@@ -547,8 +545,7 @@
   }
   .su-why {
     font-size: .875rem;
-    border: 1px solid @su-line;
-    border-left: 3px solid @Rust;
+    .mn-box(fade(@Rust, 9%));
     padding: .6rem .85rem;
     margin: .8rem 0 0;
     max-width: none;
@@ -839,9 +836,9 @@ html:has(.su), html:has(.mb-form) {
   font-style: normal;
   line-height: 1.55;
   max-width: 43.25rem;
-  background: @Sunk;
-  border: 1px solid fadeout(@Black, 80%);
-  border-left: 4px solid @Black;
+  background: @White;
+  border: 1px solid @mn-line;
+  border-radius: 12px;
   padding: 1rem 1.25rem;
   margin: 0 0 1.75rem;
   p { margin: 0 0 .5rem; font-size: inherit; }
@@ -864,8 +861,7 @@ html:has(.su), html:has(.mb-form) {
   .su-cashbox {
     margin: .9rem 0 0;
     padding: .8rem 1rem;
-    border-left: 3px solid @Green;
-    background: @su-paper;
+    .mn-box(fade(@Green, 9%));
     font-size: .875rem;
     max-width: none;
     &[hidden] { display: none; }
@@ -905,8 +901,7 @@ html:has(.su), html:has(.mb-form) {
 
   .mb-card-ok {
     display: none;
-    border-left: 3px solid @Green;
-    background: @su-paper;
+    .mn-box(fade(@Green, 9%));
     padding: .8rem 1rem;
     &:target { display: block; }
   }

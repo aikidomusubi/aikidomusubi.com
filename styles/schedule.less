@@ -972,7 +972,10 @@
   // The wordmark is cropped to its ink, unlike the old logo-00.svg whose
   // viewBox was two-thirds empty. 30mm of ink here is the same printed size
   // the 90mm-wide padded file used to give.
+  // The word MUSUBI is what sits in the middle; 産靈 hangs outside, so the file
+  // is moved right by what its own box is off.
   .page main .tt-print-logo {
+    transform: translateX(5.4%);
     width: 30mm !important;
     max-width: 30mm !important;
     height: auto !important;

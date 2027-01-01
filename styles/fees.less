@@ -138,15 +138,13 @@
   display: flex;
   flex-direction: column;
   padding: 1.5rem;
-  border: 1px solid fadeout(@Black, 90%);
-  border-radius: 8px;
+  border: 1px solid @mn-line;
+  border-radius: 12px;
   background-color: @White;
 
   // The button leaves the text behind and sits at the foot of the card.
   > .fee-btn { margin-top: auto; }
 }
-
-.fee-card-deal { border-left: 4px solid @fee-deal; }
 
 .page main {
 
@@ -183,8 +181,7 @@
     font-size: .875rem;
     line-height: 1.5;
     text-align: left;
-    border-left: 4px solid @Black;
-    background: @White;
+    .mn-box(@Sunk);
     color: @Black;
     b { .bold; text-transform: uppercase; letter-spacing: .06em; font-size: .75rem; margin-right: .35rem; }
     a { .bold; color: @Black; white-space: nowrap; }

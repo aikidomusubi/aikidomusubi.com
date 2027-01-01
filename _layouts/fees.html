@@ -76,7 +76,7 @@
           {%- assign row = F.prices[p.id][c.id] -%}
           {%- assign saving = row.base | minus: row.fee -%}
           {%- assign pct = saving | times: 100 | divided_by: row.base -%}
-          <li class="fee-card{% if saving > 0 %} fee-card-deal{% endif %}">
+          <li class="fee-card">
             <h2 class="fee-name">{{ c.name[L] }}</h2>
             <p class="fee-who">{{ c.who[L] }}</p>
 
