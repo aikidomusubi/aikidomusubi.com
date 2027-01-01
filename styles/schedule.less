@@ -1018,17 +1018,11 @@
     gap: 0 .8mm;
   }
 
-  // 4.2mm a slot. 38 slots is 160mm; with the masthead and the day headings
-  // that fills A4 landscape's 190mm almost exactly. Measured, not guessed: 4.4
-  // is the first value that spills onto a second sheet, so this is one step
-  // under the ceiling and the last one that prints on one page.
-  //
-  // It was 3.2mm while the layout could fragment, which was a guess at a height
-  // that might survive; nothing survived, because the fragmentation was the
-  // problem rather than the size. With the positioning made explicit the height
-  // is arithmetic, so the slot is set for legibility instead: a 90-minute class
-  // gets 24mm and a 45-minute one 12mm, which holds three lines at 7.5pt.
-  .timetable { --slot-h: 4.2mm; }
+  // The slot is the sheet divided by the week. A4 landscape leaves 190mm, the
+  // masthead and the day headings take 22, and the rows share the rest. It was
+  // a fixed 4.2mm, measured when the week had 38 rows; a later class made 42,
+  // and the sheet ran onto a second page without anything saying so.
+  .timetable { --slot-h: calc(164mm / var(--rows)); }
 
   // ---- why print does not use the grid -------------------------------------
   //

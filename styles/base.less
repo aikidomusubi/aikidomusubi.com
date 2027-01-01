@@ -767,8 +767,12 @@ body {
 //
 // The pinned legal strip goes for the same reason: it is fixed to the viewport,
 // so it repeats on every printed page.
+//
+// And the row of section tabs: nothing on paper can be pressed, and on the
+// timetable it took the first sheet to itself.
 // ---------------------------------------------------------------------------
 @media print {
   .cookie-banner,
-  .ft-strip { display: none !important; }
+  .ft-strip,
+  .sec-strip { display: none !important; }
 }
