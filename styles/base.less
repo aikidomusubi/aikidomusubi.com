@@ -310,8 +310,23 @@
 @g-minus: ~"M5 12h14";
 @g-check: ~"M4.8 12.6 9.6 17.4 19.2 7";
 @g-arrow: ~"M4 12h15M13 6l6 6-6 6";
+@g-left: ~"M14.5 5.5 8 12l6.5 6.5";
 @g-out: ~"M8 16 17 7M9.5 7H17v7.5";
 @g-alert: ~"M12 4 21 19.5H3ZM12 10v4M12 16.7v.4";
+
+// The manual's button, whatever a page paints it: Noto Sans bold 14, sentence
+// case, 44px (32 for a toolbar's small one), corner 8. Colours stay with the
+// component; this is only the shape, so it goes LAST in its rule.
+.btn-shape(@h: 2.75rem) {
+  font-family: 'Noto Sans', 'Noto Sans JP', sans-serif;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+  min-height: @h;
+  border-radius: 8px;
+}
 
 @Black: #111314;   // Sanzo Wada "Black" — was #121315, ΔE 0.8
 @White: #ffffff;

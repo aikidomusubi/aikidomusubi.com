@@ -188,6 +188,7 @@
     color: @Black;
     b { .bold; text-transform: uppercase; letter-spacing: .06em; font-size: .75rem; margin-right: .35rem; }
     a { .bold; color: @Black; white-space: nowrap; }
+    a::after { .glyph(@g-arrow, 1rem); margin-left: .25rem; vertical-align: -.18em; }
   }
 
   // Two lines of name and three of description, reserved whether or not this
@@ -319,6 +320,7 @@
   font-size: .875rem;
   text-align: center;
   transition: background-color .2s cubic-bezier(.2,.7,.2,1);
+  .btn-shape();
 }
 
 .page main {

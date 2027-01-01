@@ -70,13 +70,11 @@
     &::before {
       content: "";
       position: absolute;
-      left: .15rem;
-      top: .45em;
-      width: .4rem;
-      height: .22rem;
-      border-left: 2px solid @vs-accent;
-      border-bottom: 2px solid @vs-accent;
-      transform: rotate(-45deg);
+      left: 0;
+      top: .2em;
+      .glyph(@g-check, 1rem);
+      position: absolute;
+      color: @vs-accent;
     }
   }
 }

@@ -12,10 +12,10 @@ export interface Todo { title: string; sub?: string; action?: { label: string; h
 
 // A to-do list: one row per thing to do, with a button where one press does it.
 export function todo(items: Todo[]): Block {
-  const rows = items.map((i) => `<tr><td style="padding:9px 10px;border:1px solid #E3E3DF;border-left:4px solid #ae5224;font-size:14px;color:#111314">
-${esc(i.title)}${i.sub ? `<br><span style="font-size:12px;color:#5A686E">${esc(i.sub)}</span>` : ''}</td>
-<td style="padding:9px 10px;border:1px solid #E3E3DF;border-left:0;text-align:right;white-space:nowrap">${i.action
-    ? `<a href="${esc(i.action.href)}" style="display:inline-block;padding:7px 10px;background:#FFF200;border:1.5px solid #474400;color:#111314;font-family:Futura,'Trebuchet MS',Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;text-decoration:none">${esc(i.action.label)}</a>`
+  const rows = items.map((i) => `<tr><td style="padding:10px 12px;border:1px solid #e0e0e1;border-right:0;border-radius:8px 0 0 8px;font-size:14px;color:#111314">
+${esc(i.title)}${i.sub ? `<br><span style="font-size:12px;color:#586469">${esc(i.sub)}</span>` : ''}</td>
+<td style="padding:10px 12px;border:1px solid #e0e0e1;border-left:0;border-radius:0 8px 8px 0;text-align:right;white-space:nowrap">${i.action
+    ? `<a href="${esc(i.action.href)}" style="display:inline-block;padding:8px 12px;background:#111314;border-radius:8px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:18px;font-weight:bold;text-decoration:none">${esc(i.action.label)}</a>`
     : ''}</td></tr>`).join('');
   return {
     html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-spacing:0 6px;margin:0 0 14px">${rows}</table>`,

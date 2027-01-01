@@ -24,5 +24,11 @@ home:
 # page's venue cards, from /acceso/ and from each other — so, like the home,
 # they are a group the menu cannot supply. The heading is the same one the
 # footer's venue column uses, read from _data/footer.yml rather than repeated.
+# The members' app pages are not in the menu either, on purpose: people are given
+# the address. The map lists them, by i18n-ref; each title is the page's own.
+app:
+  label: { es: "La app", ca: "L'app", en: "The app", ja: "アプリ" }
+  refs: ["app-Hn6qW3tZ", "app-guide-Wq7mK2zR"]
+
 legal: { es: "Legal", ca: "Legal", en: "Legal", ja: "法的事項" }
 pages: { es: "páginas", ca: "pàgines", en: "pages", ja: "ページ" }

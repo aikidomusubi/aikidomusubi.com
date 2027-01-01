@@ -36,16 +36,16 @@ export function page(lang: Lang | 'es', title: string, body: string, status = 20
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>${esc(title)} · ${esc(SITE.title)}</title>
 <style>
-body{margin:0;background:#fff;color:#111314;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-header{background:#111314;color:#fff;padding:14px 20px;font:700 16px/1 Futura,"Trebuchet MS",Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;border-bottom:4px solid #FFF200}
+body{margin:0;background:#fff;color:#111314;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:#111314;color:#fff;padding:14px 20px;font:700 16px/1 Arial,Helvetica,sans-serif;letter-spacing:.04em;text-transform:uppercase;border-bottom:4px solid #FFF200}
 main{max-width:40rem;margin:0 auto;padding:28px 20px 48px}
-h1{font:700 26px/1.2 Futura,"Trebuchet MS",Arial,sans-serif;margin:0 0 16px}
+h1{font:600 28px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin:0 0 16px}
 ul{padding-left:1.2rem}li{margin:0 0 6px}
-.err{border:2px solid #82241f;padding:12px 16px;margin:0 0 20px}.err li{color:#82241f;font-weight:700}
-a{color:#111314}button{font:700 15px/1 Futura,"Trebuchet MS",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#111314;color:#fff;border:0;padding:14px 20px;cursor:pointer;min-height:44px}
+.err{border:2px solid #82241f;border-radius:8px;padding:12px 16px;margin:0 0 20px}.err li{color:#82241f;font-weight:700}
+a{color:#111314}button{font:700 14px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#111314;color:#fff;border:0;border-radius:8px;padding:12px 16px;cursor:pointer;min-height:44px}
 button:focus-visible,a:focus-visible{outline:3px solid #064F6E;outline-offset:2px}
-table{border-collapse:collapse;width:100%;margin:0 0 16px}td{border-bottom:1px solid #ddd;padding:6px 4px}
-.ok{border-left:4px solid #1a7444;padding:8px 14px;background:#f4f8f5}
+table{border-collapse:collapse;width:100%;margin:0 0 16px}td{border-bottom:1px solid #e0e0e1;padding:6px 4px}
+.ok{border-radius:8px;padding:12px 16px;background:#f3f5f5}
 </style></head><body><header>${esc(SITE.title)}</header><main>${body}</main></body></html>`;
   return new Response(html, {
     status,

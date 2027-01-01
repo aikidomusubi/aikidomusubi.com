@@ -182,7 +182,7 @@
           <summary>{{ MU.when_h[L] }}</summary>
           <p>{{ MU.when_b[L] }}</p>
         </details>
-        <div class="su-nav"><button type="button" class="su-back" data-go="1" hidden>← {{ MU.steps[0][L] }}</button><button type="button" class="su-btn su-next" data-go="3" hidden>{{ MU.continue[L] }}</button></div>
+        <div class="su-nav"><button type="button" class="su-back" data-go="1" hidden>{{ MU.steps[0][L] }}</button><button type="button" class="su-btn su-next" data-go="3" hidden>{{ MU.continue[L] }}</button></div>
       </section>
 
       {%- comment -%} ---------------- 3 · Who pays ---------------- {%- endcomment %}
@@ -258,7 +258,7 @@
         {%- if MU.ca_note[L] %}
         <p class="su-hint su-ca">{{ MU.ca_note[L] }}</p>
         {%- endif %}
-        <div class="su-nav"><button type="button" class="su-back" data-go="2" hidden>← {{ MU.steps[1][L] }}</button><button type="button" class="su-btn su-next" data-go="4" hidden>{{ MU.continue[L] }}</button></div>
+        <div class="su-nav"><button type="button" class="su-back" data-go="2" hidden>{{ MU.steps[1][L] }}</button><button type="button" class="su-btn su-next" data-go="4" hidden>{{ MU.continue[L] }}</button></div>
       </section>
 
       {%- comment -%} ---------------- 4 · Review and pay ---------------- {%- endcomment %}
@@ -289,7 +289,7 @@
             <p class="su-paynote" data-stripe="{{ MU.pay_note[L] | escape }}" data-cash="{{ MU.pay_note_cash[L] | escape }}">{{ MU.pay_note[L] }}</p>
           </div>
         </div>
-        <div class="su-nav"><button type="button" class="su-back" data-go="3" hidden>← {{ MU.steps[2][L] }}</button><span></span></div>
+        <div class="su-nav"><button type="button" class="su-back" data-go="3" hidden>{{ MU.steps[2][L] }}</button><span></span></div>
       </section>
 
       <p class="sr-only" id="su-live" aria-live="polite"></p>

@@ -158,6 +158,25 @@
       </div>
     </section>
 
+    {%- assign AP = site.data.sitemap.app %}
+    <section class="sm-row">
+      <div class="sm-lab">
+        <h2>{{ AP.label[L] }}</h2>
+        <p class="n">{{ AP.refs | size }}</p>
+      </div>
+      <div class="sm-cells">
+        {%- for ref in AP.refs -%}
+          {%- assign target = site.pages | where: 'i18n-ref', ref | where: 'lang', L | first %}
+        <a class="sm-cell" href="{{ target.url }}">
+          <b>{{ target.title }}</b>
+          <span class="u">{{ target.url }}</span>
+          {%- if target.description %}<span class="d">{{ target.description }}</span>{% endif %}
+          <span class="lg">{%- for lang in site.data.languages %}<span>{{ lang[0] }}</span>{% endfor %}</span>
+        </a>
+        {%- endfor %}
+      </div>
+    </section>
+
     {%- comment -%}
       The legal strip's pages, then the membership's three standing pages,
       which are the footer's "Tu cuota" column (_data/footer.yml, id cuota):

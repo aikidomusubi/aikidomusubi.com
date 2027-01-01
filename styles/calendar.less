@@ -88,6 +88,7 @@
 
   &:hover { background-color: fadeout(@Black, 96%); border-color: fadeout(@Black, 70%); }
   &:focus-visible { outline: 2px solid @Blue; outline-offset: 2px; }
+  .btn-shape(2rem);
 }
 
 // Same segmented shape as the venue control on the timetable.
@@ -833,6 +834,8 @@
   letter-spacing: .1em;
   text-transform: uppercase;
   text-decoration: none !important;
+
+  .btn-shape();
 
   // !important because `.page main a:hover` floods every
   // prose link with @Yellow, and it outranks a bare class selector — which put

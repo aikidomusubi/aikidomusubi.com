@@ -169,6 +169,7 @@
 
   &:hover { border-color: fadeout(@Black, 70%); }
   &:focus-visible { outline: 2px solid @Blue; outline-offset: 2px; }
+  border-radius: 8px;
 }
 
 .tt-select[data-open="true"] {
@@ -294,6 +295,7 @@
     border-color: @Accent;
     color: @Accent;
   }
+  .btn-shape(2rem);
 }
 
 // Print-only header. Never shown on screen.
@@ -707,6 +709,7 @@
 
     &:hover, &:focus { background-color: fadeout(@Accent, 92%); color: @Accent; }
   }
+  .btn-shape(2rem);
 }
 
 .tt-export-hint {

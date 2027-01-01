@@ -127,6 +127,7 @@ main {
     border-color: @Black;
     color: @White;
   }
+  .btn-shape(2.375rem);
 }
 
 @media (min-width: @bp-md) {
@@ -384,6 +385,7 @@ main {
 
     &:hover { background: @Rust; color: @White; text-decoration: none; }
     &:focus-visible { outline: 2px solid @Blue; outline-offset: 2px; }
+    .btn-shape(2rem);
   }
 
   .rs-get-o {
@@ -552,6 +554,7 @@ html.ex-on {
 
   &:hover  { background: fade(@Black, 10%); }
   &:focus-visible { outline: 2px solid @Blue; outline-offset: 2px; }
+  .btn-shape(2rem);
 }
 
 // "Link copied" replaces the label in place, so the button must not resize.

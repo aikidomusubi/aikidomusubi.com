@@ -1653,12 +1653,12 @@ reader first. Everything in it is already on a public page; keep it that way.
 People are given **aikidomusubi.com/app** because GitHub Pages is not touched by the match-night blocks; the
 app itself is on Cloudflare. The page loads one small public picture from the app: if it arrives, it opens the
 app, and if it does not in six seconds, it says what is happening and what to try. It is not in the menu or
-the sitemap. The privacy policy's section 2 g) (`#app`) describes what the app keeps: **a change in the app to
+`sitemap.xml`; the site-map page lists it and its guide. The privacy policy's section 2 g) (`#app`) describes what the app keeps: **a change in the app to
 what it stores, for how long or who sees it, is a change to that section in four languages.**
 
 **How to start with the app, for members, is `/app/guia/`** (`app-guia.md` and its translations, `_layouts/appguide.html`, words in
 `_data/appguide.yml`, screens in `images/app-guide-Wq7mK2zR-*`, taken from the test app with invented members). The invitation email links it. Not in the
-menu nor the sitemap. A screen that changes in the app is a new picture there, under a new number.
+menu nor `sitemap.xml`. A screen that changes in the app is a new picture there, under a new number.
 
 **The app is entered by invitation, and the emails about it come from admin@**, which people may answer; codes and fee emails stay on no-reply@.
 Whoever signs up gets a profile in the app and a row in the register sheet by themselves when nobody resembles them; anybody else waits for a person.
