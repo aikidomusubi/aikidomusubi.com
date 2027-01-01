@@ -709,6 +709,30 @@ def check_one_line():
             fail('one-line label', l.replace('FAIL ', ''))
 
 
+def check_hover():
+    """Words stay readable under the pointer and under the keyboard.
+
+    The site's yellow behind a hovered link once left white words on yellow, on
+    a button only a script-less rule ever touched. Reading the CSS does not find
+    that: which rule wins depends on where the element sits, so each kind of
+    control is forced into hover and focus in Chrome and measured.
+    """
+    pkg = os.path.join('services', 'membership')
+    if not os.path.isdir(os.path.join(pkg, 'node_modules', 'puppeteer-core')):
+        warn('hover and focus not checked', 'run `npm install` in services/membership')
+        return
+    try:
+        r = subprocess.run(['node', 'scripts/hover.mjs', os.path.abspath(SITE)], cwd=pkg,
+                           capture_output=True, text=True, timeout=600)
+    except Exception as e:  # noqa: BLE001 — a tool failure is a warning, not a verdict
+        warn('hover and focus not checked', str(e))
+        return
+    if r.returncode != 0:
+        lines = [l.strip() for l in r.stdout.splitlines() if l.startswith('FAIL')]
+        for l in lines[:15] or [(r.stdout + r.stderr).strip()[-200:]]:
+            fail('unreadable on hover or focus', l.replace('FAIL ', ''))
+
+
 def check_a11y(pages):
     found = Counter()
     for p, raw in pages:
@@ -1006,6 +1030,7 @@ def main():
     check_a11y(pages)
     check_a11y_rendered()
     check_one_line()
+    check_hover()
     check_seo(pages)
     check_build_output()
     check_redirects()

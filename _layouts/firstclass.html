@@ -123,7 +123,6 @@
 
   {%- comment -%} ── lo esencial ───────────────────────────────────────── {%- endcomment -%}
   <section class="lo-sec">
-    <p class="lo-lab">{{ F.lab_facts[L] }}</p>
     <h2>{{ F.lab_facts[L] }}</h2>
     <dl class="lo-facts">
       {%- comment -%}
@@ -233,7 +232,7 @@
       summary; open and at the FAQ's length they would be a second copy
       competing with it for the same query.
     {%- endcomment -%}
-    <div class="fc-faq">
+    <div class="ab-faq">
       {%- for d in F.doubts %}
       {%- comment -%}
         `name` is how every accordion on this site is exclusive: the About
@@ -241,9 +240,9 @@
         platform's own grouping, so opening one closes the last without a line
         of JavaScript, and the component behaves the same wherever it appears.
       {%- endcomment -%}
-      <details class="ab-faq" name="firstclass-doubts">
+      <details name="firstclass-doubts">
         <summary>«{{ d.q[L] }}»</summary>
-        <div><p>{{ d.a[L] }}</p></div>
+        <div class="a"><p>{{ d.a[L] }}</p></div>
       </details>
       {%- endfor %}
     </div>

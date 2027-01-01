@@ -328,6 +328,150 @@
   border-radius: 8px;
 }
 
+// ---------------------------------------------------------------------------
+// The design manual's components, one copy each. A page that needs one calls it
+// here rather than drawing its own, so a change in the manual is one change.
+// Every hover says its own ground and ink: the site-wide yellow hover cannot
+// leak into them.
+// ---------------------------------------------------------------------------
+@mn-line: fade(@Black, 13%);
+@mn-blue-t: #e6eff3;
+
+.mn-ring() { outline: 2px solid @Blue; outline-offset: 2px; }
+
+// A button does something or is the page's one call. `.mn-primary` on light,
+// `.mn-primary-dark` on a dark ground.
+.mn-btn() {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: 0 1rem;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .12s;
+  .btn-shape();
+
+  &:focus-visible { .mn-ring(); }
+}
+.mn-primary() {
+  background-color: @Black;
+  color: @White;
+  &:hover { background-color: mix(@White, @Black, 15%); color: @White; text-decoration: none; }
+}
+.mn-primary-dark() {
+  background-color: @White;
+  color: @Black;
+  &:hover { background-color: mix(@Black, @White, 15%); color: @Black; text-decoration: none; }
+}
+
+// A link takes the colour of the words around it; hover thickens the line.
+.mn-link() {
+  color: inherit;
+  background-color: transparent;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  &:hover { color: inherit; background-color: transparent; text-decoration: underline; text-decoration-thickness: 2px; }
+  &:focus-visible { .mn-ring(); }
+}
+
+// Headings: Jost 600, from the manual's scale (28 section, 22 subsection, 18 lead).
+.mn-h(@size) {
+  .Jost;
+  margin: 0;
+  color: @Black;
+  font-size: @size;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  text-wrap: balance;
+}
+
+// The number of a step in a sequence.
+.mn-step() {
+  .Jost;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  background: @Yellow;
+  color: @Black;
+  font-style: normal;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+// A notice: something about this screen that stays.
+.mn-note() {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  border-radius: 8px;
+  background: @mn-blue-t;
+  color: @Black;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+
+  > svg { flex: none; margin-top: .125rem; color: @Blue; }
+  b { color: @Blue; }
+}
+
+// A card: one line around it and no shadow.
+.mn-card() {
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px @mn-line;
+}
+
+// Questions and answers, native <details>. The one accordion on the site.
+.mn-acc() {
+  .accordion();
+  border-top: 1px solid @mn-line;
+
+  details { border-bottom: 1px solid @mn-line; }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 3rem;
+    margin: 0;
+    padding: .75rem 0;
+    color: @Black;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: left;
+    list-style: none;
+    cursor: pointer;
+
+    // Safari still paints its own triangle without this.
+    &::-webkit-details-marker { display: none; }
+
+    &::after {
+      .glyph(~"M5.5 9l6.5 6.5L18.5 9"; 1.25rem);
+      transition: transform .2s;
+    }
+
+    &:focus-visible { .mn-ring(); }
+  }
+
+  details[open] > summary::after { transform: rotate(180deg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    summary::after { transition: none; }
+  }
+}
+
 @Black: #111314;   // Sanzo Wada "Black" — was #121315, ΔE 0.8
 @White: #ffffff;
 
@@ -527,12 +671,10 @@
 ////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////
 
-* {
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-font-smoothing: antialiased;
-  -webkit-text-stroke: 1px transparent;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.01);
-}
+// Text is drawn the way the device draws it: no smoothing, outline or shadow of
+// our own. Until 1 January 2027 every element had antialiasing forced plus a
+// transparent outline and a faint shadow; compared side by side on a Retina
+// laptop and a 92 ppi monitor, the device's own rendering read better on both.
 
 // Bootstrap 5's Reboot underlines every link; Bootstrap 4's did not. The
 // design underlines links deliberately where it wants them (prose, abbr)

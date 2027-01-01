@@ -18,14 +18,14 @@ We welcome aikido practitioners from around the world who are visiting Barcelona
 
 <ul class="vs-paths">
 
-  <li class="vs-path" style="--vs-colour:#084F6F">
+  <li class="vs-path">
     <span class="vs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c2.3-4 5.3-6 9-6s6.7 2 9 6c-2.3 4-5.3 6-9 6s-6.7-2-9-6ZM12 9.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z"/></svg></span>
     <h3 class="vs-title">Watch a class</h3>
     <p class="vs-when">Let us know a day ahead</p>
     <p class="vs-lead">If you do not know the dojo, are here briefly, or are simply curious, you are welcome to sit and watch. Tell us which day and class, and arrive <b>15 minutes before</b> it starts.</p>
   </li>
 
-  <li class="vs-path" style="--vs-colour:#1b6e43">
+  <li class="vs-path">
     <span class="vs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.5h10a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7.5a2 2 0 0 1 2-2ZM9 8.5v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></span>
     <h3 class="vs-title">Train as a visitor</h3>
     <p class="vs-when">Let us know ahead</p>
@@ -33,7 +33,7 @@ We welcome aikido practitioners from around the world who are visiting Barcelona
     {% include what-to-send.html last="The day and class you would like to train in" %}
   </li>
 
-  <li class="vs-path" style="--vs-colour:#B04E17">
+  <li class="vs-path">
     <span class="vs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a3.3 3.3 0 1 1 0 6.6A3.3 3.3 0 0 1 10 5ZM4 20v-3a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 1 16 17v3M19 6v6M16 9h6"/></svg></span>
     <h3 class="vs-title">Join the dojo</h3>
     <p class="vs-when">In person or by email</p>

@@ -18,14 +18,14 @@ last_modified: 2026-09-13
 
 <ul class="vs-paths">
 
-  <li class="vs-path" style="--vs-colour:#084F6F">
+  <li class="vs-path">
     <span class="vs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c2.3-4 5.3-6 9-6s6.7 2 9 6c-2.3 4-5.3 6-9 6s-6.7-2-9-6ZM12 9.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z"/></svg></span>
     <h3 class="vs-title">稽古を見学する</h3>
     <p class="vs-when">前日までにご連絡ください</p>
     <p class="vs-lead">道場が初めての方、ご滞在が短い方、まずは様子を見たい方は、見学いただけます。ご希望の日と稽古をお知らせのうえ、開始の<b>15分前</b>にお越しください。</p>
   </li>
 
-  <li class="vs-path" style="--vs-colour:#1b6e43">
+  <li class="vs-path">
     <span class="vs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.5h10a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7.5a2 2 0 0 1 2-2ZM9 8.5v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></span>
     <h3 class="vs-title">出稽古する</h3>
     <p class="vs-when">事前にご連絡を</p>
@@ -33,7 +33,7 @@ last_modified: 2026-09-13
     {% include what-to-send.html last="ご希望の日と稽古" %}
   </li>
 
-  <li class="vs-path" style="--vs-colour:#B04E17">
+  <li class="vs-path">
     <span class="vs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a3.3 3.3 0 1 1 0 6.6A3.3 3.3 0 0 1 10 5ZM4 20v-3a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 1 16 17v3M19 6v6M16 9h6"/></svg></span>
     <h3 class="vs-title">入会する</h3>
     <p class="vs-when">道場で直接、またはメールで</p>

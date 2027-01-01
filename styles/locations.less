@@ -716,35 +716,7 @@ main {
   // that should have two.
   max-width: @measure;
   margin: 0;
-  border-top: 1px solid var(--lo-line);
-
-  details { border-bottom: 1px solid var(--lo-line); }
-
-  summary {
-    position: relative;
-    padding: 1rem 2.2rem 1rem 0;
-    cursor: pointer;
-    list-style: none;
-    font-size: 1rem;
-    line-height: 1.5;
-    color: @Black;
-
-    &::-webkit-details-marker { display: none; }
-
-    &::after {
-      .glyph(@g-plus; 1.1rem);
-      position: absolute;
-      right: .3rem;
-      top: 1.15rem;
-      color: var(--lo-mute);
-      transition: transform .2s;
-    }
-
-    &:hover { color: @Rust; }
-    &:focus-visible { outline: 2px solid @Blue; outline-offset: 2px; }
-  }
-
-  details[open] > summary::after { transform: rotate(45deg); color: @Rust; }
+  .mn-acc();
 
   .a { padding: 0 0 1.1rem; }
 
@@ -757,10 +729,6 @@ main {
     color: @Dark;
 
     &:last-child { margin-bottom: 0; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    summary::after { transition: none; }
   }
 }
 

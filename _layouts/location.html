@@ -254,7 +254,7 @@
 
   {%- comment -%} ── lo esencial ───────────────────────────────────────── {%- endcomment -%}
   <section class="lo-sec">
-    <p class="lo-lab">{{ U.lab_essentials[L] }}</p>
+    {% if U.lab_essentials[L] != U.h_essentials[L] %}<p class="lo-lab">{{ U.lab_essentials[L] }}</p>{% endif %}
     <h2>{{ U.h_essentials[L] }}</h2>
     <dl class="lo-facts">
       <dt>{{ U.f_where[L] }}</dt>
@@ -555,7 +555,7 @@
 
   {%- comment -%} ── preguntas frecuentes ──────────────────────────────── {%- endcomment -%}
   <section class="lo-sec">
-    <p class="lo-lab">{{ U.lab_faq[L] }}</p>
+    {% if U.lab_faq[L] != U.h_faq[L] %}<p class="lo-lab">{{ U.lab_faq[L] }}</p>{% endif %}
     <h2>{{ U.h_faq[L] }}</h2>
     {%- comment -%}
       The site's own accordion: <details name>, so only one is open at a time

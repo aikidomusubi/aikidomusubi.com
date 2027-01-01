@@ -16,7 +16,7 @@
   <div class="ag-hero-t">
     <h1>{{ G.h1[L] }}</h1>
     <p>{{ G.lede[L] }}</p>
-    <div class="ag-go"><a class="ag-btn" href="{% if L != 'es' %}/{{ L }}{% endif %}/app/">{{ G.open[L] }}</a><a class="ag-link" href="#ag-start">{{ G.start[L] }}</a></div>
+    <div class="ag-go"><a class="ag-btn ag-inv" href="{% if L != 'es' %}/{{ L }}{% endif %}/app/">{{ G.open[L] }}</a><a class="ag-link" href="#ag-start">{{ G.start[L] }}</a></div>
     <ul class="ag-facts">{% for f in G.facts %}<li>{{ f[L] }}</li>{% endfor %}</ul>
   </div>
   <div class="ag-duo">
@@ -33,8 +33,9 @@
   <p class="ag-sub">{{ G.s1[L] }}</p>
   <fieldset class="ag-os">
     <legend class="sr-only">{{ G.phone_l[L] }}</legend>
-    <input type="radio" name="ag-os" id="ag-ios" checked><label for="ag-ios">iPhone</label>
-    <input type="radio" name="ag-os" id="ag-droid"><label for="ag-droid">Android</label>
+    <input type="radio" name="ag-os" id="ag-ios" checked>
+    <input type="radio" name="ag-os" id="ag-droid">
+    <div class="ag-seg"><label for="ag-ios">iPhone</label><label for="ag-droid">Android</label></div>
     <div class="ag-how ag-how-ios">
       <h4>iPhone <span>{{ G.ios_in[L] }}</span></h4>
       <ol>
@@ -83,15 +84,15 @@
 </div></section>
 
 <section class="ag-sec" aria-labelledby="ag-faq"><h2 id="ag-faq">{{ G.faq_h[L] }}</h2>
-  <dl class="ag-faq">
+  <div class="ag-faq">
     {%- for f in G.faq %}
-    <div><dt>{{ f.q[L] }}</dt><dd>{{ f.a[L] }}{% if f.more %} <a href="{{ site.data.app.privacy_url[L] }}">{{ G.privacy[L] }}</a>{% endif %}</dd></div>{% endfor %}
-  </dl>
+    <details><summary>{{ f.q[L] }}</summary><div class="a"><p>{{ f.a[L] }}{% if f.more %} <a href="{{ site.data.app.privacy_url[L] }}">{{ G.privacy[L] }}</a>{% endif %}</p></div></details>{% endfor %}
+  </div>
 </section>
 
 <section class="ag-end" aria-labelledby="ag-end"><h2 id="ag-end">{{ G.end_h[L] }}</h2>
   <p>{{ G.end[L] }} <a href="mailto:info@aikidomusubi.com">info@aikidomusubi.com</a></p>
-  <a class="ag-btn ag-dark" href="{% if L != 'es' %}/{{ L }}{% endif %}/app/">{{ G.open[L] }}</a>
+  <a class="ag-btn" href="{% if L != 'es' %}/{{ L }}{% endif %}/app/">{{ G.open[L] }}</a>
 </section>
 
 </main>

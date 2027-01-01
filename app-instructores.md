@@ -28,8 +28,8 @@ sitemap: false
   <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-27" alt="Aviso en verde: lista guardada, 4 personas." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 70vw" lazy=true %}</div>
     <div class="ig-t"><b>Toca «Guardar»</b><span>Ya está. Cada persona ve la clase en su móvil al momento.</span></div></li>
 </ol>
-<p class="ig-note"><b>Tú sales arriba, ya marcado.</b> No tienes que marcarte: tu clase se apunta sola al guardar, y también cuenta para ti.</p>
-<p class="ig-note"><b>La lista se abre 15 minutos antes de la clase.</b> Puedes ir marcando según llega la gente; si alguien llega después de guardar, márcale y guarda otra vez. Si 15 minutos después de la clase nadie la ha guardado, la app te lo recuerda. Y si se guardó antes de terminar, te pide que la repases. Activa los avisos para que te llegue al móvil.</p>
+<div class="ig-note"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.34 17.8C4.7 17.8 4.54 17.43 4.97 16.96L5.43 16.44C5.86 15.97 6.2 15.1 6.2 14.46L6.2 10C6.2 6.86 8.66 4.4 11.8 4.4L12.2 4.4C15.34 4.4 17.8 6.86 17.8 10L17.8 14.46C17.8 15.1 18.14 15.97 18.57 16.44L19.03 16.96C19.46 17.43 19.3 17.8 18.66 17.8ZM10 20.8h4"/></svg><p><b>Tú sales arriba, ya marcado.</b> No tienes que marcarte: tu clase se apunta sola al guardar, y también cuenta para ti.</p></div>
+<div class="ig-note"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.34 17.8C4.7 17.8 4.54 17.43 4.97 16.96L5.43 16.44C5.86 15.97 6.2 15.1 6.2 14.46L6.2 10C6.2 6.86 8.66 4.4 11.8 4.4L12.2 4.4C15.34 4.4 17.8 6.86 17.8 10L17.8 14.46C17.8 15.1 18.14 15.97 18.57 16.44L19.03 16.96C19.46 17.43 19.3 17.8 18.66 17.8ZM10 20.8h4"/></svg><p><b>La lista se abre 15 minutos antes de la clase.</b> Puedes ir marcando según llega la gente; si alguien llega después de guardar, márcale y guarda otra vez. Si 15 minutos después de la clase nadie la ha guardado, la app te lo recuerda. Y si se guardó antes de terminar, te pide que la repases. Activa los avisos para que te llegue al móvil.</p></div>
 </section>
 
 <section class="ig-sec" aria-labelledby="ig-primera"><h2 id="ig-primera">La primera vez</h2>
@@ -65,17 +65,17 @@ sitemap: false
   <div class="ig-case ig-pic"><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-08" alt="Ventana Añadir a alguien, con el nombre, el motivo y quién le ha invitado." sizes="(min-width: 1140px) 250px, (min-width: 768px) 21vw, 42vw" lazy=true %}</div><div><h3>Viene alguien que no es del dojo</h3><p>Toca el <b>+</b> de arriba a la derecha. Escribe su nombre, si viene a probar o de visita, y quién le ha invitado.</p></div></div>
   <div class="ig-case ig-pic"><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-30" alt="Petición: Nil Ferrer dice que vino, con los botones Sí, vino y No estaba." sizes="(min-width: 1140px) 250px, (min-width: 768px) 21vw, 42vw" lazy=true %}<i class="w" style="left:26.9%;top:66.7%;width:49%;height:7%"></i></div><div><h3>Me dejé a alguien</h3><p>Esa persona puede pedirlo desde su app. Te sale en «Asistencia», y contestas con un toque: «Sí, vino» o «No estaba».</p></div></div>
 </div>
-<dl class="ig-faq">
-  <div><dt>Me he equivocado, o se me olvidó pasar lista</dt><dd>En «Asistencia» están tus últimas clases. Toca la que sea y corrígela. Tienes 7 días.</dd></div>
-  <div><dt>Casi todos salen en «Otros»</dt><dd>Es normal al principio. Cuando alguien ha venido dos veces a tu clase, sube solo a «Suelen venir».</dd></div>
-  <div><dt>Se corta la conexión al guardar</dt><dd>La lista se queda en tu móvil y se envía sola cuando vuelve.</dd></div>
-  <div><dt>No ha venido nadie, o no ha habido clase</dt><dd>Si no vino nadie, guarda la lista con 0 personas. Si la clase se suspendió, avisa a Pablo o a Juanma.</dd></div>
-  <div><dt>Otra persona da mi clase</dt><dd>Avísame antes y lo pongo en el calendario de la web. La lista le sale a quien da la clase ese día.</dd></div>
-  <div><dt>Doy la clase de los martes a las 20:30</dt><dd>Es la del programa de formación. La lista os sale a todos los del programa: basta con que la pase uno.</dd></div>
-  <div><dt>Veo «Dojo» en lugar de «Asistencia»</dt><dd>Les pasa a quienes también llevan la dirección o las cuotas. Entra en «Dojo»: tu clase de hoy y tus listas están ahí.</dd></div>
-  <div><dt>No me llega el código</dt><dd>Mira en correo no deseado y toca «Enviar otro código». Si sigue sin llegar, puede que el dojo tenga otro correo tuyo: escríbeme.</dd></div>
-  <div><dt>La app no abre y hay fútbol</dt><dd>Durante algunos partidos los operadores bloquean webs que no tienen nada que ver. Cambia del wifi a los datos del móvil, o al revés.</dd></div>
-</dl></section>
+<div class="ig-faq">
+  <details><summary>Me he equivocado, o se me olvidó pasar lista</summary><div class="a"><p>En «Asistencia» están tus últimas clases. Toca la que sea y corrígela. Tienes 7 días.</p></div></details>
+  <details><summary>Casi todos salen en «Otros»</summary><div class="a"><p>Es normal al principio. Cuando alguien ha venido dos veces a tu clase, sube solo a «Suelen venir».</p></div></details>
+  <details><summary>Se corta la conexión al guardar</summary><div class="a"><p>La lista se queda en tu móvil y se envía sola cuando vuelve.</p></div></details>
+  <details><summary>No ha venido nadie, o no ha habido clase</summary><div class="a"><p>Si no vino nadie, guarda la lista con 0 personas. Si la clase se suspendió, avisa a Pablo o a Juanma.</p></div></details>
+  <details><summary>Otra persona da mi clase</summary><div class="a"><p>Avísame antes y lo pongo en el calendario de la web. La lista le sale a quien da la clase ese día.</p></div></details>
+  <details><summary>Doy la clase de los martes a las 20:30</summary><div class="a"><p>Es la del programa de formación. La lista os sale a todos los del programa: basta con que la pase uno.</p></div></details>
+  <details><summary>Veo «Dojo» en lugar de «Asistencia»</summary><div class="a"><p>Les pasa a quienes también llevan la dirección o las cuotas. Entra en «Dojo»: tu clase de hoy y tus listas están ahí.</p></div></details>
+  <details><summary>No me llega el código</summary><div class="a"><p>Mira en correo no deseado y toca «Enviar otro código». Si sigue sin llegar, puede que el dojo tenga otro correo tuyo: escríbeme.</p></div></details>
+  <details><summary>La app no abre y hay fútbol</summary><div class="a"><p>Durante algunos partidos los operadores bloquean webs que no tienen nada que ver. Cambia del wifi a los datos del móvil, o al revés.</p></div></details>
+</div></section>
 
 <section class="ig-sec" aria-labelledby="ig-ven"><h2 id="ig-ven">Por qué vale la pena</h2>
 <p class="ig-sub">Con tu lista, cada persona tiene su práctica en el móvil. Si no pasas lista, esa clase no les cuenta.</p>
@@ -84,7 +84,7 @@ sitemap: false
   <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-24" alt="Grados de un miembro: 2.º kyū, 22 clases de 120 hacia el siguiente." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 42vw" lazy=true %}</div><div class="ig-t"><b>Sus grados</b><span>Los que tiene, y cuántas clases lleva hacia el siguiente.</span></div></li>
   <li><div class="ig-ph">{% include app-shot.html id="app-instructors-Vd3kR8sN-25" alt="Sellos de los seminarios en los que ha estado un miembro." sizes="(min-width: 1140px) 330px, (min-width: 768px) 28vw, 42vw" lazy=true %}</div><div class="ig-t"><b>Sus sellos</b><span>Uno por cada seminario o masterclass, y también logros, dojos y viajes.</span></div></li>
 </ol>
-<p class="ig-note">Y tú también tienes todo esto: además de instructor, eres miembro.</p></section>
+<div class="ig-note"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.34 17.8C4.7 17.8 4.54 17.43 4.97 16.96L5.43 16.44C5.86 15.97 6.2 15.1 6.2 14.46L6.2 10C6.2 6.86 8.66 4.4 11.8 4.4L12.2 4.4C15.34 4.4 17.8 6.86 17.8 10L17.8 14.46C17.8 15.1 18.14 15.97 18.57 16.44L19.03 16.96C19.46 17.43 19.3 17.8 18.66 17.8ZM10 20.8h4"/></svg><p>Y tú también tienes todo esto: además de instructor, eres miembro.</p></div></section>
 
 <section class="ig-end" aria-labelledby="ig-dudas"><h2 id="ig-dudas">¿Dudas?</h2><p>Escríbeme en el grupo o por privado, o lo miramos juntos en el dojo.<br>Juanma</p></section>
 <p class="ig-small">Las pantallas son de ejemplo, con miembros inventados.</p>

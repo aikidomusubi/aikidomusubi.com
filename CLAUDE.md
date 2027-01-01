@@ -107,7 +107,13 @@ the script, not to a list somewhere.
     with `data-wraps`. The fix is, in order: tighter tracking or padding on the
     phone, a column instead of a row, then shorter words. The panel's walk in
     check 9 applies the same rule (`services/membership/scripts/one-line*.mjs`).
-15. **`last_modified`** (asks, does not assert) — it can see the source changed;
+15. **Hover and focus** — on every built page, at 1200 and 390px, one of each
+    kind of link and button is forced into hover and keyboard focus and its
+    words are measured against what is then behind them
+    (`services/membership/scripts/hover.mjs`). It fails only where the state is
+    what breaks it. A control over a photograph cannot be measured and is
+    still checked by eye.
+16. **`last_modified`** (asks, does not assert) — it can see the source changed;
     it cannot see whether the *rendered* page did. Most large diffs here are
     refactors that move content into a layout and render identically. Bump only
     where the reader would notice.

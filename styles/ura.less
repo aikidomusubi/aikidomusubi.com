@@ -27,7 +27,6 @@
   .NotoSans;
   font-size: 16px;
   line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
 
   * { box-sizing: border-box; }
 }
@@ -73,7 +72,9 @@ main .ur a {
   text-decoration: none;
   background-color: transparent;
 
-  &:hover, &:focus {
+  // Hover only: the global yellow is what this undoes, and undoing focus too
+  // took the fill from Ura's own buttons and left ink words on the dark.
+  &:hover {
     background-color: transparent;
     text-decoration: none;
   }
