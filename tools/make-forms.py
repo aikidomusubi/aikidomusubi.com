@@ -21,6 +21,11 @@ free and specific (RGPD art. 7, LO 1/1982), so it cannot be a condition of
 joining or sit inside the enrolment form; and the parental consent is only for
 minors. The statutes (art. 4) ask for it for everyone under 18.
 
+THE LOOK is the design manual's rule for print: the wordmark file top left
+(never the name typed), the association's details at the right, one ink line,
+the title under it; Jost for titles, Noto Sans for text; ink and grey, and
+nothing smaller than 7 pt.
+
 THE FACTS come from the site's own data: the name, CIF, address and registry
 number from _data/footer.yml, the rooms from _data/venues.yml. A change there
 is a re-run here, never an edit of a PDF.
@@ -34,13 +39,17 @@ import re
 import sys
 
 try:
+    from fontTools.pens.basePen import BasePen
+    from fontTools.svgLib.path import parse_path
     from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
     from reportlab.lib.colors import HexColor, white
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont as RLTTFont
     from reportlab.pdfgen import canvas
+    from reportlab.pdfgen.canvas import FILL_NON_ZERO
 except ImportError as e:
     sys.exit(f"needs reportlab and fonttools in a throwaway venv ({e})")
 
@@ -48,12 +57,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "files")
 PFX = "resources-uStNjtHz-"
 
+# The manual's colours: ink, the one grey for secondary words, ink at 32% for
+# lines (it must survive a black-and-white printer) and the sunk paper.
 BLACK = HexColor("#111314")
-INK = HexColor("#3D4A50")
-MUTE = HexColor("#5A686E")
-LINE = HexColor("#9AA3A7")
-FIELD = HexColor("#F4F6F7")
-YELLOW = HexColor("#FFF200")
+MUTE = HexColor("#586469")
+LINE = HexColor("#B3B3B4")
+FIELD = HexColor("#F3F5F5")
+WORDMARK = os.path.join(ROOT, "graphics", "logo-00-wordmark.svg")
+WORDMARK_W = 34 * mm
 
 
 def ui(key):
@@ -85,15 +96,19 @@ def rooms(lang):
 
 
 def faces():
-    """Noto Sans, the site's own face, from the self-hosted WOFF2 files. The
-    latin and latin-ext subsets are merged into one face, because a PDF string
-    is drawn in a single font and the forms need both: "kyū" is in latin-ext."""
+    """Noto Sans and Jost, the site's own faces, from the self-hosted WOFF2
+    files. The latin and latin-ext subsets are merged into one face, because a
+    PDF string is drawn in a single font and the forms need both: "kyū" is in
+    latin-ext. Jost is a variable font, so it is pinned at 600 first."""
     from fontTools.merge import Merger
-    for weight, name in ((400, "Noto"), (700, "NotoBold")):
+    for stem, name, pin in (("noto-sans-400-{}", "Noto", None), ("noto-sans-700-{}", "NotoBold", None),
+                            ("jost-{}", "Jost", 600)):
         parts = []
         for sub in ("latin", "latin-ext"):
-            f = TTFont(os.path.join(ROOT, "fonts", f"noto-sans-{weight}-{sub}.woff2"))
+            f = TTFont(os.path.join(ROOT, "fonts", stem.format(sub) + ".woff2"))
             f.flavor = None
+            if pin:
+                f = instantiateVariableFont(f, {"wght": pin})
             b = io.BytesIO()
             f.save(b)
             b.seek(0)
@@ -103,6 +118,43 @@ def faces():
         merged.save(buf)
         buf.seek(0)
         pdfmetrics.registerFont(RLTTFont(name, buf))
+
+
+class PathPen(BasePen):
+    """Draws an SVG path into a PDF path."""
+
+    def __init__(self, path):
+        super().__init__(None)
+        self.p = path
+
+    def _moveTo(self, pt):
+        self.p.moveTo(*pt)
+
+    def _lineTo(self, pt):
+        self.p.lineTo(*pt)
+
+    def _curveToOne(self, a, b, c):
+        self.p.curveTo(*a, *b, *c)
+
+    def _closePath(self):
+        self.p.close()
+
+
+def wordmark(c, x, top, width):
+    """The logo from its own file, as vectors, never typed. Returns its height."""
+    svg = open(WORDMARK, encoding="utf-8").read()
+    vx, vy, vw, vh = map(float, re.search(r'viewBox="([^"]+)"', svg).group(1).split())
+    k = width / vw
+    c.saveState()
+    c.translate(x - vx * k, top + vy * k)
+    c.scale(k, -k)
+    c.setFillColor(BLACK)
+    for d in re.findall(r'<path\b[^>]*?\sd="([^"]+)"', svg):
+        path = c.beginPath()
+        parse_path(d, PathPen(path))
+        c.drawPath(path, stroke=0, fill=1, fillMode=FILL_NON_ZERO)
+    c.restoreState()
+    return vh * k
 
 
 # ---------------------------------------------------------------------------
@@ -125,25 +177,21 @@ class Form:
 
     def header(self, title, sub):
         c = self.c
-        c.setFillColor(BLACK)
-        c.setFont("NotoBold", 13)
-        c.drawString(self.L, self.y - 4 * mm, ORG.upper())
+        base = self.y - wordmark(c, self.L, self.y, WORDMARK_W)
         c.setFont("Noto", 7.2)
-        c.setFillColor(INK)
-        c.drawRightString(self.R, self.y - 1.5 * mm, f"CIF {CIF} · {ADDRESS}")
-        c.drawRightString(self.R, self.y - 4.8 * mm, "info@aikidomusubi.com · aikidomusubi.com")
-        self.y -= 7 * mm
+        c.setFillColor(MUTE)
+        for i, line in enumerate(("info@aikidomusubi.com · aikidomusubi.com", ADDRESS, f"{ORG} · CIF {CIF}")):
+            c.drawRightString(self.R, base + i * 3.1 * mm, line)
+        self.y = base - 2.4 * mm
         c.setStrokeColor(BLACK)
-        c.setLineWidth(2)
+        c.setLineWidth(0.75)
         c.line(self.L, self.y, self.R, self.y)
-        c.setFillColor(YELLOW)
-        c.rect(self.L, self.y - 1.6 * mm, 22 * mm, 1.6 * mm, stroke=0, fill=1)
-        self.y -= 9 * mm
+        self.y -= 7.4 * mm
         c.setFillColor(BLACK)
-        c.setFont("NotoBold", 15)
+        c.setFont("Jost", 16)
         c.drawString(self.L, self.y, title)
-        self.y -= 5.5 * mm
-        self.para(sub, size=8.6, color=INK)
+        self.y -= 5.2 * mm
+        self.para(sub, color=MUTE)
         self.y -= 1 * mm
 
     def h(self, text):
@@ -154,11 +202,11 @@ class Form:
         c.line(self.L, self.y, self.R, self.y)
         self.y -= 4.2 * mm
         c.setFillColor(BLACK)
-        c.setFont("NotoBold", 9)
-        c.drawString(self.L, self.y, text.upper())
+        c.setFont("Jost", 9.6)
+        c.drawString(self.L, self.y, text.upper(), charSpace=0.4)
         self.y -= 3 * mm
 
-    def para(self, text, size=8.6, color=INK, font="Noto", indent=0, width=None, lead=1.38):
+    def para(self, text, size=9, color=BLACK, font="Noto", indent=0, width=None, lead=1.38):
         """Wrapped text; **bold** runs are not supported, keep it plain."""
         c = self.c
         width = width or (self.W - indent)
@@ -201,7 +249,7 @@ class Form:
             x += w + gap
         self.y = label_y - 1.2 * mm - height - 1.2 * mm
 
-    def check(self, name, text, size=8.6, bold=False):
+    def check(self, name, text, size=9, bold=False):
         c = self.c
         box = 3.6 * mm
         self.y -= 2.2 * mm
@@ -225,10 +273,10 @@ class Form:
             c.acroForm.radio(name=group, tooltip=f"{label}: {text}", value=value, selected=False,
                              x=x, y=self.y - 0.6 * mm, size=box, buttonStyle="check", shape="square",
                              borderColor=BLACK, fillColor=white, textColor=BLACK, borderWidth=0.7, forceBorder=True)
-            c.setFont("Noto", 8.6)
+            c.setFont("Noto", 9)
             c.setFillColor(BLACK)
             c.drawString(x + box + 1.6 * mm, self.y, text)
-            x += box + 4 * mm + pdfmetrics.stringWidth(text, "Noto", 8.6) + 4 * mm
+            x += box + 4 * mm + pdfmetrics.stringWidth(text, "Noto", 9) + 4 * mm
         self.y -= 2 * mm
 
     def signatures(self, *labels, place_label=None, date_label=None, prefix="sig"):
@@ -262,7 +310,7 @@ class Form:
 
     def legal(self, heading, lines):
         c = self.c
-        size = 6.6
+        size = 7
         self.y -= 2 * mm
         top = self.y
         # measure first: draw on a scratch height, then box it
@@ -272,7 +320,7 @@ class Form:
         c.drawString(self.L + 2.5 * mm, self.y, heading)
         self.y -= (size + 0.4) * 1.5
         for ln in lines:
-            self.para(ln, size=size, color=INK, indent=2.5 * mm, width=self.W - 5 * mm, lead=1.32)
+            self.para(ln, size=size, color=MUTE, indent=2.5 * mm, width=self.W - 5 * mm, lead=1.32)
         self.y -= 1.2 * mm
         c.setStrokeColor(LINE)
         c.setLineWidth(0.5)
@@ -488,12 +536,13 @@ def image(lang):
     f.h(t["h1"])
     f.fields((t["name"], 1, "member_name"))
     f.h(t["h2"])
-    f.para(t["intro"], color=BLACK)
+    f.y -= 1.4 * mm
+    f.para(t["intro"])
     for i, o in enumerate(t["opts"]):
         f.check(f"use_{i + 1}", o)
     f.check("use_none", t["no"], bold=True)
     f.y -= 1 * mm
-    f.para(t["terms"], size=7.6, color=INK)
+    f.para(t["terms"], size=7.8, color=MUTE)
     f.h(t["h3"])
     f.fields((t["gname"], 2, "guardian_name"), (t["gid"], 1, "guardian_id"))
     f.signatures(*t["sign"], place_label=t["place"], date_label=t["date"])
@@ -567,7 +616,7 @@ def minors(lang):
     f.fields((t["gname"], 2, "g1_name"), (t["gid"], 1, "g1_id"))
     f.fields((t["grel"], 1, "g1_relation"), (t["gphone"], 1, "g1_phone"), (t["gemail"], 1.6, "g1_email"))
     f.y -= 4.5 * mm
-    f.para(t["h2b"], size=7.8, color=BLACK, font="NotoBold")
+    f.para(t["h2b"], size=7.8, font="NotoBold")
     f.fields((t["gname"], 2, "g2_name"), (t["gphone"], 1, "g2_phone"), (t["grel"], 1.2, "g2_relation"))
     f.h(t["h3"])
     f.check("consent_membership", t["c1"])

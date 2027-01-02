@@ -78,12 +78,12 @@
     <meta property="og:url" content="{{ site.url }}{{ page.url }}">
     <meta property="og:title" content="{{ og_title }}">
     <meta property="og:description" content="{{ og_description }}">
-    <meta property="og:image" content="{{ site.url }}/images/index-8oGCaMDs-01.jpg">
+    <meta property="og:image" content="{{ site.url }}/images/index-8oGCaMDs-share-{{ HL }}.jpg">
     <meta property="og:locale" content="{% if page.lang == 'ca' %}ca_ES{% elsif page.lang == 'en' %}en_US{% elsif page.lang == 'ja' %}ja_JP{% else %}es_ES{% endif %}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ og_title }}">
     <meta name="twitter:description" content="{{ og_description }}">
-    <meta name="twitter:image" content="{{ site.url }}/images/index-8oGCaMDs-01.jpg">
+    <meta name="twitter:image" content="{{ site.url }}/images/index-8oGCaMDs-share-{{ HL }}.jpg">
     <link rel="canonical" href="{{ site.url }}{{ page.url }}" />
     {%- comment -%}
       A page kept out of the sitemap is kept out of the index too.
@@ -349,7 +349,7 @@
       "alternateName": "Asociación Cultural Musubi Aikido",
       "url": "{{ site.url }}",
       "logo": "{{ site.url }}/images/logo-bg-white.png",
-      "image": "{{ site.url }}/images/index-8oGCaMDs-01.jpg",
+      "image": "{{ site.url }}/images/access-information-NdxqmVbV-aikido-musubi-room.jpg",
       "description": {{ T.about[HL] | jsonify }},
       "sport": "Aikido",
       "foundingDate": "2008",
