@@ -878,6 +878,7 @@ const NEWS: [string, string][] = [
   ['31 de diciembre', 'El código para entrar tiene ahora un <b>máximo al día</b>: 5 desde la misma conexión y 20 por correo. Con entrar una vez basta: la sesión dura 30 días.'],
   ['31 de diciembre', '«Pendiente» tiene <b>tres vistas</b>, a prueba: por lugar, por urgencia y por persona. Se cambia con los tres botones de arriba a la derecha. Las tareas son las mismas.'],
   ['31 de diciembre', 'Arriba a la derecha ya no sale tu nombre, solo tu papel: <b>Superadmin</b> o <b>Admin</b>.'],
+  ['2 de enero', 'El reparto con los instructores queda en el <b>50 %</b>, <b>descontadas las comisiones de Stripe</b>. Y cada mes tienen un <b>extracto</b> con cada pago de sus alumnos, para imprimir o guardar en PDF, en Dinero → Instructores.'],
   ['27 de diciembre', 'Quien ya es miembro y se inscribe con su enlace <b>durante enero</b>, aunque sea después del día 5, puede elegir cualquier cuota. La paga entera y cuenta <b>desde el 5 de enero</b> (desde el 1 si paga en efectivo), como si se hubiera inscrito a tiempo.'],
   ['27 de diciembre', 'Quien se inscribe en la web por primera vez <b>aparece solo</b> en el Registro de socios y en la app del dojo, unos minutos después. Si se parece a alguien que ya está, espera a que se revise. No le llega la invitación a la app hasta que dirección la envía desde su ficha.'],
   ['26 de diciembre', 'Nuevo en «Pendiente»: <b>Recibos devueltos</b>. Cada domiciliación que el banco no paga nos cuesta 3,50 €. La primera en 12 meses la asume el dojo; desde la segunda, un botón los <b>añade a su próximo pago y les escribe el correo</b>, y otro los deja a cargo del dojo. Los dos se pueden deshacer.'],
@@ -980,11 +981,12 @@ const FAQ: [string, Faq[]][] = [
 <p>Para buscar un pago, usa <b>Dinero → Movimientos</b>: por mes, por tipo y por forma de pago.</p>` },
     { q: '¿De dónde sale la previsión?', a: `<p>De las cuotas que hay hoy: cada una se vuelve a contar en su próxima fecha, sin las que ya tienen fecha de baja. Se le quitan las comisiones, según cómo paga cada uno, y la parte de los instructores.</p>
 <p>No cuenta altas ni bajas futuras, ni a quien todavía paga la cuota antigua. Un mes con varias cuotas anuales sube mucho: no es que haya entrado gente.</p>` },
-    { q: 'Cuánto se paga a cada instructor, y cuándo', a: `<p>Algunos instructores tienen <b>alumnos propios</b> y reciben una parte de lo que pagan: el <b>50 %</b>. En <b>Dinero → Instructores</b> ves quiénes son sus alumnos, qué ha pagado cada uno y cuánto suma.</p>
-<ol><li>El <b>día 15</b> te llega un correo, y sale en «Pendiente» una línea por instructor, con el importe exacto. Es la mitad del dinero recibido de sus alumnos desde el día 15 del mes anterior hasta el 14.</li>
+    { q: 'Cuánto se paga a cada instructor, y cuándo', a: `<p>Algunos instructores tienen <b>alumnos propios</b> y reciben una parte de lo que pagan: el <b>50 %</b>, una vez descontadas las comisiones de Stripe (las de la tarjeta o la domiciliación, y el 0,7 % por gestionar las cuotas; el efectivo no tiene). En <b>Dinero → Instructores</b> ves quiénes son sus alumnos, qué ha pagado cada uno y cuánto suma.</p>
+<ol><li>El <b>día 15</b> te llega un correo, y sale en «Pendiente» una línea por instructor, con el importe exacto. Es la mitad de lo recibido de sus alumnos desde el día 15 del mes anterior hasta el 14, sin las comisiones.</li>
 <li>Haz la transferencia desde el banco. El panel no mueve dinero.</li>
 <li>Pulsa <b>Pago enviado</b>. Queda guardado en «Pagos hechos», con el detalle, y el botón descansa hasta el 15 siguiente. Si te equivocas, <b>Deshacer</b>.</li></ol>
 <p>Una cuota trimestral o anual cuenta entera el mes en que se cobra. Si un pago llega más tarde (una domiciliación lenta, efectivo con retraso), cuenta para el mes siguiente. Si se devuelve dinero, se descuenta. En una familia solo cuenta la parte del alumno.</p>
+<p>Cada mes hay un <b>extracto</b> por instructor, con cada pago, su fecha, su comisión y el total: está en su tarjeta y en «Pagos hechos». Ábrelo y pulsa <b>Imprimir o guardar en PDF</b> para dárselo.</p>
 <p>Solo cuenta lo que se cobra por el sistema nuevo. Quien todavía tiene pagada la cuota antigua sale en la lista, sin importe.</p>
 <p>Quién es alumno de quién se decide en el Registro de socios, en la columna <code>alumno_de</code>. Un instructor aparece en cuanto tiene un alumno. Los cambios conviene hacerlos antes del día 15: un pago ya marcado no se vuelve a calcular.</p>` },
     { q: 'Un cobro no ha pasado', a: `<p>La familia recibe un correo, y Stripe lo reintenta unos días después si el banco lo permite. Si al final no pasa, la cuota no se cancela sola: queda pendiente de pago. Si ves a la familia en el dojo, coméntaselo.</p>` },
@@ -1028,6 +1030,7 @@ else if(x.getAttribute('data-v')===v)x.setAttribute('aria-current','true');else 
 var s=new URLSearchParams(location.search);s.set(g,v);history.replaceState(null,'','?'+s);see();});
 function see(){[].forEach.call(document.querySelectorAll('.plotbox'),function(b){var c=b.querySelector('.col.now');
 if(c&&b.scrollWidth>b.clientWidth&&!b.scrollLeft)b.scrollLeft=c.offsetLeft-b.clientWidth/3;});}see();
+[].forEach.call(document.querySelectorAll('[data-print]'),function(b){b.addEventListener('click',function(){window.print();});});
 [].forEach.call(document.querySelectorAll('form[data-auto]'),function(f){f.addEventListener('change',function(){f.submit();});});
 var q=document.getElementById('q');if(!q)return;
 var rows=[].slice.call(document.querySelectorAll('[data-search]'));

@@ -235,6 +235,14 @@ async function panel(page, width) {
   if (payAfter.length !== payBefore.length || payAfter.filter(Boolean).length !== payBefore.filter(Boolean).length - 1) throw new Error('Pago enviado is not at rest payAfter the payment');
   await page.$$eval('details.insd', (ds) => ds.forEach((d) => { d.open = true; }));
   await stop(page, 'instructores', width);
+  // A month's statement, as it is handed to an instructor.
+  await page.goto(await page.$eval('[aria-labelledby=ins-done] .ext-link', (x) => x.href), { waitUntil: 'networkidle0' });
+  await expectText(page, 'h1', 'Extracto', 'the month\u2019s statement');
+  await stop(page, 'extracto', width);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/extracto-${width}.png`, fullPage: true });
+  if (process.env.SHOTS) { await page.emulateMediaType('print'); await page.pdf({ path: `${process.env.SHOTS}/extracto-${width}.pdf`, format: 'A4', printBackground: true, margin: { top: '16mm', left: '14mm', right: '14mm', bottom: '16mm' } }); await page.emulateMediaType('screen'); }
+  await page.goto(`${PANEL}/panel/instructores`, { waitUntil: 'networkidle0' });
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/instructores-${width}.png`, fullPage: true });
   await submit(page, '[aria-labelledby=ins-done] form button');
   await expectText(page, '.toast', 'vuelve a estar pendiente', 'undoing a payment');
   if ((await boxes()).filter(Boolean).length !== payBefore.filter(Boolean).length) throw new Error('Deshacer did not put the payment back');

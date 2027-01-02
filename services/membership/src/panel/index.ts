@@ -6,6 +6,7 @@
 //   GET  /panel/              Pendiente: the to-do list
 //   GET  /panel/miembros      the members, search, filters; ?id= opens one
 //   GET/POST /panel/instructores  what each instructor is paid (../instructors.ts)
+//   GET /panel/instructores/extracto  one month's statement, to print
 //   POST /panel/efectivo      the cash is in the bank, or Deshacer (../deposit.ts)
 //   GET  /panel/dinero        payouts to the bank, month by month, forecast (../bank.ts)
 //   GET  /panel/dinero/comisiones, /panel/dinero/movimientos   Stripe's fees; every movement
@@ -47,7 +48,7 @@ import * as Bank from '../bank.ts';
 import * as Deposit from '../deposit.ts';
 import { depositGroup, depositRow, depositToast } from './deposit.ts';
 import { bankPage, feesPage, movesPage } from './bank.ts';
-import { dueGroup, insToast, instructorsPage } from './instructors.ts';
+import { dueGroup, extractPage, insToast, instructorsPage } from './instructors.ts';
 
 const HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -243,7 +244,8 @@ export async function panel(req: Request, env: Env): Promise<Response> {
   let ins: Ins.View | null = null;
   const missing: string[] = [];
   const dinero = ['/panel/dinero', '/panel/dinero/comisiones', '/panel/dinero/movimientos'].includes(path);
-  if (path === '/panel' || path === '/panel/instructores' || dinero) {
+  const extract = path === '/panel/instructores/extracto';
+  if (path === '/panel' || path === '/panel/instructores' || extract || dinero) {
     try { ins = await insView(env, subs, missing); } catch (e) {
       log({ route: path, outcome: 'instructors_error', error: (e as Error).message?.slice(0, 200) });
       if (path !== '/panel') return html(shell({ title: 'Aviso', tab: 'd', user, test, nav,
@@ -294,6 +296,11 @@ export async function panel(req: Request, env: Env): Promise<Response> {
     }
     if (!ins) return page('Instructores', 'd', messagePage('Ningún instructor con alumnos', 'Cuando en el Registro de socios la columna alumno_de diga de quién es alumno alguien, ese instructor aparecerá aquí.'));
     return page('Instructores', 'd', instructorsPage(user, ins, u, users(env), missing));
+  }
+
+  if (extract) {
+    const body = ins && extractPage(ins, u.searchParams.get('m') ?? '', u.searchParams.get('who') ?? '', missing, isSuper(user));
+    return page('Extracto', 'd', body || messagePage('No hay extracto', 'No hay ningún extracto de ese mes para ese instructor.'), true);
   }
 
   if (dinero) {

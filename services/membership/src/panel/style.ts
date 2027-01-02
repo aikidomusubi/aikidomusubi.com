@@ -281,6 +281,16 @@ code{font:.875em ui-monospace,Menlo,monospace;background:var(--greybg);border-ra
 .inssum{padding:.3rem 0 .2rem;font-size:.875rem;max-width:22rem;column-gap:0}.inssum dt{padding-right:1rem}.inssum .tot{border-top:1px solid var(--line);padding-top:.35rem}
 .insgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:0 1.1rem;align-items:start}
 .kv dd{font-variant-numeric:tabular-nums}
+.ext-link{display:flex;width:max-content;align-items:center;min-height:32px;font-size:.875rem;color:var(--ink)}
+.insx{margin:0;padding:.6rem 1.1rem .8rem;font-size:.875rem;line-height:2}
+.extract{max-width:46rem}.exthead{padding:1rem 1.1rem 0}.exthead h1{font:600 1.375rem/1.25 var(--display);margin:.6rem 0}.exthead p{margin:0 0 .8rem;font-size:.875rem}
+.extract .none{padding:.4rem 1.1rem .8rem;margin:0}.exttable{overflow-x:auto;padding:0 1.1rem}.exttable table{width:100%;border-collapse:collapse;font-size:.875rem;font-variant-numeric:tabular-nums}
+.exttable th,.exttable td{padding:.45rem .35rem;border-bottom:1px solid var(--line2);text-align:right;vertical-align:top;white-space:nowrap}
+.exttable th{color:var(--mute);font-weight:400}.exttable :is(th,td):nth-child(-n+2){text-align:left}.exttable td:nth-child(2){white-space:normal;width:100%}
+.exttable :is(th,td):first-child{padding-left:0}.exttable :is(th,td):last-child{padding-right:0;font-weight:700}.exttable tfoot td{font-weight:700;border-bottom:0}
+.extnote{margin:0;padding:.7rem 1.1rem 1rem;font-size:.75rem;color:var(--mute)}
+@media (max-width:420px){.exttable{padding:0 .7rem}.exttable table{font-size:.75rem}.exttable th,.exttable td{padding:.4rem .2rem}}
+@media print{.top,.nav,.skip,.toast,.noprint{display:none!important}html,body{background:#fff!important;min-height:0!important}main{margin:0!important;padding:0!important;max-width:none;min-height:0!important}.extract{border:0;box-shadow:none;max-width:none}.exttable table{font-size:.8rem}}
 /* Dinero: a column a month. */
 .stats.money4 .stat b{font-size:1.375rem}
 .chart{padding:.9rem 1.1rem 1rem}

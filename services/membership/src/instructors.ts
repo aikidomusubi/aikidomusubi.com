@@ -2,7 +2,8 @@
 //
 // The register sheet says whose student somebody is (column `alumno_de`), and
 // Stripe says what was really received from them. On the 15th the treasurer
-// pays each instructor a share of the money that came in for their students
+// pays each instructor a share of the money that came in for their students,
+// less what Stripe charged for collecting it (agreed, 2 January 2027),
 // since the 15th before: from the 15th to the 14th, Madrid dates. Money that
 // arrives later (a direct debit that takes longer, a late cash payment) counts
 // for the next month, and money given back is taken off the month it is given
@@ -22,6 +23,7 @@ import type { Env } from './env.ts';
 import { date, madrid, money } from './data.ts';
 import { log } from './http.ts';
 import { permit } from './stripe.ts';
+import { billingOf, feeOf, type How } from './fees.ts';
 import { paidForFee } from './debitfee.ts';
 import { admin, B, todo } from './email/admin.ts';
 import { isCurrent, type Family } from './panel/model.ts';
@@ -100,8 +102,9 @@ export function groups(rows: Reg.Row[], subs: Stripe.Subscription[], hs: R.House
 // The money
 // ---------------------------------------------------------------------------
 // One movement of a membership, in euros: a payment received, or (negative)
-// money given back.
-export interface Move { sub: string; at: number; amount: number }
+// money given back. `fee`: what Stripe charged for collecting a payment. It is
+// not given back with a refund, so a refund has none of its own.
+export interface Move { sub: string; at: number; amount: number; fee?: number }
 
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === 'string' ? x : x?.id ?? null);
 
@@ -109,6 +112,8 @@ export async function moves(st: Stripe, subs: string[], missing: string[] = []):
   const out: Move[] = [];
   const invoices = new Map<string, string>();     // invoice -> membership
   const payments = new Map<string, string>();     // payment -> membership
+  // The payments collected by Stripe, to find the commission of each.
+  const collected: { move: Move; ids: string[]; paid: number }[] = [];
   let first = Infinity;
   await Promise.all(subs.map(async (sub) => {
     const paid = st.invoices.list({ subscription: sub, status: 'paid', limit: 100, expand: ['data.payments'] });
@@ -118,15 +123,20 @@ export async function moves(st: Stripe, subs: string[], missing: string[] = []):
       first = Math.min(first, at);
       // Without what a returned debit cost the dojo: that is not their student's fee.
       const fee = paidForFee(i);
-      if (fee > 0) out.push({ sub, at: at * 1000, amount: fee });
+      const move: Move | null = fee > 0 ? { sub, at: at * 1000, amount: fee, fee: 0 } : null;
+      if (move) out.push(move);
       invoices.set(i.id!, sub);
+      const ids: string[] = [];
       for (const p of i.payments?.data ?? []) {
         const id = idOf(p.payment?.payment_intent) ?? idOf(p.payment?.charge);
-        if (id) payments.set(id, sub);
+        if (id) { payments.set(id, sub); ids.push(id); }
       }
+      // Cash has no payment in Stripe, and no commission.
+      if (move && ids.length) collected.push({ move, ids, paid: i.amount_paid / 100 });
     }
   }));
   if (!out.length) return out;
+  if (collected.length) await commissions(st, collected, first, missing);
   const since = { created: { gte: first }, limit: 100 };
   const refunds = async () => {
     for await (const r of st.refunds.list(since)) {
@@ -153,36 +163,75 @@ export async function moves(st: Stripe, subs: string[], missing: string[] = []):
   return out;
 }
 
+// What Stripe charged for each payment: its own figure for the card or the
+// direct debit, and Billing's 0.7 % from the price list, because Stripe takes
+// that one apart and does not say which payment it was for. A payment Stripe
+// will not show is counted at the price of a card.
+async function commissions(st: Stripe, list: { move: Move; ids: string[]; paid: number }[], first: number, missing: string[]) {
+  // A direct debit is a charge days before it is paid.
+  const since = { created: { gte: first - 45 * 86400 }, limit: 100 };
+  const charges = new Map<string, Stripe.Charge>();
+  const real = new Map<string, number>();
+  await Promise.all([
+    permit(missing, 'Charges and Refunds', async () => {
+      for await (const c of st.charges.list(since)) {
+        if (c.status === 'failed') continue;
+        charges.set(c.id, c);
+        const pi = idOf(c.payment_intent);
+        if (pi) charges.set(pi, c);
+      }
+    }),
+    permit(missing, 'Balance', async () => {
+      for await (const b of st.balanceTransactions.list(since)) real.set(b.id, b.fee / 100);
+    })
+  ]);
+  for (const x of list) {
+    const c = x.ids.map((id) => charges.get(id)).find(Boolean);
+    const how: How = c?.payment_method_details?.type === 'sepa_debit' ? 'sepa' : 'card';
+    const own = real.get(idOf(c?.balance_transaction) ?? '') ?? feeOf(how, x.paid);
+    // Of an invoice with a returned debit's cost on it, the fee's part only.
+    x.move.fee = cents((own + billingOf(how, x.paid)) * (x.move.amount / x.paid));
+  }
+}
+
 // ---------------------------------------------------------------------------
 // A month's payment to one instructor
 // ---------------------------------------------------------------------------
-export interface Line { id: string; name: string; got: number }
+// One payment or return of a student's, as the month's statement lists it.
+export interface Item { at: number; got: number; fee: number }
+export interface Line { id: string; name: string; got: number; fee?: number; items?: Item[] }
 export interface Statement {
   month: string;           // paid on its 15th
   who: string;
   share: number;           // as it was that month
   lines: Line[];           // only who something was received from, or given back to
   got: number;
+  fee?: number;            // Stripe's commissions, taken off before the share
   carry: number;           // what a month of more refunds than payments left to take off
   amount: number;          // to pay; negative: nothing, and it is taken off the next
 }
 export interface PaidStatement extends Statement { at: number; by: string }
 
 // A student's own part of what their membership paid: a family's payment is
-// split as its fees are.
+// split as its fees are, and its commission with it.
 function partOf(p: Pupil['subs'][number], amount: number): number {
   const person = p.fam.people.find((x) => x.slot === p.slot);
   const total = p.fam.people.reduce((s, x) => s + (Number.isFinite(x.amount) ? x.amount : 0), 0);
   if (!person || !Number.isFinite(person.amount) || total <= 0) return 0;
   return cents(amount * (person.amount / total));
 }
+const add = <T,>(list: T[], of: (x: T) => number) => cents(list.reduce((s, x) => s + of(x), 0));
 
 export function statement(g: Group, month: string, all: Move[], carry = 0, start = START): Statement {
-  const lines = g.pupils.map((p) => ({ id: p.id, name: p.name, got: cents(p.subs.reduce((s, own) =>
-    s + all.filter((v) => v.sub === own.sub.id && payMonth(v.at, start) === month).reduce((x, v) => x + partOf(own, v.amount), 0), 0)) }))
-    .filter((l) => l.got !== 0);
-  const got = cents(lines.reduce((s, l) => s + l.got, 0));
-  return { month, who: g.who, share: SHARE, lines, got, carry, amount: cents(cents(got * SHARE) + carry) };
+  const lines = g.pupils.map((p): Line => {
+    const items = p.subs.flatMap((own) => all.filter((v) => v.sub === own.sub.id && payMonth(v.at, start) === month)
+      .map((v) => ({ at: v.at, got: partOf(own, v.amount), fee: partOf(own, v.fee ?? 0) })))
+      .filter((i) => i.got !== 0 || i.fee !== 0).sort((a, b) => a.at - b.at);
+    return { id: p.id, name: p.name, got: add(items, (i) => i.got), fee: add(items, (i) => i.fee), items };
+  }).filter((l) => l.items!.length > 0);
+  const got = add(lines, (l) => l.got);
+  const fee = add(lines, (l) => l.fee ?? 0);
+  return { month, who: g.who, share: SHARE, lines, got, fee, carry, amount: cents(cents((got - fee) * SHARE) + carry) };
 }
 
 // ---------------------------------------------------------------------------
@@ -209,6 +258,7 @@ export interface View {
   groups: { who: string; pupils: Pupil[]; next: Statement }[];
   next: string;                    // the month being counted now
   due: Statement[];                // closed, not paid, something to pay
+  closed: Statement[];             // every month closed, paid or not, for its statement
   paid: PaidStatement[];           // newest first
 }
 
@@ -238,7 +288,9 @@ export async function view(env: Env, src: Source, now = Date.now()): Promise<Vie
     groups: gs.map((g) => ({ who: g.who, pupils: g.pupils, next: statement(g, next, all, carryInto(g.who, next, due), start) })),
     next,
     due: due.filter((s) => s.amount > 0 && !paid.some((p) => is(p, s))).sort((a, b) => a.month.localeCompare(b.month) || a.who.localeCompare(b.who, 'es')),
-    paid: [...paid].sort((a, b) => b.month.localeCompare(a.month) || a.who.localeCompare(b.who, 'es'))
+    paid: [...paid].sort((a, b) => b.month.localeCompare(a.month) || a.who.localeCompare(b.who, 'es')),
+    // A paid month is read as it was paid.
+    closed: [...paid, ...due.filter((s) => !paid.some((p) => is(p, s)))].sort((a, b) => b.month.localeCompare(a.month))
   };
 }
 
@@ -298,7 +350,7 @@ async function remind(env: Env, due: Statement[], now: number) {
     B.p(`Haz ${due.length === 1 ? 'la transferencia' : `las transferencias (en total, <b>${money(total, 'es')}</b>)`} desde el banco. Después entra en el panel y pulsa <b>Pago enviado</b>.`),
     todo(due.map((d) => ({ title: `${d.who}: ${money(d.amount, 'es')}`, sub: `Pago del ${date(Date.parse(`${d.month}-${PAY_DAY}T12:00:00Z`), 'es')}`,
       action: { label: 'Abrir el panel', href: `${env.API_ORIGIN}/panel/instructores` } }))),
-    B.small('Mientras no pulses Pago enviado, sigue saliendo en Pendiente.')
+    B.small('En el panel está el extracto de cada uno, con todos los pagos. Mientras no pulses Pago enviado, sigue saliendo en Pendiente.')
   ], 'instructors');
   await env.KV.put(key, '1', { expirationTtl: 400 * 86400 });
 }

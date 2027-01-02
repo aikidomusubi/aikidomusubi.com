@@ -4,6 +4,7 @@ import type Stripe from 'stripe';
 import worker from '../src/index.ts';
 import { testEnv } from './helpers.ts';
 import { outbox } from '../src/email/send.ts';
+import { extractPage } from '../src/panel/instructors.ts';
 import { closedMonth, daily, moves, pay, payMonth, paidList, unpay, view, waiting, why, type Move, type Source } from '../src/instructors.ts';
 import { demoSubscriptions } from '../src/panel/demo.ts';
 import { fromRows } from '../src/roster.ts';
@@ -53,13 +54,25 @@ describe('the amounts', () => {
     const v = (await view(await env(), { subs, moves: async () => [{ sub: SERRA, at: at('2027-01-02T10:00:00Z'), amount: 100 }] }, NOW))!;
     const fam = v.groups.find((g) => g.who === 'Rosa Duran')!.pupils.find((p) => p.name.startsWith('Pol'))!.subs[0].fam;
     const pol = fam.people.find((p) => p.first === 'Pol')!;
-    expect(v.due[0].lines).toEqual([{ id: 'A-0013', name: 'Pol Serra Mas', got: Math.round(100 * pol.amount / fam.total * 100) / 100 }]);
+    expect(v.due[0].lines).toHaveLength(1);
+    expect(v.due[0].lines[0]).toMatchObject({ id: 'A-0013', name: 'Pol Serra Mas', got: Math.round(100 * pol.amount / fam.total * 100) / 100 });
     expect(v.due[0].got).toBeLessThan(100);
   });
   it('leave what arrives on the 15th or later for the next month', async () => {
     const v = (await view(await env(), src([{ sub: VIDAL, at: at('2027-01-15T07:00:00Z'), amount: 35 }]), NOW))!;
     expect(v.due).toEqual([]);
     expect(v.groups.find((g) => g.who === 'Rosa Duran')!.next).toMatchObject({ month: '2027-02', amount: 17.5 });
+  });
+  it('take Stripe’s commissions off before the half, and list each payment', async () => {
+    const v = (await view(await env(), src([
+      { sub: VIDAL, at: at('2027-01-05T08:00:00Z'), amount: 35, fee: 1.03 },
+      { sub: VIDAL, at: at('2027-01-08T08:00:00Z'), amount: 10, fee: 0 }
+    ]), NOW))!;
+    expect(v.due[0]).toMatchObject({ got: 45, fee: 1.03, amount: 21.99 });
+    expect(v.due[0].lines[0].items).toEqual([{ at: at('2027-01-05T08:00:00Z'), got: 35, fee: 1.03 }, { at: at('2027-01-08T08:00:00Z'), got: 10, fee: 0 }]);
+    const page = extractPage(v, '2027-01', 'Rosa Duran')!;
+    for (const t of ['Extracto de Rosa Duran', 'Pendiente de pago', '05/01', '08/01', '1,03', '43,97', '21,99', 'data-print']) expect(page).toContain(t);
+    expect(extractPage(v, '2027-01', 'Nadie')).toBeNull();
   });
   it('take off money given back, and carry it over when there is more of it than payments', async () => {
     const e = await env();
@@ -166,8 +179,25 @@ describe('reading the money from Stripe', () => {
         { invoice: 'in_2', status: 'issued', amount: 1000, out_of_band_amount: 1000, created: 300 }]) },
       disputes: { list: () => page([{ status: 'lost', payment_intent: 'pi_1', charge: null, amount: 100, created: 400 }, { status: 'won', payment_intent: 'pi_1', charge: null, amount: 200, created: 400 }]) }
     } as unknown as Stripe;
+    Object.assign(st, {
+      charges: { list: () => page([{ id: 'ch_1', payment_intent: 'pi_1', status: 'succeeded', balance_transaction: 'txn_1', payment_method_details: { type: 'card' } }]) },
+      balanceTransactions: { list: () => page([{ id: 'txn_1', fee: 78 }]) }
+    });
     const got = await moves(st, ['sub_a', 'sub_b']);
     expect(got.map((m) => [m.sub, m.amount]).sort()).toEqual([['sub_a', -1], ['sub_a', -5.66], ['sub_a', 35], ['sub_b', -10], ['sub_b', 40]].sort());
+    // Stripe's own 0,78 € and Billing's 0,25 €. The one paid by hand has none.
+    expect(got.filter((m) => m.amount > 0).map((m) => [m.sub, m.fee]).sort()).toEqual([['sub_a', 1.03], ['sub_b', 0]]);
+  });
+  it('counts the price list when the key may not read the payments', async () => {
+    const denied = () => { throw Object.assign(new Error('no'), { type: 'StripePermissionError', statusCode: 403 }); };
+    const st = {
+      invoices: { list: () => page([{ id: 'in_1', amount_paid: 3500, created: 1, status_transitions: { paid_at: 100 }, payments: { data: [{ payment: { payment_intent: 'pi_1' } }] } }]) },
+      refunds: { list: () => page([]) }, creditNotes: { list: () => page([]) }, disputes: { list: () => page([]) },
+      charges: { list: denied }, balanceTransactions: { list: denied }
+    } as unknown as Stripe;
+    const missing: string[] = [];
+    expect((await moves(st, ['sub_a'], missing))[0].fee).toBe(1.03);     // 1,5 % + 0,25 € and 0,7 %
+    expect(missing.sort()).toEqual(['Balance', 'Charges and Refunds']);
   });
 });
 

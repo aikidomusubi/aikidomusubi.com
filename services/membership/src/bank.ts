@@ -433,8 +433,9 @@ function owed(ins: InsView | null, plan: Planned[], month: string, cur: string):
   if (!ins) return 0;
   const due = month === cur ? ins.due.reduce((s, d) => s + d.amount, 0) : 0;
   if (month < ins.next) return cents(due);
+  const net = plan.map((p) => ({ ...p, fee: cents(feeOf(p.how, p.amount) + billingOf(p.how, p.amount)) }));
   return cents(due + ins.groups.reduce((s, g) => {
-    const more = statement(g, month, plan).amount;
+    const more = statement(g, month, net).amount;
     return s + Math.max(0, more + (month === ins.next ? g.next.amount : 0));
   }, 0));
 }

@@ -881,7 +881,9 @@ means the Worker is deployed before the site**: the old Worker refuses unknown f
 **An instructor is paid for their own students from two sources, and neither is typed in the
 panel** (`src/instructors.ts`): whose student somebody is comes from the sheet's `alumno_de`, and the
 money from Stripe's paid invoices less what was given back, from the 15th to the 14th. The share is
-`SHARE`, in one place. A refund can exist twice in Stripe, as a refund and as the credit note for it:
+`SHARE`, in one place, and it is half of what is left **after Stripe's commissions** (agreed, 2
+January 2027): each payment's own fee from Stripe, plus Billing's 0.7 % from `src/fees.ts`; cash
+has none. Every month has a statement to print, `/panel/instructores/extracto`. A refund can exist twice in Stripe, as a refund and as the credit note for it:
 only a credit note's `out_of_band_amount` is counted, or the same money comes off twice.
 
 **Dinero reads Stripe and writes nothing** (`src/bank.ts`): the payouts of the 10th, each month's
