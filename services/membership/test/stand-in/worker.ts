@@ -16,7 +16,9 @@ let st: ReturnType<typeof fakeStripe>['st'] | undefined;
 const KNOWN: Record<string, [email: string, holder: string, names: string[]]> = {
   sub_demoGarcia01: ['marta.vidal@example.com', 'Marta Vidal Serra', ['Marta Vidal Serra', 'Júlia Coll Vidal', 'Pau Coll Vidal']],
   sub_demoFerrer01: ['nil.ferrer@example.com', 'Nil Ferrer', ['Nil Ferrer Mas']],
-  sub_demoRoca0001: ['marc.roca@example.com', 'Marc Roca Font', ['Marc Roca Font', 'Laia Roca Vidal', 'Bru Roca Vidal']]
+  sub_demoRoca0001: ['marc.roca@example.com', 'Marc Roca Font', ['Marc Roca Font', 'Laia Roca Vidal', 'Bru Roca Vidal']],
+  // a father who pays without training, with an address that is not the one his grown-up son signs in with
+  sub_demoMas00001: ['iker.s@example.com', 'Ramon Sanz Vidal', ['Iker Sanz Roig']]
 };
 /** One of them pays as a member of a sports centre, whose classes are the only ones their fee opens. */
 const ABONO = 'sub_demoFerrer01';
